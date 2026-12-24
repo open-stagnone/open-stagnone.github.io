@@ -1,0 +1,13 @@
+{
+"type": "FeatureCollection",
+"name": "balneazione",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "nome": "Spiaggia San Teodoro - 150 m dalla Torre", "giudizio": "Eccellente", "anno": 2024, "anni_eccellenti": 35, "anni_osservati": 35 }, "geometry": { "type": "Point", "coordinates": [ 12.4587, 37.9072 ] } },
+{ "type": "Feature", "properties": { "nome": "Spiaggia Spagnola", "giudizio": "Eccellente", "anno": 2024, "anni_eccellenti": 35, "anni_osservati": 35 }, "geometry": { "type": "Point", "coordinates": [ 12.4676, 37.8284 ] } },
+{ "type": "Feature", "properties": { "nome": "Idroscalo Stagnone A.M.", "giudizio": "Eccellente", "anno": 2024, "anni_eccellenti": 35, "anni_osservati": 35 }, "geometry": { "type": "Point", "coordinates": [ 12.4506, 37.8128 ] } },
+{ "type": "Feature", "properties": { "nome": "Lega Navale", "giudizio": "Eccellente", "anno": 2024, "anni_eccellenti": 35, "anni_osservati": 35 }, "geometry": { "type": "Point", "coordinates": [ 12.4595, 37.8159 ] } },
+{ "type": "Feature", "properties": { "nome": "Capo Boeo Antistante Circolo Canottieri", "giudizio": "Eccellente", "anno": 2024, "anni_eccellenti": 35, "anni_osservati": 35 }, "geometry": { "type": "Point", "coordinates": [ 12.4313, 37.8062 ] } }
+]
+}

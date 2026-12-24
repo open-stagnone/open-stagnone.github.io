@@ -1,0 +1,61 @@
+name: Ho dati da condividere
+description: Misure, mappe o osservazioni sullo Stagnone di Marsala
+title: "Dati: "
+labels: ["dati"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie. Compila quello che sai: un campo vuoto è meglio di un campo inventato.
+        Questa pagina è pubblica. **Non scrivere qui posizioni di nidi, specie fragili o reperti.**
+  - type: textarea
+    id: cosa
+    attributes:
+      label: Che cosa misura o descrive
+      placeholder: Temperatura e salinità dell'acqua in tre punti a ovest di Mozia
+    validations:
+      required: true
+  - type: input
+    id: quando
+    attributes:
+      label: Quando
+      placeholder: Dal 1° giugno al 31 agosto 2025
+    validations:
+      required: true
+  - type: textarea
+    id: come
+    attributes:
+      label: Strumento, precisione, problemi noti
+  - type: input
+    id: autori
+    attributes:
+      label: Chi va citato
+      placeholder: Ente, autori, progetto, eventuale DOI
+    validations:
+      required: true
+  - type: dropdown
+    id: licenza
+    attributes:
+      label: Licenza
+      options:
+        - CC BY 4.0 (consigliata, chi riusa deve citarti)
+        - CC0 (nessun vincolo)
+        - Altra, la scrivo sotto
+        - Non lo so ancora
+    validations:
+      required: true
+  - type: dropdown
+    id: quando_pubblicare
+    attributes:
+      label: Quando si può pubblicare
+      options:
+        - Subito
+        - Solo in forma aggregata
+        - Dopo una certa data, la scrivo sotto
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: File e note
+      description: Trascina qui i file, meglio se in un archivio ZIP. Per file grandi basta un collegamento.

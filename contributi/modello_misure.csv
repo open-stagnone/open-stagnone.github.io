@@ -1,0 +1,4 @@
+punto,latitudine,longitudine,data_ora_utc,grandezza,valore,unita,profondita_m,strumento,errore,note
+ESEMPIO_1,37.8730,12.4600,2025-07-16T09:30:00Z,temperatura acqua,28.4,°C,0.5,nome e modello della sonda,0.1,riga di esempio da cancellare
+ESEMPIO_1,37.8730,12.4600,2025-07-16T09:30:00Z,salinità,43.1,g/kg,0.5,nome e modello della sonda,0.2,riga di esempio da cancellare
+ESEMPIO_2,37.8960,12.4590,2025-07-16T10:00:00Z,velocità corrente,0.06,m/s,0.4,nome e modello del correntometro,0.01,aggiungere una riga per la direzione in gradi

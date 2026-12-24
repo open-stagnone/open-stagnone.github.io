@@ -1,0 +1,416 @@
+# Catalogo di Open Stagnone.
+#
+# Ogni [[strato]] e' una voce della mappa. Per aggiungerne uno: copiare un blocco simile, cambiare i testi e lanciare costruisci.py.
+# Fonte, periodo, licenza e limite sono obbligatori: senza, controlla.py non lascia pubblicare.
+#
+#   stato    solido, esplorativo oppure da_confermare
+#   ordine   chi ha il numero piu' alto sta sopra sulla mappa
+#   popup    testo che compare al clic; {nome} e' una proprieta' del GeoJSON
+
+titolo = "Open Stagnone"
+versione = "0.1"
+centro = [12.455, 37.86]
+vista = [[12.408, 37.826], [12.502, 37.913]]
+sfondo = "satellite"
+accesi = ["ingressi", "praterie"]      # strati visibili all'apertura
+
+# Pagina "Contribuisci": che cosa manca di piu'
+mancano = [
+    ["Correnti e livelli misurati,", "anche per pochi giorni e in un solo punto."],
+    ["Sale e temperatura in acqua,", "da sonde fisse o da uscite in barca."],
+    ["Un fondale con data e riferimento,", "completo di Bocca Nord e bassifondi."],
+    ["Mappe recenti della Posidonia,", "con anno, metodo e verifica sul campo."],
+    ["Osservazioni di piante e animali,", "soprattutto sott'acqua: quattro osservazioni libere su cinque sono di uccelli."],
+]
+
+[[gruppi]]
+id = "acqua"
+pos = 10
+titolo = "Acqua e calore"
+testo = "Una sola mappa a colori per volta."
+
+[[gruppi]]
+id = "contributi"
+pos = 30
+titolo = "Misure ricevute"
+testo = "Dati offerti da chi studia e vive la laguna."
+
+[[gruppi]]
+id = "natura"
+pos = 40
+titolo = "Natura"
+testo = ""
+
+[[gruppi]]
+id = "territorio"
+pos = 50
+titolo = "Territorio e storia"
+testo = ""
+
+
+# -------------------- ACQUA E CALORE --------------------
+
+[[strato]]
+id = "calore_mattina"
+titolo = "Dove l'acqua è più calda al mattino"
+breve = "Landsat, 59 passaggi in 14 estati"
+testo = "Quanto ogni punto è più caldo o più freddo della media della laguna, verso le 11:45. È il valore tipico di 59 passaggi, quindi mostra dove l'acqua scalda di più di solito, non in un giorno preciso."
+gruppo = "acqua"
+tipo = "raster"
+ordine = 10
+stato = "solido"
+fonte = "Landsat 8 e 9, USGS. Elaborazione Open Stagnone"
+periodo = "Luglio e agosto, dal 2013 al 2026"
+licenza = "CC BY 4.0, da dati pubblici"
+limite = "Il satellite misura la pelle dell'acqua. I primi 100 metri dalla riva sono esclusi, perché lì il sensore mescola acqua e terra."
+
+[strato.mappa]
+sorgente = "temperatura_landsat_scarto"      # file in dati/geotiff, senza estensione
+minimo = -3
+massimo = 3
+colori = ["#1c5a9c", "#7fb0d8", "#ecebe6", "#e39a6b", "#a93a17"]
+
+[strato.legenda]
+da = "3 °C più fredda"
+a = "3 °C più calda"
+titolo = ""
+unita = "°C"
+segno = true
+
+
+[[strato]]
+id = "calore_pomeriggio"
+titolo = "Dove l'acqua è più calda al pomeriggio"
+breve = "ECOSTRESS, 18 passaggi"
+testo = "Lo stesso confronto con la media della laguna, ma nelle ore più calde della giornata."
+gruppo = "acqua"
+tipo = "raster"
+ordine = 10
+stato = "esplorativo"
+fonte = "ECOSTRESS, NASA. Elaborazione Open Stagnone"
+periodo = "Luglio e agosto, dal 2023 al 2026"
+licenza = "CC BY 4.0, da dati pubblici"
+limite = "Pochi passaggi e un sensore meno preciso di Landsat."
+
+[strato.mappa]
+sorgente = "temperatura_ecostress_pomeriggio_scarto"      # file in dati/geotiff, senza estensione
+minimo = -3
+massimo = 3
+colori = ["#1c5a9c", "#7fb0d8", "#ecebe6", "#e39a6b", "#a93a17"]
+
+[strato.legenda]
+da = "3 °C più fredda"
+a = "3 °C più calda"
+titolo = ""
+unita = "°C"
+segno = true
+
+
+[[strato]]
+id = "calore_notte"
+titolo = "Dove l'acqua resta calda di notte"
+breve = "ECOSTRESS, 20 passaggi"
+testo = "Di notte i bassi fondali cedono calore più in fretta. Le zone che restano calde sono quelle dove le piante non hanno tregua."
+gruppo = "acqua"
+tipo = "raster"
+ordine = 10
+stato = "esplorativo"
+fonte = "ECOSTRESS, NASA. Elaborazione Open Stagnone"
+periodo = "Luglio e agosto, dal 2023 al 2026"
+licenza = "CC BY 4.0, da dati pubblici"
+limite = "Pochi passaggi e un sensore meno preciso di Landsat."
+
+[strato.mappa]
+sorgente = "temperatura_ecostress_notte_scarto"      # file in dati/geotiff, senza estensione
+minimo = -3
+massimo = 3
+colori = ["#1c5a9c", "#7fb0d8", "#ecebe6", "#e39a6b", "#a93a17"]
+
+[strato.legenda]
+da = "3 °C più fredda"
+a = "3 °C più calda"
+titolo = ""
+unita = "°C"
+segno = true
+
+
+[[strato]]
+id = "balneazione"
+titolo = "Qualità dell'acqua per il bagno"
+breve = "Cinque punti controllati, tutti eccellenti nel 2024"
+testo = "Il giudizio europeo sui cinque punti di balneazione controllati fra San Teodoro e Capo Boeo. Riguarda i batteri che contano per chi si tuffa, non la salute delle praterie."
+gruppo = "acqua"
+tipo = "geojson"
+ordine = 65
+file = "dati/balneazione.geojson"
+scarica = "dati/balneazione.geojson"
+popup = "{nome}<b>{giudizio}</b>anno {anno}"
+stato = "solido"
+fonte = "Agenzia europea dell'ambiente, attraverso EMODnet Human Activities"
+periodo = "Ultimo giudizio: 2024"
+licenza = "CC BY 4.0"
+limite = "Vale per la stagione balneare e per il punto controllato."
+
+[strato.stile]
+tipo = "circle"
+colore = "#7a4fb5"
+etichette = 13.5
+lato = ["left", "top"]
+
+[strato.legenda]
+voci = [["#7a4fb5", "Punti di balneazione"]]
+
+
+[[strato]]
+id = "ingressi"
+titolo = "Ingressi dell'acqua"
+breve = "Le due bocche e il canale di Altavilla"
+testo = "Il mare entra dalla Bocca Sud, larga quasi tre chilometri, e dalla Bocca Nord, larga 400 metri e profonda poche decine di centimetri. Ad Altavilla arriva un canale che attraversa il nord di Isola Lunga."
+gruppo = "acqua"
+tipo = "geojson"
+ordine = 70
+file = "dati/ingressi.geojson"
+scarica = "dati/ingressi.geojson"
+popup = "{nome}"
+stato = "esplorativo"
+fonte = "Open Stagnone. Misure delle bocche da Ingrassia et al., 2024"
+periodo = "2026"
+licenza = "CC BY 4.0"
+limite = "Posizioni indicative."
+
+[strato.stile]
+tipo = "circle"
+colore = "#0b4f6c"
+etichette = 11
+lato = ["right", "top"]
+
+[strato.legenda]
+voci = [["#0b4f6c", "Bocche e canale"]]
+
+
+# -------------------- NATURA --------------------
+
+[[strato]]
+id = "praterie"
+titolo = "Praterie di Posidonia"
+breve = "Carta nazionale ISPRA"
+testo = "Dove la carta nazionale segnala la Posidonia, la pianta che tiene in piedi l'intero ecosistema. Nello Stagnone forma un mosaico raro di ciuffi, cordoni e atolli, in parte vivi e in parte morti."
+gruppo = "natura"
+tipo = "geojson"
+ordine = 32
+file = "dati/praterie.geojson"
+scarica = "dati/praterie.geojson"
+popup = "{nome}"
+stato = "solido"
+fonte = "ISPRA, distribuita da EMODnet Seabed Habitats (Seagrass cover, 2025)"
+periodo = "Raccolta nazionale del 2017, da rilievi precedenti"
+licenza = "CC BY 4.0"
+limite = "Carta a scala nazionale: nei dettagli non coincide con le foto recenti e non dice quanto resta oggi."
+
+[strato.stile]
+tipo = "fill"
+colore = "#3fae72"
+riempi = 0.5
+contorno = "#2b8757"
+spessore = 0.5
+
+[strato.legenda]
+voci = [["#3fae72", "Praterie e mosaici di Posidonia"]]
+
+
+[[strato]]
+id = "specie_celle"
+titolo = "Quante specie sono state viste"
+breve = "Conteggio per quadrati di 500 metri"
+testo = "Numero di specie diverse segnalate in ogni quadrato. Dove il colore è chiaro spesso mancano gli osservatori, non gli animali: anche questo è un invito a contribuire."
+gruppo = "natura"
+tipo = "geojson"
+ordine = 30
+colorata = true
+file = "dati/specie_celle.geojson"
+scarica = "dati/fonti_specie.csv"
+popup = "Specie segnalate in questo quadrato<b>{specie}</b>{osservazioni} osservazioni"
+stato = "solido"
+fonte = "GBIF, 35 raccolte (elenco scaricabile)"
+periodo = "Fino al 2026"
+licenza = "CC0 e CC BY 4.0"
+limite = "Conta chi guarda oltre a chi vive: i luoghi più visitati risultano più ricchi."
+
+[strato.stile]
+tipo = "fill"
+campo = "specie"
+gradi = [[1, "#e6efe0"], [10, "#a8cf96"], [40, "#559a55"], [100, "#1d5c38"]]
+riempi = 0.72
+contorno = "#ffffff"
+colore = "#559a55"
+
+[strato.legenda]
+colori = ["#e6efe0", "#a8cf96", "#559a55", "#1d5c38"]
+da = "1 specie"
+a = "100 e oltre"
+titolo = ""
+
+
+[[strato]]
+id = "natura2000"
+titolo = "Siti Natura 2000"
+breve = "Quattro aree protette europee"
+testo = "Le quattro aree che l'Europa tutela qui: tre per gli habitat, una per gli uccelli. Si sovrappongono, perché proteggono cose diverse."
+gruppo = "natura"
+tipo = "geojson"
+ordine = 39
+file = "dati/natura2000.geojson"
+scarica = "dati/natura2000.geojson"
+popup = "{nome}<b>{codice}</b>{tipo}, {ettari} ettari"
+stato = "solido"
+fonte = "Agenzia europea dell'ambiente, attraverso EMODnet Human Activities"
+periodo = "Edizioni 2019 e 2023"
+licenza = "CC BY 4.0"
+limite = "Confini semplificati di pochi metri per alleggerire la mappa."
+
+[strato.stile]
+tipo = "fill"
+colore = "#b07d12"
+riempi = 0.08
+contorno = "#8a5f00"
+spessore = 1.8
+
+[strato.legenda]
+voci = [["#b07d12", "Confini Natura 2000"]]
+
+
+[[strato]]
+id = "riserva"
+titolo = "Riserva naturale"
+breve = "Isole dello Stagnone di Marsala"
+testo = "Il confine della riserva naturale orientata, come disegnato in OpenStreetMap."
+gruppo = "natura"
+tipo = "geojson"
+ordine = 40
+file = "dati/riserva.geojson"
+scarica = "dati/riserva.geojson"
+popup = "{nome}"
+stato = "solido"
+fonte = "© OpenStreetMap contributors"
+periodo = "Dicembre 2026"
+licenza = "ODbL 1.0"
+limite = "Non è il confine ufficiale: per gli atti fa fede quello della Regione."
+
+[strato.stile]
+tipo = "fill"
+colore = "#1d7a4d"
+riempi = 0.05
+contorno = "#1d7a4d"
+spessore = 2.4
+
+[strato.legenda]
+voci = [["#1d7a4d", "Confine della riserva"]]
+
+
+# -------------------- TERRITORIO E STORIA --------------------
+
+[[strato]]
+id = "saline"
+titolo = "Saline"
+breve = "216 vasche"
+testo = "Le vasche delle saline attorno alla laguna, in uso o abbandonate."
+gruppo = "territorio"
+tipo = "geojson"
+ordine = 36
+file = "dati/saline.geojson"
+scarica = "dati/saline.geojson"
+stato = "solido"
+fonte = "© OpenStreetMap contributors"
+periodo = "Dicembre 2026"
+licenza = "ODbL 1.0"
+limite = "Cartografia collaborativa, da controllare per usi tecnici."
+
+[strato.stile]
+tipo = "fill"
+colore = "#c98aa0"
+riempi = 0.45
+contorno = "#a35f78"
+spessore = 0.8
+
+[strato.legenda]
+voci = [["#c98aa0", "Vasche di salina"]]
+
+
+[[strato]]
+id = "isole"
+titolo = "Isole"
+breve = "Isola Lunga, Mozia, Santa Maria, La Scuola"
+testo = "Le quattro isole dello Stagnone."
+gruppo = "territorio"
+tipo = "geojson"
+ordine = 38
+file = "dati/isole.geojson"
+scarica = "dati/isole.geojson"
+popup = "{nome}"
+stato = "solido"
+fonte = "© OpenStreetMap contributors"
+periodo = "Dicembre 2026"
+licenza = "ODbL 1.0"
+limite = "Cartografia collaborativa, da controllare per usi tecnici."
+
+[strato.stile]
+tipo = "fill"
+colore = "#8a7443"
+riempi = 0.25
+contorno = "#8a7443"
+spessore = 1.6
+
+[strato.legenda]
+voci = [["#8a7443", "Isole"]]
+
+
+[[strato]]
+id = "canali"
+titolo = "Canali e fossi"
+breve = "Collegamenti d'acqua mappati"
+testo = "Canali, fossi e scoli già disegnati in OpenStreetMap. Quelli che mancano si possono aggiungere: è uno dei contributi più utili."
+gruppo = "territorio"
+tipo = "geojson"
+ordine = 42
+file = "dati/canali.geojson"
+scarica = "dati/canali.geojson"
+stato = "solido"
+fonte = "© OpenStreetMap contributors"
+periodo = "Dicembre 2026"
+licenza = "ODbL 1.0"
+limite = "Cartografia collaborativa, da controllare per usi tecnici."
+
+[strato.stile]
+tipo = "line"
+colore = "#1273b8"
+spessore = 2.4
+
+[strato.legenda]
+voci = [["#1273b8", "Canali e fossi"]]
+
+
+[[strato]]
+id = "siti_storici"
+titolo = "Luoghi antichi"
+breve = "Mozia, Lilibeo e gli altri scavi"
+testo = "I siti archeologici attorno alla laguna: natura e storia qui vivono insieme da quasi tremila anni."
+gruppo = "territorio"
+tipo = "geojson"
+ordine = 60
+file = "dati/siti_storici.geojson"
+scarica = "dati/siti_storici.geojson"
+popup = "{nome}"
+stato = "solido"
+fonte = "© OpenStreetMap contributors"
+periodo = "Dicembre 2026"
+licenza = "ODbL 1.0"
+limite = "Cartografia collaborativa, da controllare per usi tecnici."
+
+[strato.stile]
+tipo = "circle"
+colore = "#8c4a2f"
+etichette = 14.5
+
+[strato.legenda]
+voci = [["#8c4a2f", "Siti archeologici"]]
+

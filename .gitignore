@@ -1,0 +1,5 @@
+# Strati in preparazione, visibili solo in locale
+dati/da_autorizzare/
+# File di lavoro degli script
+strumenti/_lavoro/
+__pycache__/

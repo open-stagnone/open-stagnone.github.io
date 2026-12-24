@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: "Open Stagnone"
+message: "Se usi Open Stagnone, citalo così. Cita anche la fonte di ogni strato, indicata in dati/LICENZE.md."
+type: software
+authors:
+  - name: "Open Stagnone contributors"
+version: "0.1"
+date-released: "2026-12-24"
+license: MIT
+url: "https://giovanninocera.github.io/open-stagnone/"
+repository-code: "https://github.com/giovanninocera/open-stagnone"
+abstract: "Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsala, per la protezione degli ecosistemi e la valorizzazione della biodiversità."

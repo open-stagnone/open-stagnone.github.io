@@ -1,0 +1,10 @@
+{
+"type": "FeatureCollection",
+"name": "ingressi",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "id": "N", "nome": "Bocca Nord" }, "geometry": { "type": "Point", "coordinates": [ 12.45770304935772, 37.905880874368947 ] } },
+{ "type": "Feature", "properties": { "id": "A", "nome": "Canale di Altavilla" }, "geometry": { "type": "Point", "coordinates": [ 12.446107846180748, 37.890942020429044 ] } },
+{ "type": "Feature", "properties": { "id": "S", "nome": "Bocca Sud" }, "geometry": { "type": "Point", "coordinates": [ 12.439894156191279, 37.832326387448312 ] } }
+]
+}

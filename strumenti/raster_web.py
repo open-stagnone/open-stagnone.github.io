@@ -1,0 +1,104 @@
+"""Da griglia UTM 33N a immagine per la mappa, valori interrogabili e GeoTIFF scaricabile."""
+
+from pathlib import Path
+import numpy as np, rasterio as rio
+from affine import Affine
+from matplotlib import colormaps
+from matplotlib.colors import LinearSegmentedColormap, to_hex
+from PIL import Image
+from pyproj import Transformer
+
+DATI = Path(__file__).resolve().parents[1] / "dati"
+CENTRO = (12.455, 37.86)
+AV, IND = Transformer.from_crs(32633, 4326, always_xy=True), Transformer.from_crs(4326, 32633, always_xy=True)
+
+
+def angoli(x0, y1, lx, ly):
+    return [
+        [round(v, 7) for v in AV.transform(x, y)]
+        for x, y in ((x0, y1), (x0 + lx, y1), (x0 + lx, y1 - ly), (x0, y1 - ly))
+    ]
+
+
+def _fit(a, b, z):
+    M = np.c_[np.ones_like(a), a, b, a * b, a * a, b * b]
+    c, *_ = np.linalg.lstsq(M, z, rcond=None)
+    return [float(f"{v:.10g}") for v in c], float(np.abs(M @ c - z).max())
+
+
+def polinomi(x0, y1, p, nx, ny):
+    """Da longitudine e latitudine a colonna e riga (con decimali) e viceversa, errore massimo in celle."""
+    c, r = np.meshgrid(np.linspace(0, nx, 25), np.linspace(0, ny, 25))
+    c, r = c.ravel(), r.ravel()
+    lo, la = AV.transform(x0 + c * p, y1 - r * p)
+    a, b = lo - CENTRO[0], la - CENTRO[1]
+    col, e1 = _fit(a, b, c)
+    riga, e2 = _fit(a, b, r)
+    lon, e3 = _fit(c - nx / 2, r - ny / 2, a)
+    lat, e4 = _fit(c - nx / 2, r - ny / 2, b)
+    assert max(e1, e2) < 0.1 and max(e3, e4) < 1e-5, (e1, e2, e3, e4)
+    return dict(col=col, riga=riga, lon=lon, lat=lat)
+
+
+def mappa(nome):
+    return nome if not isinstance(nome, list) else LinearSegmentedColormap.from_list("t", nome)
+
+
+def esporta(
+    nome, z, x0, y1, p, colori, vmin, vmax, scala=0.01, decimali=1, ingrandisci=4, descr="", cartella=DATI
+):
+    ny, nx = z.shape
+    cm = mappa(colori)
+    cm = colormaps[cm] if isinstance(cm, str) else cm
+    ok = np.isfinite(z)
+    k = ingrandisci
+    # ingrandimento con media pesata sulle sole celle valide, cosi' i bordi restano puliti
+    from scipy.ndimage import zoom
+
+    if k > 1:
+        w = zoom(ok.astype(float), k, order=1, grid_mode=True, mode="nearest")
+        v = zoom(np.where(ok, z, 0.0), k, order=1, grid_mode=True, mode="nearest") / np.maximum(w, 1e-6)
+        m = np.repeat(np.repeat(ok, k, 0), k, 1)
+    else:
+        v, m = np.where(ok, z, 0.0), ok
+    im = (cm(np.clip((v - vmin) / (vmax - vmin), 0, 1)) * 255).astype("u1")
+    im[..., 3] = np.where(m, 255, 0)
+    Image.fromarray(im).quantize(200, method=Image.Quantize.FASTOCTREE).save(
+        cartella / f"{nome}.png", optimize=True
+    )
+    np.where(ok, np.round(np.where(ok, z, 0) / scala), -32768).astype("<i2").tofile(cartella / f"{nome}.bin")
+    (DATI / "geotiff").mkdir(exist_ok=True)
+    g = (DATI / "geotiff" if cartella == DATI else cartella) / f"{nome}.tif"
+    with rio.open(
+        g,
+        "w",
+        driver="GTiff",
+        height=ny,
+        width=nx,
+        count=1,
+        dtype="float32",
+        crs="EPSG:32633",
+        transform=Affine(p, 0, x0, 0, -p, y1),
+        nodata=-9999,
+        compress="deflate",
+        predictor=3,
+    ) as d:
+        d.write(np.where(ok, z, -9999).astype("f4"), 1)
+        d.set_band_description(1, descr)
+    rel = "dati" if cartella == DATI else f"dati/{cartella.name}"
+    q = polinomi(x0, y1, p, nx, ny)
+    return dict(
+        file=f"{rel}/{nome}.png",
+        angoli=angoli(x0, y1, nx * p, ny * p),
+        scarica=f"{rel}/geotiff/{nome}.tif" if cartella == DATI else None,
+        griglia=dict(
+            file=f"{rel}/{nome}.bin",
+            nx=nx,
+            ny=ny,
+            scala=scala,
+            decimali=decimali,
+            col=q["col"],
+            riga=q["riga"],
+        ),
+        colori=[to_hex(cm(t)) for t in np.linspace(0, 1, 9)],
+    )

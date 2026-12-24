@@ -1,0 +1,16 @@
+name: Ho trovato un errore
+description: Un dato sbagliato, un testo poco chiaro o qualcosa che non funziona
+title: "Errore: "
+labels: ["errore"]
+body:
+  - type: textarea
+    id: cosa
+    attributes:
+      label: Che cosa non va e in quale strato
+    validations:
+      required: true
+  - type: textarea
+    id: fonte
+    attributes:
+      label: Come lo sai
+      description: Un documento, una misura o la conoscenza diretta del posto. Va bene tutto.

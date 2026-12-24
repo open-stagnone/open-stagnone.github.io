@@ -7,6 +7,6 @@ authors:
 version: "0.1"
 date-released: "2026-12-24"
 license: MIT
-url: "https://giovanninocera.github.io/open-stagnone/"
-repository-code: "https://github.com/giovanninocera/open-stagnone"
+url: "https://open-stagnone.github.io/"
+repository-code: "https://github.com/open-stagnone/open-stagnone.github.io"
 abstract: "Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsala, per la protezione degli ecosistemi e la valorizzazione della biodiversità."

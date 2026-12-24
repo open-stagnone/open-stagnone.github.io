@@ -2,7 +2,7 @@
 
 Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsala, per la protezione degli ecosistemi e la valorizzazione della biodiversità.
 
-**[Apri la mappa](https://giovanninocera.github.io/open-stagnone/)**
+**[Apri la mappa](https://open-stagnone.github.io/)**
 
 ![Open Stagnone: le praterie di Posidonia dello Stagnone viste dal satellite](anteprima.jpg)
 
@@ -30,7 +30,7 @@ Basta anche una sola misura, se è documentata.
 
 1. Compila la [scheda dei dati](contributi/scheda_dati.md).
 2. Per le misure usa il [modello pronto](contributi/modello_misure.csv).
-3. Apri una [nuova segnalazione](https://github.com/giovanninocera/open-stagnone/issues/new/choose) e allega i file.
+3. Apri una [nuova segnalazione](https://github.com/open-stagnone/open-stagnone.github.io/issues/new/choose) e allega i file.
 
 La paternità del dato resta tua ed è sempre visibile accanto allo strato. Puoi chiedere di pubblicare solo dati aggregati, oppure dopo una certa data.
 

@@ -1,10 +1,13 @@
 """Controlli da fare prima di pubblicare.
 
 Ogni strato deve avere fonte, periodo, licenza e limiti, ogni foto un autore e una licenza libera, ogni tappa dei percorsi
-una vista e strati che esistono. I file citati devono esserci, e nella parte pubblica non deve comparire niente che sia
-ancora in preparazione, ne' percorsi del computer o indirizzi email.
+una vista e strati che esistono. Le tre versioni della serie di temperatura devono dire le stesse cose. I file citati devono
+esserci, e nella parte pubblica non deve comparire niente che sia ancora in preparazione, ne' percorsi del computer o
+indirizzi email.
 """
 
+import csv
+import gzip
 import json
 import re
 import sys
@@ -32,7 +35,10 @@ CATALOGHI = {
     "dati/toponimi.geojson",
     "dati/specie.json",
     "dati/LICENZE.md",
+    "dati/temperatura/serie.json",
+    "dati/temperatura/celle.bin.gz",
 }
+SCRIPT = SITO / "strumenti"
 
 problemi = []
 
@@ -52,8 +58,17 @@ def file_di(strato):
     return [f for f in voci if f]
 
 
+def controlla_scheda(voce):
+    """Le parti facoltative della scheda tecnica: script che esistono, riferimenti con un indirizzo sicuro."""
+    nome = voce["id"]
+    verifica(not voce.get("codice") or (SCRIPT / voce["codice"]).is_file(), f"{nome}: script assente")
+    for testo, indirizzo in voce.get("riferimenti", []):
+        verifica(testo and indirizzo.startswith("https://"), f"{nome}: riferimento sbagliato ({indirizzo})")
+
+
 def controlla_strato(strato, locale):
     nome = strato["id"]
+    controlla_scheda(strato)
     for campo in OBBLIGATORI:
         verifica(strato.get(campo), f"{nome}: manca {campo}")
     for f in file_di(strato):
@@ -83,6 +98,34 @@ def controlla_strato(strato, locale):
         if classi:
             usate = {e["properties"][strato["stile"]["campo"]] for e in elementi}
             verifica(usate <= set(classi), f"{nome}: classi senza colore {sorted(usate - set(classi))}")
+
+
+def controlla_temperatura():
+    """Serie, celle, tabella e settori vengono dallo stesso calcolo: devono avere gli stessi passaggi."""
+    cartella = DATI / "temperatura"
+    serie = leggi(cartella / "serie.json")
+    passaggi, celle = len(serie["quando"]), serie["griglia"]["celle"]
+    settori = [s["id"] for s in serie["settori"]]
+    verifica(serie["quando"] == sorted(serie["quando"]), "temperatura: passaggi non in ordine")
+    for nome in settori:
+        valori = serie["valori"][nome]
+        verifica(len(valori) == passaggi, f"temperatura: {nome} ha un numero di passaggi diverso")
+        verifica(all(v is None or 0 < v < 45 for v in valori), f"temperatura: {nome} ha valori impossibili")
+    with gzip.open(cartella / "celle.bin.gz") as f:
+        verifica(
+            len(f.read()) == len(celle) * passaggi * 2, "temperatura: celle.bin.gz di dimensione sbagliata"
+        )
+    with open(cartella / "temperatura_settori.csv", encoding="utf-8") as f:
+        righe = list(csv.DictReader(f))
+    verifica(
+        [r["data_utc"][:10] for r in righe] == serie["quando"], "temperatura: la tabella ha altri passaggi"
+    )
+    for nome in settori:
+        letti = [float(r[f"{nome}_c"]) if r[f"{nome}_c"] else None for r in righe]
+        verifica(letti == serie["valori"][nome], f"temperatura: {nome} diverso fra tabella e serie")
+    disegnati = {f["properties"]["id"] for f in leggi(cartella / "settori.geojson")["features"]}
+    verifica(disegnati == set(settori), "temperatura: settori diversi fra mappa e serie")
+    return passaggi
 
 
 def controlla_fondale():
@@ -168,6 +211,7 @@ def main():
         for campo in set(OBBLIGATORI) - {"breve", "credito"}:
             verifica(tabella.get(campo), f"{tabella['id']}: manca {campo}")
         verifica((SITO / tabella["scarica"]).is_file(), f"{tabella['id']}: file assente")
+        controlla_scheda(tabella)
 
     registro = DATI / LOCALI / "strati.json"
     locali = leggi(registro)["strati"] if registro.exists() else []
@@ -178,6 +222,7 @@ def main():
     percorsi = leggi(DATI / "percorsi.json")
     controlla_percorsi(percorsi, {s["id"] for s in catalogo["strati"]})
     foto = controlla_foto()
+    passaggi = controlla_temperatura()
     controlla_fondale()
     controlla_pagina()
 
@@ -195,7 +240,7 @@ def main():
 
     peso = sum(f.stat().st_size for f in pubblici) / 1e6
     print(f"{len(catalogo['strati'])} strati pubblici, {len(locali)} solo in locale,", end=" ")
-    print(f"{len(percorsi)} percorsi, {foto} foto, {len(pubblici)} file, {peso:.1f} MB")
+    print(f"{len(percorsi)} percorsi, {passaggi} passaggi, {foto} foto, {len(pubblici)} file, {peso:.1f} MB")
     print("\n".join(f"PROBLEMA  {p}" for p in problemi) or "Tutto a posto.")
     sys.exit(bool(problemi))
 

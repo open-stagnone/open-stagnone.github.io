@@ -1,5 +1,6 @@
 /* Mette insieme i pezzi: prima i contenuti, poi la mappa, cosi' si legge anche se la rete e' lenta. */
 
+import { avviaAnalisi } from './analisi.js';
 import { $, avviso } from './comuni.js';
 import { correnti } from './correnti.js';
 import { creaDati } from './dati.js';
@@ -32,6 +33,7 @@ async function avvia() {
   avviaStrati();
   if (inizio.sfondo) cambiaSfondo(inizio.sfondo);
   soltanto(inizio.strati || catalogo.accesi);
+  avviaAnalisi(inizio.analisi, !!inizio.vista);
   if (inizio.specie) {
     await seSpecie();
     apri(inizio.specie);

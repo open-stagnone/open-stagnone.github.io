@@ -1,6 +1,6 @@
 nome,tipo,lon,lat,da,a,strato
-Stagnone di Marsala,acqua,12.4592,37.8757,11.4,14.4,
-Mare Mediterraneo,acqua,12.4180,37.8560,10.8,14,
+Stagnone di Marsala,acqua,12.4592,37.8757,11.4,14.4,calore
+Mare Mediterraneo,acqua,12.4275,37.8545,10.8,14,
 Bocca Nord,acqua,12.4585,37.9088,12.4,17,ingressi
 Bocca Sud,acqua,12.4530,37.8318,12.4,16,ingressi
 Isola Lunga,isola,12.4420,37.8730,11.8,17,
@@ -22,10 +22,5 @@ Punta dello Stagnone,punta,12.4466,37.8436,13,18,
 Punta Palermo,punta,12.4648,37.8413,13.6,18,
 Punta d'Alga,punta,12.4437,37.8210,13,18,
 Capo Lilibeo,punta,12.4240,37.8024,12.8,18,
-Kothon,luogo,12.4659,37.8645,14.8,18,
-Porta Nord,luogo,12.4708,37.8704,15.2,18,
-Museo Whitaker,luogo,12.4702,37.8664,15.4,18,
-Strada punica,luogo,12.4702,37.8765,14.4,18,
+Strada sommersa,luogo,12.4702,37.8765,14.4,18,
 Saline Ettore e Infersa,luogo,12.4868,37.8601,14,18,
-Museo del sale,luogo,12.4834,37.8630,15,18,
-Imbarcadero per Mozia,luogo,12.4783,37.8565,14.8,18,

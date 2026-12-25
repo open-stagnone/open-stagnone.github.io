@@ -1,8 +1,11 @@
-"""Siti Natura 2000 e qualita' delle acque di balneazione: dati dell'Agenzia europea dell'ambiente, distribuiti da EMODnet Human Activities (CC BY 4.0). Scarica e prepara."""
+"""Siti Natura 2000: dati dell'Agenzia europea dell'ambiente, distribuiti da EMODnet Human Activities (CC BY 4.0)."""
 
-import json, urllib.parse, urllib.request
+import json
+import urllib.parse
+import urllib.request
 from pathlib import Path
-import geopandas as gpd, pandas as pd
+
+import geopandas as gpd
 
 DATI = Path(__file__).resolve().parents[1] / "dati"
 
@@ -45,39 +48,3 @@ n[["codice", "nome", "tipo", "ettari", "geometry"]].to_file(
     DATI / "natura2000.geojson", driver="GeoJSON", COORDINATE_PRECISION=5
 )
 print(n[["codice", "nome", "tipo", "ettari"]].to_string(index=False))
-b = leggi("bathingwaters")
-b["anno"] = b.year.astype(int)
-b["giudizio"] = (
-    b["class"]
-    .str.extract(r"(\d)")[0]
-    .map({"1": "Eccellente", "2": "Buona", "3": "Sufficiente", "4": "Scarsa"})
-    .fillna("Non classificata")
-)
-u = b.sort_values("anno").groupby("bwid").tail(1).copy()
-
-
-def nome(t):
-    t = t.title().replace("S.Teodoro", "San Teodoro").replace(" Mt ", " m ").replace("Mt.", "m ")
-    return " ".join(
-        (
-            w.lower()
-            if w.lower()
-            in ("di", "del", "della", "dalla", "dal", "a", "da", "e", "m", "la", "al", "dello", "delle")
-            and i
-            else w
-        )
-        for i, w in enumerate(t.split())
-    )
-
-
-u["nome"] = u.bwname.map(nome)
-u["anni_eccellenti"] = (
-    u.bwid.map(b[b.giudizio == "Eccellente"].groupby("bwid").anno.nunique()).fillna(0).astype(int)
-)
-u["anni_osservati"] = u.bwid.map(b.groupby("bwid").anno.nunique())
-u[["nome", "giudizio", "anno", "anni_eccellenti", "anni_osservati", "geometry"]].to_file(
-    DATI / "balneazione.geojson", driver="GeoJSON", COORDINATE_PRECISION=5
-)
-print(u[["nome", "giudizio", "anno", "anni_eccellenti", "anni_osservati"]].to_string(index=False))
-for f in ("natura2000", "balneazione"):
-    print(f, round((DATI / f"{f}.geojson").stat().st_size / 1e3), "kB")

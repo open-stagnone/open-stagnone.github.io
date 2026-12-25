@@ -1,7 +1,7 @@
 {
   "name": "Open Stagnone",
   "short_name": "Open Stagnone",
-  "description": "Mappe, habitat, specie e dati aperti sullo Stagnone di Marsala",
+  "description": "Analisi e monitoraggio dello Stagnone di Marsala: temperatura, habitat, specie d'acqua e dati aperti",
   "lang": "it",
   "start_url": "./",
   "scope": "./",

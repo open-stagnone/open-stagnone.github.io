@@ -14,6 +14,7 @@ from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
+import pandas as pd
 import rasterio as rio
 
 import raster_web
@@ -23,7 +24,8 @@ SITO = QUI.parent
 DATI = SITO / "dati"
 CONTRIBUTI = SITO / "contributi"
 LOCALI = DATI / "da_autorizzare"  # strati in preparazione: si vedono solo in locale e sono esclusi da git
-FORMATI = {".geojson": "GeoJSON", ".tif": "GeoTIFF", ".csv": "CSV", ".json": "JSON"}
+MESI = "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split()
+FORMATI = {".geojson": "GeoJSON", ".tif": "GeoTIFF", ".csv": "CSV", ".json": "JSON", ".nc": "NetCDF"}
 
 
 def leggi(percorso):
@@ -41,7 +43,7 @@ def disegna(strato):
     with rio.open(DATI / "geotiff" / f"{mappa['sorgente']}.tif") as d:
         valori = d.read(1).astype(float)
         valori[valori == d.nodata] = np.nan
-        griglia = d.transform
+        griglia, etichette = d.transform, {"passaggi": d.tags().get("passaggi", "")}
     fatto = raster_web.esporta(
         mappa["sorgente"],
         valori,
@@ -54,6 +56,7 @@ def disegna(strato):
         ingrandisci=3,
         descr=strato["testo"],
         sfuma=mappa.get("sfuma", 0),
+        etichette=etichette,
     )
     strato["legenda"]["colori"] = fatto.pop("colori")
     strato["legenda"]["intervallo"] = [mappa["minimo"], mappa["massimo"]]
@@ -107,7 +110,7 @@ def toponimi():
 
 
 def valori_giornata():
-    """Quanto sono piu' caldi o piu' freschi tre luoghi della laguna, mattina, pomeriggio e notte: mediana entro il raggio."""
+    """Quanto tre luoghi si scostano dal resto della laguna, mattina, pomeriggio e notte: mediana entro il raggio."""
     luoghi = (
         ("Dietro la Bocca Nord", 277200, 4197900, 250),
         ("Atolli", 276500, 4194150, 350),
@@ -135,8 +138,65 @@ def valori_ettari(strati):
     return [[nome, round(float(v)), colori[nome]] for nome, v in ettari.items()]
 
 
+def numeri():
+    """I numeri che i testi citano fra doppie parentesi angolari, contati sui dati: cosi' non invecchiano."""
+    serie = leggi(DATI / "temperatura" / "serie.json")
+    specie = [s["gruppo"] for s in leggi(DATI / "specie.json")]
+    celle = [c["properties"] for c in leggi(DATI / "specie_celle.geojson")["features"]]
+    uccelli = specie.count("Uccelli acquatici")
+
+    def passaggi(nome):
+        with rio.open(DATI / "geotiff" / f"temperatura_{nome}_scarto.tif") as d:
+            return d.tags()["passaggi"]
+
+    def data(testo):
+        anno, mese, giorno = testo.split("-")
+        return f"{int(giorno)} {MESI[int(mese) - 1]} {anno}"
+
+    with open(DATI / "fonti_specie.csv", encoding="utf-8") as f:
+        raccolte = len(list(csv.DictReader(f)))
+    return {
+        "passaggi": len(serie["quando"]),
+        "primo": data(serie["quando"][0]),
+        "ultimo": data(serie["quando"][-1]),
+        "estate": passaggi("landsat"),
+        "inverno": passaggi("landsat_inverno"),
+        "pomeriggio": passaggi("ecostress_pomeriggio"),
+        "notte": passaggi("ecostress_notte"),
+        "specie": len(specie),
+        "sommerse": len(specie) - uccelli,
+        "uccelli": uccelli,
+        "raccolte": raccolte,
+        "quadrati": len(celle),
+        "vuoti": sum(c["sommerse"] == 0 for c in celle),
+    }
+
+
+def leggi_testi(nome):
+    """Un file .toml con i numeri al loro posto."""
+    testo = (QUI / nome).read_text(encoding="utf-8")
+    for chiave, valore in numeri().items():
+        testo = testo.replace(f"<<{chiave}>>", str(valore))
+    if "<<" in testo:
+        raise SystemExit(f"{nome}: numero sconosciuto {testo[testo.index('<<'):][:30]}")
+    return tomllib.loads(testo)
+
+
+def valori_annata():
+    """Temperatura mediana della laguna e del mare, mese per mese, dalla serie Landsat."""
+    serie = pd.read_csv(DATI / "temperatura" / "temperatura_settori.csv", parse_dates=["data_utc"])
+    mesi = serie.groupby(serie.data_utc.dt.month)[["laguna_c", "mare_c"]].median().round(1)
+    return {"laguna": mesi.laguna_c.tolist(), "mare": mesi.mare_c.tolist()}
+
+
+def valori_gruppi():
+    """Quante specie d'acqua per gruppo, dal piu' numeroso."""
+    gruppi = pd.Series([s["gruppo"] for s in leggi(DATI / "specie.json")]).value_counts()
+    return [[nome, int(quante)] for nome, quante in gruppi.items()]
+
+
 def percorsi(strati):
-    voci = tomllib.loads((QUI / "percorsi.toml").read_text(encoding="utf-8"))["percorso"]
+    voci = leggi_testi("percorsi.toml")["percorso"]
     noti = {s["id"] for s in strati}
     for percorso in voci:
         for tappa in percorso["tappa"]:
@@ -148,13 +208,17 @@ def percorsi(strati):
                 figura["valori"] = valori_giornata()
             if figura.get("tipo") == "ettari":
                 figura["valori"] = valori_ettari(strati)
+            if figura.get("tipo") == "annata":
+                figura["valori"] = valori_annata()
+            if figura.get("tipo") == "gruppi":
+                figura["valori"] = valori_gruppi()
         percorso["tappe"] = percorso.pop("tappa")
     scrivi(DATI / "percorsi.json", voci)
     return len(voci)
 
 
 def main():
-    catalogo = tomllib.loads((QUI / "strati.toml").read_text(encoding="utf-8"))
+    catalogo = leggi_testi("strati.toml")
     catalogo["centro"] = list(raster_web.CENTRO)
     catalogo["famiglie"] = catalogo.pop("famiglia", [])
     catalogo["tabelle"] = catalogo.pop("tabella", [])

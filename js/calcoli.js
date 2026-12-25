@@ -1,0 +1,124 @@
+/* I calcoli dell'analisi: quantili, ciclo medio dell'anno, tendenza con il suo intervallo, mappa dei mesi scelti. */
+
+/* Come numpy: fra due valori ordinati si interpola. */
+export function quantile(ordinati, q) {
+  const p = (ordinati.length - 1) * q,
+    i = Math.floor(p),
+    dopo = ordinati[Math.min(i + 1, ordinati.length - 1)];
+  return ordinati[i] + (dopo - ordinati[i]) * (p - i);
+}
+export const ordina = (valori) => Float64Array.from(valori).sort();
+export const mediana = (valori) => quantile(ordina(valori), 0.5);
+
+/* Il ciclo dell'anno con due armoniche: una descrive l'estate e l'inverno, l'altra quanto sono asimmetrici. */
+const onde = (giorno) => {
+  const w = (2 * Math.PI * (giorno + 1)) / 365.25;
+  return [1, Math.cos(w), Math.sin(w), Math.cos(2 * w), Math.sin(2 * w)];
+};
+
+/* Sistema lineare piccolo, per eliminazione con scambio di righe. */
+function risolvi(matrice, noti) {
+  const n = noti.length,
+    m = matrice.map((riga, i) => [...riga, noti[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(m[r][c]) > Math.abs(m[p][c])) p = r;
+    [m[c], m[p]] = [m[p], m[c]];
+    for (let r = 0; r < n; r++) {
+      if (r === c) continue;
+      const f = m[r][c] / m[c][c];
+      for (let k = c; k <= n; k++) m[r][k] -= f * m[c][k];
+    }
+  }
+  return m.map((riga, i) => riga[n] / riga[i]);
+}
+
+/* Minimi quadrati: restituisce il valore atteso in ogni giorno dell'anno, da 0 a 364. */
+export function ciclo(giorni, valori) {
+  const n = onde(0).length,
+    a = Array.from({ length: n }, () => new Array(n).fill(0)),
+    b = new Array(n).fill(0);
+  giorni.forEach((g, i) => {
+    const x = onde(g);
+    for (let r = 0; r < n; r++) {
+      b[r] += x[r] * valori[i];
+      for (let c = 0; c < n; c++) a[r][c] += x[r] * x[c];
+    }
+  });
+  const coefficienti = risolvi(a, b);
+  return (giorno) => onde(giorno).reduce((s, x, i) => s + x * coefficienti[i], 0);
+}
+
+/* Che cosa e' normale in ogni periodo dell'anno: gli scarti dal ciclo nei venti giorni prima e dopo. */
+export function fascia(giorni, scarti, atteso, passo = 5, finestra = 20) {
+  const uscita = [];
+  for (let g = 0; g <= 365; g += passo) {
+    const vicini = scarti.filter((_, i) => {
+      const d = Math.abs(giorni[i] - g);
+      return Math.min(d, 365 - d) <= finestra;
+    });
+    if (vicini.length < 6) continue;
+    const s = ordina(vicini),
+      centro = atteso(g);
+    uscita.push({
+      giorno: g,
+      basso: centro + quantile(s, 0.1),
+      mezzo: centro + quantile(s, 0.5),
+      alto: centro + quantile(s, 0.9),
+      quanti: vicini.length,
+    });
+  }
+  return uscita;
+}
+
+/* Numeri casuali sempre uguali: lo stesso dato da' sempre lo stesso intervallo. */
+function dadi(seme) {
+  return () => {
+    seme = (seme + 0x6d2b79f5) | 0;
+    let t = Math.imul(seme ^ (seme >>> 15), 1 | seme);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* Gradi per decennio, con l'intervallo al 95%. Si ricampionano gli anni interi, perche' i passaggi dello stesso anno si
+   somigliano e contarli come indipendenti darebbe un intervallo troppo stretto. */
+export function tendenza(decenni, anni, scarti, prove = 2000) {
+  const perAnno = new Map();
+  anni.forEach((a, i) => {
+    const s = perAnno.get(a) || [0, 0, 0, 0, 0],
+      t = decenni[i],
+      y = scarti[i];
+    [1, t, y, t * t, t * y].forEach((v, k) => (s[k] += v));
+    perAnno.set(a, s);
+  });
+  const blocchi = [...perAnno.values()];
+  if (blocchi.length < 8 || scarti.length < 24) return null;
+  const pendenza = (scelti) => {
+    const [n, t, y, tt, ty] = scelti.reduce((s, b) => s.map((v, k) => v + b[k]), [0, 0, 0, 0, 0]);
+    return (n * ty - t * y) / (n * tt - t * t);
+  };
+  const caso = dadi(7),
+    tiri = Array.from({ length: prove }, () =>
+      pendenza(blocchi.map(() => blocchi[Math.floor(caso() * blocchi.length)])),
+    ),
+    s = ordina(tiri.filter(Number.isFinite));
+  return { stima: pendenza(blocchi), basso: quantile(s, 0.025), alto: quantile(s, 0.975) };
+}
+
+/* Per ogni cella la mediana, sui passaggi scelti, della differenza dal valore della laguna. In decimi di grado. */
+export function mappaDeiMesi(cubo, quanti, scelti, laguna, vuoto = -32768) {
+  const celle = cubo.length / quanti,
+    uscita = new Float32Array(celle).fill(NaN),
+    deposito = new Float64Array(scelti.length),
+    minimo = Math.max(4, 0.3 * scelti.length);
+  for (let c = 0; c < celle; c++) {
+    let n = 0;
+    for (const p of scelti) {
+      const v = cubo[c * quanti + p];
+      if (v !== vuoto && laguna[p] !== null) deposito[n++] = v / 10 - laguna[p];
+    }
+    if (n >= minimo) uscita[c] = quantile(deposito.subarray(0, n).sort(), 0.5);
+  }
+  return uscita;
+}

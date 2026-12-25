@@ -1,4 +1,4 @@
-"""Vettori della mappa da OpenStreetMap (ODbL): saline, isole, canali e siti storici. In piu' le bocche della laguna.
+"""Vettori della mappa da OpenStreetMap (ODbL): saline, isole e canali. In piu' le bocche della laguna.
 
 Il confine della riserva e gli habitat vengono invece dalla Regione: vedi prepara_regione.py.
 """
@@ -13,17 +13,10 @@ from shapely.ops import polygonize, unary_union
 QUI = Path(__file__).resolve().parent
 DATI = QUI.parent / "dati"
 ISOLE = {"Isola Grande": "Isola Lunga (Isola Grande)", "Isola San Pantaleo": "Mozia (San Pantaleo)"}
-SITI = {
-    "kothon temple": "Tempio del Kothon",
-    "insula romana": "Insula romana di Lilibeo",
-    "Zona Industriale": "Zona industriale antica",
-    "Necropoli": "Necropoli di Mozia",
-    "Mozia": "Mozia, città fenicia",
-}
-BOCCHE = {  # posizioni indicative, in UTM 33N
-    "N": (276490, 4198420, "Bocca Nord"),
-    "A": (275425, 4196790, "Canale di Altavilla"),
-    "S": (274700, 4190300, "Bocca Sud"),
+BOCCHE = {  # posizioni indicative, in UTM 33N; misure da Ingrassia, Nasello e Ciraolo, 2024
+    "N": (276490, 4198420, "Bocca Nord", "400 m × 0,30 m", "larghezza e profondità media"),
+    "A": (275425, 4196790, "Canale di Altavilla", "Da misurare", "attraversa il nord di Isola Lunga"),
+    "S": (274700, 4190300, "Bocca Sud", "2.900 m × 1–1,5 m", "larghezza e profondità"),
 }
 
 
@@ -68,13 +61,13 @@ def main():
     scrivi("isole", [dict(nome=ISOLE.get(nome(e), nome(e)), geometry=geometria(e)) for e in isole])
     canali = con("waterway", "canal", "ditch", "drain")
     scrivi("canali", [dict(nome=nome(e), tipo=e["tags"]["waterway"], geometry=geometria(e)) for e in canali])
-    siti = [e for e in elementi if e["tags"].get("historic") and nome(e) and geometria(e) is not None]
-    scrivi(
-        "siti_storici",
-        [dict(nome=SITI.get(nome(e), nome(e)), geometry=geometria(e).representative_point()) for e in siti],
-    )
-    bocche = [dict(id=k, nome=n, geometry=Point(x, y)) for k, (x, y, n) in BOCCHE.items()]
-    gpd.GeoDataFrame(bocche, crs=32633).to_crs(4326).to_file(DATI / "ingressi.geojson", driver="GeoJSON")
+    bocche = [
+        dict(id=k, nome=n, misura=m, nota=t, geometry=Point(x, y)) for k, (x, y, n, m, t) in BOCCHE.items()
+    ]
+    bocche = gpd.GeoDataFrame(bocche, crs=32633).to_crs(4326)
+    bocche.geometry = bocche.geometry.set_precision(1e-6)
+    (DATI / "ingressi.geojson").unlink(missing_ok=True)
+    bocche.to_file(DATI / "ingressi.geojson", driver="GeoJSON")
 
 
 if __name__ == "__main__":

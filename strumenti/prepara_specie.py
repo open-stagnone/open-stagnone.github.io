@@ -1,10 +1,16 @@
-"""Elenco delle specie, mesi di osservazione e ricchezza per celle di 500 m.
+"""Le specie d'acqua: elenco, mesi di osservazione e quante ne risultano in ogni quadrato di 500 metri della laguna.
+
+Che cosa conta come specie d'acqua:
+- gli uccelli delle famiglie che Wetlands International considera acquatiche nel censimento mondiale;
+- pesci, invertebrati, alghe, piante sommerse e microrganismi che il registro WoRMS indica come marini o salmastri.
+Le piante delle rive e gli animali di terra restano fuori.
 
 Solo osservazioni con licenza CC0 o CC BY, cosi' tutto il materiale resta riutilizzabile. Le posizioni esatte non si
 pubblicano mai: nel sito arrivano soltanto elenchi e conteggi.
 """
 
 import json
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -14,41 +20,76 @@ import numpy as np
 import pandas as pd
 from shapely.geometry import box
 
+from prepara_temperatura import confini
+
 QUI = Path(__file__).resolve().parent
 DATI = QUI.parent / "dati"
 LAVORO = QUI / "_lavoro"
 MEMORIA = LAVORO / "nomi.json"
+REGISTRO = LAVORO / "worms.json"
 CELLA = 500
-CLASSI = {
-    "Aves": "Uccelli",
-    "Mammalia": "Mammiferi",
-    "Reptilia": "Rettili",
-    "Squamata": "Rettili",
-    "Testudines": "Rettili",
-    "Amphibia": "Anfibi",
-    "Actinopterygii": "Pesci",
-    "Elasmobranchii": "Pesci",
-    "Insecta": "Insetti",
-    "Ascidiacea": "Altri invertebrati",
-}
-PIANTE_MARINE = ("Posidoniaceae", "Cymodoceaceae", "Zosteraceae", "Ruppiaceae")
+# Protocollo del censimento mondiale degli uccelli acquatici (IWC), Wetlands International.
+FAMIGLIE_ACQUATICHE = set(
+    """Gaviidae Podicipedidae Pelecanidae Phalacrocoracidae Anhingidae Ardeidae Scopidae Ciconiidae Balaenicipitidae
+    Threskiornithidae Phoenicopteridae Anhimidae Anatidae Gruidae Aramidae Rallidae Heliornithidae Eurypygidae Jacanidae
+    Rostratulidae Dromadidae Haematopodidae Ibidorhynchidae Recurvirostridae Burhinidae Glareolidae Charadriidae
+    Scolopacidae Pedionomidae Thinocoridae Laridae Sternidae Rynchopidae""".split()
+)
+PIANTE_SOMMERSE = {"Posidoniaceae", "Cymodoceaceae", "Zosteraceae", "Ruppiaceae"}
+# Nomi che GBIF stessa segnala come ambigui e che qui non hanno senso: una medusa dell'oceano Indiano.
+DUBBIE = {"Olindias malayensis"}
 
 
 def chiedi(indirizzo):
     richiesta = urllib.request.Request(indirizzo, headers={"User-Agent": "static-map-builder/1.0"})
-    return json.loads(urllib.request.urlopen(richiesta, timeout=15).read())
+    risposta = urllib.request.urlopen(richiesta, timeout=25).read()
+    return json.loads(risposta) if risposta else None
 
 
 def gruppo(riga):
-    if riga["class"] in CLASSI:
-        return CLASSI[riga["class"]]
+    """Il gruppo di una specie d'acqua, oppure niente se e' di terra o se in acqua ci sta solo con le radici."""
+    if riga["class"] == "Aves":
+        return "Uccelli acquatici" if riga.family in FAMIGLIE_ACQUATICHE else None
     if riga.kingdom == "Plantae":
-        if str(riga.family) in PIANTE_MARINE:
-            return "Piante marine"
-        return "Alghe" if riga.phylum in ("Chlorophyta", "Rhodophyta") else "Piante"
+        if riga.family in PIANTE_SOMMERSE:
+            return "Piante sommerse"
+        return "Alghe" if riga.phylum in ("Chlorophyta", "Rhodophyta") else None
     if riga.kingdom == "Animalia":
-        return "Pesci" if riga.phylum == "Chordata" else "Altri invertebrati"
-    return {"Chromista": "Alghe", "Fungi": "Funghi e licheni"}.get(riga.kingdom, "Microrganismi")
+        if riga["class"] in ("Mammalia", "Squamata", "Reptilia", "Amphibia", "Insecta"):
+            return None
+        gruppi = {
+            "Chordata": "Pesci",
+            "Mollusca": "Molluschi",
+            "Arthropoda": "Crostacei",
+            "Cnidaria": "Meduse e spugne",
+            "Porifera": "Meduse e spugne",
+        }
+        return gruppi.get(riga.phylum, "Altri invertebrati")
+    return "Alghe" if riga.phylum == "Ochrophyta" else "Microrganismi"
+
+
+def ambienti(nomi):
+    """Per ogni nome, il numero nel registro WoRMS se la specie e' marina o salmastra."""
+    noti = json.loads(REGISTRO.read_text(encoding="utf-8")) if REGISTRO.exists() else {}
+    mancano = [n for n in nomi if n not in noti]
+
+    def cerca(blocco):
+        voci = [("scientificnames[]", n) for n in blocco] + [("like", "false"), ("marine_only", "false")]
+        indirizzo = "https://www.marinespecies.org/rest/AphiaRecordsByMatchNames?" + urllib.parse.urlencode(
+            voci
+        )
+        return dict(zip(blocco, chiedi(indirizzo) or [[]] * len(blocco)))
+
+    with ThreadPoolExecutor(4) as insieme:
+        for trovati in insieme.map(cerca, [mancano[i : i + 25] for i in range(0, len(mancano), 25)]):
+            for nome, schede in trovati.items():
+                scheda = next(
+                    (s for s in schede if s.get("status") == "accepted"), schede[0] if schede else {}
+                )
+                acqua = scheda.get("isMarine") or scheda.get("isBrackish")
+                noti[nome] = (scheda.get("valid_AphiaID") or scheda.get("AphiaID")) if acqua else None
+    REGISTRO.write_text(json.dumps(noti, ensure_ascii=False), encoding="utf-8")
+    return noti
 
 
 def nomi_italiani(specie):
@@ -101,7 +142,7 @@ def salva_fonti(osservazioni):
     print("raccolte citate", len(raccolte), "| senza titolo", int((raccolte.raccolta == "").sum()))
 
 
-def salva_specie(osservazioni):
+def salva_specie(osservazioni, registro):
     specie = osservazioni.groupby("species").agg(
         chiave=("speciesKey", "first"),
         gruppo=("gruppo", "first"),
@@ -127,6 +168,7 @@ def salva_specie(osservazioni):
                 "ultimo": int(r.ultimo) if r.ultimo == r.ultimo else None,
                 "iucn": r.iucn if isinstance(r.iucn, str) and r.iucn != "NE" else "",
                 "gbif": int(r.chiave),
+                "worms": registro.get(r.species),
                 "mesi": mesi if any(mesi) else None,
                 "foto": foto.get(r.species),
             }
@@ -134,43 +176,75 @@ def salva_specie(osservazioni):
     testo = json.dumps(elenco, ensure_ascii=False, separators=(",", ":"))
     (DATI / "specie.json").write_text(testo, encoding="utf-8")
     colonne = {"nome": "nome_italiano", "latino": "nome_scientifico", "gruppo": "gruppo", "n": "osservazioni"}
-    colonne |= {"ultimo": "ultimo_anno", "iucn": "lista_rossa_iucn", "gbif": "chiave_gbif"}
-    tabella = pd.DataFrame(elenco)[list(colonne)].rename(columns=colonne).astype({"ultimo_anno": "Int64"})
+    colonne |= {
+        "ultimo": "ultimo_anno",
+        "iucn": "lista_rossa_iucn",
+        "gbif": "chiave_gbif",
+        "worms": "aphia_id",
+    }
+    tabella = pd.DataFrame(elenco)[list(colonne)].rename(columns=colonne)
+    tabella = tabella.astype({"ultimo_anno": "Int64", "aphia_id": "Int64"})
     tabella.to_csv(DATI / "specie.csv", index=False, encoding="utf-8")
     print("specie", len(elenco), "| con nome italiano", sum(bool(s["nome"]) for s in elenco), end=" | ")
     print("con foto", sum(bool(s["foto"]) for s in elenco), "|", specie.gruppo.value_counts().to_dict())
 
 
 def salva_celle(osservazioni):
+    """Tutti i quadrati che toccano la laguna o le saline, anche quelli senza osservazioni, ritagliati sull'acqua."""
     punti = gpd.points_from_xy(osservazioni.decimalLongitude, osservazioni.decimalLatitude)
     g = gpd.GeoDataFrame(osservazioni, geometry=punti, crs=4326).to_crs(32633)
     g = g[~(g.coordinateUncertaintyInMeters > 1000)]
     g = g.assign(
         i=np.floor(g.geometry.x / CELLA).astype(int),
         j=np.floor(g.geometry.y / CELLA).astype(int),
-        uccello=(g.gruppo == "Uccelli").astype(int),
+        uccello=g.gruppo == "Uccelli acquatici",
     )
-    conta = g.groupby(["i", "j"]).agg(
-        specie=("species", "nunique"), osservazioni=("key", "size"), uccelli=("uccello", "sum")
+    acqua = confini()[0]["laguna"].union(
+        gpd.read_file(DATI / "saline.geojson").to_crs(32633).geometry.buffer(8).union_all().buffer(-8)
     )
-    conta = conta.reset_index()
-    quadrati = [box(i * CELLA, j * CELLA, (i + 1) * CELLA, (j + 1) * CELLA) for i, j in zip(conta.i, conta.j)]
-    celle = gpd.GeoDataFrame(conta[["specie", "osservazioni", "uccelli"]], geometry=quadrati, crs=32633)
-    celle = celle.to_crs(4326)
+    x0, y0, x1, y1 = (int(v // CELLA) for v in acqua.bounds)
+    righe = []
+    for i in range(x0, x1 + 1):
+        for j in range(y0, y1 + 1):
+            forma = box(i * CELLA, j * CELLA, (i + 1) * CELLA, (j + 1) * CELLA).intersection(acqua)
+            if forma.area < 0.04 * CELLA**2:
+                continue
+            q = g[(g.i == i) & (g.j == j)]
+            anno = q.year.max()
+            righe.append(
+                {
+                    "sommerse": int(q[~q.uccello].species.nunique()),
+                    "uccelli": int(q[q.uccello].species.nunique()),
+                    "osservazioni": len(q),
+                    "ultimo": int(anno) if anno == anno else None,
+                    "geometry": forma.simplify(3),
+                }
+            )
+    celle = gpd.GeoDataFrame(righe, crs=32633).to_crs(4326)
     celle.geometry = celle.geometry.set_precision(1e-6)
+    (DATI / "specie_celle.geojson").unlink(missing_ok=True)
     celle.to_file(DATI / "specie_celle.geojson", driver="GeoJSON")
-    print("celle", len(celle))
+    print(
+        f"quadrati {len(celle)}, senza osservazioni {int((celle.osservazioni == 0).sum())},",
+        f"con specie sommerse {int((celle.sommerse > 0).sum())}, con uccelli {int((celle.uccelli > 0).sum())}",
+    )
 
 
 def main():
     d = pd.read_csv(LAVORO / "gbif.csv.gz")
     libere = d[d.license.str.contains("zero|/by/", na=False) & d.species.notna()].copy()
     libere["gruppo"] = libere.apply(gruppo, axis=1)
-    uccelli = (libere.gruppo == "Uccelli").mean()
-    print(f"osservazioni libere {len(libere)} su {len(d)}, di cui uccelli {uccelli:.0%}")
-    salva_fonti(libere)
-    salva_specie(libere)
-    salva_celle(libere)
+    acqua = libere[libere.gruppo.notna() & ~libere.species.isin(DUBBIE)]
+    registro = ambienti(sorted(acqua.species.unique()))
+    marine = acqua.species.map(registro).notna()
+    acqua = acqua[marine | (acqua.gruppo == "Uccelli acquatici") | (acqua.gruppo == "Piante sommerse")]
+    uccelli = (acqua.gruppo == "Uccelli acquatici").mean()
+    print(
+        f"osservazioni libere {len(libere)} su {len(d)}, di specie d'acqua {len(acqua)}, uccelli {uccelli:.0%}"
+    )
+    salva_fonti(acqua)
+    salva_specie(acqua, registro)
+    salva_celle(acqua)
 
 
 if __name__ == "__main__":

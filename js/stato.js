@@ -1,6 +1,7 @@
 /* Lo stato della pagina sta nell'indirizzo: copiandolo si ritrova la stessa vista. */
 
 import { $$, ascolta } from './comuni.js';
+import { statoAnalisi } from './analisi.js';
 import { mappa, sfondo } from './mappa.js';
 import { sezione, vai } from './pannello.js';
 import { esci, inCorso, parti } from './percorsi.js';
@@ -24,6 +25,7 @@ export function leggiStato() {
     vista: vista?.length === 3 && vista.every(Number.isFinite) ? vista : undefined,
     percorso: q.get('percorso') || undefined,
     specie: q.get('specie') || undefined,
+    analisi: Object.fromEntries(['dove', 'misura', 'mesi', 'anno'].map((k) => [k, q.get(k) || undefined])),
   };
 }
 
@@ -41,7 +43,8 @@ function scrivi() {
     else {
       if (sezione !== 'esplora') metti('sezione', sezione);
       if (sezione === 'specie') metti('specie', specieAperta());
-      parti.push(`strati=${[...accesi].join(',')}`);
+      if (sezione === 'analisi') Object.entries(statoAnalisi()).forEach(([k, v]) => metti(k, v));
+      else parti.push(`strati=${[...accesi].join(',')}`);
       if (sfondo !== 'satellite') metti('sfondo', sfondo);
       const { lng, lat } = mappa.getCenter();
       metti('vista', `${lng.toFixed(4)},${lat.toFixed(4)},${mappa.getZoom().toFixed(2)}`);

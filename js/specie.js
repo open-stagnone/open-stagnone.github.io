@@ -12,21 +12,22 @@ const IUCN = {
 };
 const RISCHIO = ['CR', 'EN', 'VU', 'NT'];
 const ICONE = {
-  Uccelli: 'bird',
-  Piante: 'flower-2',
-  'Piante marine': 'sprout',
-  Alghe: 'leaf',
+  'Uccelli acquatici': 'bird',
   Pesci: 'fish',
-  Insetti: 'bug',
-  Mammiferi: 'squirrel',
-  Rettili: 'turtle',
+  Crostacei: 'shrimp',
+  Molluschi: 'shell',
+  'Meduse e spugne': 'waves',
+  'Piante sommerse': 'sprout',
+  Alghe: 'leaf',
   Microrganismi: 'microscope',
 };
+const UCCELLI = 'Uccelli acquatici',
+  SOTTO = 'Sott’acqua'; // tutti i gruppi tranne gli uccelli
 const MESI = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
 const PAGINA = 36;
 
 let specie = [],
-  filtro = '',
+  filtro = SOTTO,
   quante = PAGINA,
   aperta = null,
   pronte;
@@ -49,7 +50,9 @@ function mostra() {
   const cerca = $('#cerca').value.trim().toLowerCase(),
     trovate = specie
       .filter(
-        (s) => (!filtro || s.gruppo === filtro) && (!cerca || `${s.nome} ${s.latino}`.toLowerCase().includes(cerca)),
+        (s) =>
+          (!filtro || s.gruppo === filtro || (filtro === SOTTO && s.gruppo !== UCCELLI)) &&
+          (!cerca || `${s.nome} ${s.latino}`.toLowerCase().includes(cerca)),
       )
       .sort(ORDINI[$('#ordine').value]);
   $('#esito').textContent =
@@ -104,7 +107,10 @@ export function apri(latino) {
       ${IUCN[s.iucn] ? `<div><dt>Lista rossa mondiale</dt><dd>${rischio(s) || IUCN[s.iucn]}</dd></div>` : ''}
     </dl>
     ${mesi(s)}
-    <a class="pulsante" href="https://www.gbif.org/species/${s.gbif}">Scheda su GBIF${icona('external-link')}</a>`;
+    <div class="azioni">
+      <a class="pulsante piccolo" href="https://www.gbif.org/species/${s.gbif}">GBIF${icona('external-link')}</a>
+      ${s.worms ? `<a class="pulsante piccolo" href="https://www.marinespecies.org/aphia.php?p=taxdetails&id=${s.worms}">WoRMS${icona('external-link')}</a>` : ''}
+    </div>`;
   $('#specie-elenco').hidden = true;
   e.hidden = false;
   $('#contenuto').scrollTop = 0;
@@ -128,11 +134,17 @@ export function avviaSpecie() {
       specie = elenco;
       const conto = {};
       specie.forEach((s) => (conto[s.gruppo] = (conto[s.gruppo] || 0) + 1));
-      const gruppi = Object.entries(conto).sort((a, b) => b[1] - a[1]);
-      $('#gruppi').innerHTML = [['', specie.length], ...gruppi]
+      const gruppi = Object.entries(conto).sort((a, b) => b[1] - a[1]),
+        sotto = gruppi.filter(([g]) => g !== UCCELLI);
+      $('#gruppi').innerHTML = [
+        [SOTTO, specie.length - conto[UCCELLI]],
+        [UCCELLI, conto[UCCELLI]],
+        ...sotto,
+        ['', specie.length],
+      ]
         .map(
           ([g, n]) =>
-            `<button data-gruppo="${esc(g)}" aria-pressed="${!g}">${g ? icona(ICONE[g] || 'shell') : ''}${esc(g || 'Tutte')}<small>${n}</small></button>`,
+            `<button data-gruppo="${esc(g)}" aria-pressed="${g === filtro}">${ICONE[g] ? icona(ICONE[g]) : ''}${esc(g || 'Tutte')}<small>${n}</small></button>`,
         )
         .join('');
       mostra();

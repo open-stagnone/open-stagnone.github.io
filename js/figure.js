@@ -24,13 +24,15 @@ const FIGURE = {
       <text class="dentro" x="123" y="57" text-anchor="middle">1 metro</text><text class="dentro" x="299" y="75" text-anchor="middle">2 metri</text>
     </svg>${didascalia('Superficie e profondità media dei due bacini, in proporzione.')}`,
 
-  /* Un metro vale 4 punti. Un campo da tennis e' lungo 23,77 metri e largo 10,97. */
-  misure:
-    () => `<svg viewBox="0 0 360 148" role="img" aria-label="Un atollo grande misura 30 metri, uno piccolo 10. Un campo da tennis è lungo 24 metri">
-      <circle class="atollo" cx="66" cy="66" r="57" /><circle class="atollo" cx="164" cy="103" r="17" />
-      <g class="campo"><path d="M214 79.1h95.1V123H214zM214 84.6h95.1M214 117.5h95.1M261.5 77v48M235.9 84.6v32.9M287.1 84.6v32.9M235.9 101h51.2" /></g>
-      <text x="66" y="71" text-anchor="middle">30 m</text><text x="164" y="142" text-anchor="middle">10 m</text><text x="261" y="142" text-anchor="middle">campo da tennis</text>
-    </svg>${didascalia('Un atollo grande e uno piccolo accanto a un campo da tennis, nella stessa scala.')}`,
+  /* Un metro vale 4 punti: atolli e pixel sono nella stessa scala. */
+  pixel:
+    () => `<svg viewBox="0 0 360 150" role="img" aria-label="Un atollo grande misura 30 metri, uno piccolo 10. Un pixel di Landsat è largo 30 metri, uno di Sentinel-2 10">
+      <circle class="atollo" cx="64" cy="64" r="57" /><circle class="atollo" cx="152" cy="101" r="17" />
+      <rect class="quadro" x="186" y="4" width="120" height="120" /><rect class="quadro" x="318" y="84" width="40" height="40" />
+      <text x="64" y="69" text-anchor="middle">30 m</text><text x="152" y="144" text-anchor="middle">10 m</text>
+      <text x="246" y="61" text-anchor="middle">Landsat</text><text x="246" y="79" text-anchor="middle">30 m</text>
+      <text x="338" y="76" text-anchor="middle">10 m</text><text x="359" y="144" text-anchor="end">Sentinel-2</text>
+    </svg>${didascalia('Un atollo grande e uno piccolo accanto ai pixel dei due satelliti, nella stessa scala.')}`,
 
   salinita:
     () => `<svg viewBox="0 0 360 96" role="img" aria-label="Il mare ha una salinità di circa 38. La laguna varia da 38 a oltre 51">
@@ -41,11 +43,12 @@ const FIGURE = {
       <text class="forte" x="48" y="88" text-anchor="middle">38</text><text class="forte" x="344" y="88" text-anchor="end">51</text>
     </svg>${didascalia('Salinità misurata nello Stagnone (scala pratica, PSU).')}`,
 
+  /* Un punto vale 8,3 metri in larghezza e un centimetro in profondita': 830 volte piu' alta che larga. */
   bocche:
-    () => `<svg viewBox="0 0 360 104" role="img" aria-label="La Bocca Nord è larga 400 metri, la Bocca Sud quasi tre chilometri">
-      <text x="4" y="16">Bocca Nord, 400 metri</text><rect class="barretta" x="4" y="24" width="48" height="16" rx="4" />
-      <text x="4" y="68">Bocca Sud, quasi 3 chilometri</text><rect class="barretta" x="4" y="76" width="348" height="16" rx="4" />
-    </svg>${didascalia('Larghezza delle due aperture verso il mare, in proporzione.')}`,
+    () => `<svg viewBox="0 0 360 212" role="img" aria-label="La Bocca Nord è larga 400 metri e profonda 30 centimetri. La Bocca Sud è larga 2,9 chilometri e profonda fino a un metro e mezzo">
+      <text x="4" y="14">Bocca Nord, 400 m × 0,30 m</text><path class="onda" d="M4 24h48" /><path class="acqua" d="M4 24H52V54H4z" />
+      <text x="4" y="82">Bocca Sud, 2.900 m × 1–1,5 m</text><path class="acqua fonda" d="M4 92H354V192L300 222H80L4 192z" clip-path="inset(0 0 10px 0)" /><path class="onda" d="M4 92H354" />
+    </svg>${didascalia('Sezione delle due aperture verso il mare, nella stessa scala. L’altezza è esagerata.')}`,
 
   giornata: ({ valori, colonna }) => {
     const momenti = ['Mattina', 'Pomeriggio', 'Notte'];
@@ -64,22 +67,26 @@ const FIGURE = {
       )
       .join(
         '',
-      )}</tbody></table>${didascalia('Gradi in più o in meno rispetto alla media della laguna, valore tipico di luglio e agosto.')}`;
+      )}</tbody></table>${didascalia('Gradi in più o in meno rispetto al valore mediano della laguna, in luglio e agosto.')}`;
   },
 
-  cronologia: ({ passo }) => {
-    const fatti = [
-      ['800 a.C. circa', 'I Fenici si stabiliscono a Mozia'],
-      ['550 a.C. circa', 'Il santuario del Kothon e la strada per Birgi'],
-      ['397 a.C.', 'Dionisio di Siracusa distrugge Mozia'],
-      ['Subito dopo', 'Nasce Lilibeo, oggi Marsala'],
-    ];
-    return `<ol class="cronologia">${fatti
-      .map(
-        ([quando, che], i) =>
-          `<li${passo.includes(i) ? ' aria-current="true"' : ''}><b>${quando}</b><span>${che}</span></li>`,
-      )
-      .join('')}</ol>`;
+  /* La temperatura tipica di ogni mese, laguna e mare: si vede quanto la laguna amplifica le stagioni. */
+  annata: ({ valori: { laguna, mare } }) => {
+    const x = (i) => 34 + i * 27.6,
+      y = (v) => 14 + (32 - v) * 6.4,
+      linea = (v) => v.map((t, i) => `${x(i).toFixed(1)} ${y(t).toFixed(1)}`).join('L'),
+      mesi = ['G', 'F', 'M', 'A', 'M', 'G', 'L', 'A', 'S', 'O', 'N', 'D'];
+    return `<svg viewBox="0 0 360 172" role="img" aria-label="Temperatura mese per mese. Laguna: ${laguna.map((v) => num(v, 1)).join(', ')}. Mare: ${mare.map((v) => num(v, 1)).join(', ')}">
+      ${[10, 20, 30].map((v) => `<path class="asse" d="M30 ${y(v)}H352" /><text class="piccolo" x="22" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('')}
+      <path class="tra" d="M${linea(laguna)}L${[...mare]
+        .map((t, i) => [t, i])
+        .reverse()
+        .map(([t, i]) => `${x(i).toFixed(1)} ${y(t).toFixed(1)}`)
+        .join('L')}Z" />
+      <path class="linea mare" d="M${linea(mare)}" /><path class="linea laguna" d="M${linea(laguna)}" />
+      <text class="di-laguna" x="${x(4) + 2}" y="${y(laguna[4]) - 8}" text-anchor="end">Laguna</text><text class="di-mare" x="${x(6) + 6}" y="${y(mare[6]) + 24}">Mare</text>
+      ${mesi.map((m, i) => `<text class="piccolo" x="${x(i)}" y="170" text-anchor="middle">${m}</text>`).join('')}
+    </svg>${didascalia('Temperatura superficiale mediana di ogni mese, in gradi, a metà mattina.')}`;
   },
 
   ettari: ({ valori }) => {
@@ -90,6 +97,16 @@ const FIGURE = {
           `<li><span>${esc(nome)}</span><i><b style="width:${Math.max(1, (ha / alto) * 100)}%;background:${esc(colore)}"></b></i><em>${num(ha)}</em></li>`,
       )
       .join('')}</ul>${didascalia('Ettari di ogni ambiente nella carta della Regione.')}`;
+  },
+
+  gruppi: ({ valori }) => {
+    const alto = Math.max(...valori.map((v) => v[1]));
+    return `<ul class="ettari">${valori
+      .map(
+        ([nome, quante]) =>
+          `<li><span>${esc(nome)}</span><i><b style="width:${Math.max(1, (quante / alto) * 100)}%"></b></i><em>${num(quante)}</em></li>`,
+      )
+      .join('')}</ul>${didascalia('Specie d’acqua nelle osservazioni aperte, per gruppo.')}`;
   },
 
   specie: async ({ latini }) => {

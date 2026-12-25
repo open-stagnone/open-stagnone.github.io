@@ -1,0 +1,130 @@
+/* I grafici dell'analisi: il ciclo dell'anno e il confronto fra gli anni. SVG disegnati sulla larghezza del pannello. */
+
+import { num } from './comuni.js';
+
+const MESI = ['G', 'F', 'M', 'A', 'M', 'G', 'L', 'A', 'S', 'O', 'N', 'D'];
+const INIZI = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365]; // primo giorno di ogni mese
+const MARGINI = { sinistra: 34, destra: 6, alto: 10, basso: 24 };
+
+/* Tacche tonde, al massimo sette fra il minimo e il massimo. */
+function tacche(basso, alto) {
+  const passo = [0.2, 0.5, 1, 2, 5, 10].find((p) => (alto - basso) / p <= 5.5) || 20,
+    da = Math.floor(basso / passo),
+    a = Math.ceil(alto / passo);
+  return Array.from({ length: a - da + 1 }, (_, i) => +((da + i) * passo).toFixed(1));
+}
+
+const conSegno = (v, segno, decimali) => `${segno && v > 0 ? '+' : ''}${num(v, decimali)}`;
+
+function cornice(dove, altezza, valori, segno) {
+  const larghezza = dove.clientWidth || 360,
+    t = tacche(Math.min(...valori), Math.max(...valori)),
+    { sinistra, destra, alto, basso } = MARGINI,
+    y = (v) => alto + ((t.at(-1) - v) / (t.at(-1) - t[0])) * (altezza - alto - basso),
+    decimali = t.some((v) => v % 1) ? 1 : 0;
+  return {
+    larghezza,
+    y,
+    dentro: larghezza - sinistra - destra,
+    fondo: altezza - basso,
+    righe: t
+      .map(
+        (v) =>
+          `<path class="griglia${v === 0 && segno ? ' zero' : ''}" d="M${sinistra} ${y(v).toFixed(1)}H${larghezza - destra}"/><text x="${sinistra - 7}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${conSegno(v, segno, decimali)}</text>`,
+      )
+      .join(''),
+  };
+}
+
+/* Passando sopra, o con le frecce della tastiera, si legge il punto piu' vicino. */
+function leggibile(dove, punti, alClic) {
+  const svg = dove.querySelector('svg'),
+    bolla = document.createElement('p'),
+    segno = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  bolla.className = 'bolla';
+  bolla.hidden = true;
+  bolla.setAttribute('role', 'status');
+  segno.setAttribute('class', 'scelto');
+  segno.setAttribute('r', 7);
+  segno.style.display = 'none';
+  svg.append(segno);
+  dove.append(bolla);
+  let quale = -1;
+  const mostra = (i) => {
+    quale = i;
+    const p = punti[i];
+    segno.style.display = p ? '' : 'none';
+    bolla.hidden = !p;
+    if (!p) return;
+    segno.setAttribute('cx', p.x);
+    segno.setAttribute('cy', p.y);
+    bolla.textContent = p.testo;
+    const mezzo = bolla.offsetWidth / 2 + 2;
+    bolla.style.left = `${Math.max(mezzo, Math.min(svg.clientWidth - mezzo, p.x))}px`;
+    bolla.style.top = `${p.y < 52 ? p.y + 14 : p.y - 42}px`;
+  };
+  svg.onpointermove = svg.onpointerdown = (e) => {
+    const r = svg.getBoundingClientRect(),
+      x = e.clientX - r.left,
+      y = e.clientY - r.top;
+    let vicino = -1,
+      minima = 34;
+    punti.forEach((p, i) => {
+      const d = Math.hypot(p.x - x, (p.y - y) * 0.7);
+      if (d < minima) [minima, vicino] = [d, i];
+    });
+    mostra(vicino);
+  };
+  svg.onpointerleave = () => mostra(-1);
+  svg.onblur = () => mostra(-1);
+  svg.onkeydown = (e) => {
+    const passo = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (passo) {
+      e.preventDefault();
+      mostra(Math.max(0, Math.min(punti.length - 1, quale + passo)));
+    } else if (e.key === 'Enter' && punti[quale]) alClic?.(punti[quale]);
+  };
+  if (alClic) svg.onclick = () => punti[quale] && alClic(punti[quale]);
+}
+
+/* La fascia dice che cosa e' normale negli altri anni; i punti pieni sono i passaggi dell'anno scelto. */
+export function cicloDellAnno(dove, { punti, fascia, mesi, anno, segno, etichetta }) {
+  const c = cornice(dove, 216, [...punti.map((p) => p.v), ...fascia.flatMap((f) => [f.basso, f.alto])], segno),
+    x = (g) => MARGINI.sinistra + (g / 365) * c.dentro,
+    posto = (g, v) => `${x(g).toFixed(1)} ${c.y(v).toFixed(1)}`,
+    scelti = mesi.length < 12 ? mesi : [],
+    suoi = punti.filter((p) => p.anno === anno).map((p) => ({ ...p, x: x(p.giorno), y: c.y(p.v) }));
+  dove.innerHTML = `<svg viewBox="0 0 ${c.larghezza} 216" height="216" role="img" tabindex="0" aria-label="${etichetta}">
+    ${scelti.map((m) => `<rect class="mesi-scelti" x="${x(INIZI[m - 1]).toFixed(1)}" y="${MARGINI.alto}" width="${(x(INIZI[m]) - x(INIZI[m - 1])).toFixed(1)}" height="${c.fondo - MARGINI.alto}"/>`).join('')}
+    ${c.righe}
+    ${MESI.map((m, i) => `<text x="${((x(INIZI[i]) + x(INIZI[i + 1])) / 2).toFixed(1)}" y="208" text-anchor="middle"${scelti.includes(i + 1) ? ' class="forte"' : ''}>${m}</text>`).join('')}
+    <path class="banda" d="M${fascia.map((f) => posto(f.giorno, f.alto)).join('L')}L${[...fascia]
+      .reverse()
+      .map((f) => posto(f.giorno, f.basso))
+      .join('L')}Z"/>
+    <path class="curva" d="M${fascia.map((f) => posto(f.giorno, f.mezzo)).join('L')}"/>
+    ${suoi.map((p) => `<circle class="passaggio" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5"/>`).join('')}
+  </svg>`;
+  leggibile(dove, suoi);
+}
+
+/* Uno scarto per passaggio e, per ogni anno, la mediana. Toccando un anno lo si porta nel primo grafico. */
+export function annoPerAnno(dove, { punti, mediane, anno, etichetta }, scegli) {
+  const c = cornice(dove, 178, [...punti.map((p) => p.v), 0.5, -0.5], true),
+    anni = mediane.map((m) => m.anno),
+    largo = c.dentro / anni.length,
+    x = (a) => MARGINI.sinistra + (anni.indexOf(a) + 0.5) * largo,
+    con = mediane.filter((m) => m.v !== null),
+    segna = (a) => (a === anno ? ' ora' : '');
+  dove.innerHTML = `<svg viewBox="0 0 ${c.larghezza} 178" height="178" role="img" tabindex="0" aria-label="${etichetta}">
+    ${c.righe}
+    ${anni.map((a) => `<text x="${x(a).toFixed(1)}" y="170" text-anchor="middle"${a === anno ? ' class="forte"' : ''}>’${String(a).slice(2)}</text>`).join('')}
+    ${punti.map((p) => `<circle class="singolo${segna(p.anno)}" cx="${x(p.anno).toFixed(1)}" cy="${c.y(p.v).toFixed(1)}" r="2.6"/>`).join('')}
+    ${con.map((m) => `<rect class="mediana${segna(m.anno)}" x="${(x(m.anno) - largo * 0.36).toFixed(1)}" y="${(c.y(m.v) - 2).toFixed(1)}" width="${(largo * 0.72).toFixed(1)}" height="4" rx="2"/>`).join('')}
+  </svg>`;
+  leggibile(
+    dove,
+    con.map((m) => ({ ...m, x: x(m.anno), y: c.y(m.v) })),
+    (p) => scegli(p.anno),
+  );
+}

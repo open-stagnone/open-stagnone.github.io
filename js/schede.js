@@ -33,12 +33,23 @@ export function legenda(s) {
     .join('')}</div></div>`;
 }
 
-export const provenienza = (s) => `<dl class="provenienza">
-  <div><dt>Affidabilità</dt><dd><b class="stato ${s.stato}">${icona(STATI[s.stato][0])}${STATI[s.stato][1]}</b> ${esc(s.limite || STATI[s.stato][2])}</dd></div>
-  <div><dt>Fonte</dt><dd>${esc(s.fonte)}</dd></div>
-  <div><dt>Periodo</dt><dd>${esc(s.periodo)}</dd></div>
-  <div><dt>Licenza</dt><dd>${esc(s.licenza)}</dd></div>
-</dl>`;
+const SCRIPT = 'https://github.com/open-stagnone/open-stagnone.github.io/blob/main/strumenti/';
+
+/* La scheda tecnica di uno strato: metodo e riferimenti compaiono solo se ci sono. */
+export function provenienza(s) {
+  const riga = (che, valore) => (valore ? `<div><dt>${che}</dt><dd>${valore}</dd></div>` : ''),
+    [simbolo, stato, spiegazione] = STATI[s.stato];
+  return `<dl class="provenienza">
+    ${riga('Affidabilità', `<b class="stato ${s.stato}">${icona(simbolo)}${stato}</b> ${esc(s.limite || spiegazione)}`)}
+    ${riga('Metodo', esc(s.metodo))}
+    ${riga('Risoluzione', esc(s.risoluzione))}
+    ${riga('Periodo', esc(s.periodo))}
+    ${riga('Fonte', esc(s.fonte))}
+    ${riga('Riferimenti', s.riferimenti?.map(([testo, url]) => `<a href="${esc(url)}">${esc(testo)}</a>`).join('<br />'))}
+    ${riga('Codice', s.codice && `<a href="${SCRIPT}${esc(s.codice)}">${esc(s.codice)}</a>`)}
+    ${riga('Licenza', esc(s.licenza))}
+  </dl>`;
+}
 
 const prova = (s) =>
   s.figura
@@ -51,7 +62,7 @@ function dettagli(s) {
   return `${legenda(s)}
     <p>${esc(s.testo)}</p>
     ${s.tipo === 'raster' ? `<label class="cursore">Trasparenza<input type="range" min="0" max="1" step="0.05" value="${(1 - (s.opacita ?? 0.86)).toFixed(2)}" data-trasparenza="${s.id}" /></label>` : ''}
-    <details><summary>Fonte, limiti e licenza${icona('chevron-down')}</summary>${provenienza(s)}${prova(s)}</details>
+    <details><summary>Scheda tecnica${icona('chevron-down')}</summary>${provenienza(s)}${prova(s)}</details>
     <div class="azioni">
       ${s.scarica ? `<a class="pulsante piccolo" href="${esc(s.scarica)}" download>${icona('download')}Scarica</a>` : ''}
       <button class="pulsante piccolo" data-inquadra="${s.id}">${icona('scan')}Inquadra</button>
@@ -114,6 +125,13 @@ function aggiorna({ alPosto }) {
   spiegato ||= alPosto;
 }
 
+/* Legende che non vengono da uno strato, come la mappa della sezione Analisi. */
+const altre = new Map();
+export function altraLegenda(id, testo) {
+  testo ? altre.set(id, testo) : altre.delete(id);
+  sullaMappa();
+}
+
 /* Sulla mappa: prima che immagine c'e' sotto e da dove viene, poi gli strati accesi, dal piu' in alto. */
 function sullaMappa() {
   const { id, titolo, credito, testo } = cosaSiVede();
@@ -130,6 +148,7 @@ function sullaMappa() {
         ? `<section>${legenda({ ...s, legenda: { voci: [[s.legenda.voci[0][0], s.titolo]] } })}</section>`
         : `<section><h2>${esc(s.titolo)}</h2>${legenda(s)}</section>`,
     )
+    .concat(...altre.values())
     .join('');
 }
 

@@ -3,7 +3,7 @@
 import { $, $$, annuncia, ascolta, aspetto, calmo, telefono } from './comuni.js';
 import { esci } from './percorsi.js';
 
-const SEZIONI = ['esplora', 'percorso', 'strati', 'specie', 'dati', 'partecipa'];
+const SEZIONI = ['esplora', 'percorso', 'strati', 'analisi', 'specie', 'dati', 'partecipa'];
 export let sezione = 'esplora';
 const posizioni = {}; // dove si era arrivati a leggere, sezione per sezione
 
@@ -83,8 +83,10 @@ export function vai(nuova, fuoco = false) {
   if (!SEZIONI.includes(nuova)) nuova = 'esplora';
   posizioni[sezione] = $('#contenuto').scrollTop;
   if (sezione === 'percorso' && nuova !== 'percorso') esci();
+  const da = sezione;
   sezione = nuova;
   document.body.classList.toggle('in-percorso', nuova === 'percorso');
+  document.body.dataset.sezione = nuova;
   for (const s of SEZIONI) $(`#s-${s}`).hidden = s !== nuova;
   const voce = nuova === 'percorso' ? 'esplora' : nuova;
   $$('#guida [data-sezione]').forEach((b) =>
@@ -92,6 +94,7 @@ export function vai(nuova, fuoco = false) {
   );
   $('#contenuto').scrollTop = nuova === 'percorso' ? 0 : posizioni[nuova] || 0;
   if (fuoco) $('#pannello').focus({ preventScroll: true });
+  annuncia('cambio', { da, a: nuova });
   annuncia('stato');
 }
 
@@ -114,6 +117,10 @@ export function avviaPannello() {
     if (stessa) $('#contenuto').scrollTo({ top: 0, behavior: calmo ? 'auto' : 'smooth' });
     else vai(b.dataset.sezione);
   };
+  $('#s-esplora').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-vai]');
+    if (b) annuncia('sezione', b.dataset.vai);
+  });
   $('#piega').onclick = () => piega(!document.body.classList.contains('chiuso'));
   $('.salta').onclick = (e) => {
     e.preventDefault(); // l'indirizzo dopo il # serve allo stato della mappa

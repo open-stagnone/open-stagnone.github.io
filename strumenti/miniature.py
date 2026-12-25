@@ -1,8 +1,8 @@
 """Immagini piccole del sito: un'anteprima per ogni strato e le foto dei percorsi guidati.
 
 Le anteprime nascono dai dati veri, disegnati sopra il satellite, cosi' cambiano da sole quando cambia uno strato. Le
-copertine dei percorsi vengono dal fondale, dalla foto aerea 2012-2013 della Regione Siciliana (CC BY 4.0) e, per i
-fenicotteri, da Wikimedia Commons (i crediti sono in dati/foto/crediti.json).
+copertine dei percorsi vengono dal fondale, dalle mappe di temperatura, dal satellite e, per la foto di specie, da
+Wikimedia Commons (i crediti sono in dati/foto/crediti.json).
 """
 
 import csv
@@ -26,13 +26,11 @@ CENTRO, AMPIEZZA = (12.4610, 37.8680), 7000  # riquadro comune, in metri veri
 RIQUADRI = {
     "praterie": ((12.4600, 37.8690), 2600),
     "saline": ((12.4850, 37.8640), 2600),
-    "siti_storici": ((12.4684, 37.8672), 1500),
-    "isole": ((12.4560, 37.8700), 8200),
     "ingressi": ((12.4560, 37.8700), 10000),
-    "balneazione": ((12.4560, 37.8550), 12500),
     "riserva": ((12.4590, 37.8660), 12500),
     "natura2000": ((12.4590, 37.8660), 14000),
-    "specie_celle": ((12.4590, 37.8600), 8000),
+    "specie_sommerse": ((12.4590, 37.8620), 9000),
+    "specie_uccelli": ((12.4590, 37.8620), 9000),
 }
 FOTO = "https://map.sitr.regione.sicilia.it/gis/rest/services/ortofoto/ortofoto_2013_25cm_sicilia/MapServer/export"
 
@@ -253,11 +251,13 @@ def percorsi():
     cartella.mkdir(parents=True, exist_ok=True)
     apertura = ritaglio((12.46325, 37.87475), 520, (1100, 860)).convert("RGB")
     apertura.save(SITO / "grafica" / "atolli.webp", quality=82, method=6)
+    aerea = isola((12.4689, 37.8690), 1150, (960, 960)).convert("RGB").resize((160, 160), Image.LANCZOS)
+    aerea.save(SITO / "grafica" / "foto-aerea.webp", quality=80, method=6)
     misura = (480, 540)
     copertine = {
         "atolli": ritaglio((12.46378, 37.87492), 150, misura),
         "calore": calore(misura),
-        "mozia": isola((12.4689, 37.8690), 1150, (960, 1080)),
+        "ricambio": isola((12.46040, 37.90335), 800, (960, 1080)),  # la Bocca Nord
         "natura": ImageOps.fit(fenicotteri(), misura, Image.LANCZOS, centering=(0.36, 0.3)),
     }
     for nome, immagine in copertine.items():

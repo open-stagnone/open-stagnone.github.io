@@ -13,7 +13,7 @@ DATI = QUI.parent / "dati"
 AREA = (274000, 4188000, 280500, 4200500)  # Stagnone e rive, in UTM 33N
 
 CLASSI = {
-    "laguna": ("Acqua di laguna", ["1150", "1150*"]),
+    "laguna": ("Laguna costiera", ["1150", "1150*"]),
     "posidonia": ("Praterie di Posidonia", ["1120*"]),
     "steppe": ("Steppe salate", ["1510*"]),
     "salicornie": ("Salicornie e giunchi", ["1310", "1410", "1420"]),

@@ -1,468 +1,162 @@
-nome_italiano,nome_scientifico,gruppo,osservazioni,ultimo_anno,lista_rossa_iucn,chiave_gbif
-Gabbiano reale,Larus michahellis,Uccelli,131,2025,LC,9413670
-Fenicottero rosa,Phoenicopterus roseus,Uccelli,105,2026,LC,4352332
-Garzetta,Egretta garzetta,Uccelli,92,2025,LC,2480876
-Gazza,Pica pica,Uccelli,77,2025,LC,5229490
-Rondine,Hirundo rustica,Uccelli,76,2026,LC,9515886
-Airone bianco maggiore,Ardea alba,Uccelli,74,2025,LC,9752617
-Airone cenerino,Ardea cinerea,Uccelli,74,2025,LC,9797180
-Chiurlo maggiore,Numenius arquata,Uccelli,68,2025,NT,2481792
-Colombaccio,Columba palumbus,Uccelli,65,2025,LC,2495455
-Lentisco,Pistacia lentiscus,Piante,64,2022,LC,3190583
-Volpoca,Tadorna tadorna,Uccelli,62,2026,LC,2498009
-Gabbiano roseo,Chroicocephalus genei,Uccelli,61,2025,,6065810
-Occhiocotto,Curruca melanocephala,Uccelli,58,2025,LC,9990095
-Passera d'Italia,Passer italiae,Uccelli,56,2025,VU,8426551
-Tortora dal collare,Streptopelia decaocto,Uccelli,56,2025,LC,2495696
-Cornacchia grigia,Corvus cornix,Uccelli,55,2025,,2482515
-Piccione selvatico,Columba livia,Uccelli,54,2025,LC,2495414
-Cappellaccia,Galerida cristata,Uccelli,54,2025,LC,2490669
-Fraticello,Sternula albifrons,Uccelli,51,2025,LC,5789279
-Beccamoschino,Cisticola juncidis,Uccelli,49,2025,LC,2492822
-Gheppio,Falco tinnunculus,Uccelli,49,2025,LC,9616058
-Piro piro piccolo,Actitis hypoleucos,Uccelli,45,2025,LC,2481800
-Cormorano,Phalacrocorax carbo,Uccelli,45,2025,LC,2481890
-Spatola,Platalea leucorodia,Uccelli,43,2025,LC,2480801
-Storno nero,Sturnus unicolor,Uccelli,42,2025,LC,2489104
-Cavaliere d'Italia,Himantopus himantopus,Uccelli,39,2026,LC,5229126
-Verzellino,Serinus serinus,Uccelli,39,2025,LC,2494200
-Pettegola,Tringa totanus,Uccelli,38,2025,LC,2481714
-Germano reale,Anas platyrhynchos,Uccelli,34,2025,LC,9761484
-Falco di palude,Circus aeruginosus,Uccelli,34,2026,LC,2480482
-Cardellino,Carduelis carduelis,Uccelli,33,2025,LC,2494686
-Passera sarda,Passer hispaniolensis,Uccelli,33,2025,LC,5231209
-Pantana,Tringa nebularia,Uccelli,33,2025,LC,2481726
-Rondone,Apus apus,Uccelli,31,2025,LC,5228676
-Fanello,Linaria cannabina,Uccelli,30,2025,LC,8104397
-Merlo,Turdus merula,Uccelli,30,2025,LC,2490719
-Pettirosso,Erithacus rubecula,Uccelli,29,2025,LC,2492462
-Svasso maggiore,Podiceps cristatus,Uccelli,29,2022,LC,2482054
-Strillozzo,Emberiza calandra,Uccelli,28,2025,LC,7634625
-Voltapietre,Arenaria interpres,Uccelli,25,2026,NT,2481776
-Fratino,Charadrius alexandrinus,Uccelli,25,2026,,2480311
-Saltimpalo,Saxicola rubicola,Uccelli,25,2025,,4408759
-Poiana,Buteo buteo,Uccelli,24,2025,LC,2480537
-Piovanello pancianera,Calidris alpina,Uccelli,23,2025,NT,2481759
-Corriere grosso,Charadrius hiaticula,Uccelli,21,2025,LC,9566659
-Cutrettola,Motacilla flava,Uccelli,20,2025,LC,9701857
-Pivieressa,Pluvialis squatarola,Uccelli,20,2025,VU,2480327
-Ballerina bianca,Motacilla alba,Uccelli,18,2025,LC,9687165
-Gambecchio,Calidris minuta,Uccelli,17,2025,LC,2481749
-Balestruccio,Delichon urbicum,Uccelli,16,2026,LC,2489214
-Pispola,Anthus pratensis,Uccelli,15,2025,LC,2490266
-Occhione,Burhinus oedicnemus,Uccelli,15,2025,LC,2482100
-Folaga,Fulica atra,Uccelli,15,2025,LC,2474377
-Falco pescatore,Pandion haliaetus,Uccelli,15,2024,LC,2480726
-Passera mattugia,Passer montanus,Uccelli,15,2025,LC,5231198
-Cocomero asinino,Ecballium elaterium,Piante,14,2022,,2874680
-Codirosso spazzacamino,Phoenicurus ochruros,Uccelli,14,2024,LC,5739315
-Storno,Sturnus vulgaris,Uccelli,14,2025,LC,9809229
-Gabbiano comune,Chroicocephalus ridibundus,Uccelli,13,2025,,6065824
-Taccola,Coloeus monedula,Uccelli,13,2025,,6100954
-Aquila minore,Hieraaetus pennatus,Uccelli,13,2022,LC,2480685
-Beccapesci,Thalasseus sandvicensis,Uccelli,13,2024,LC,2481240
-Allodola,Alauda arvensis,Uccelli,12,2025,LC,8077224
-Martin pescatore,Alcedo atthis,Uccelli,12,2025,LC,2475532
-,Limoniastrum monopetalum,Piante,12,2022,,4088889
-Luì piccolo,Phylloscopus collybita,Uccelli,12,2025,LC,2493091
-Avocetta,Recurvirostra avosetta,Uccelli,12,2024,LC,2480259
-Sterna comune,Sterna hirundo,Uccelli,12,2025,LC,9367409
-Olivo,Olea europaea,Piante,11,2022,,5415040
-Rondone pallido,Apus pallidus,Uccelli,10,2025,LC,5228695
-Combattente,Calidris pugnax,Uccelli,10,2022,LC,8250742
-Finocchio marino,Crithmum maritimum,Piante,10,2024,,3632234
-Acetosella gialla,Oxalis pes-caprae,Piante,10,2026,,2891661
-Svasso piccolo,Podiceps nigricollis,Uccelli,10,2025,LC,2482065
-Falso pepe,Schinus molle,Piante,10,2022,LC,3190642
-Upupa,Upupa epops,Uccelli,10,2025,LC,2498415
-Pavoncella,Vanellus vanellus,Uccelli,10,2025,NT,2480242
-Verdone,Chloris chloris,Uccelli,9,2025,LC,5845582
-Sparto steppico,Lygeum spartum,Piante,9,2022,,2704651
-Erba cristallina comune,Mesembryanthemum crystallinum,Piante,9,2025,,3084839
-Pigliamosche,Muscicapa striata,Uccelli,9,2025,LC,2492576
-,Nerium oleander,Piante,9,2023,LC,3169756
-Chiurlo piccolo,Numenius phaeopus,Uccelli,9,2025,LC,2481784
-Pittosporo,Pittosporum tobira,Piante,9,2024,,8677924
-Camedrio femmina,Teucrium fruticans,Piante,9,2022,,2926902
-Piro piro boschereccio,Tringa glareola,Uccelli,9,2025,LC,2481713
-Nono,Aphanius fasciatus,Pesci,8,2025,LC,2348104
-Usignolo di fiume,Cettia cetti,Uccelli,8,2023,LC,2493012
-,Myrtus communis,Piante,8,2022,LC,3180085
-Cinciallegra,Parus major,Uccelli,8,2025,LC,9705453
-Stiaccino,Saxicola rubetra,Uccelli,8,2025,LC,2492521
-Latterino,Atherina boyeri,Pesci,7,2025,LC,2411944
-Borragine comune,Borago officinalis,Piante,7,2026,,2926110
-Gruccione,Merops apiaster,Uccelli,7,2025,LC,2475443
-Falco pecchiaiolo,Pernis apivorus,Uccelli,7,2025,LC,2480420
-Piviere dorato,Pluvialis apricaria,Uccelli,7,2022,LC,2480332
-,Rhaphiolepis bibas,Piante,7,2022,,10786206
-Totano moro,Tringa erythropus,Uccelli,7,2025,LC,2481725
-Alzavola,Anas crecca,Uccelli,6,2024,LC,8214667
-Piovanello comune,Calidris ferruginea,Uccelli,6,2022,VU,2481741
-Enula viscosa,Dittrichia viscosa,Piante,6,2022,,3101184
-Falco pellegrino,Falco peregrinus,Uccelli,6,2017,LC,2481047
-Gallinella d'acqua,Gallinula chloropus,Uccelli,6,2023,LC,5228199
-Ostrichiere,Haematopus ostralegus,Uccelli,6,2025,NT,7788295
-Fischione,Mareca penelope,Uccelli,6,2023,LC,8000602
-,Salicornia fruticosa,Piante,6,2024,,5567884
-Codone,Anas acuta,Uccelli,5,2025,LC,2498112
-Arisaro comune,Arisarum vulgare,Piante,5,2024,,2867495
-Carrubo,Ceratonia siliqua,Piante,5,2023,LC,5356354
-Palma nana,Chamaerops humilis,Piante,5,2021,LC,2736625
-,Columbella rustica,Altri invertebrati,5,1977,,4368880
-Ferula comune,Ferula communis,Piante,5,2023,LC,8048981
-Gru,Grus grus,Uccelli,5,2022,LC,2474950
-Zafferano,Larus fuscus,Uccelli,5,2023,LC,2481174
-Pittima minore,Limosa lapponica,Uccelli,5,2021,NT,2481681
-Filigrana comune,Lobularia maritima,Piante,5,2022,,5373358
-Smergo minore,Mergus serrator,Uccelli,5,2022,LC,2498375
-Culbianco,Oenanthe oenanthe,Uccelli,5,2019,LC,5231240
-Assiolo,Otus scops,Uccelli,5,2025,LC,2497701
-Cremesina arborea,Phytolacca dioica,Piante,5,2021,LC,7309625
-Suaeda fruticosa,Suaeda vera,Piante,5,2022,,6035538
-Pesce ago cavallino,Syngnathus typhle,Pesci,5,2025,LC,2332908
-Tuffetto,Tachybaptus ruficollis,Uccelli,5,2025,LC,2482048
-Tordo bottaccio,Turdus philomelos,Uccelli,5,2022,LC,7901064
-Viburno,Viburnum tinus,Piante,5,2021,LC,2888585
-Ailanto,Ailanthus altissima,Piante,4,2025,LC,3190653
-Bietola comune,Beta vulgaris,Piante,4,2024,,8971274
-Sterpazzolina,Curruca cantillans,Uccelli,4,2022,LC,9317615
-Pernice di mare,Glareola pratincola,Uccelli,4,2025,LC,2480757
-Sterna maggiore,Hydroprogne caspia,Uccelli,4,2021,LC,2481236
-Centonchio,Lysimachia arvensis,Piante,4,2023,,8184903
-,Parhyale plumicornis,Altri invertebrati,4,,,4314819
-Parchinsonia,Parkinsonia aculeata,Piante,4,2024,LC,5357217
-Medusa luminosa,Pelagia noctiluca,Altri invertebrati,4,2014,,2264423
-Mignattaio,Plegadis falcinellus,Uccelli,4,2023,LC,2480773
-Poligala,Polygala myrtifolia,Piante,4,2021,,3191402
-Topino,Riparia riparia,Uccelli,4,2019,LC,2489160
-,Acis autumnalis,Piante,3,2020,,5326565
-Spioncello,Anthus spinoletta,Uccelli,3,2022,LC,2490255
-Gufo di palude,Asio flammeus,Uccelli,3,2022,LC,2497295
-Airone guardabuoi,Bubulcus ibis,Uccelli,3,2026,,2480830
-Succiacapre,Caprimulgus europaeus,Uccelli,3,2024,LC,8109681
-Fico degli ottentotti,Carpobrotus edulis,Piante,3,2022,,3084842
-Cicogna bianca,Ciconia ciconia,Uccelli,3,2024,LC,2481912
-Fico del caucciù,Ficus elastica,Piante,3,2021,LC,7835333
-Fringuello,Fringilla coelebs,Uccelli,3,2024,LC,2494422
-Eliotropio selvatico,Heliotropium europaeum,Piante,3,2022,,2925767
-Aspraggine volgare,Helminthotheca echioides,Piante,3,1973,,3141855
-Giusquiamo bianco,Hyoscyamus albus,Piante,3,2021,,2928979
-Gabbiano corallino,Ichthyaetus melanocephalus,Uccelli,3,2024,,8151548
-,Juncus acutus,Piante,3,2022,LC,2701632
-Averla capirossa,Lanius senator,Uccelli,3,2024,NT,2492867
-Enula marina,Limbarda crithmoides,Piante,3,2017,,3088761
-Loglietto,Lolium multiflorum,Piante,3,1973,,4129708
-,Melilotus siculus,Piante,3,1973,,10773250
-Meliloto solcato,Melilotus sulcatus,Piante,3,1973,,2971112
-Rigogolo,Oriolus oriolus,Uccelli,3,2016,LC,2488949
-Latte di gallina maggiore,Ornithogalum pyramidale,Piante,3,1973,,2772885
-Papavero comune,Papaver rhoeas,Piante,3,1973,,2888443
-,Parhyale aquilina,Altri invertebrati,3,,,4314823
-Scagliola comune,Phalaris canariensis,Piante,3,1973,,5289744
-Scagliola sterile,Phalaris paradoxa,Piante,3,1973,,5289758
-Ilatro sottile,Phillyrea angustifolia,Piante,3,2017,,7325947
-Luì grosso,Phylloscopus trochilus,Uccelli,3,2019,LC,2493052
-Gelsomino azzurro,Plumbago auriculata,Piante,3,2022,,3082283
-Lucertola campestre,Podarcis siculus,Rettili,3,2026,LC,9185677
-,Ricinus communis,Piante,3,2024,LC,5380041
-Silene scura,Silene fuscata,Piante,3,1973,,5587867
-Grespino comune,Sonchus oleraceus,Piante,3,1973,,8228544
-,Speziorchestia stephenseni,Altri invertebrati,3,,,10505369
-Tortora,Streptopelia turtur,Uccelli,3,2025,VU,2495708
-Pesce ago di rio,Syngnathus abaster,Pesci,3,2025,LC,8056718
-Pesce ago,Syngnathus acus,Pesci,3,2025,LC,2332927
-Veccia dolce,Vicia sativa,Piante,3,1973,,2975014
-Vite comune,Vitis vinifera,Piante,3,2019,LC,5372392
-Forapaglie,Acrocephalus schoenobaenus,Uccelli,2,2023,LC,2493129
-,Agave attenuata,Piante,2,2024,LC,2766613
-,Anemone palmata,Piante,2,,,3924291
-,Anethum ridolfia,Piante,2,1973,,11921804
-,Antalis inaequicostata,Altri invertebrati,2,2010,,2284994
-Pispola golarossa,Anthus cervinus,Uccelli,2,2024,LC,2490283
-Airone rosso,Ardea purpurea,Uccelli,2,2013,LC,2480934
-,Arrhenatherum album,Piante,2,1973,,4121435
-Salicornia glauca,Arthrocaulon macrostachyum,Piante,2,2007,,9417609
-Canna gentile,Arundo donax,Piante,2,2026,LC,2703041
-Moriglione,Aythya ferina,Uccelli,2,2020,VU,2498255
-Gelso da carta,Broussonetia papyrifera,Piante,2,2020,LC,5361944
-,Bupleurum odontites,Piante,2,1973,,3034552
-Anatra muta,Cairina moschata,Uccelli,2,2022,LC,9751099
-Fiorrancio selvatico,Calendula arvensis,Piante,2,2019,,9182765
-Piovanello maggiore,Calidris canutus,Uccelli,2,2022,NT,2481765
-Gambecchio nano,Calidris temminckii,Uccelli,2,2025,LC,2481740
-Cardo saettone,Carduus pycnocephalus,Piante,2,1973,,3114667
-Mignattino,Chlidonias niger,Uccelli,2,2013,LC,2481119
-Cicoria comune,Cichorium intybus,Piante,2,1973,,5392252
-Albanella reale,Circus cyaneus,Uccelli,2,2016,LC,2480487
-Frosone,Coccothraustes coccothraustes,Uccelli,2,2022,LC,2494329
-Vilucchio rosso,Convolvulus althaeoides,Piante,2,2022,,2928400
-Vilucchio comune,Convolvulus arvensis,Piante,2,1973,,2928390
-Cinciarella,Cyanistes caeruleus,Uccelli,2,2022,LC,2487879
-Sparaglione,Diplodus annularis,Pesci,2,2025,LC,5210983
-Sarago fasciato,Diplodus vulgaris,Pesci,2,2025,LC,5210979
-Migliarino di palude,Emberiza schoeniclus,Uccelli,2,2025,LC,2491557
-Becco di gru aromatico,Erodium moschatum,Piante,2,2021,,9419993
-Euforbia sottile,Euphorbia exigua,Piante,2,1973,,3069593
-Smeriglio,Falco columbarius,Uccelli,2,2022,LC,9813242
-Balia nera,Ficedula hypoleuca,Uccelli,2,2016,LC,2492606
-Scarlina,Galactites tomentosa,Piante,2,2022,,3137579
-Beccaccino,Gallinago gallinago,Uccelli,2,2016,LC,2481819
-Sterna zampenere,Gelochelidon nilotica,Uccelli,2,2016,LC,2481263
-Gladiolo dei campi,Gladiolus italicus,Piante,2,1973,LC,2749791
-Cencio molle,Kickxia spuria,Piante,2,1973,,3170817
-,Krubera peregrina,Piante,2,1973,,7954376
-Cicerchia pallida,Lathyrus annuus,Piante,2,1973,LC,5356361
-Cicerchia pisellina,Lathyrus ochrus,Piante,2,1973,LC,5356441
-Limonio virgato,Limonium virgatum,Piante,2,2001,,7730625
-Lupino bianco,Lupinus albus,Piante,2,1911,LC,2964167
-Usignolo,Luscinia megarhynchos,Uccelli,2,2016,LC,7660710
-Frullino,Lymnocryptes minimus,Uccelli,2,2019,LC,2481835
-Centonchio azzurro,Lysimachia foemina,Piante,2,1973,,8368021
-Salcerella meridionale,Lythrum junceum,Piante,2,1973,LC,3988701
-Canapiglia,Mareca strepera,Uccelli,2,2022,LC,9362027
-,Medicago ciliaris,Piante,2,1973,,7373959
-Erba medica polimorfa,Medicago polymorpha,Piante,2,2017,,2965531
-Mercorella comune,Mercurialis annua,Piante,2,2021,,3062975
-Bavosa dalmatina,Microlipophrys dalmatinus,Pesci,2,1966,LC,7193130
-Ballerina gialla,Motacilla cinerea,Uccelli,2,2024,LC,2490310
-,Narcissus tazetta,Piante,2,2022,,2858963
-Monachella,Oenanthe hispanica,Uccelli,2,2019,LC,5231235
-,Orchestia montagui,Altri invertebrati,2,,,4314731
-Codirosso,Phoenicurus phoenicurus,Uccelli,2,2013,LC,5739317
-Erba luigia minore,Phyla nodiflora,Piante,2,2022,LC,5341112
-Luì verde,Phylloscopus sibillatrix,Uccelli,2,2016,,8128385
-,Pirenella conica,Altri invertebrati,2,1980,LC,4363026
-Ghiozzetto di Tortonese,Pomatoschistus tortonesei,Pesci,2,,VU,2379266
-,Ranunculus trilobus,Piante,2,1973,,3033460
-Regolo,Regulus regulus,Uccelli,2,2016,LC,2484596
-,Rostraria hispida,Piante,2,,,5678078
-,Scorpiurus vermiculatus,Piante,2,1973,,5358301
-Toccamano,Sherardia arvensis,Piante,2,1973,,5339050
-Orata,Sparus aurata,Pesci,2,,LC,2392508
-Mestolone,Spatula clypeata,Uccelli,2,2023,LC,8332393
-Marzaiola,Spatula querquedula,Uccelli,2,2022,LC,9274012
-,Suaeda maritima,Piante,2,2024,,3083541
-Capinera,Sylvia atricapilla,Uccelli,2,2022,LC,2492956
-Beccafico,Sylvia borin,Uccelli,2,2015,LC,2492942
-,Tachyancistrocerus rhodensis,Insetti,2,1994,,1332479
-Lappolina nodosa,Torilis nodosa,Piante,2,1973,,3034819
-Tribolo comune,Tribulus terrestris,Piante,2,2019,LC,5421116
-Trifoglio bardana,Trifolium lappaceum,Piante,2,1973,,5358913
-Piro piro culbianco,Tringa ochropus,Uccelli,2,2024,LC,2481728
-Cannareccione,Acrocephalus arundinaceus,Uccelli,1,2015,,2493128
-Cannaiola,Acrocephalus scirpaceus,Uccelli,1,2024,LC,2493118
-Adonide annua,Adonis annua,Piante,1,1836,,5371709
-,Agave sisalana,Piante,1,2022,,2766636
-Bavosa sfinge,Aidablennius sphynx,Pesci,1,1966,LC,2395596
-Iva artritica,Ajuga chamaepitys,Piante,1,2025,,2927080
-Alcanna tintoria,Alkanna tinctoria,Piante,1,,,5341257
-,Allium subhirsutum,Piante,1,1973,,2855683
-Rizzomolo,Ammi majus,Piante,1,1973,,3034182
-Anagiride,Anagyris foetida,Piante,1,2022,LC,2946427
-Imperatore comune,Anax imperator,Insetti,1,2014,LC,5051775
-Imperatore minore,Anax parthenope,Insetti,1,2014,LC,5051752
-,Antalis vulgaris,Altri invertebrati,1,1956,,2284973
-Prispolone,Anthus trivialis,Uccelli,1,2015,LC,2490246
-Bocca di leone cespugliosa,Antirrhinum tortuosum,Piante,1,2026,,8252253
-,Aphaenogaster pallida,Insetti,1,2022,,1315979
-,Aphaenogaster sardoa,Insetti,1,2022,,1315900
-Gigaro chiaro,Arum italicum,Piante,1,1973,,5330661
-Asparago pungente,Asparagus acutifolius,Piante,1,2021,LC,2768995
-Stellina dei campi,Asperula arvensis,Piante,1,1973,,2916662
-,Atriplex halimus,Piante,1,2022,,3083718
-Belvedere,Bassia scoparia,Piante,1,2022,,5383936
-Perlina minore,Bellardia trixago,Piante,1,1973,,5414976
-,Bifora testiculata,Piante,1,1973,,7412216
-Rombo di rena,Bothus podas,Pesci,1,,LC,5213852
-,Brachidontes pharaonis,Altri invertebrati,1,2004,,4374596
-Cavolo navone,Brassica napus,Piante,1,2021,,3042636
-Sogliola gialla,Buglossidium luteum,Pesci,1,,LC,2409909
-,Bupleurum semicompositum,Piante,1,,,3636403
-Bupleuro semiovato,Bupleurum subovatum,Piante,1,1973,,3034558
-Fiorrancio fulgido,Calendula suffruticosa,Piante,1,,,5391476
-Granchio blu,Callinectes sapidus,Altri invertebrati,1,2023,,2225646
-Dragoncello,Callionymus pusillus,Pesci,1,,LC,2386864
-Campanula minore,Campanula erinus,Piante,1,1973,,5409852
-,Cantareus apertus,Altri invertebrati,1,2010,LC,4564228
-,Caracollina lenticula,Altri invertebrati,1,2010,,10613863
-Cubomedusa mediterranea,Carybdea marsupialis,Altri invertebrati,1,2015,,2264711
-Logliarello marino,Catapodium marinum,Piante,1,,,4105452
-,Cephalaria syriaca,Piante,1,1973,,2888796
-,Chaetoceros brevis,Alghe,1,,,4275383
-Camomilla precoce,Chamaemelum fuscatum,Piante,1,1973,,5391595
-Capone gallinella,Chelidonichthys lucerna,Pesci,1,,LC,2336774
-Cefalo dorato,Chelon auratus,Pesci,1,,NT,9466310
-Cefalo bosega,Chelon labrosus,Pesci,1,,NT,2400863
-Cefalo calamita,Chelon ramada,Pesci,1,,NT,9234296
-Cefalo verzelata,Chelon saliens,Pesci,1,,NT,9420882
-Mignattino piombato,Chlidonias hybrida,Uccelli,1,2015,LC,2481121
-Mignattino alibianche,Chlidonias leucopterus,Uccelli,1,2016,LC,2481120
-,Chrysaora hysoscella,Altri invertebrati,1,2014,,5185425
-,Clibanarius erythropus,Altri invertebrati,1,1985,,4311752
-,Cochlicella acuta,Altri invertebrati,1,2010,,4562917
-,Colponema vietnamica,Alghe,1,,,8993313
-,Conus ventricosus,Altri invertebrati,1,1977,LC,5795736
-Ghiandaia marina,Coracias garrulus,Uccelli,1,2016,LC,2475365
-Cornetta coda di scorpione,Coronilla scorpioides,Piante,1,1973,,5348644
-Corvo imperiale,Corvus corax,Uccelli,1,2024,LC,2482492
-Quaglia,Coturnix coturnix,Uccelli,1,,LC,2474156
-Cassiopea mediterranea,Cotylorhiza tuberculata,Altri invertebrati,1,2016,,2264578
-Frecciarossa,Crocothemis erythraea,Insetti,1,2022,LC,1427721
-Carota selvatica,Daucus carota,Piante,1,,,3034742
-,Daucus pumilus,Piante,1,1836,,8241209
-Logliarello siciliano,Desmazeria sicula,Piante,1,,,4142153
-Spigola,Dicentrarchus labrax,Pesci,1,,NT,2394622
-,Diogenes pugilator,Altri invertebrati,1,1985,,5716791
-Sarago pizzuto,Diplodus puntazzo,Pesci,1,,LC,9777888
-Sarago maggiore,Diplodus sargus,Pesci,1,,LC,5210968
-Ruchetta selvatica,Diplotaxis tenuifolia,Piante,1,2021,,5376426
-,Ebria tripartita,Microrganismi,1,,,3208023
-Viperina piantaginea,Echium plantagineum,Piante,1,2023,,2925895
-Viperina delle spiagge,Echium sabulicola,Piante,1,2023,,7295578
-,Ecrobia ventrosa,Altri invertebrati,1,,LC,4361870
-Acciuga,Engraulis encrasicolus,Pesci,1,,LC,2414031
-Rigatella,Eobania vermiculata,Altri invertebrati,1,2017,,2294275
-Cernia bianca,Epinephelus aeneus,Pesci,1,2015,NT,2388415
-,Euodynerus disconotatus,Insetti,1,1994,,5762348
-Euforbia arborea,Euphorbia dendroides,Piante,1,2019,LC,3067398
-,Fabrea salina,Alghe,1,,,8016603
-Grillaio,Falco naumanni,Uccelli,1,2014,LC,9584698
-Lodolaio,Falco subbuteo,Uccelli,1,2015,LC,2481035
-Lattughella,Fedia graciliflora,Piante,1,1973,,7298880
-,Festuca bromoides,Piante,1,,,2702740
-Balia dal collare,Ficedula albicollis,Uccelli,1,2015,LC,2492601
-Fico,Ficus carica,Piante,1,2021,LC,5361909
-Bambagia spatolata,Filago pyramidata,Piante,1,1973,,3115755
-Finocchio comune,Foeniculum vulgare,Piante,1,2022,,3034922
-,Fustiaria rubescens,Altri invertebrati,1,1956,,2285047
-Caglio campestre,Galium spurium,Piante,1,1973,,2913214
-Caglio coriandolino,Galium tricornutum,Piante,1,1973,,2913452
-Ghiandaia,Garrulus glandarius,Uccelli,1,2023,LC,5229493
-,Geodia cydonium,Altri invertebrati,1,,,9660034
-,Gibbula ardens,Altri invertebrati,1,1980,,5724049
-,Gilvossius candidus,Altri invertebrati,1,1985,,10710485
-Papavero cornuto,Glaucium flavum,Piante,1,2018,,5334190
-,Globularia alypum,Piante,1,1836,,7703240
-Liquirizia,Glycyrrhiza glabra,Piante,1,2021,LC,2965732
-Ghiozzo rasposo,Gobius bucchichi,Pesci,1,2025,LC,2376501
-Ghiozzo nero,Gobius niger,Pesci,1,,LC,2375526
-,Halanaeroarchaeum sulfurireducens,Microrganismi,1,,,8964487
-Atriplice portulacoide,Halimione portulacoides,Piante,1,2024,,3756031
-,Halocnemum strobilaceum,Piante,1,,,3760350
-Canapino maggiore,Hippolais icterina,Uccelli,1,2015,LC,2493220
-,Homalogastra setosa,Alghe,1,,,8294946
-Orzo bulboso,Hordeum bulbosum,Piante,1,1986,LC,2706067
-Orzo coltivato,Hordeum vulgare,Piante,1,1986,,2706056
-Gabbianello,Hydrocoloeus minutus,Uccelli,1,2008,LC,6065841
-,Jakoba libera,Microrganismi,1,,,3210519
-Giunco striato,Juncus striatus,Piante,1,,LC,2701879
-Torcicollo,Jynx torquilla,Uccelli,1,2016,LC,8012314
-Tordo verde,Labrus viridis,Pesci,1,,VU,2383648
-Piumino,Lagurus ovatus,Piante,1,2023,,5290177
-Alloro,Laurus nobilis,Piante,1,2020,LC,3034015
-,Leptochilus regulus,Insetti,1,1994,,1333082
-Verdina minore,Lestes virens,Insetti,1,,LC,1424067
-Limonio di Boccone,Limonium bocconei,Piante,1,2001,,8216351
-,Limonium calcarae,Piante,1,2007,,4089560
-,Limonium densiflorum,Piante,1,,,8338865
-,Limonium dubium,Piante,1,2001,,4090168
-Linaria trifogliata,Linaria triphylla,Piante,1,,,5561322
-,Liocarcinus vernalis,Altri invertebrati,1,1985,,4307266
-Mormora,Lithognathus mormyrus,Pesci,1,,LC,2392647
-Loglio ubriacante,Lolium temulentum,Piante,1,1973,,2706242
-,Lotus halophilus,Piante,1,1973,,5357005
-Malvone maggiore,Malva arborea,Piante,1,2024,,3935079
-Malvone di Creta,Malva multiflora,Piante,1,1973,,3933415
-Malva scabra,Malva nicaeensis,Piante,1,1973,,3152367
-,Malva trimestris,Piante,1,1973,,3940326
-,Mastus pupa,Altri invertebrati,1,2010,,9005203
-Albero dei rosari,Melia azedarach,Piante,1,2021,LC,5914287
-,Melita palmata,Altri invertebrati,1,2016,,2215953
-,Methanohalobium evestigatum,Microrganismi,1,,,5901138
-,Microdeutopus gryllotalpa,Altri invertebrati,1,2016,,2219061
-Bavosa adriatica,Microlipophrys adriaticus,Pesci,1,,LC,7193131
-Nibbio bruno,Milvus migrans,Uccelli,1,2015,LC,5229167
-Sula bassana,Morus bassanus,Uccelli,1,2020,LC,2480964
-Cefalo,Mugil cephalus,Pesci,1,,LC,8189568
-Triglia di fango,Mullus barbatus,Pesci,1,,LC,4284897
-Triglia di scoglio,Mullus surmuletus,Pesci,1,,LC,2396862
-Nitticora,Nycticorax nycticorax,Uccelli,1,2015,LC,2480863
-,Olindias malayensis,Altri invertebrati,1,2011,,2266801
-,Ononis diffusa,Piante,1,,,2977289
-,Opeatogenys gracilis,Pesci,1,,LC,2411555
-Ofride fior delle api,Ophrys apifera,Piante,1,2022,,2792998
-,Orchestia mediterranea,Altri invertebrati,1,,,10527906
-,Orgyia dubia,Insetti,1,2021,,6122092
-Sporchia,Orobanche crenata,Piante,1,2023,,3173273
-Coniglio selvatico,Oryctolagus cuniculus,Mammiferi,1,2023,EN,2436940
-Ginestrella comune,Osyris alba,Piante,1,2021,,3789029
-Pagello fragolino,Pagellus erythrinus,Pesci,1,,LC,2392554
-Gamberetto di porto,Palaemon elegans,Altri invertebrati,1,1985,,2224979
-Panico strisciante,Panicum repens,Piante,1,,LC,2705093
-Bavosa sanguigna,Parablennius sanguinolentus,Pesci,1,,LC,2395803
-Passera lagia,Petronia petronia,Uccelli,1,2021,LC,2492350
-,Phalaris brachystachys,Piante,1,1973,,5289745
-,Pheidole pallidula,Insetti,1,,,1322537
-,Phorcus articulatus,Altri invertebrati,1,1977,,8315600
-Cannuccia di palude,Phragmites australis,Piante,1,2019,LC,5290149
-Cremesina uva turca,Phytolacca americana,Piante,1,2020,,3084015
-Piantaggine barbatella,Plantago coronopus,Piante,1,2024,,3189739
-Caprinella,Plumbago europaea,Piante,1,2001,,4090052
-Ghiozzetto marmorato,Pomatoschistus marmoratus,Pesci,1,,LC,2379295
-,Portulacaria afra,Piante,1,2021,LC,3084777
-Tè siciliano,Prasium majus,Piante,1,2021,,3898574
-,Prospero autumnale,Piante,1,2021,,2767189
-Rondine montana,Ptyonoprogne rupestris,Uccelli,1,2022,LC,4408796
-,Pusia ebenus,Altri invertebrati,1,1980,,9478179
-Leccio,Quercus ilex,Piante,1,2019,LC,2879098
-Ranuncolo spinoso,Ranunculus muricatus,Piante,1,1973,,3033318
-Alaterno,Rhamnus alaternus,Piante,1,2022,LC,6371424
-Minuartia ginocchiata,Rhodalsine geniculata,Piante,1,1836,,7267926
-Vestale,Rhodometra sacraria,Insetti,1,2026,,1955694
-,Ruditapes decussatus,Altri invertebrati,1,1980,,4372687
-Erba da chiozzi,Ruppia cirrhosa,Piante marine,1,,LC,2863987
-,Salaria basilisca,Pesci,1,,LC,5211365
-Bavosa pavone,Salaria pavo,Pesci,1,,LC,5211367
-,Salicornia europaea,Piante,1,,,9823570
-Salvia domestica,Salvia officinalis,Piante,1,2021,LC,2927004
-Sardina,Sardina pilchardus,Pesci,1,,LC,2413224
-Salpa,Sarpa salpa,Pesci,1,,LC,2392628
-Pettine di venere,Scandix pecten-veneris,Piante,1,1973,,3034233
-Rombo chiodato,Scophthalmus maximus,Pesci,1,,LC,2409418
-Rombo liscio,Scophthalmus rhombus,Pesci,1,,LC,2409403
-,Sinapis pubescens,Piante,1,,,3047585
-Smirnio comune,Smyrnium olusatrum,Piante,1,2021,,3034782
-,Socarnes filicornis,Altri invertebrati,1,2016,,4316181
-Morella di Sodoma,Solanum linnaeanum,Piante,1,2019,LC,2929062
-Morella gialla,Solanum villosum,Piante,1,2020,,2929505
-Sogliola comune,Solea solea,Pesci,1,,DD,5214139
-Grespino sfrangiato,Sonchus tenerrimus,Piante,1,2024,,3105768
-Spergularia comune,Spergularia rubra,Piante,1,,,3085633
-,Sphenopus divaricatus,Piante,1,,,4153196
-Lucherino,Spinus spinus,Uccelli,1,2019,LC,6092830
-,Sporobolus aculeatus,Piante,1,,,9379326
-,Sporobolus alopecuroides,Piante,1,,,9632508
-Papalina,Sprattus sprattus,Pesci,1,,LC,2413452
-,Stephos marsalensis,Altri invertebrati,1,,,4333649
-,Steromphala adriatica,Altri invertebrati,1,1977,,9280149
-Sterpazzola,Sylvia communis,Uccelli,1,2015,,2492943
-Magnanina,Sylvia undata,Uccelli,1,2022,,2492949
-,Symphodus cinereus,Pesci,1,,LC,2384043
-Sogliola turca,Synapturichthys kleinii,Pesci,1,,DD,2410094
-,Talitrus platycheles,Altri invertebrati,1,,,10712871
-Tamerice delle Canarie,Tamarix canariensis,Piante,1,2024,LC,2874701
-,Tamarix dubia,Piante,1,2007,,3612919
-,Thiohalospira halophila,Microrganismi,1,,,8062501
-Leccia stella,Trachinotus ovatus,Pesci,1,,LC,5210674
-Tracina drago,Trachinus draco,Pesci,1,,LC,2386475
-Barba di becco violetta,Tragopogon porrifolius,Piante,1,2023,,5386938
-Capone lira,Trigla lyra,Pesci,1,,LC,2336771
-,Trisetaria loeflingiana,Piante,1,,,4114575
-,Tritia corniculum,Altri invertebrati,1,2010,,8492140
-Scricciolo,Troglodytes troglodytes,Uccelli,1,2016,LC,5231438
-,Verbascum sinuatum,Piante,1,2025,,3171946
-Veronica lucida,Veronica polita,Piante,1,2023,,3172074
-Pervinca maggiore,Vinca major,Piante,1,2022,,3169708
-Visnaga comune,Visnaga daucoides,Piante,1,1973,,5371753
-,Ziziphus jujuba,Piante,1,2021,LC,3039423
+nome_italiano,nome_scientifico,gruppo,osservazioni,ultimo_anno,lista_rossa_iucn,chiave_gbif,aphia_id
+Gabbiano reale,Larus michahellis,Uccelli acquatici,131,2025,LC,9413670,232052
+Fenicottero rosa,Phoenicopterus roseus,Uccelli acquatici,105,2026,LC,4352332,212708
+Garzetta,Egretta garzetta,Uccelli acquatici,92,2025,LC,2480876,159115
+Airone bianco maggiore,Ardea alba,Uccelli acquatici,74,2025,LC,9752617,
+Airone cenerino,Ardea cinerea,Uccelli acquatici,74,2025,LC,9797180,
+Chiurlo maggiore,Numenius arquata,Uccelli acquatici,68,2025,NT,2481792,159037
+Volpoca,Tadorna tadorna,Uccelli acquatici,62,2026,LC,2498009,
+Gabbiano roseo,Chroicocephalus genei,Uccelli acquatici,61,2025,,6065810,1488274
+Fraticello,Sternula albifrons,Uccelli acquatici,51,2025,LC,5789279,567480
+Piro piro piccolo,Actitis hypoleucos,Uccelli acquatici,45,2025,LC,2481800,212603
+Cormorano,Phalacrocorax carbo,Uccelli acquatici,45,2025,LC,2481890,137179
+Spatola,Platalea leucorodia,Uccelli acquatici,43,2025,LC,2480801,416678
+Cavaliere d'Italia,Himantopus himantopus,Uccelli acquatici,39,2026,LC,5229126,212609
+Pettegola,Tringa totanus,Uccelli acquatici,38,2025,LC,2481714,158970
+Germano reale,Anas platyrhynchos,Uccelli acquatici,34,2025,LC,9761484,148791
+Pantana,Tringa nebularia,Uccelli acquatici,33,2025,LC,2481726,158968
+Svasso maggiore,Podiceps cristatus,Uccelli acquatici,29,2022,LC,2482054,137182
+Voltapietre,Arenaria interpres,Uccelli acquatici,25,2026,NT,2481776,147431
+Fratino,Charadrius alexandrinus,Uccelli acquatici,25,2026,,2480311,212611
+Piovanello pancianera,Calidris alpina,Uccelli acquatici,23,2025,NT,2481759,159047
+Corriere grosso,Charadrius hiaticula,Uccelli acquatici,21,2025,LC,9566659,212619
+Pivieressa,Pluvialis squatarola,Uccelli acquatici,20,2025,VU,2480327,159137
+Gambecchio,Calidris minuta,Uccelli acquatici,17,2025,LC,2481749,212600
+Occhione,Burhinus oedicnemus,Uccelli acquatici,15,2025,LC,2482100,416696
+Folaga,Fulica atra,Uccelli acquatici,15,2025,LC,2474377,
+Gabbiano comune,Chroicocephalus ridibundus,Uccelli acquatici,13,2025,,6065824,137149
+Beccapesci,Thalasseus sandvicensis,Uccelli acquatici,13,2024,LC,2481240,413044
+Avocetta,Recurvirostra avosetta,Uccelli acquatici,12,2024,LC,2480259,212721
+Sterna comune,Sterna hirundo,Uccelli acquatici,12,2025,LC,9367409,137162
+Combattente,Calidris pugnax,Uccelli acquatici,10,2022,LC,8250742,
+Svasso piccolo,Podiceps nigricollis,Uccelli acquatici,10,2025,LC,2482065,137184
+Pavoncella,Vanellus vanellus,Uccelli acquatici,10,2025,NT,2480242,
+Chiurlo piccolo,Numenius phaeopus,Uccelli acquatici,9,2025,LC,2481784,159040
+Piro piro boschereccio,Tringa glareola,Uccelli acquatici,9,2025,LC,2481713,
+Nono,Aphanius fasciatus,Pesci,8,2025,LC,2348104,126428
+Latterino,Atherina boyeri,Pesci,7,2025,LC,2411944,272027
+Piviere dorato,Pluvialis apricaria,Uccelli acquatici,7,2022,LC,2480332,159135
+Totano moro,Tringa erythropus,Uccelli acquatici,7,2025,LC,2481725,159029
+Alzavola,Anas crecca,Uccelli acquatici,6,2024,LC,8214667,158943
+Piovanello comune,Calidris ferruginea,Uccelli acquatici,6,2022,VU,2481741,159049
+Gallinella d'acqua,Gallinula chloropus,Uccelli acquatici,6,2023,LC,5228199,
+Ostrichiere,Haematopus ostralegus,Uccelli acquatici,6,2025,NT,7788295,147436
+Fischione,Mareca penelope,Uccelli acquatici,6,2023,LC,8000602,
+Codone,Anas acuta,Uccelli acquatici,5,2025,LC,2498112,
+,Columbella rustica,Molluschi,5,1977,,4368880,139196
+Gru,Grus grus,Uccelli acquatici,5,2022,LC,2474950,
+Zafferano,Larus fuscus,Uccelli acquatici,5,2023,LC,2481174,137142
+Pittima minore,Limosa lapponica,Uccelli acquatici,5,2021,NT,2481681,159034
+Smergo minore,Mergus serrator,Uccelli acquatici,5,2022,LC,2498375,159098
+Pesce ago cavallino,Syngnathus typhle,Pesci,5,2025,LC,2332908,127393
+Tuffetto,Tachybaptus ruficollis,Uccelli acquatici,5,2025,LC,2482048,148790
+Pernice di mare,Glareola pratincola,Uccelli acquatici,4,2025,LC,2480757,212723
+Sterna maggiore,Hydroprogne caspia,Uccelli acquatici,4,2021,LC,2481236,567825
+,Parhyale plumicornis,Crostacei,4,,,4314819,102333
+Medusa luminosa,Pelagia noctiluca,Meduse e spugne,4,2014,,2264423,135305
+Mignattaio,Plegadis falcinellus,Uccelli acquatici,4,2023,LC,2480773,158977
+Airone guardabuoi,Bubulcus ibis,Uccelli acquatici,3,2026,,2480830,
+Cicogna bianca,Ciconia ciconia,Uccelli acquatici,3,2024,LC,2481912,
+Gabbiano corallino,Ichthyaetus melanocephalus,Uccelli acquatici,3,2024,,8151548,1584284
+,Parhyale aquilina,Crostacei,3,,,4314823,102331
+,Speziorchestia stephenseni,Crostacei,3,,,10505369,1328409
+Pesce ago di rio,Syngnathus abaster,Pesci,3,2025,LC,8056718,127386
+Pesce ago,Syngnathus acus,Pesci,3,2025,LC,2332927,127387
+,Antalis inaequicostata,Molluschi,2,2010,,2284994,196376
+Airone rosso,Ardea purpurea,Uccelli acquatici,2,2013,LC,2480934,
+Moriglione,Aythya ferina,Uccelli acquatici,2,2020,VU,2498255,
+Anatra muta,Cairina moschata,Uccelli acquatici,2,2022,LC,9751099,
+Piovanello maggiore,Calidris canutus,Uccelli acquatici,2,2022,NT,2481765,147433
+Gambecchio nano,Calidris temminckii,Uccelli acquatici,2,2025,LC,2481740,366591
+Mignattino,Chlidonias niger,Uccelli acquatici,2,2013,LC,2481119,137137
+Sparaglione,Diplodus annularis,Pesci,2,2025,LC,5210983,127049
+Sarago fasciato,Diplodus vulgaris,Pesci,2,2025,LC,5210979,127054
+Beccaccino,Gallinago gallinago,Uccelli acquatici,2,2016,LC,2481819,
+Sterna zampenere,Gelochelidon nilotica,Uccelli acquatici,2,2016,LC,2481263,148798
+Frullino,Lymnocryptes minimus,Uccelli acquatici,2,2019,LC,2481835,
+Canapiglia,Mareca strepera,Uccelli acquatici,2,2022,LC,9362027,
+Bavosa dalmatina,Microlipophrys dalmatinus,Pesci,2,1966,LC,7193130,712841
+,Orchestia montagui,Crostacei,2,,,4314731,103209
+,Pirenella conica,Molluschi,2,1980,LC,4363026,238094
+Ghiozzetto di Tortonese,Pomatoschistus tortonesei,Pesci,2,,VU,2379266,126932
+Orata,Sparus aurata,Pesci,2,,LC,2392508,151523
+Mestolone,Spatula clypeata,Uccelli acquatici,2,2023,LC,8332393,
+Marzaiola,Spatula querquedula,Uccelli acquatici,2,2022,LC,9274012,
+Piro piro culbianco,Tringa ochropus,Uccelli acquatici,2,2024,LC,2481728,
+Bavosa sfinge,Aidablennius sphynx,Pesci,1,1966,LC,2395596,126760
+,Antalis vulgaris,Molluschi,1,1956,,2284973,196380
+Rombo di rena,Bothus podas,Pesci,1,,LC,5213852,127129
+,Brachidontes pharaonis,Molluschi,1,2004,,4374596,140437
+Sogliola gialla,Buglossidium luteum,Pesci,1,,LC,2409909,127153
+Granchio blu,Callinectes sapidus,Crostacei,1,2023,,2225646,107379
+Dragoncello,Callionymus pusillus,Pesci,1,,LC,2386864,126794
+Cubomedusa mediterranea,Carybdea marsupialis,Meduse e spugne,1,2015,,2264711,135279
+,Chaetoceros brevis,Alghe,1,,,4275383,149291
+Capone gallinella,Chelidonichthys lucerna,Pesci,1,,LC,2336774,127262
+Cefalo dorato,Chelon auratus,Pesci,1,,NT,9466310,1044127
+Cefalo bosega,Chelon labrosus,Pesci,1,,NT,2400863,126977
+Cefalo calamita,Chelon ramada,Pesci,1,,NT,9234296,1042830
+Cefalo verzelata,Chelon saliens,Pesci,1,,NT,9420882,1042832
+Mignattino piombato,Chlidonias hybrida,Uccelli acquatici,1,2015,LC,2481121,137135
+Mignattino alibianche,Chlidonias leucopterus,Uccelli acquatici,1,2016,LC,2481120,137136
+,Chrysaora hysoscella,Meduse e spugne,1,2014,,5185425,135304
+,Clibanarius erythropus,Crostacei,1,1985,,4311752,107196
+,Conus ventricosus,Molluschi,1,1977,LC,5795736,428401
+Cassiopea mediterranea,Cotylorhiza tuberculata,Meduse e spugne,1,2016,,2264578,135297
+Spigola,Dicentrarchus labrax,Pesci,1,,NT,2394622,126975
+,Diogenes pugilator,Crostacei,1,1985,,5716791,107199
+Sarago pizzuto,Diplodus puntazzo,Pesci,1,,LC,9777888,127052
+Sarago maggiore,Diplodus sargus,Pesci,1,,LC,5210968,127053
+,Ebria tripartita,Microrganismi,1,,,3208023,118051
+,Ecrobia ventrosa,Molluschi,1,,LC,4361870,238104
+Acciuga,Engraulis encrasicolus,Pesci,1,,LC,2414031,126426
+Cernia bianca,Epinephelus aeneus,Pesci,1,2015,NT,2388415,127032
+,Fabrea salina,Microrganismi,1,,,8016603,417075
+,Fustiaria rubescens,Molluschi,1,1956,,2285047,1863095
+,Geodia cydonium,Meduse e spugne,1,,,9660034,134025
+,Gibbula ardens,Molluschi,1,1980,,5724049,141780
+,Gilvossius candidus,Crostacei,1,1985,,10710485,1398844
+Ghiozzo rasposo,Gobius bucchichi,Pesci,1,2025,LC,2376501,126885
+Ghiozzo nero,Gobius niger,Pesci,1,,LC,2375526,126892
+,Homalogastra setosa,Microrganismi,1,,,8294946,1769006
+Gabbianello,Hydrocoloeus minutus,Uccelli acquatici,1,2008,LC,6065841,567449
+,Jakoba libera,Microrganismi,1,,,3210519,118052
+Tordo verde,Labrus viridis,Pesci,1,,VU,2383648,126968
+,Liocarcinus vernalis,Crostacei,1,1985,,4307266,1750288
+Mormora,Lithognathus mormyrus,Pesci,1,,LC,2392647,127055
+,Melita palmata,Crostacei,1,2016,,2215953,102843
+,Methanohalobium evestigatum,Microrganismi,1,,,5901138,573706
+,Microdeutopus gryllotalpa,Crostacei,1,2016,,2219061,102048
+Bavosa adriatica,Microlipophrys adriaticus,Pesci,1,,LC,7193131,712838
+Cefalo,Mugil cephalus,Pesci,1,,LC,8189568,126983
+Triglia di fango,Mullus barbatus,Pesci,1,,LC,4284897,126985
+Triglia di scoglio,Mullus surmuletus,Pesci,1,,LC,2396862,126986
+Nitticora,Nycticorax nycticorax,Uccelli acquatici,1,2015,LC,2480863,
+,Opeatogenys gracilis,Pesci,1,,LC,2411555,126521
+,Orchestia mediterranea,Crostacei,1,,,10527906,103208
+Pagello fragolino,Pagellus erythrinus,Pesci,1,,LC,2392554,127060
+Gamberetto di porto,Palaemon elegans,Crostacei,1,1985,,2224979,107614
+Bavosa sanguigna,Parablennius sanguinolentus,Pesci,1,,LC,2395803,126776
+,Phorcus articulatus,Molluschi,1,1977,,8315600,689174
+Ghiozzetto marmorato,Pomatoschistus marmoratus,Pesci,1,,LC,2379295,126926
+,Pusia ebenus,Molluschi,1,1980,,9478179,1784453
+,Ruditapes decussatus,Molluschi,1,1980,,4372687,231749
+Erba da chiozzi,Ruppia cirrhosa,Piante sommerse,1,,LC,2863987,416218
+,Salaria basilisca,Pesci,1,,LC,5211365,126780
+Bavosa pavone,Salaria pavo,Pesci,1,,LC,5211367,126781
+Sardina,Sardina pilchardus,Pesci,1,,LC,2413224,126421
+Salpa,Sarpa salpa,Pesci,1,,LC,2392628,127064
+Rombo chiodato,Scophthalmus maximus,Pesci,1,,LC,2409418,127149
+Rombo liscio,Scophthalmus rhombus,Pesci,1,,LC,2409403,127150
+,Socarnes filicornis,Crostacei,1,2016,,4316181,102725
+Sogliola comune,Solea solea,Pesci,1,,DD,5214139,127160
+Papalina,Sprattus sprattus,Pesci,1,,LC,2413452,126425
+,Stephos marsalensis,Crostacei,1,,,4333649,237964
+,Steromphala adriatica,Molluschi,1,1977,,9280149,1039844
+,Symphodus cinereus,Pesci,1,,LC,2384043,273567
+Sogliola turca,Synapturichthys kleinii,Pesci,1,,DD,2410094,236492
+,Talitrus platycheles,Crostacei,1,,,10712871,1396627
+Leccia stella,Trachinotus ovatus,Pesci,1,,LC,5210674,126819
+Tracina drago,Trachinus draco,Pesci,1,,LC,2386475,127082
+Capone lira,Trigla lyra,Pesci,1,,LC,2336771,127266
+,Tritia corniculum,Molluschi,1,2010,,8492140,876831

@@ -57,7 +57,8 @@ def _colora(z, ok, colori, vmin, vmax, k, sfuma):
     if sfuma:
         righe, colonne = np.indices(ok.shape)
         prima = np.where(ok.any(1), ok.argmax(1), 0)[:, None]
-        t = np.clip(np.minimum(colonne - prima, ok.shape[0] - 1 - righe) / sfuma, 0, 1)
+        bordo = np.minimum(np.minimum(colonne - prima, righe), ok.shape[0] - 1 - righe)
+        t = np.clip(bordo / sfuma, 0, 1)
         alfa = alfa * np.clip(zoom(t * t * (3 - 2 * t), k, order=1, grid_mode=True, mode="nearest"), 0, 1)
     im[..., 3] = (alfa * 255).round().astype("u1")
     return im
@@ -78,10 +79,11 @@ def esporta(
     descr="",
     cartella=DATI,
     sfuma=0,
+    etichette=None,
 ):
     """Scrive immagine, griglia di valori e GeoTIFF.
 
-    Con sfuma il bordo in mare aperto, a ovest e a sud, si dissolve in quel numero di celle invece di finire di netto.
+    Con sfuma il bordo in mare aperto, a ovest, a nord e a sud, si dissolve in quel numero di celle.
     """
     ny, nx = z.shape
     ok = np.isfinite(z)
@@ -106,6 +108,7 @@ def esporta(
     ) as d:
         d.write(np.where(ok, z, -9999).astype("f4"), 1)
         d.set_band_description(1, descr)
+        d.update_tags(**(etichette or {}))
     rel = "dati" if cartella == DATI else f"dati/{cartella.name}"
     q = polinomi(x0, y1, p, nx, ny)
     return dict(

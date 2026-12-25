@@ -6,7 +6,7 @@
     <title>Open Stagnone: mappe e dati aperti sullo Stagnone di Marsala</title>
     <meta
       name="description"
-      content="Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsala: mappe, habitat, specie e dati aperti."
+      content="Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsala: temperatura dal 2013, habitat, specie d'acqua e dati aperti."
     />
     <meta name="theme-color" content="#04161b" />
     <meta property="og:type" content="website" />
@@ -15,7 +15,7 @@
     <meta property="og:title" content="Open Stagnone" />
     <meta
       property="og:description"
-      content="Mappe, habitat, specie e dati aperti sullo Stagnone di Marsala. Libero, gratuito e aperto ai contributi."
+      content="Temperatura dal 2013, habitat, specie d'acqua e dati aperti sullo Stagnone di Marsala. Per analisi e monitoraggio."
     />
     <meta property="og:image" content="https://open-stagnone.github.io/anteprima.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -54,8 +54,11 @@
       <button data-sezione="strati">
         <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#layers" /></svg><span>Strati</span>
       </button>
+      <button data-sezione="analisi">
+        <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chart-line" /></svg><span>Analisi</span>
+      </button>
       <button data-sezione="specie">
-        <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#bird" /></svg><span>Specie</span>
+        <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#fish" /></svg><span>Specie</span>
       </button>
       <button data-sezione="dati">
         <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#database" /></svg><span>Dati</span>
@@ -86,34 +89,39 @@
               Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsala, per proteggere i suoi
               ecosistemi e valorizzarne la biodiversità.
             </p>
-            <h2>Percorsi guidati</h2>
-            <ul class="percorsi" id="percorsi"></ul>
-            <h2>La laguna in breve</h2>
+            <button class="pulsante pieno largo" data-vai="analisi">
+              <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chart-line" /></svg>Analizza la
+              temperatura dal 2013
+            </button>
+            <h2>La laguna in numeri</h2>
             <dl class="numeri">
               <div>
                 <dd>20 km²</dd>
-                <dt>di laguna, separata dal mare da Isola Lunga</dt>
+                <dt>di superficie, 14 nel bacino nord e 6 in quello sud</dt>
               </div>
               <div>
-                <dd>1 metro</dd>
-                <dt>la profondità media attorno a Mozia</dt>
+                <dd>1–2 metri</dd>
+                <dt>la profondità media dei due bacini</dt>
               </div>
               <div>
-                <dd>2.860 ettari</dd>
-                <dt>di riserva regionale, dal 1984</dt>
+                <dd>+5 / −2,5 °C</dd>
+                <dt>la laguna rispetto al mare, a giugno e a dicembre</dt>
               </div>
               <div>
-                <dd>467 specie</dd>
-                <dt>segnalate, 165 sono uccelli</dt>
+                <dd>38–51</dd>
+                <dt>la salinità misurata, contro i 38 del mare</dt>
               </div>
             </dl>
+            <h2>Che cosa è noto</h2>
+            <ul class="percorsi" id="percorsi"></ul>
             <p class="nota">
               Superficie e profondità:
               <a
                 href="https://iris.unipa.it/retrieve/e3ad8916-f25c-da0e-e053-3705fe0a2b96/245-264%20Bellissimo%20etc..pdf"
                 >Bellissimo e Orestano, 2014</a
-              >. In alto, atolli di Posidonia a nord-ovest di Mozia, il 21 ottobre 2013: foto aerea della Regione
-              Siciliana, ritoccata.
+              >. Salinità: <a href="https://doi.org/10.1016/j.envexpbot.2023.105320">Mancuso et al., 2023</a>.
+              Temperatura: Landsat, elaborazione Open Stagnone. In alto, atolli di Posidonia a nord-ovest di Mozia, il
+              21 ottobre 2013: foto aerea della Regione Siciliana, ritoccata.
             </p>
             <footer class="piede">
               <p>
@@ -139,20 +147,112 @@
           <div id="strati"></div>
         </section>
 
+        <section id="s-analisi" class="testo" aria-labelledby="h-analisi" hidden>
+          <header class="capo"><h1 id="h-analisi">Analisi</h1></header>
+          <p class="intro">
+            Temperatura superficiale dell'acqua dal 2013, da <span id="a-quanti">oltre duecento</span> passaggi di
+            Landsat 8 e 9. Scegli un settore o tocca l'acqua sulla mappa.
+          </p>
+          <div class="filtri" id="a-dove" role="group" aria-label="Dove"></div>
+          <p class="nota" id="a-luogo"></p>
+          <div class="scelta" id="a-misura" role="group" aria-label="Che cosa guardare"></div>
+          <div class="ultimo" id="a-ultimo" role="status"></div>
+
+          <div class="testa-grafico">
+            <h2>Nel corso dell'anno</h2>
+            <label class="ordina"
+              >Anno
+              <select id="a-anno"></select
+            ></label>
+          </div>
+          <figure class="grafico" id="a-ciclo"></figure>
+          <ul class="chiave">
+            <li>
+              <i class="passaggio"></i><span>Passaggi del <b id="a-chiave-anno">2026</b></span>
+            </li>
+            <li><i class="curva"></i>Mediana degli altri anni</li>
+            <li><i class="banda"></i>Fra 10° e 90° percentile</li>
+          </ul>
+
+          <div class="testa-grafico">
+            <h2>Anno per anno</h2>
+            <label class="ordina"
+              >Mesi
+              <select id="a-mesi"></select
+            ></label>
+          </div>
+          <p class="nota">
+            Gradi in più o in meno rispetto al valore tipico di quei giorni. La barra è la mediana dell'anno.
+          </p>
+          <figure class="grafico" id="a-anni"></figure>
+          <button class="colora" id="a-colora" role="switch" aria-checked="true">
+            Colora la mappa con questi mesi<i class="interruttore" aria-hidden="true"></i>
+          </button>
+          <dl class="fatti" id="a-numeri"></dl>
+          <div class="azioni">
+            <button class="pulsante piccolo" id="a-csv">
+              <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Questa serie, CSV
+            </button>
+            <a class="pulsante piccolo" href="dati/temperatura/temperatura_celle.nc" download>
+              <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Tutte le celle,
+              NetCDF
+            </a>
+          </div>
+          <details>
+            <summary>
+              Tabella dei valori
+              <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chevron-down" /></svg>
+            </summary>
+            <div class="scorri" tabindex="0"><table id="a-tabella"></table></div>
+          </details>
+          <details>
+            <summary>
+              Metodo e limiti
+              <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chevron-down" /></svg>
+            </summary>
+            <ul class="punti">
+              <li>
+                Landsat 8 e 9, Collection 2 livello 2, traccia 190/034, verso le 9:50 UTC. Si tolgono nubi, ombre e
+                cirri; un passaggio entra se si vede almeno il 70% della laguna.
+              </li>
+              <li>
+                Le celle sono larghe 90 metri, vicine alla risoluzione vera del sensore termico. I primi 100 metri dalla
+                riva sono esclusi. Il valore di un settore è la mediana delle celle ad almeno 200 metri dalla riva.
+              </li>
+              <li>
+                Si misura la pelle dell'acqua, non il fondo. L'incertezza dichiarata per ogni pixel è di circa 3 °C: le
+                differenze nello stesso passaggio sono più sicure dei valori assoluti. Manca ancora un confronto con
+                sonde in acqua.
+              </li>
+              <li>
+                Il valore tipico di ogni giorno è una curva con due armoniche. La tendenza è una retta sugli scarti da
+                quella curva; l'intervallo si ottiene ricampionando gli anni interi.
+              </li>
+              <li>
+                Il mare di confronto sta davanti a Isola Lunga e può raffreddarsi per giorni: nel luglio 2024 era
+                intorno a 22 °C, un valore visto anche da ECOSTRESS.
+              </li>
+            </ul>
+            <p class="nota">
+              Codice:
+              <a
+                href="https://github.com/open-stagnone/open-stagnone.github.io/blob/main/strumenti/prepara_temperatura.py"
+                >prepara_temperatura.py</a
+              >. Dati: Landsat, U.S. Geological Survey.
+            </p>
+          </details>
+        </section>
+
         <section id="s-specie" class="testo" aria-labelledby="h-specie" hidden>
           <div id="specie-elenco">
             <header class="capo"><h1 id="h-specie">Specie</h1></header>
             <p class="intro">
-              Piante e animali segnalati nello Stagnone e dintorni, dalle osservazioni libere di GBIF.
+              Pesci, invertebrati, alghe, piante sommerse e uccelli acquatici segnalati nello Stagnone, dalle
+              osservazioni libere di GBIF.
             </p>
             <label class="cerca">
               <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#search" /></svg>
-              <input
-                type="search"
-                id="cerca"
-                placeholder="Cerca fenicottero, Limonium…"
-                aria-label="Cerca una specie"
-              />
+              <input type="search" id="cerca" placeholder="Cerca spigola, Salaria…" aria-label="Cerca una specie" />
             </label>
             <div class="filtri" id="gruppi" role="group" aria-label="Gruppi"></div>
             <div class="riga">
@@ -169,8 +269,9 @@
             <ul class="galleria" id="elenco"></ul>
             <button class="pulsante largo" id="altre" hidden>Mostra altre specie</button>
             <p class="nota">
-              La <i>Posidonia oceanica</i> non è in elenco: le sue poche osservazioni su GBIF non hanno una licenza
-              libera. La trovi tra gli strati della mappa.
+              Sono specie che il registro WoRMS indica come marine o salmastre, e uccelli delle famiglie acquatiche
+              secondo Wetlands International. La <i>Posidonia oceanica</i> non è in elenco: le sue poche osservazioni su
+              GBIF non hanno una licenza libera. La trovi tra gli strati della mappa.
             </p>
           </div>
           <article id="specie-scheda" hidden></article>
@@ -179,18 +280,19 @@
         <section id="s-dati" class="testo" aria-labelledby="h-dati" hidden>
           <header class="capo"><h1 id="h-dati">Dati aperti</h1></header>
           <p class="intro">
-            Tutto quello che vedi si può scaricare e riusare. Ogni voce dice da dove viene, quanto è affidabile e con
-            quale licenza.
+            Tutto quello che vedi si può scaricare e riusare. Ogni voce ha la sua scheda: metodo, risoluzione, limiti,
+            fonte, codice e licenza.
           </p>
           <div class="catalogo" id="catalogo"></div>
           <h2>Aprirli in QGIS</h2>
           <p>
             Copia l'indirizzo di uno strato e incollalo in <b>Layer, Aggiungi layer, Aggiungi layer vettoriale</b>,
-            scegliendo il protocollo HTTP. I GeoTIFF si aprono allo stesso modo come layer raster.
+            scegliendo il protocollo HTTP. I GeoTIFF e il NetCDF si aprono allo stesso modo come layer raster. I raster
+            sono in UTM 33N (EPSG:32633), i vettori in WGS 84.
           </p>
           <h2>Come citare</h2>
           <blockquote id="citazione">
-            Open Stagnone, piattaforma aperta sullo Stagnone di Marsala, versione 0.3, 2026.
+            Open Stagnone, piattaforma aperta sullo Stagnone di Marsala, versione 0.4, 2026.
             https://open-stagnone.github.io
           </blockquote>
           <button class="pulsante" id="copia-citazione">
@@ -209,8 +311,8 @@
         <section id="s-partecipa" class="testo" aria-labelledby="h-partecipa" hidden>
           <header class="capo"><h1 id="h-partecipa">Partecipa</h1></header>
           <p class="intro">
-            Open Stagnone cresce con chi studia e vive la laguna. Anche una piccola serie di misure, o una carta di
-            molti anni fa, può essere quella che mancava.
+            Open Stagnone cresce con chi studia la laguna. Anche una piccola serie di misure, o una carta di molti anni
+            fa, può essere quella che mancava.
           </p>
           <h2>Che cosa manca di più</h2>
           <ul class="mancano" id="mancano"></ul>
@@ -230,18 +332,18 @@
               >
             </article>
             <article>
-              <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#camera" /></svg>
-              <h3>Osservo la natura</h3>
+              <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#fish" /></svg>
+              <h3>Ho osservazioni di specie</h3>
               <p>
-                Fotografa piante e animali con iNaturalist e scegli una licenza libera. Le osservazioni confermate
-                passano su GBIF e da lì arrivano qui.
+                Pubblicale su GBIF, o su iNaturalist, con licenza CC0 o CC BY: da lì arrivano qui da sole. Servono
+                soprattutto campionamenti sott'acqua.
               </p>
-              <a class="pulsante" href="https://www.inaturalist.org/observations/new">Apri iNaturalist</a>
+              <a class="pulsante" href="https://www.gbif.org/publishing-data">Come si pubblica su GBIF</a>
             </article>
             <article>
               <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#message-circle" /></svg>
               <h3>Ho visto un errore</h3>
-              <p>Un nome sbagliato, un confine fuori posto, un numero che non torna: segnalalo in due righe.</p>
+              <p>Un confine fuori posto, un numero che non torna, un metodo da rivedere: segnalalo in due righe.</p>
               <a
                 class="pulsante"
                 href="https://github.com/open-stagnone/open-stagnone.github.io/issues/new?template=errore.yml"
@@ -254,7 +356,7 @@
             <li>Restano tuoi, e il tuo nome è sempre accanto allo strato.</li>
             <li>Scegli tu la licenza.</li>
             <li>Se preferisci, si pubblicano solo dati aggregati oppure dopo una certa data.</li>
-            <li>Le posizioni di nidi, specie fragili e reperti non si pubblicano mai.</li>
+            <li>Le posizioni di nidi e specie fragili non si pubblicano mai.</li>
           </ul>
           <p class="nota">
             Per i moduli serve un account GitHub, gratuito. Che cosa scrivere in dettaglio è nella

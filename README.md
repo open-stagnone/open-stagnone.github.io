@@ -10,22 +10,24 @@ Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsal
 
 ## Che cosa ci trovi
 
-- **Percorsi guidati.** Quattro racconti a tappe: gli atolli di Posidonia, dove l'acqua scalda, Mozia e il sale, chi vive qui. Ogni fatto ha la sua fonte.
-- **Quattordici strati** da accendere e interrogare, elencati qui sotto.
-- **467 specie** con foto libere, mesi di osservazione e categoria di rischio.
+- **Analisi.** La temperatura superficiale dell'acqua dal 2013, da oltre duecento passaggi Landsat 8 e 9 in tutte le stagioni: per settore, per singola cella da 90 metri o come mappa dei mesi scelti. Ogni serie dice che cosa è normale in quel periodo dell'anno, quanto gli anni si scostano e se c'è una tendenza, con il suo intervallo. Si scarica in CSV e in NetCDF.
+- **Strati** da accendere e interrogare, elencati qui sotto. Ognuno ha una scheda tecnica con metodo, risoluzione, limiti, riferimenti e codice.
+- **Specie d'acqua.** Pesci, invertebrati, alghe, piante sommerse e uccelli acquatici nelle banche dati aperte, e i quadrati della laguna dove nessuno ha ancora guardato.
+- **Quattro percorsi** a tappe su quello che è noto: Posidonia, temperatura, ricambio d'acqua, habitat e specie. Ogni fatto ha la sua fonte.
 - **Tre sfondi.** Il satellite dell'estate 2026, il fondale ricavato dalla foto aerea dell'autunno 2013, dove si vedono gli atolli uno per uno, e una mappa chiara. La mappa dice sempre quale immagine stai guardando e da dove viene.
 - **Dati da scaricare**, con l'indirizzo pronto da incollare in QGIS.
 
 | Strato | Fonte | Affidabilità |
 |---|---|---|
-| Acqua più calda al mattino | Landsat 8 e 9, 59 passaggi, 2013–2026 | Solido |
-| Acqua più calda al pomeriggio e di notte | ECOSTRESS, 38 passaggi, 2023–2026 | Esplorativo |
-| Bocche della laguna | Ingrassia et al., 2024 | Posizioni indicative |
-| Qualità per la balneazione, siti Natura 2000 | Agenzia europea dell'ambiente, attraverso EMODnet | Solido |
-| Habitat protetti, riserva con zone A e B | Regione Siciliana | Solido |
-| Mosaico della Posidonia | ISPRA, attraverso EMODnet, edizione 2025 | Solido, a scala nazionale |
-| Specie osservate per quadrato | GBIF, solo licenze CC0 e CC BY | Solido, ma dipende da chi osserva |
-| Saline, isole, canali, luoghi antichi | OpenStreetMap | Solido, non ufficiale |
+| Temperatura superficiale, mattina d'estate | Landsat 8 e 9, 2013–2026 | Solido |
+| Temperatura superficiale, mattina d'inverno | Landsat 8 e 9, 2013–2026 | Esplorativo |
+| Temperatura superficiale, pomeriggio e notte d'estate | ECOSTRESS, 2023–2026 | Esplorativo |
+| Bocche di scambio con il mare | Ingrassia et al., 2024 | Posizioni indicative |
+| Habitat della direttiva europea, riserva con zone A e B | Regione Siciliana | Solido |
+| Siti Natura 2000 | Agenzia europea dell'ambiente, attraverso EMODnet | Solido |
+| Posidonia oceanica, carta nazionale | ISPRA, attraverso EMODnet, edizione 2025 | Solido, a scala nazionale |
+| Specie d'acqua osservate, per quadrato | GBIF, solo licenze CC0 e CC BY | Solido, ma dipende da chi osserva |
+| Saline, canali | OpenStreetMap | Solido, non ufficiale |
 
 Delle specie mostriamo elenchi e conteggi, mai le posizioni esatte, per non disturbare nidi e popolazioni fragili.
 
@@ -39,7 +41,7 @@ Basta anche una sola misura, se è documentata.
 
 La paternità del dato resta tua ed è sempre visibile accanto allo strato. Puoi chiedere di pubblicare solo dati aggregati, oppure dopo una certa data.
 
-Mancano soprattutto: correnti e livelli misurati, sale e temperatura in acqua, un fondale con data e riferimento, mappe recenti della Posidonia, osservazioni sott'acqua.
+Mancano soprattutto: temperatura sul fondo, correnti e livelli alle bocche, salinità, ossigeno e nutrienti, una batimetria con data e riferimento, mappe recenti della Posidonia, campionamenti sott'acqua.
 
 ## Usarlo sul proprio computer
 
@@ -53,12 +55,18 @@ Senza connessione restano visibili il satellite, il fondale, i nomi, tutti gli s
 
 | Cartella | Contenuto |
 |---|---|
-| `js/` | Il codice, in moduli piccoli: mappa, strati, percorsi, specie, dati |
-| `dati/` | Strati, foto, tessere del satellite e del fondale, cataloghi |
+| `js/` | Il codice, in moduli piccoli: mappa, strati, analisi, calcoli, grafici, percorsi, specie, dati |
+| `dati/` | Strati, serie di temperatura, foto, tessere del satellite e del fondale, cataloghi |
 | `grafica/` | Carattere, icone, immagini |
 | `strumenti/` | Gli script che scaricano, preparano e controllano i dati |
 
-**Le mappe del calore.** Per ogni passaggio estivo si tengono solo i punti d'acqua senza nuvole e si toglie la media della laguna. Così giorni diversi diventano confrontabili. Poi, per ogni punto, si prende la mediana di tutti i passaggi. Il risultato dice dove l'acqua è *di solito* più calda o più fresca, non quanti gradi ci sono in un giorno preciso. I primi 100 metri dalla riva sono esclusi, perché lì il sensore mescola acqua e terra. Il codice è in [mappe_termiche.py](strumenti/mappe_termiche.py).
+**Le serie di temperatura.** Di ogni passaggio Landsat 8 o 9 si tengono i pixel d'acqua senza nubi, ombre e cirri, ad almeno 100 metri dalla riva, e si mediano in celle da 90 metri, vicine alla risoluzione vera del sensore termico. Un passaggio entra se si vede almeno il 70% della laguna. Si scartano i passaggi con nubi sottili non riconosciute e le singole celle troppo fredde rispetto al loro scarto abituale. Il valore di un settore è la mediana delle celle ad almeno 200 metri dalla riva: più vicino, di giorno, la terra calda può alzare la misura di qualche decimo di grado.
+
+Il valore tipico di ogni giorno dell'anno è una curva con due armoniche; gli anni si confrontano sugli scarti da quella curva, così non conta in che giorni è passato il satellite. La tendenza è una retta sugli scarti, con un intervallo al 95% ottenuto ricampionando gli anni interi. Il satellite misura la pelle dell'acqua, con un'incertezza dichiarata di circa 3 °C per pixel: le differenze nello stesso passaggio sono più sicure dei valori assoluti. Il codice è in [prepara_temperatura.py](strumenti/prepara_temperatura.py) e in [calcoli.js](js/calcoli.js).
+
+**Le mappe di temperatura.** In ogni passaggio si toglie il valore mediano della laguna, così giorni diversi diventano confrontabili; poi, per ogni punto, si prende la mediana di tutti i passaggi. Il risultato dice dove l'acqua è *di solito* più calda o più fresca, non quanti gradi ci sono in un giorno preciso. Il codice è in [mappe_termiche.py](strumenti/mappe_termiche.py).
+
+**Le specie d'acqua.** Per gli uccelli valgono le famiglie che Wetlands International considera acquatiche nel censimento mondiale; per tutto il resto le specie che il registro [WoRMS](https://www.marinespecies.org) indica come marine o salmastre. Il codice è in [prepara_specie.py](strumenti/prepara_specie.py).
 
 **Lo sfondo "Fondale".** La foto aerea regionale è un mosaico. Sulla laguna sono una trentina di scatti, presi il 13 ottobre, il 21 ottobre e il 5 dicembre 2013 con luci diverse (giorno e ora sono nei [grafici di volo della Regione](https://map.sitr.regione.sicilia.it/gis/rest/services/grafici_volo/ATA_2013/MapServer)): sull'acqua le giunture si vedono come macchie scure dai bordi netti. Lo script trova i confini fra uno scatto e l'altro, tiene le differenze fra punti vicini dentro ogni scatto, annulla quelle attraverso le giunture e ricostruisce l'immagine (equazione di Poisson). Poi pareggia luce e contrasto, toglie la grana e assegna i colori. Serve a guardare le forme, non a misurare i colori. Il codice è in [prepara_fondale.py](strumenti/prepara_fondale.py).
 
@@ -66,12 +74,14 @@ Senza connessione restano visibili il satellite, il fondale, i nomi, tutti gli s
 
 Gli script stanno in `strumenti/` e si lanciano in quest'ordine:
 
-1. `scarica_osm.py`, `scarica_biodiversita.py`, `scarica_posidonia.py`, `scarica_regione.py` e `scarica_sentinel.py` prendono i dati aperti più recenti.
-2. `prepara_vettori.py`, `prepara_regione.py`, `prepara_posidonia.py`, `prepara_tutele.py`, `prepara_foto.py`, `prepara_specie.py`, `prepara_sfondo.py`, `crea_velo.py` e `prepara_fondale.py` li elaborano.
+1. `scarica_landsat.py`, `scarica_osm.py`, `scarica_biodiversita.py`, `scarica_posidonia.py`, `scarica_regione.py` e `scarica_sentinel.py` prendono i dati aperti più recenti.
+2. `prepara_vettori.py`, `prepara_temperatura.py`, `mappe_termiche.py`, `prepara_regione.py`, `prepara_posidonia.py`, `prepara_tutele.py`, `prepara_foto.py`, `prepara_specie.py`, `prepara_sfondo.py`, `crea_velo.py` e `prepara_fondale.py` li elaborano.
 3. `costruisci.py` rigenera le mappe e i cataloghi, `miniature.py` le anteprime.
 4. `controlla.py` verifica che ogni strato, foto e tappa abbia fonte, licenza e file. Va lanciato sempre prima di pubblicare.
 
 Servono Python 3.11 e i pacchetti in `strumenti/requisiti.txt`.
+
+**Aggiungere i passaggi nuovi alla serie di temperatura** richiede un paio di minuti: `scarica_landsat.py` prende solo quelli che mancano, poi bastano `prepara_temperatura.py`, `mappe_termiche.py`, `costruisci.py` e `controlla.py`. I numeri citati nei testi si aggiornano da soli.
 
 **Aggiungere uno strato:** le descrizioni stanno in [strati.toml](strumenti/strati.toml). Basta copiare un blocco simile e cambiare i testi, senza toccare il codice.
 

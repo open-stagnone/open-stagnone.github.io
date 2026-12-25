@@ -30,7 +30,8 @@ export async function leggiCatalogo() {
 /* ---------- disegno ---------- */
 
 const TIPI = { fill: ['f', 'l'], line: ['l'], circle: ['c', 't'] };
-const livelli = (s) => (s.tipo === 'geojson' ? TIPI[s.stile.tipo].map((x) => `${s.id}-${x}`) : [s.id]);
+const livelli = (s) =>
+  s.tipo === 'geojson' ? TIPI[s.stile.tipo].map((x) => `${s.id}-${x}`) : [s.id, `${s.id}-credito`];
 /* Le mappe a colori coprono tutta l'acqua: se ne vede una per volta. */
 export const colorata = (s) => s.tipo === 'raster' || s.colorata;
 
@@ -47,7 +48,7 @@ function opacita(q) {
   return Array.isArray(v) ? ['interpolate', ['linear'], ['zoom'], ...v.flatMap(([z, x]) => [z, perClasse(x)])] : v;
 }
 
-const primoNome = () => mappa.getStyle().layers.find((l) => /^(punti|nomi)-/.test(l.id))?.id;
+export const primoNome = () => mappa.getStyle().layers.find((l) => /^(punti|nomi)-/.test(l.id))?.id;
 
 function sopra(s) {
   const vicino = catalogo.strati
@@ -75,6 +76,10 @@ function crea(s) {
       },
       prima,
     );
+    /* Un'immagine non puo' portare la sua fonte: la porta un livello vuoto che si accende e si spegne con lei. */
+    const vuoto = { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: esc(s.credito) };
+    mappa.addSource(`${s.id}-credito`, vuoto);
+    mappa.addLayer({ id: `${s.id}-credito`, type: 'circle', source: `${s.id}-credito` }, prima);
     return;
   }
   mappa.addSource(s.id, { type: 'geojson', data: s.file, attribution: esc(s.credito) });
@@ -160,7 +165,7 @@ export function soltanto(ids) {
 /* ---------- lettura dei valori ---------- */
 
 const griglie = {};
-const polinomio = (c, a, b) => c[0] + c[1] * a + c[2] * b + c[3] * a * b + c[4] * a * a + c[5] * b * b;
+export const polinomio = (c, a, b) => c[0] + c[1] * a + c[2] * b + c[3] * a * b + c[4] * a * a + c[5] * b * b;
 
 export async function valore(s, { lng, lat }) {
   const g = s.griglia;
@@ -197,7 +202,12 @@ function coloreDi(s, proprieta) {
   return q.colore;
 }
 
+/* Nella sezione Analisi il tocco sceglie una cella invece di aprire un riquadro. */
+let altrove = null;
+export const deviaClic = (fai) => (altrove = fai);
+
 async function interroga(e) {
+  if (altrove) return altrove(e.lngLat);
   const voci = [],
     visti = new Set();
   const riquadro = [
@@ -232,7 +242,7 @@ async function interroga(e) {
 
 export function avviaStrati() {
   mappa.on('click', interroga);
-  ascolta('strati', () => nascondiDoppi([...accesi]));
+  ascolta('strati', () => nascondiDoppi([...accesi].flatMap((id) => [id, strato(id).famiglia || id])));
   /* I nomi accanto ai punti si leggono su entrambi gli sfondi. */
   ascolta('sfondo', (nuovo) => {
     const [colore, alone] = coloriNomi(nuovo, 'luogo');

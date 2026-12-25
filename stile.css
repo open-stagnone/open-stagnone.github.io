@@ -1366,11 +1366,11 @@ summary::-webkit-details-marker {
   flex: 1;
   min-width: 0;
 }
-.dato b,
+.dato .nome b,
 .dato .nome small {
   display: block;
 }
-.dato b {
+.dato .nome b {
   font-weight: 640;
   line-height: 1.3;
 }

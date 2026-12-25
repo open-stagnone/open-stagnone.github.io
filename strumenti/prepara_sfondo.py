@@ -4,7 +4,7 @@
     python prepara_sfondo.py maschera      scrive dati/sfondo/maschera.png, dove la foto aerea 2012-2013 ha dati
 
 La foto aerea non si copia: il sito la chiede al servizio pubblico della Regione Siciliana quando ci si avvicina, e la
-maschera toglie il bianco dove il volo finisce, sfumando il bordo. Il fondale nasce da prepara_fondale.py.
+maschera toglie il bianco dove la foto finisce, sfumando il bordo. Il fondale nasce da prepara_fondale.py.
 """
 
 import io

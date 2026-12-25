@@ -2,9 +2,9 @@
 
 const RADICE = new URL('.', document.baseURI).href;
 const FOTO = 'https://map.sitr.regione.sicilia.it/gis/rest/services/ortofoto/ortofoto_2013_25cm_sicilia/MapServer/tile';
-/* La maschera dice dove il volo finisce: li' la foto diventa trasparente e sotto resta il satellite. */
+/* La maschera dice dove la foto finisce: li' diventa trasparente e sotto resta il satellite. */
 const MASCHERA = { file: 'dati/sfondo/maschera.png', zoom: 15, colonna: 17513, riga: 12647, passo: 128 };
-/* Punti d'acqua dove il volo non e' arrivato: li' la mappa lo scrive. */
+/* Punti d'acqua che la foto pubblicata lascia vuoti: li' la mappa lo scrive. */
 const SENZA_FOTO = [
   [12.4479, 37.8312],
   [12.4522, 37.8376],
@@ -14,6 +14,8 @@ const SENZA_FOTO = [
   [12.43, 37.84],
 ];
 const CC = '<a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a>';
+const ORTOFOTO =
+  '<a href="https://www.sitr.regione.sicilia.it/geoportale/it/metadata/details/608">ortofoto ATA 2012-2013</a>';
 
 const immagine = async (indirizzo, opzioni) => {
   const risposta = await fetch(indirizzo, opzioni);
@@ -29,7 +31,7 @@ const tela = () => {
 const tele = [tela(), tela()];
 let velo;
 
-/* La foto aerea arriva a tessere dal servizio della Regione: qui si toglie il bianco dove il volo finisce, e un
+/* La foto aerea arriva a tessere dal servizio della Regione: qui si toglie il bianco dove la foto finisce, e un
    poco di blu, perche' tira al viola. */
 export async function tesseraFoto({ url }, { signal }) {
   const [z, x, y] = url.slice(7).split('/'),
@@ -46,7 +48,7 @@ export async function tesseraFoto({ url }, { signal }) {
   const esito = tele[0].getImageData(0, 0, 256, 256),
     a = esito.data,
     m = tele[1].getImageData(0, 0, 256, 256).data;
-  /* Vicino al bordo del volo il bianco pieno e' assenza di foto, non sale. */
+  /* Vicino al bordo della foto il bianco pieno e' assenza di dati, non sale. */
   for (let i = 0; i < a.length; i += 4) {
     const alfa = m[i + 3];
     a[i + 3] = alfa < 255 && Math.min(a[i], a[i + 1], a[i + 2]) > 244 ? 0 : alfa;
@@ -310,14 +312,14 @@ function livelliNomi(toponimi) {
   );
 }
 
-/* A Bocca Sud il volo non ha foto: meglio dirlo che lasciare un riquadro sfocato senza spiegazione. */
+/* A Bocca Sud l'aereo e' passato, ma la foto pubblicata ha un vuoto: meglio dirlo che lasciare un riquadro sfocato. */
 const buco = {
   id: 'senza-foto',
   type: 'symbol',
   source: 'senza-foto',
   minzoom: 14,
   layout: {
-    'text-field': 'Qui il volo non ha foto: vedi il satellite',
+    'text-field': 'Qui manca la foto della Regione: questo è il satellite',
     'text-font': ['Stagnone Italic'],
     'text-size': 13,
     'text-max-width': 11,
@@ -342,16 +344,16 @@ const PAROLE = {
       'Ogni punto è largo dieci metri. È il valore tipico di quindici passaggi limpidi fra agosto e settembre. Attorno alla laguna abbiamo schiarito l’acqua, per far vedere canali e bassifondi.',
   },
   foto: {
-    titolo: 'Foto aerea, 2012-2013',
+    titolo: 'Foto aerea, autunno 2013',
     credito: 'Regione Siciliana',
     testo:
-      'Ogni punto è largo venticinque centimetri. Da vicino prende il posto del satellite, che qui sarebbe sfocato. Case, campi e saline sono quelli di allora. Abbiamo scaldato un poco i colori e, nell’acqua, tolto le giunture fra uno scatto e l’altro.',
+      'Ogni punto è largo venticinque centimetri. Gli scatti sono del 13 ottobre (a nord), del 21 ottobre (al centro) e del 5 dicembre 2013 (a sud). Da vicino prendono il posto del satellite, che qui sarebbe sfocato. Case, campi e saline sono quelli di allora. Abbiamo scaldato un poco i colori e, nell’acqua, tolto le giunture fra uno scatto e l’altro.',
   },
   fondale: {
-    titolo: 'Fondale, 2012-2013',
+    titolo: 'Fondale, autunno 2013',
     credito: 'Foto della Regione, ritoccata',
     testo:
-      'È la foto aerea della Regione Siciliana, fatta di una trentina di scatti con luci diverse. Li abbiamo ricuciti, abbiamo pareggiato la luce e aumentato il contrasto. Il chiaro è di solito sabbia, o prateria che arriva quasi in superficie. A Bocca Sud la foto manca e ci sono i colori del satellite, meno nitidi. Serve a guardare, non a misurare.',
+      'È la foto aerea della Regione Siciliana: una trentina di scatti del 13 ottobre (a nord), del 21 ottobre (al centro, con Mozia e gli atolli) e del 5 dicembre 2013 (a sud). Li abbiamo ricuciti, abbiamo pareggiato la luce e aumentato il contrasto. Il chiaro è di solito sabbia, o prateria che arriva quasi in superficie. A Bocca Sud la foto pubblicata ha un vuoto: lì ci sono i colori del satellite, meno nitidi. Serve a guardare, non a misurare.',
   },
   mappa: {
     titolo: 'Mappa',
@@ -398,7 +400,7 @@ export function creaStile(toponimi) {
         minzoom: 15,
         maxzoom: 19,
         bounds: [12.405, 37.786, 12.522, 37.927],
-        attribution: `Foto aerea 2012-2013 <a href="https://www.sitr.regione.sicilia.it/licenza-duso/">Regione Siciliana</a>, ${CC}`,
+        attribution: `Foto aerea: ${ORTOFOTO}, <a href="https://www.sitr.regione.sicilia.it/licenza-duso/">Regione Siciliana</a>, ${CC}`,
       },
       fondale: {
         type: 'raster',
@@ -407,7 +409,7 @@ export function creaStile(toponimi) {
         minzoom: 12,
         maxzoom: 18,
         bounds: [12.4406, 37.8109, 12.4873, 37.9117],
-        attribution: `Fondale: Open Stagnone, dalla foto aerea 2012-2013 della <a href="https://www.sitr.regione.sicilia.it/licenza-duso/">Regione Siciliana</a>, ${CC}. A Bocca Sud contiene dati Copernicus Sentinel modificati, estate 2026`,
+        attribution: `Fondale: Open Stagnone, da ${ORTOFOTO}, <a href="https://www.sitr.regione.sicilia.it/licenza-duso/">Regione Siciliana</a>, ${CC}. A Bocca Sud contiene dati Copernicus Sentinel modificati, estate 2026`,
       },
       ombra: {
         type: 'image',

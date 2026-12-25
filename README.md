@@ -6,14 +6,14 @@ Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsal
 
 ![Open Stagnone: la pagina iniziale con i percorsi guidati e la laguna vista dal satellite](grafica/schermata.jpg)
 
-<sub>Satellite: Open Stagnone, contiene dati Copernicus Sentinel modificati 2026. Atolli e Mozia: foto aerea 2012-2013, Regione Siciliana, CC BY 4.0, elaborata. Fenicotteri: El Golli Mohamed, CC BY-SA 4.0.</sub>
+<sub>Satellite: Open Stagnone, contiene dati Copernicus Sentinel modificati 2026. Atolli e Mozia: ortofoto ATA 2012-2013, Regione Siciliana, CC BY 4.0, elaborata (scatti del 21 ottobre 2013). Fenicotteri: El Golli Mohamed, CC BY-SA 4.0.</sub>
 
 ## Che cosa ci trovi
 
 - **Percorsi guidati.** Quattro racconti a tappe: gli atolli di Posidonia, dove l'acqua scalda, Mozia e il sale, chi vive qui. Ogni fatto ha la sua fonte.
 - **Quattordici strati** da accendere e interrogare, elencati qui sotto.
 - **467 specie** con foto libere, mesi di osservazione e categoria di rischio.
-- **Tre sfondi.** Il satellite dell'estate 2026, il fondale ricavato dalla foto aerea 2012-2013, dove si vedono gli atolli uno per uno, e una mappa chiara. La mappa dice sempre quale immagine stai guardando e da dove viene.
+- **Tre sfondi.** Il satellite dell'estate 2026, il fondale ricavato dalla foto aerea dell'autunno 2013, dove si vedono gli atolli uno per uno, e una mappa chiara. La mappa dice sempre quale immagine stai guardando e da dove viene.
 - **Dati da scaricare**, con l'indirizzo pronto da incollare in QGIS.
 
 | Strato | Fonte | Affidabilità |
@@ -60,7 +60,7 @@ Senza connessione restano visibili il satellite, il fondale, i nomi, tutti gli s
 
 **Le mappe del calore.** Per ogni passaggio estivo si tengono solo i punti d'acqua senza nuvole e si toglie la media della laguna. Così giorni diversi diventano confrontabili. Poi, per ogni punto, si prende la mediana di tutti i passaggi. Il risultato dice dove l'acqua è *di solito* più calda o più fresca, non quanti gradi ci sono in un giorno preciso. I primi 100 metri dalla riva sono esclusi, perché lì il sensore mescola acqua e terra. Il codice è in [mappe_termiche.py](strumenti/mappe_termiche.py).
 
-**Lo sfondo "Fondale".** La foto aerea regionale è un mosaico di una trentina di scatti presi con luci diverse: sull'acqua le giunture si vedono come macchie scure dai bordi netti. Lo script trova i confini fra uno scatto e l'altro, tiene le differenze fra punti vicini dentro ogni scatto, annulla quelle attraverso le giunture e ricostruisce l'immagine (equazione di Poisson). Poi pareggia luce e contrasto, toglie la grana e assegna i colori. Serve a guardare le forme, non a misurare i colori. Il codice è in [prepara_fondale.py](strumenti/prepara_fondale.py).
+**Lo sfondo "Fondale".** La foto aerea regionale è un mosaico. Sulla laguna sono una trentina di scatti, presi il 13 ottobre, il 21 ottobre e il 5 dicembre 2013 con luci diverse (giorno e ora sono nei [grafici di volo della Regione](https://map.sitr.regione.sicilia.it/gis/rest/services/grafici_volo/ATA_2013/MapServer)): sull'acqua le giunture si vedono come macchie scure dai bordi netti. Lo script trova i confini fra uno scatto e l'altro, tiene le differenze fra punti vicini dentro ogni scatto, annulla quelle attraverso le giunture e ricostruisce l'immagine (equazione di Poisson). Poi pareggia luce e contrasto, toglie la grana e assegna i colori. Serve a guardare le forme, non a misurare i colori. Il codice è in [prepara_fondale.py](strumenti/prepara_fondale.py).
 
 ## Aggiornare i dati
 

@@ -1,9 +1,11 @@
-"""Il fondale della laguna, dalla foto aerea 2012-2013 della Regione Siciliana (CC BY 4.0).
+"""Il fondale della laguna, dall'ortofoto ATA 2012-2013 della Regione Siciliana (CC BY 4.0).
 
-La foto e' un mosaico di una trentina di scatti presi con luci diverse: sull'acqua le giunture si vedono come macchie
-scure dai bordi netti. Qui si ricuciono. Dentro ogni scatto si tengono le differenze fra punti vicini, attraverso le
-giunture si annullano, e da queste si ricostruisce l'immagine (equazione di Poisson). Poi si pareggiano luce e contrasto.
-A Bocca Sud il volo non ha dati: li' ci sono i colori di Sentinel-2, molto meno nitidi, trattati allo stesso modo.
+La foto e' un mosaico di una trentina di scatti del 13 ottobre (a nord), del 21 ottobre (al centro) e del 5 dicembre 2013
+(a sud), presi con luci diverse: sull'acqua le giunture si vedono come macchie scure dai bordi netti. Qui si ricuciono.
+Dentro ogni scatto si tengono le differenze fra punti vicini, attraverso le giunture si annullano, e da queste si
+ricostruisce l'immagine (equazione di Poisson). Poi si pareggiano luce e contrasto.
+A Bocca Sud l'aereo e' passato, ma la foto pubblicata ha un vuoto: li' ci sono i colori di Sentinel-2, molto meno
+nitidi, trattati allo stesso modo.
 Il risultato serve a guardare le forme del fondale, non a misurare i colori.
 
     python prepara_fondale.py foto       scarica dal servizio della Regione le tessere sull'acqua
@@ -50,7 +52,8 @@ FOTO = (
 OVERPASS = "https://overpass-api.de/api/interpreter"
 AGENTE = {"User-Agent": "static-map-builder/1.0"}
 FONTE = (
-    "Foto aerea 2012-2013, Regione Siciliana, CC BY 4.0, ricucita e con luce e contrasto pareggiati. "
+    "Ortofoto ATA 2012-2013, Regione Siciliana, CC BY 4.0. Scatti del 13 ottobre, 21 ottobre e 5 dicembre 2013, "
+    "ricuciti e con luce e contrasto pareggiati. "
     "A Bocca Sud contiene dati Copernicus Sentinel modificati, 2026"
 )
 
@@ -132,7 +135,7 @@ def disegna(forme, k):
 
 
 def volo():
-    """Dove il volo ha dati, da 0 a 1, a 7,5 metri: e' la trasparenza che il sito usa gia' per la foto."""
+    """Dove la foto ha dati, da 0 a 1, a 7,5 metri: e' la trasparenza che il sito usa gia' per la foto."""
     alfa = Image.open(DATI / "sfondo" / "maschera.png").getchannel("A")
     x, y = (COLONNA - 17513 * 8) * 16, (RIGA - 12647 * 8) * 16
     return np.asarray(alfa.crop((x, y, x + NX // LARGA, y + NY // LARGA))) / 255
@@ -434,7 +437,7 @@ def statistiche():
 
 
 def dal_satellite(foto, presenza, attorno):
-    """Luce e tinta di Sentinel-2 sulla stessa scala della foto, per il pezzo di Bocca Sud che il volo non ha."""
+    """Luce e tinta di Sentinel-2 sulla stessa scala della foto, per il pezzo di Bocca Sud che alla foto manca."""
     from affine import Affine
     from prepara_sfondo import CELLA, X0, Y1, unisci
     from rasterio.warp import Resampling, reproject
@@ -491,7 +494,7 @@ def colora(posto):
     s = np.where(buono[..., None], (luce_e_tinta(a / 64) - centro) / scarto, 0)
     luce = senza_grana(senza_grana(np.clip(s[..., 0], -6, 9), 2, 0.30), 4, 0.10)
     tinta = senza_grana(uniform_filter(np.clip(s[..., 1], -5, 5), 5), 6, 0.5)
-    # Dove il volo finisce si passa ai colori del satellite.
+    # Dove la foto finisce si passa ai colori del satellite.
     foto = ingrandisci(np.clip(volo() / 0.78, 0, 1), r0, c0, h, w, LARGA)[..., 0]
     foto = np.minimum(foto, np.clip(distance_transform_edt(buono) / 8, 0, 1))
     if foto.min() < 1:
@@ -509,7 +512,7 @@ def colora(posto):
 
 
 def trasparenza():
-    """Sfuma in pochi metri sulla riva e in trecento oltre le bocche. Dove il volo manca vale la costa disegnata."""
+    """Sfuma in pochi metri sulla riva e in trecento oltre le bocche. Dove la foto manca vale la costa disegnata."""
     senza_volo = np.kron(binary_dilation(volo() <= 0.16, iterations=5), np.ones((4, 4), bool))
     bagnato = (np.asarray(apri("scatti")) > 0) | (disegna(coste(), FINE) & senza_volo)
     riva = morbido((distance_transform_edt(bagnato) * METRI * FINE - 1) / 7)

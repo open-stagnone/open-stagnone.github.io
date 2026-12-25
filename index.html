@@ -2,121 +2,314 @@
 <html lang="it">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Open Stagnone</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Open Stagnone: mappe e dati aperti sullo Stagnone di Marsala</title>
     <meta
       name="description"
-      content="Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsala, per la protezione degli ecosistemi e la valorizzazione della biodiversità."
+      content="Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsala: mappe, habitat, specie e dati aperti."
     />
+    <meta name="theme-color" content="#0b333c" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:url" content="https://open-stagnone.github.io/" />
+    <meta property="og:title" content="Open Stagnone" />
+    <meta
+      property="og:description"
+      content="Mappe, habitat, specie e dati aperti sullo Stagnone di Marsala. Libero, gratuito e aperto ai contributi."
+    />
+    <meta property="og:image" content="https://open-stagnone.github.io/anteprima.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Atolli di Posidonia dello Stagnone visti dall'alto" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://open-stagnone.github.io/" />
+    <link rel="icon" href="grafica/icona.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="grafica/icona-180.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='10' fill='%23103441'/%3E%3Cpath d='M22 9a13 13 0 1 1-10.900 5.900' fill='none' stroke='%234cc4b5' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E"
+      rel="preload"
+      href="grafica/caratteri/schibsted-grotesk.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
     />
     <link rel="stylesheet" href="vendor/maplibre-gl.css" />
     <link rel="stylesheet" href="stile.css" />
+    <script defer src="vendor/maplibre-gl.js"></script>
+    <script type="module" src="js/avvio.js"></script>
   </head>
   <body>
-    <aside id="pannello" aria-label="Contenuti di Open Stagnone">
-      <header>
-        <div class="marchio">
-          <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
-            <path d="M22 6a16 16 0 1 1-13.4 7.3" fill="none" stroke="#4cc4b5" stroke-width="7" stroke-linecap="round" />
-            <path
-              d="M13.500 24.500c2.800-2.600 5.700-2.600 8.500 0s5.700 2.600 8.500 0"
-              fill="none"
-              stroke="#f3efe7"
-              stroke-width="3"
-              stroke-linecap="round"
+    <a class="salta" href="#pannello">Vai ai contenuti</a>
+
+    <nav id="guida" aria-label="Sezioni">
+      <span class="segno"><img src="grafica/segno.svg" width="48" height="48" alt="Open Stagnone" /></span>
+      <button data-sezione="esplora" aria-current="page">
+        <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#compass" /></svg><span>Esplora</span>
+      </button>
+      <button data-sezione="strati">
+        <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#layers" /></svg><span>Strati</span>
+      </button>
+      <button data-sezione="specie">
+        <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#bird" /></svg><span>Specie</span>
+      </button>
+      <button data-sezione="dati">
+        <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#database" /></svg><span>Dati</span>
+      </button>
+      <button data-sezione="partecipa">
+        <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#hand-heart" /></svg><span>Partecipa</span>
+      </button>
+    </nav>
+
+    <main id="pannello" tabindex="-1">
+      <button id="maniglia" aria-label="Allarga o riduci il pannello"><i></i></button>
+      <div id="contenuto">
+        <section id="s-esplora" aria-labelledby="h-esplora">
+          <figure class="apertura">
+            <img
+              src="grafica/atolli.webp"
+              width="960"
+              height="600"
+              alt="Anelli chiari di Posidonia sul fondo scuro della laguna, visti dall'alto"
             />
-          </svg>
-          <h1>Open Stagnone</h1>
+          </figure>
+          <div class="testo">
+            <h1 id="h-esplora">Open Stagnone</h1>
+            <p class="intro">
+              Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsala, per proteggere i suoi
+              ecosistemi e valorizzarne la biodiversità.
+            </p>
+            <h2>Percorsi guidati</h2>
+            <ul class="percorsi" id="percorsi"></ul>
+            <h2>La laguna in breve</h2>
+            <dl class="fatti">
+              <div>
+                <dt>Estensione</dt>
+                <dd>Circa 20 chilometri quadrati</dd>
+              </div>
+              <div>
+                <dt>Profondità media</dt>
+                <dd>1 metro a nord, 2 metri a sud</dd>
+              </div>
+              <div>
+                <dt>Tutela</dt>
+                <dd>Riserva regionale dal 1984, 2.860 ettari</dd>
+              </div>
+              <div>
+                <dt>Biodiversità</dt>
+                <dd>467 specie segnalate, 165 di uccelli</dd>
+              </div>
+            </dl>
+            <p class="nota">
+              Superficie e profondità:
+              <a
+                href="https://iris.unipa.it/retrieve/e3ad8916-f25c-da0e-e053-3705fe0a2b96/245-264%20Bellissimo%20etc..pdf"
+                >Bellissimo e Orestano, 2014</a
+              >. Nella foto gli atolli di Posidonia a nord-ovest di Mozia: volo 2012-2013, Regione Siciliana, contrasto
+              aumentato.
+            </p>
+            <footer class="piede">
+              <p>
+                Progetto indipendente, gratuito, senza pubblicità e senza tracciamento. Codice con licenza MIT; ogni
+                dato ha la licenza della sua fonte.
+              </p>
+              <p>
+                <a href="https://github.com/open-stagnone/open-stagnone.github.io">Codice su GitHub</a>
+                <a href="https://github.com/open-stagnone/open-stagnone.github.io/blob/main/dati/LICENZE.md">Licenze</a>
+              </p>
+            </footer>
+          </div>
+        </section>
+
+        <section id="s-percorso" class="testo" hidden></section>
+
+        <section id="s-strati" class="testo" aria-labelledby="h-strati" hidden>
+          <header class="capo">
+            <h1 id="h-strati">Strati</h1>
+            <button class="testuale" id="spegni" hidden>Spegni tutto</button>
+          </header>
+          <p class="intro">Accendi quello che vuoi vedere, poi tocca la mappa per leggere i valori.</p>
+          <div id="strati"></div>
+        </section>
+
+        <section id="s-specie" class="testo" aria-labelledby="h-specie" hidden>
+          <div id="specie-elenco">
+            <header class="capo"><h1 id="h-specie">Specie</h1></header>
+            <p class="intro">
+              Piante e animali segnalati nello Stagnone e dintorni, dalle osservazioni libere di GBIF.
+            </p>
+            <label class="cerca">
+              <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#search" /></svg>
+              <input
+                type="search"
+                id="cerca"
+                placeholder="Cerca fenicottero, Limonium…"
+                aria-label="Cerca una specie"
+              />
+            </label>
+            <div class="filtri" id="gruppi" role="group" aria-label="Gruppi"></div>
+            <div class="riga">
+              <p id="esito" role="status"></p>
+              <label class="ordina"
+                >Ordina
+                <select id="ordine">
+                  <option value="n">Più osservate</option>
+                  <option value="nome">Alfabetico</option>
+                  <option value="rischio">A rischio</option>
+                </select>
+              </label>
+            </div>
+            <ul class="galleria" id="elenco"></ul>
+            <button class="pulsante largo" id="altre" hidden>Mostra altre specie</button>
+            <p class="nota">
+              La <i>Posidonia oceanica</i> non è in elenco: le sue poche osservazioni su GBIF non hanno una licenza
+              libera. La trovi tra gli strati della mappa.
+            </p>
+          </div>
+          <article id="specie-scheda" hidden></article>
+        </section>
+
+        <section id="s-dati" class="testo" aria-labelledby="h-dati" hidden>
+          <header class="capo"><h1 id="h-dati">Dati aperti</h1></header>
+          <p class="intro">
+            Tutto quello che vedi si può scaricare e riusare. Ogni voce dice da dove viene, quanto è affidabile e con
+            quale licenza.
+          </p>
+          <div class="catalogo" id="catalogo"></div>
+          <h2>Aprirli in QGIS</h2>
+          <p>
+            Copia l'indirizzo di uno strato e incollalo in <b>Layer, Aggiungi layer, Aggiungi layer vettoriale</b>,
+            scegliendo il protocollo HTTP. I GeoTIFF si aprono allo stesso modo come layer raster.
+          </p>
+          <h2>Come citare</h2>
+          <blockquote id="citazione">
+            Open Stagnone, piattaforma aperta sullo Stagnone di Marsala, versione 0.2, 2026.
+            https://open-stagnone.github.io
+          </blockquote>
+          <button class="pulsante" id="copia-citazione">
+            <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#copy" /></svg>Copia la citazione
+          </button>
+          <p class="nota">Cita sempre anche la fonte di ogni strato: è scritta accanto a ciascuno.</p>
+          <h2>Foto delle specie</h2>
+          <p>
+            Vengono da Wikimedia Commons e iNaturalist. Autore e licenza sono sotto ogni foto e nell'<a
+              href="dati/foto/crediti.json"
+              >elenco completo</a
+            >.
+          </p>
+        </section>
+
+        <section id="s-partecipa" class="testo" aria-labelledby="h-partecipa" hidden>
+          <header class="capo"><h1 id="h-partecipa">Partecipa</h1></header>
+          <p class="intro">
+            Open Stagnone cresce con chi studia e vive la laguna. Anche una piccola serie di misure, o una carta di
+            molti anni fa, può essere quella che mancava.
+          </p>
+          <h2>Che cosa manca di più</h2>
+          <ul class="mancano" id="mancano"></ul>
+          <h2>Tre modi per dare una mano</h2>
+          <div class="modi">
+            <article>
+              <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#database" /></svg>
+              <h3>Ho dei dati</h3>
+              <p>
+                Descrivili nel modulo: che cosa sono, di quando, con quale metodo. Va bene qualsiasi formato; per le
+                misure c'è un <a href="contributi/modello_misure.csv" download>modello già pronto</a>.
+              </p>
+              <a
+                class="pulsante pieno"
+                href="https://github.com/open-stagnone/open-stagnone.github.io/issues/new?template=dati.yml"
+                >Proponi dati</a
+              >
+            </article>
+            <article>
+              <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#camera" /></svg>
+              <h3>Osservo la natura</h3>
+              <p>
+                Fotografa piante e animali con iNaturalist e scegli una licenza libera. Le osservazioni confermate
+                passano su GBIF e da lì arrivano qui.
+              </p>
+              <a class="pulsante" href="https://www.inaturalist.org/observations/new">Apri iNaturalist</a>
+            </article>
+            <article>
+              <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#message-circle" /></svg>
+              <h3>Ho visto un errore</h3>
+              <p>Un nome sbagliato, un confine fuori posto, un numero che non torna: segnalalo in due righe.</p>
+              <a
+                class="pulsante"
+                href="https://github.com/open-stagnone/open-stagnone.github.io/issues/new?template=errore.yml"
+                >Segnala un errore</a
+              >
+            </article>
+          </div>
+          <h2>Che cosa succede ai tuoi dati</h2>
+          <ul class="garanzie">
+            <li>Restano tuoi, e il tuo nome è sempre accanto allo strato.</li>
+            <li>Scegli tu la licenza.</li>
+            <li>Se preferisci, si pubblicano solo dati aggregati oppure dopo una certa data.</li>
+            <li>Le posizioni di nidi, specie fragili e reperti non si pubblicano mai.</li>
+          </ul>
+          <p class="nota">
+            Per i moduli serve un account GitHub, gratuito. Che cosa scrivere in dettaglio è nella
+            <a href="https://github.com/open-stagnone/open-stagnone.github.io/blob/main/contributi/scheda_dati.md"
+              >scheda dei dati</a
+            >.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <div id="scena">
+      <div id="mappa"></div>
+      <div id="marchio" aria-hidden="true">
+        <img src="grafica/segno.svg" width="28" height="28" alt="" />Open Stagnone
+      </div>
+      <button id="piega" aria-label="Chiudi il pannello" aria-expanded="true">
+        <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chevron-left" /></svg>
+      </button>
+      <div id="comandi" role="group" aria-label="Comandi della mappa">
+        <div class="blocco grandi">
+          <button data-fai="piu" aria-label="Ingrandisci" title="Ingrandisci">
+            <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#plus" /></svg>
+          </button>
+          <button data-fai="meno" aria-label="Riduci" title="Riduci">
+            <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#minus" /></svg>
+          </button>
         </div>
-        <p>
-          Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsala, per la protezione degli
-          ecosistemi e la valorizzazione della biodiversità.
-        </p>
-      </header>
-      <nav role="tablist" aria-label="Sezioni">
-        <button role="tab" id="t-mappa" aria-controls="s-mappa" aria-selected="true">Mappa</button>
-        <button role="tab" id="t-specie" aria-controls="s-specie" aria-selected="false" tabindex="-1">Specie</button>
-        <button role="tab" id="t-dati" aria-controls="s-dati" aria-selected="false" tabindex="-1">Dati</button>
-        <button role="tab" id="t-contribuisci" aria-controls="s-contribuisci" aria-selected="false" tabindex="-1">
-          Contribuisci
+        <div class="blocco">
+          <button data-fai="casa" aria-label="Tutta la laguna" title="Tutta la laguna">
+            <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#house" /></svg>
+          </button>
+          <button data-fai="io" aria-label="Dove sono" title="Dove sono">
+            <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#locate-fixed" /></svg>
+          </button>
+          <button data-fai="condividi" aria-label="Condividi questa vista" title="Condividi questa vista">
+            <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#share-2" /></svg>
+          </button>
+          <button class="grandi" data-fai="schermo" aria-label="Schermo intero" title="Schermo intero">
+            <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#maximize" /></svg>
+          </button>
+        </div>
+      </div>
+      <div id="basso">
+        <div id="legenda" hidden></div>
+        <div id="sfondi" role="group" aria-label="Sfondo della mappa">
+          <button data-base="satellite" aria-pressed="true"><i></i><span>Satellite</span></button>
+          <button data-base="fondale" aria-pressed="false"><i></i><span>Fondale 2013</span></button>
+          <button data-base="mappa" aria-pressed="false"><i></i><span>Mappa</span></button>
+        </div>
+      </div>
+      <div id="orario" hidden>
+        <button id="gioca" aria-label="Pausa">
+          <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#pause" /></svg>
         </button>
-      </nav>
-      <main>
-        <section id="s-mappa" role="tabpanel" aria-labelledby="t-mappa"><div id="strati"></div></section>
-        <section id="s-specie" role="tabpanel" aria-labelledby="t-specie" hidden>
-          <h2 id="n-specie">Le specie dello Stagnone</h2>
-          <p>
-            Osservazioni con licenza libera raccolte su GBIF. Mostriamo elenchi e conteggi, mai le posizioni esatte, per
-            non disturbare nidi e popolazioni fragili.
-          </p>
-          <label for="cerca">Cerca per nome</label>
-          <input id="cerca" type="search" placeholder="Fenicottero, garzetta, orata…" autocomplete="off" />
-          <div id="gruppi" class="chips" role="group" aria-label="Filtra per gruppo"></div>
-          <p id="esito" class="nota" aria-live="polite"></p>
-          <ul id="elenco"></ul>
-        </section>
-        <section id="s-dati" role="tabpanel" aria-labelledby="t-dati" hidden>
-          <h2>Il catalogo</h2>
-          <p>Ogni strato dichiara da dove viene, quanto è affidabile e con quale licenza si può riusare.</p>
-          <div id="catalogo"></div>
-        </section>
-        <section id="s-contribuisci" role="tabpanel" aria-labelledby="t-contribuisci" hidden>
-          <h2>Porta i tuoi dati</h2>
-          <p>
-            Open Stagnone cresce con chi studia, tutela e vive la laguna. Basta anche una sola misura, se è documentata.
-          </p>
-          <h3>Che cosa manca di più</h3>
-          <ul class="lista" id="mancano"></ul>
-          <h3>Come si contribuisce</h3>
-          <ol class="lista">
-            <li>
-              Compila la <a href="contributi/scheda_dati.md" download>scheda dei dati</a>: che cosa, dove, quando, con
-              quale strumento.
-            </li>
-            <li>
-              Prepara i dati in CSV, GeoJSON o GeoTIFF. Per le misure c'è un
-              <a href="contributi/modello_misure.csv" download>modello pronto</a>.
-            </li>
-            <li>Scegli la licenza. Consigliamo CC BY 4.0: chi riusa i dati deve citarti.</li>
-            <li>
-              Apri una
-              <a href="https://github.com/open-stagnone/open-stagnone.github.io/issues/new/choose">segnalazione su GitHub</a> e
-              allega i file. Se non usi GitHub, mandali a chi ti ha passato questo indirizzo.
-            </li>
-          </ol>
-          <h3>Che cosa resta tuo</h3>
-          <p>
-            La paternità del dato, sempre visibile accanto allo strato. Puoi chiedere un periodo di riservatezza o la
-            pubblicazione dei soli dati aggregati.
-          </p>
-        </section>
-      </main>
-      <footer>
-        Prima versione, dicembre 2026. <a href="https://github.com/open-stagnone/open-stagnone.github.io">Codice aperto</a> con
-        licenza MIT, dati con la licenza indicata per ogni strato.
-      </footer>
-    </aside>
-    <div id="mappa" role="application" aria-label="Mappa dello Stagnone di Marsala"></div>
-    <div id="barra">
-      <button id="apri" aria-expanded="true" aria-controls="pannello">Strati</button>
-      <div class="base" role="group" aria-label="Sfondo">
-        <button data-base="mappa" aria-pressed="true">Mappa</button
-        ><button data-base="satellite" aria-pressed="false">Satellite</button>
+        <div>
+          <p id="oratesto"></p>
+          <input id="ora" type="range" min="0" max="23.99" step="0.05" value="0" aria-label="Ora del giorno" />
+        </div>
       </div>
     </div>
-    <div id="scheda" hidden></div>
-    <div id="orario" hidden>
-      <button id="gioca" aria-pressed="true">Pausa</button
-      ><input id="ora" type="range" min="0" max="23.99" step="0.05" value="0" aria-label="Ora del giorno" /><output
-        id="oratesto"
-        for="ora"
-      ></output>
-    </div>
-    <div id="avviso" role="status" hidden></div>
-    <script src="vendor/maplibre-gl.js"></script>
-    <script src="app.js"></script>
+
+    <p id="avviso" role="status" hidden></p>
+    <noscript><p class="senza">Per la mappa serve JavaScript. I dati si scaricano anche da GitHub.</p></noscript>
   </body>
 </html>

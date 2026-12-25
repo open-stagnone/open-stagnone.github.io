@@ -21,7 +21,7 @@ def pagina(o):
                 urllib.request.urlopen(
                     urllib.request.Request(
                         "https://api.gbif.org/v1/occurrence/search?" + q,
-                        headers={"User-Agent": "OpenStagnone/0.1"},
+                        headers={"User-Agent": "static-map-builder/1.0"},
                     ),
                     timeout=40,
                 ).read()

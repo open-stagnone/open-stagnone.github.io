@@ -19,7 +19,7 @@ def leggi(strato):
     )
     r = urllib.request.Request(
         "https://ows.emodnet-humanactivities.eu/wfs?" + urllib.parse.urlencode(q),
-        headers={"User-Agent": "OpenStagnone/0.1"},
+        headers={"User-Agent": "static-map-builder/1.0"},
     )
     return gpd.GeoDataFrame.from_features(
         json.loads(urllib.request.urlopen(r, timeout=50).read())["features"], crs=4326

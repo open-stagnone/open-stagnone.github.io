@@ -1,0 +1,16 @@
+{
+  "name": "Open Stagnone",
+  "short_name": "Open Stagnone",
+  "description": "Mappe, habitat, specie e dati aperti sullo Stagnone di Marsala",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b333c",
+  "theme_color": "#0b333c",
+  "icons": [
+    { "src": "grafica/icona.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "grafica/icona-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "grafica/icona-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

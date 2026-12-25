@@ -1,7 +1,8 @@
 """Controlli da fare prima di pubblicare.
 
-Ogni strato deve avere fonte, periodo, licenza e limiti, i file devono esserci, e nella parte pubblica non deve
-comparire niente che sia ancora in preparazione, ne' percorsi del computer o indirizzi email.
+Ogni strato deve avere fonte, periodo, licenza e limiti, ogni foto un autore e una licenza libera, ogni tappa dei percorsi
+una vista e strati che esistono. I file citati devono esserci, e nella parte pubblica non deve comparire niente che sia
+ancora in preparazione, ne' percorsi del computer o indirizzi email.
 """
 
 import json
@@ -10,24 +11,22 @@ import sys
 from pathlib import Path
 
 SITO = Path(__file__).resolve().parents[1]
+DATI = SITO / "dati"
 LOCALI = "da_autorizzare"  # cartella degli strati in preparazione, esclusa da git
-OBBLIGATORI = ("titolo", "breve", "testo", "fonte", "periodo", "licenza", "stato", "limite")
+OBBLIGATORI = ("titolo", "breve", "testo", "fonte", "credito", "periodo", "licenza", "stato", "limite")
 IGNORATI = {LOCALI, "_lavoro", "__pycache__", ".git"}
-PRIVATO = re.compile(r"[A-Za-z]:[\\/](Users|_)|[/]Users/|[/]home/\w|[\w.+-]+@(?!users\.noreply)[\w-]+\.\w{2,}")
-TESTI = {
-    ".md",
-    ".html",
-    ".js",
-    ".css",
-    ".py",
-    ".toml",
-    ".json",
-    ".geojson",
-    ".csv",
-    ".cff",
-    ".yml",
-    ".txt",
-    ".cmd",
+PRIVATO = re.compile(
+    r"[A-Za-z]:[\\/](Users|_)|[/]Users/|[/]home/\w|[\w.+-]+@(?!users\.noreply)[\w-]+\.[a-z]{2,}\b"
+)
+TESTI = set(".md .html .js .css .py .toml .json .geojson .csv .cff .yml .txt .cmd .svg .webmanifest".split())
+LICENZE_FOTO = re.compile(r"(CC0|Pubblico dominio|Attribuzione|CC BY(-SA)? \d\.\d( [a-z]{2})?)$")
+CARTELLE = ("dati/sfondo/", "dati/foto/", "dati/miniature/")  # si controllano a parte, non strato per strato
+CATALOGHI = {
+    "dati/strati.json",
+    "dati/percorsi.json",
+    "dati/toponimi.geojson",
+    "dati/specie.json",
+    "dati/LICENZE.md",
 }
 
 problemi = []
@@ -38,11 +37,14 @@ def verifica(condizione, messaggio):
         problemi.append(messaggio)
 
 
+def leggi(percorso):
+    return json.loads(percorso.read_text(encoding="utf-8"))
+
+
 def file_di(strato):
     griglia, figura = strato.get("griglia") or {}, strato.get("figura") or {}
-    return [
-        f for f in (strato.get("file"), strato.get("scarica"), griglia.get("file"), figura.get("file")) if f
-    ]
+    voci = (strato.get("file"), strato.get("scarica"), griglia.get("file"), figura.get("file"))
+    return [f for f in voci if f]
 
 
 def controlla_strato(strato, locale):
@@ -52,6 +54,8 @@ def controlla_strato(strato, locale):
     for f in file_di(strato):
         verifica((SITO / f).is_file(), f"{nome}: file assente {f}")
         verifica((LOCALI in f) == locale, f"{nome}: {f} sta nella cartella sbagliata")
+    miniatura = (DATI / LOCALI if locale else DATI) / "miniature" / f"{nome}.webp"
+    verifica(miniatura.is_file(), f"{nome}: manca l'anteprima, lancia miniature.py")
     if not locale:
         verifica(
             not re.search(r"da (definire|autorizzare)", strato["licenza"], re.I),
@@ -64,30 +68,93 @@ def controlla_strato(strato, locale):
             (SITO / griglia["file"]).stat().st_size == attesa, f"{nome}: griglia di dimensione sbagliata"
         )
     if strato["tipo"] == "geojson":
-        elementi = json.loads((SITO / strato["file"]).read_text(encoding="utf-8"))["features"]
+        elementi = leggi(SITO / strato["file"])["features"]
         verifica(elementi, f"{nome}: nessun elemento")
-        for campo in re.findall(r"\{(\w+)\}", strato.get("popup", "")):
+        campi = set(re.findall(r"\{(\w+)\}", strato.get("popup", "")))
+        campi |= {strato["stile"]["campo"]} if strato["stile"].get("campo") else set()
+        for campo in campi:
             verifica(all(campo in e["properties"] for e in elementi), f"{nome}: campo {campo} assente")
+        classi = strato["stile"].get("classi")
+        if classi:
+            usate = {e["properties"][strato["stile"]["campo"]] for e in elementi}
+            verifica(usate <= set(classi), f"{nome}: classi senza colore {sorted(usate - set(classi))}")
+
+
+def controlla_percorsi(percorsi, strati):
+    for percorso in percorsi:
+        nome = f"percorso {percorso['id']}"
+        verifica(
+            (SITO / "grafica" / "percorsi" / f"{percorso['id']}.webp").is_file(), f"{nome}: manca l'immagine"
+        )
+        for k, tappa in enumerate(percorso["tappe"], 1):
+            verifica(tappa.get("titolo") and tappa.get("testo"), f"{nome}, tappa {k}: manca il testo")
+            vista = tappa.get("vista")
+            verifica(vista == "laguna" or (vista and len(vista) == 3), f"{nome}, tappa {k}: vista sbagliata")
+            ignoti = set(tappa.get("strati", [])) - strati
+            verifica(not ignoti, f"{nome}, tappa {k}: strati non pubblici {sorted(ignoti)}")
+            verifica(tappa.get("fonte") or tappa.get("azione"), f"{nome}, tappa {k}: manca la fonte")
+
+
+def controlla_foto():
+    crediti = leggi(DATI / "foto" / "crediti.json")
+    for specie, (f, autore, licenza, pagina) in crediti.items():
+        verifica((DATI / "foto" / f).is_file(), f"foto di {specie}: file assente")
+        verifica(autore and pagina.startswith("https://"), f"foto di {specie}: manca autore o pagina")
+        verifica(LICENZE_FOTO.match(licenza), f"foto di {specie}: licenza non libera ({licenza})")
+    presenti = {f.name for f in (DATI / "foto").glob("*.webp")}
+    verifica(presenti == {v[0] for v in crediti.values()}, "foto senza crediti o crediti senza foto")
+    return len(crediti)
+
+
+def controlla_pagina():
+    """I collegamenti locali di pagina, stile e moduli devono portare a qualcosa."""
+    icone = set(
+        re.findall(r'<symbol id="([\w-]+)"', (SITO / "grafica/icone.svg").read_text(encoding="utf-8"))
+    )
+    for f in [
+        SITO / "index.html",
+        SITO / "stile.css",
+        SITO / "manifest.webmanifest",
+        *(SITO / "js").glob("*.js"),
+    ]:
+        testo = f.read_text(encoding="utf-8")
+        citati = re.findall(r'(?:href|src)="((?:\w[\w./-]*)\.\w+)(?:#[\w-]+)?"', testo)
+        citati += re.findall(r"url\('([\w./-]+)'\)", testo)
+        for c in citati:
+            verifica((SITO / c).is_file(), f"{f.name}: collegamento a un file assente ({c})")
+        for modulo in re.findall(r"from '\./([\w.-]+)'", testo):
+            verifica((SITO / "js" / modulo).is_file(), f"{f.name}: modulo assente ({modulo})")
+        for icona in re.findall(r"icone\.svg#([\w-]+)", testo) + re.findall(r"icona\('([\w-]+)'\)", testo):
+            verifica(icona in icone, f"{f.name}: icona assente ({icona})")
 
 
 def main():
-    catalogo = json.loads((SITO / "dati/strati.json").read_text(encoding="utf-8"))
+    catalogo = leggi(DATI / "strati.json")
     for strato in catalogo["strati"]:
         verifica(strato.get("pubblico"), f"{strato['id']}: strato in preparazione nel catalogo pubblico")
         controlla_strato(strato, locale=False)
+    for tabella in catalogo["tabelle"]:
+        for campo in set(OBBLIGATORI) - {"breve", "credito"}:
+            verifica(tabella.get(campo), f"{tabella['id']}: manca {campo}")
+        verifica((SITO / tabella["scarica"]).is_file(), f"{tabella['id']}: file assente")
 
-    registro = SITO / "dati" / LOCALI / "strati.json"
-    locali = json.loads(registro.read_text(encoding="utf-8"))["strati"] if registro.exists() else []
+    registro = DATI / LOCALI / "strati.json"
+    locali = leggi(registro)["strati"] if registro.exists() else []
     for strato in locali:
         verifica(not strato.get("pubblico"), f"{strato['id']}: strato pubblico nel catalogo locale")
         controlla_strato(strato, locale=True)
 
-    dichiarati = {f for s in catalogo["strati"] for f in file_di(s)}
-    dichiarati |= {"dati/strati.json", "dati/specie.json", "dati/LICENZE.md"}
+    percorsi = leggi(DATI / "percorsi.json")
+    controlla_percorsi(percorsi, {s["id"] for s in catalogo["strati"]})
+    foto = controlla_foto()
+    controlla_pagina()
+
+    dichiarati = CATALOGHI | {f for s in catalogo["strati"] for f in file_di(s)}
+    dichiarati |= {t["scarica"] for t in catalogo["tabelle"]}
     pubblici = [f for f in SITO.rglob("*") if f.is_file() and not IGNORATI & set(f.relative_to(SITO).parts)]
     for f in pubblici:
         percorso = f.relative_to(SITO).as_posix()
-        if percorso.startswith("dati/"):
+        if percorso.startswith("dati/") and not percorso.startswith(CARTELLE):
             verifica(percorso in dichiarati, f"{percorso}: file pubblico non dichiarato in nessuno strato")
         verifica(f.stat().st_size < 20e6, f"{percorso}: file troppo grande per il sito")
         if f.suffix.lower() in TESTI and "vendor" not in f.parts:
@@ -95,9 +162,8 @@ def main():
             verifica(not trovato, f"{percorso}: contiene un dato privato ({trovato and trovato.group(0)})")
 
     peso = sum(f.stat().st_size for f in pubblici) / 1e6
-    print(
-        f"{len(catalogo['strati'])} strati pubblici, {len(locali)} solo in locale, {len(pubblici)} file, {peso:.1f} MB"
-    )
+    print(f"{len(catalogo['strati'])} strati pubblici, {len(locali)} solo in locale,", end=" ")
+    print(f"{len(percorsi)} percorsi, {foto} foto, {len(pubblici)} file, {peso:.1f} MB")
     print("\n".join(f"PROBLEMA  {p}" for p in problemi) or "Tutto a posto.")
     sys.exit(bool(problemi))
 

@@ -27,7 +27,7 @@ def pagina(i, n=1000):
             return json.loads(
                 urllib.request.urlopen(
                     urllib.request.Request(
-                        U + urllib.parse.urlencode(q), headers={"User-Agent": "OpenStagnone/0.1"}
+                        U + urllib.parse.urlencode(q), headers={"User-Agent": "static-map-builder/1.0"}
                     ),
                     timeout=45,
                 ).read()

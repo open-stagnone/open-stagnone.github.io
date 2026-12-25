@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <title>Crea i caratteri della mappa</title>
+    <style>
+      @font-face {
+        font-family: Stagnone;
+        src: url(../grafica/caratteri/schibsted-grotesk.woff2);
+        font-weight: 400 900;
+      }
+      @font-face {
+        font-family: Stagnone;
+        src: url(../grafica/caratteri/schibsted-grotesk-corsivo.woff2);
+        font-weight: 400 900;
+        font-style: italic;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- MapLibre legge i caratteri come glifi SDF in file PBF. Questa pagina li disegna partendo dai WOFF2 del sito. -->
+    <pre id="esito"></pre>
+    <script>
+      const LATO = 24,
+        BORDO = 3,
+        RAGGIO = 8,
+        TAGLIO = 0.25,
+        STILI = { 'Stagnone Regular': '500', 'Stagnone Bold': '700', 'Stagnone Italic': 'italic 500' },
+        INTERVALLI = [0, 256, 8192];
+      const INF = 1e20,
+        tela = document.createElement('canvas'),
+        lato = LATO * 2 + 16;
+      tela.width = tela.height = lato;
+      const c = tela.getContext('2d', { willReadFrequently: true });
+
+      /* Trasformata della distanza euclidea (Felzenszwalb e Huttenlocher), una riga o colonna per volta. */
+      function edt1d(g, inizio, passo, n, f, v, z) {
+        v[0] = 0;
+        z[0] = -INF;
+        z[1] = INF;
+        f[0] = g[inizio];
+        for (let q = 1, k = 0, s = 0; q < n; q++) {
+          f[q] = g[inizio + q * passo];
+          const q2 = q * q;
+          do {
+            const r = v[k];
+            s = (f[q] - f[r] + q2 - r * r) / (q - r) / 2;
+          } while (s <= z[k] && --k > -1);
+          v[++k] = q;
+          z[k] = s;
+          z[k + 1] = INF;
+        }
+        for (let q = 0, k = 0; q < n; q++) {
+          while (z[k + 1] < q) k++;
+          const r = v[k],
+            qr = q - r;
+          g[inizio + q * passo] = f[r] + qr * qr;
+        }
+      }
+      function edt(g, w, h) {
+        const n = Math.max(w, h),
+          f = new Float64Array(n),
+          v = new Uint16Array(n),
+          z = new Float64Array(n + 1);
+        for (let x = 0; x < w; x++) edt1d(g, x, w, h, f, v, z);
+        for (let y = 0; y < h; y++) edt1d(g, y * w, 1, w, f, v, z);
+      }
+      function glifo(carattere) {
+        const m = c.measureText(carattere),
+          sopra = Math.ceil(m.actualBoundingBoxAscent),
+          sinistra = Math.floor(-m.actualBoundingBoxLeft),
+          largo = Math.max(0, Math.ceil(m.actualBoundingBoxRight) - sinistra),
+          alto = Math.max(0, sopra + Math.ceil(m.actualBoundingBoxDescent)),
+          w = largo + 2 * BORDO,
+          h = alto + 2 * BORDO,
+          sdf = new Uint8Array(largo && alto ? w * h : 0);
+        if (sdf.length) {
+          c.clearRect(0, 0, lato, lato);
+          c.fillText(carattere, BORDO - sinistra, BORDO + sopra);
+          const px = c.getImageData(0, 0, w, h).data,
+            fuori = new Float64Array(w * h),
+            dentro = new Float64Array(w * h);
+          for (let i = 0; i < w * h; i++) {
+            const a = px[i * 4 + 3] / 255,
+              d = 0.5 - a;
+            fuori[i] = a === 1 ? 0 : a === 0 ? INF : d > 0 ? d * d : 0;
+            dentro[i] = a === 1 ? INF : a === 0 ? 0 : d < 0 ? d * d : 0;
+          }
+          edt(fuori, w, h);
+          edt(dentro, w, h);
+          for (let i = 0; i < w * h; i++) {
+            const d = Math.sqrt(fuori[i]) - Math.sqrt(dentro[i]);
+            sdf[i] = Math.max(0, Math.min(255, Math.round(255 - 255 * (d / RAGGIO + TAGLIO))));
+          }
+        }
+        return { sdf, largo, alto, sinistra, sopra: sopra - 27, avanti: Math.round(m.width) };
+      }
+
+      /* Il minimo di Protocol Buffers che serve al formato dei glifi. */
+      const varint = (n) => {
+          const o = [];
+          while (n > 127) {
+            o.push((n & 127) | 128);
+            n = Math.floor(n / 128);
+          }
+          return [...o, n];
+        },
+        zig = (n) => (n < 0 ? -2 * n - 1 : 2 * n),
+        intero = (campo, n) => [...varint(campo * 8), ...varint(n)],
+        blocco = (campo, b) => [...varint(campo * 8 + 2), ...varint(b.length), ...b],
+        testo = (campo, s) => blocco(campo, [...new TextEncoder().encode(s)]);
+
+      (async () => {
+        const file = {};
+        for (const [nome, stile] of Object.entries(STILI)) {
+          await document.fonts.load(`${stile} ${LATO}px Stagnone`, 'aà€’');
+          c.font = `${stile} ${LATO}px Stagnone`;
+          c.textBaseline = 'alphabetic';
+          c.fillStyle = '#000';
+          for (const da of INTERVALLI) {
+            const pila = [...testo(1, nome), ...testo(2, `${da}-${da + 255}`)];
+            for (let u = da; u < da + 256; u++) {
+              if (u < 32 || (u > 126 && u < 160)) continue;
+              const s = String.fromCodePoint(u);
+              if (!document.fonts.check(c.font, s)) continue;
+              const g = glifo(s);
+              if (!g.avanti) continue;
+              pila.push(
+                ...blocco(3, [
+                  ...intero(1, u),
+                  ...(g.sdf.length ? blocco(2, g.sdf) : []),
+                  ...intero(3, g.sdf.length ? g.largo : 0),
+                  ...intero(4, g.sdf.length ? g.alto : 0),
+                  ...intero(5, zig(g.sinistra)),
+                  ...intero(6, zig(g.sopra)),
+                  ...intero(7, g.avanti),
+                ]),
+              );
+            }
+            const b = new Uint8Array(blocco(1, pila));
+            let t = '';
+            for (const x of b) t += String.fromCharCode(x);
+            file[`${nome}/${da}-${da + 255}.pbf`] = btoa(t);
+          }
+        }
+        document.getElementById('esito').textContent = JSON.stringify(file);
+        document.title = 'fatto';
+      })();
+    </script>
+  </body>
+</html>

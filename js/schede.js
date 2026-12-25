@@ -1,0 +1,198 @@
+/* Le schede degli strati nel pannello e la legenda sulla mappa. */
+
+import { $, $$, ascolta, avviso, esc, icona, telefono } from './comuni.js';
+import { inquadra } from './mappa.js';
+import { alza } from './pannello.js';
+import { accendi, accesi, cartella, catalogo, soltanto, strato, trasparenza } from './strati.js';
+
+export const STATI = {
+  solido: ['badge-check', 'Solido', 'Verificato con dati indipendenti'],
+  esplorativo: ['compass', 'Esplorativo', 'Utile per capire e confrontare, non per progettare'],
+  da_confermare: ['circle-help', 'Da confermare', 'Origine o permesso ancora da chiarire'],
+};
+
+const sfumatura = (colori) => `linear-gradient(90deg, ${colori.join(', ')})`;
+
+export function legenda(s) {
+  const l = s.legenda;
+  if (!l) return '';
+  if (l.voci) {
+    const segno = { circle: 'punto', line: 'tratto' }[s.stile?.tipo] || '';
+    return `<ul class="voci">${l.voci
+      .map(([colore, testo]) => `<li><i class="${segno}" style="background:${esc(colore)}"></i>${esc(testo)}</li>`)
+      .join('')}</ul>`;
+  }
+  const { colori, intervallo } = l,
+    tacche = l.tacche || [
+      [0, l.da],
+      [1, l.a],
+    ],
+    [basso, alto] = l.tacche && intervallo ? intervallo : [0, 1];
+  return `<div class="scala">${l.titolo ? `<p>${esc(l.titolo)}</p>` : ''}<div class="riga-colori" style="background:${sfumatura(colori)}"></div><div class="tacche">${tacche
+    .map(([v, testo]) => `<span style="left:${((v - basso) / (alto - basso)) * 100}%">${esc(testo)}</span>`)
+    .join('')}</div></div>`;
+}
+
+export const provenienza = (s) => `<dl class="provenienza">
+  <div><dt>Affidabilità</dt><dd><b class="stato ${s.stato}">${icona(STATI[s.stato][0])}${STATI[s.stato][1]}</b> ${esc(s.limite || STATI[s.stato][2])}</dd></div>
+  <div><dt>Fonte</dt><dd>${esc(s.fonte)}</dd></div>
+  <div><dt>Periodo</dt><dd>${esc(s.periodo)}</dd></div>
+  <div><dt>Licenza</dt><dd>${esc(s.licenza)}</dd></div>
+</dl>`;
+
+const prova = (s) =>
+  s.figura
+    ? `<figure class="prova"><img src="${esc(s.figura.file)}" alt="" loading="lazy" /><figcaption>${esc(s.figura.testo)}</figcaption></figure>`
+    : '';
+
+/* ---------- dettagli, una volta acceso ---------- */
+
+function dettagli(s) {
+  return `${legenda(s)}
+    <p>${esc(s.testo)}</p>
+    ${s.tipo === 'raster' ? `<label class="cursore">Trasparenza<input type="range" min="0" max="1" step="0.05" value="${(1 - (s.opacita ?? 0.86)).toFixed(2)}" data-trasparenza="${s.id}" /></label>` : ''}
+    <details><summary>Fonte, limiti e licenza${icona('chevron-down')}</summary>${provenienza(s)}${prova(s)}</details>
+    <div class="azioni">
+      ${s.scarica ? `<a class="pulsante piccolo" href="${esc(s.scarica)}" download>${icona('download')}Scarica</a>` : ''}
+      <button class="pulsante piccolo" data-inquadra="${s.id}">${icona('scan')}Inquadra</button>
+    </div>`;
+}
+
+/* ---------- elenco ---------- */
+
+/* Gli strati della stessa famiglia diventano una scheda sola, con una scelta fra le voci. */
+function voci(gruppo) {
+  const elenco = [];
+  for (const s of catalogo.strati.filter((x) => x.gruppo === gruppo.id)) {
+    const f = s.famiglia && catalogo.famiglie?.find((x) => x.id === s.famiglia);
+    if (!f) elenco.push({ id: s.id, titolo: s.titolo, breve: s.breve, strati: [s] });
+    else {
+      const gia = elenco.find((v) => v.id === f.id);
+      gia ? gia.strati.push(s) : elenco.push({ id: f.id, titolo: f.titolo, breve: f.breve, strati: [s], scelta: true });
+    }
+  }
+  return elenco;
+}
+
+function scheda(v) {
+  const primo = v.strati[0];
+  return `<article class="strato" data-voce="${v.id}">
+    <button class="testa" role="switch" aria-checked="false" aria-describedby="b-${v.id}">
+      <img src="${cartella(primo)}/miniature/${primo.id}.webp" width="56" height="56" alt="" loading="lazy" />
+      <span class="nome"><b>${esc(v.titolo)}</b><small id="b-${v.id}">${esc(v.breve)}</small>${
+        primo.barra ? `<span class="barra"><i style="width:${primo.barra * 100}%"></i></span>` : ''
+      }${primo.pubblico ? '' : '<em>Solo su questo computer</em>'}</span>
+      <i class="interruttore" aria-hidden="true"></i>
+    </button>
+    ${v.scelta ? `<div class="scelta" role="group" aria-label="${esc(v.titolo)}" hidden>${v.strati.map((s) => `<button data-scelta="${s.id}" aria-pressed="false">${esc(s.voce)}</button>`).join('')}</div>` : ''}
+    <div class="corpo" hidden></div>
+  </article>`;
+}
+
+let schede = [];
+
+let spiegato = false;
+function aggiorna({ alPosto }) {
+  for (const v of schede) {
+    const e = $(`[data-voce="${v.id}"]`),
+      attivo = v.strati.find((s) => accesi.has(s.id)),
+      corpo = $('.corpo', e);
+    $('.testa', e).setAttribute('aria-checked', !!attivo);
+    e.classList.toggle('attivo', !!attivo);
+    if (v.scelta) {
+      $('.scelta', e).hidden = !attivo;
+      $$('[data-scelta]', e).forEach((b) => b.setAttribute('aria-pressed', b.dataset.scelta === attivo?.id));
+      if (attivo) $('img', e).src = `${cartella(attivo)}/miniature/${attivo.id}.webp`;
+    }
+    corpo.hidden = !attivo;
+    if (attivo && corpo.dataset.strato !== attivo.id) corpo.innerHTML = dettagli(attivo);
+    corpo.dataset.strato = attivo?.id || '';
+  }
+  $('#spegni').hidden = !accesi.size;
+  sullaMappa();
+  if (alPosto && !spiegato) avviso('Le mappe a colori si vedono una per volta.');
+  spiegato ||= alPosto;
+}
+
+/* La legenda sulla mappa: solo gli strati accesi, dal piu' in alto. */
+let ripiegata = telefono.matches; // sul telefono lo spazio serve alla mappa
+function sullaMappa() {
+  const attivi = [...accesi].map(strato).sort((a, b) => b.ordine - a.ordine),
+    con = attivi.filter((s) => s.legenda),
+    l = $('#legenda');
+  l.hidden = !con.length;
+  if (!con.length) return;
+  l.innerHTML = `<button class="testata" aria-expanded="${!ripiegata}">Legenda${icona('chevron-down')}</button>
+    <div class="righe"${ripiegata ? ' hidden' : ''}>${con
+      .map((s) => `<section><h2>${esc(s.titolo)}</h2>${legenda(s)}</section>`)
+      .join('')}</div>`;
+  $('.testata', l).onclick = () => {
+    ripiegata = !ripiegata;
+    sullaMappa();
+  };
+}
+
+/* ---------- inquadrature ---------- */
+
+const riquadri = {};
+async function riquadroDi(s) {
+  if (s.angoli) return [s.angoli[3], s.angoli[1]];
+  if (s.tipo !== 'geojson') return catalogo.vista;
+  riquadri[s.id] ||= fetch(s.file)
+    .then((r) => r.json())
+    .then((g) => {
+      const r = [
+        [180, 90],
+        [-180, -90],
+      ];
+      const allarga = (c) => {
+        if (typeof c[0] === 'number') {
+          r[0] = [Math.min(r[0][0], c[0]), Math.min(r[0][1], c[1])];
+          r[1] = [Math.max(r[1][0], c[0]), Math.max(r[1][1], c[1])];
+        } else c.forEach(allarga);
+      };
+      g.features.forEach((f) => (f.geometry.geometries || [f.geometry]).forEach((x) => allarga(x.coordinates)));
+      /* Qualche strato arriva al mare aperto: l'inquadratura resta attorno alla laguna. */
+      const [[o, s0], [e, n]] = r;
+      return [
+        [Math.max(o, 12.4), Math.max(s0, 37.79)],
+        [Math.min(e, 12.525), Math.min(n, 37.93)],
+      ];
+    });
+  return riquadri[s.id];
+}
+
+export function creaSchede() {
+  schede = [];
+  $('#strati').innerHTML = catalogo.gruppi
+    .map((g) => {
+      const v = voci(g);
+      schede.push(...v);
+      return v.length
+        ? `<h2>${esc(g.titolo)}</h2>${g.testo ? `<p class="nota">${esc(g.testo)}</p>` : ''}${v.map(scheda).join('')}`
+        : '';
+    })
+    .join('');
+  $('#strati').onclick = async (e) => {
+    const scelta = e.target.closest('[data-scelta]'),
+      vista = e.target.closest('[data-inquadra]'),
+      testa = e.target.closest('.testa');
+    if (scelta) accendi(scelta.dataset.scelta);
+    else if (vista) {
+      const riquadro = await riquadroDi(strato(vista.dataset.inquadra));
+      if (telefono.matches) alza('mezzo');
+      inquadra(riquadro);
+    } else if (testa) {
+      const v = schede.find((x) => x.id === testa.parentElement.dataset.voce),
+        attivo = v.strati.find((s) => accesi.has(s.id));
+      attivo ? accendi(attivo.id, false) : accendi((v.ultimo || v.strati[0]).id);
+      v.ultimo = attivo;
+    }
+  };
+  $('#strati').oninput = (e) => {
+    const id = e.target.dataset.trasparenza;
+    if (id) trasparenza(strato(id), 1 - e.target.value);
+  };
+  $('#spegni').onclick = () => soltanto([]);
+  ascolta('strati', aggiorna);
+}

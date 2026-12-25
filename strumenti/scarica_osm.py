@@ -20,7 +20,7 @@ for k, s in enumerate(
                 urllib.request.Request(
                     s,
                     data=("data=" + urllib.parse.quote(Q)).encode(),
-                    headers={"User-Agent": "OpenStagnone/0.1"},
+                    headers={"User-Agent": "static-map-builder/1.0"},
                 ),
                 timeout=50,
             ).read()

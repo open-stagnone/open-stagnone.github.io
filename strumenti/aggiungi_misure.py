@@ -1,6 +1,7 @@
 """Trasforma un file di misure ricevuto (contributi/modello_misure.csv) in strati della mappa, uno per grandezza.
 Uso:  python aggiungi_misure.py misure.csv --fonte "Nome dell'ente, anno" --licenza "CC BY 4.0" [--pubblico]
-Senza --pubblico lo strato si vede solo in locale. Dopo, lanciare costruisci.py e controlla.py."""
+Senza --pubblico lo strato si vede solo in locale. Dopo, lanciare costruisci.py, miniature.py e controlla.py.
+"""
 
 import argparse, json, re, sys, unicodedata
 from pathlib import Path
@@ -129,7 +130,7 @@ def main():
                 pubblico=a.pubblico,
                 titolo=t,
                 breve=f"{quanti(len(s), 'punto', 'punti')}, {quanti(len(q), 'misura', 'misure')}",
-                testo=f"Misure fatte sul posto da {a.fonte}. Clicca un punto per leggere il valore.",
+                testo=f"Misure fatte sul posto da {a.fonte}. Tocca un punto per leggere il valore.",
                 file=rel,
                 scarica=rel,
                 stile=dict(tipo="circle", colore="#c2410c", etichette=12.5),
@@ -137,6 +138,7 @@ def main():
                 legenda=dict(voci=[["#c2410c", "Punti di misura"]]),
                 stato="solido",
                 fonte=a.fonte,
+                credito=a.fonte,
                 periodo=f"{q.ora.min():%d/%m/%Y} – {q.ora.max():%d/%m/%Y}",
                 licenza=a.licenza,
                 limite="Misure dirette. Per precisione e strumenti vedere la scheda dei dati.",
@@ -144,7 +146,7 @@ def main():
         ]
         print(f"{t}: {quanti(len(s), 'punto', 'punti')}, {quanti(len(q), 'misura', 'misure')} -> {rel}")
     reg.write_text(json.dumps(E, ensure_ascii=False, indent=1), encoding="utf-8")
-    print("Ora lancia costruisci.py e controlla.py.")
+    print("Ora lancia costruisci.py, miniature.py e controlla.py.")
 
 
 if __name__ == "__main__":

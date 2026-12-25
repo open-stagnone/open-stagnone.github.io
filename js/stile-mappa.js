@@ -7,6 +7,7 @@ const MASCHERA = { file: 'dati/sfondo/maschera.png', zoom: 15, colonna: 17513, r
 /* Punti d'acqua dove il volo non e' arrivato: li' la mappa lo scrive. */
 const SENZA_FOTO = [
   [12.4479, 37.8312],
+  [12.4522, 37.8376],
   [12.43, 37.864],
   [12.418, 37.885],
   [12.43, 37.913],

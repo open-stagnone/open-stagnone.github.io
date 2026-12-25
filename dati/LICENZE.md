@@ -2,7 +2,7 @@
 
 | File | Licenza | Come citare |
 |---|---|---|
-| `temperatura_landsat*_scarto.*`, `temperatura/serie.json`, `temperatura/temperatura_settori.csv`, `temperatura/temperatura_celle.nc`, `temperatura/celle.bin.gz` | CC BY 4.0 | Open Stagnone, da dati Landsat 8 e 9 per gentile concessione di U.S. Geological Survey |
+| `temperatura_landsat*_scarto.*`, `temperatura/serie.json`, `temperatura/temperatura_settori.csv`, `temperatura/passaggi.csv`, `temperatura/temperatura_celle.nc`, `temperatura/celle.bin.gz` | CC BY 4.0 | Open Stagnone, da dati Landsat 8 e 9 per gentile concessione di U.S. Geological Survey |
 | `temperatura/settori.geojson` | ODbL 1.0 | Open Stagnone, dalla linea di costa di © OpenStreetMap contributors |
 | `temperatura_ecostress_*_scarto.*` | CC BY 4.0 | Open Stagnone, da dati ECOSTRESS, NASA LP DAAC |
 | `geotiff/satellite_estate_2026.tif`, `sfondo/9` … `sfondo/13` | CC BY 4.0 | Open Stagnone. Contiene dati Copernicus Sentinel modificati, 2026 |
@@ -12,7 +12,7 @@
 | `specie.csv`, `specie.json`, `specie_celle.geojson` | CC BY 4.0 | Open Stagnone, da osservazioni GBIF. Le raccolte da citare sono in `fonti_specie.csv`. Ambienti e codici delle specie da WoRMS (https://www.marinespecies.org), CC BY 4.0. I quadrati sono ritagliati sulla costa di © OpenStreetMap contributors |
 | `foto/*.webp` | Diversa per ogni foto | Autore, licenza e pagina di origine sono in `foto/crediti.json`. Le foto sono ridotte e ritagliate; quelle CC BY-SA restano sotto la loro licenza |
 | `natura2000.geojson` | CC BY 4.0 | Agenzia europea dell'ambiente (EEA), attraverso EMODnet Human Activities |
-| `saline`, `isole`, `canali`, `toponimi` | ODbL 1.0 | © OpenStreetMap contributors |
+| `saline`, `isole`, `canali`, `toponimi`, `../strumenti/costa.geojson` | ODbL 1.0 | © OpenStreetMap contributors |
 | `ingressi.geojson` | CC BY 4.0 | Open Stagnone. Misure delle bocche da Ingrassia, Nasello e Ciraolo, 2024 |
 | `miniature/*` | Quella dello strato | La fonte dello strato |
 | `contributi/*` | Quella scelta da chi offre i dati | La fonte scritta accanto allo strato |

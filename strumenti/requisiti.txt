@@ -8,5 +8,4 @@ scipy==1.17.1
 matplotlib==3.10.9
 pillow==12.2.0
 scikit-image==0.26.0
-xarray==2026.4.0
 netCDF4==1.7.4

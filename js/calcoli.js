@@ -106,16 +106,16 @@ export function tendenza(decenni, anni, scarti, prove = 2000) {
   return { stima: pendenza(blocchi), basso: quantile(s, 0.025), alto: quantile(s, 0.975) };
 }
 
-/* Per ogni cella la mediana, sui passaggi scelti, della differenza dal valore della laguna. In decimi di grado. */
-export function mappaDeiMesi(cubo, quanti, scelti, laguna, vuoto = -32768) {
-  const celle = cubo.length / quanti,
-    uscita = new Float32Array(celle).fill(NaN),
+/* Per ogni cella la mediana, sui passaggi scelti, della differenza dal valore della laguna. Il cubo e' in decimi di
+   grado, un passaggio dopo l'altro. */
+export function mappaDeiMesi(cubo, celle, scelti, laguna, vuoto = -32768) {
+  const uscita = new Float32Array(celle).fill(NaN),
     deposito = new Float64Array(scelti.length),
     minimo = Math.max(4, 0.3 * scelti.length);
   for (let c = 0; c < celle; c++) {
     let n = 0;
     for (const p of scelti) {
-      const v = cubo[c * quanti + p];
+      const v = cubo[p * celle + c];
       if (v !== vuoto && laguna[p] !== null) deposito[n++] = v / 10 - laguna[p];
     }
     if (n >= minimo) uscita[c] = quantile(deposito.subarray(0, n).sort(), 0.5);

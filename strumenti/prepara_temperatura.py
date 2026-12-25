@@ -3,51 +3,68 @@
 Metodo:
 1. di ogni passaggio Landsat 8 o 9 si tengono i pixel d'acqua senza nubi, ombre e cirri, ad almeno 100 metri dalla riva;
 2. i pixel da 30 metri si mediano in celle da 90, vicine alla risoluzione vera del sensore termico (100 metri);
-3. un passaggio entra nella serie se si vede almeno il 70% della laguna e la meta' del mare di confronto;
-4. si scartano i passaggi in cui mare e laguna sono insieme molto lontani dal ciclo medio dell'anno: sono nubi sottili che
-   la maschera non ha riconosciuto;
-5. in laguna si scartano le singole celle molto piu' fredde del loro solito scarto dal resto dell'acqua: sono bordi di
+3. in laguna si scartano le singole celle molto piu' fredde del loro solito scarto dal resto dell'acqua: sono bordi di
    nube;
+4. un passaggio entra nella serie se si vede almeno il 70% della laguna e la meta' del mare di confronto;
+5. si scartano i passaggi in cui mare e laguna sono insieme molto piu' freddi del ciclo medio dell'anno: sono nubi sottili
+   che la maschera non ha riconosciuto. Il caldo eccezionale invece resta: nessuna nube scalda la misura;
 6. il valore di un settore e' la mediana delle sue celle ad almeno 200 metri dalla riva: piu' vicino, di giorno, la terra
    calda puo' alzare la misura di qualche decimo.
 
+Le soglie dei punti 3 e 5 si calcolano una volta e restano ferme in soglie_temperatura.json. Cosi' ogni passaggio si
+giudica da solo, e quelli gia' pubblicati non cambiano quando ne arriva uno nuovo. Gli errori trovati a mano si tolgono
+scrivendoli in esclusioni_temperatura.csv.
+
 La costa e' quella di OpenStreetMap; le saline e le isole sono escluse. Prima serve scarica_landsat.py.
 
+    python prepara_temperatura.py             rifa' tutta la serie
+    python prepara_temperatura.py --soglie    ricalcola prima le soglie: e' una serie diversa, da dichiarare
+
+Per aggiungere solo i passaggi nuovi c'e' aggiorna_temperatura.py.
+
 Scrive in dati/temperatura/:
-    serie.json          passaggi, settori e mediane, per la sezione Analisi del sito
-    celle.bin.gz        la stessa serie per ogni cella, in decimi di grado
-    settori.geojson     i confini dei settori
-    temperatura_settori.csv e temperatura_celle.nc, da scaricare
+    passaggi.csv            tutti i passaggi, anche quelli scartati, con il motivo
+    temperatura_celle.nc    i passaggi usati, cella per cella. Tutto il resto si ricava da qui
+    temperatura_settori.csv le mediane dei settori
+    serie.json, celle.bin.gz e settori.geojson, per la sezione Analisi del sito
 """
 
+import csv
 import gzip
 import json
-import re
+import sys
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 
 import geopandas as gpd
 import numpy as np
 import pandas as pd
 import shapely
 from affine import Affine
+from netCDF4 import Dataset
 from rasterio.features import geometry_mask
 from shapely.geometry import Polygon, box
 
 import raster_web
-from prepara_fondale import coste
-from scarica_landsat import COLONNE, LAVORO, PASSO, RIGHE, X0, Y1
+from costa import coste
+from scarica_landsat import COLONNE, ELENCO, LAVORO, PASSO, RIGHE, X0, Y1
 
-DATI = Path(__file__).resolve().parents[1] / "dati"
+QUI = Path(__file__).resolve().parent
+DATI = QUI.parent / "dati"
 USCITA = DATI / "temperatura"
+SOGLIE = QUI / "soglie_temperatura.json"
+ESCLUSIONI = QUI / "esclusioni_temperatura.csv"
 UTM = 32633
 RIVA = 100  # metri: piu' vicino il sensore mescola acqua e terra
 SICURA = 200  # metri: da qui in poi il calore della terra non si sente quasi piu', e si calcolano le mediane
 CELLA = 90
 K = CELLA // PASSO
+NX, NY = COLONNE // K, RIGHE // K
 VUOTO = -32768
 LAGUNA_MINIMA, MARE_MINIMO = 0.7, 0.5
+ESTREMO = 3.5  # quante volte lo scarto tipico, sotto il ciclo dell'anno, per dire che sono nubi
 
 # Punta dello Stagnone e Punta Palermo: la barriera di Posidonia fra i due bacini segue questa linea.
 BARRIERA = ((12.4466, 37.8436), (12.4648, 37.8413))
@@ -61,6 +78,19 @@ SETTORI = {
     "sud": ("Bacino sud", "Dalla barriera alla Bocca Sud e a Marsala"),
     "mare": ("Mare a ovest", "Davanti a Isola Lunga, da 300 metri a 2 chilometri dalla riva"),
 }
+COLONNE_REGISTRO = [
+    "data_utc",
+    "satellite",
+    "scena",
+    "quota_laguna_visibile",
+    "quota_mare_visibile",
+    "incertezza_k",
+    "esito",
+    "nota",
+]
+
+
+# -------------------- DOVE --------------------
 
 
 def confini():
@@ -90,223 +120,347 @@ def confini():
 
 def a_blocchi(valori, buoni):
     """Media dei pixel buoni in ogni cella da 90 metri: ne servono almeno cinque su nove."""
-    forma = (RIGHE // K, K, COLONNE // K, K)
+    forma = (NY, K, NX, K)
     quanti = buoni.reshape(forma).sum((1, 3))
     somma = np.where(buoni, valori, 0).reshape(forma).sum((1, 3))
     return np.where(quanti >= 5, somma / np.maximum(quanti, 1), np.nan)
 
 
-def leggi(file, acqua):
-    """Temperatura e incertezza di un passaggio, in gradi, sulle celle da 90 metri."""
+def griglia():
+    """Le celle d'acqua (piene) e, fra queste, quali stanno in laguna e quali in ogni settore."""
+    forme, mare = confini()
+    fine, larga = Affine(PASSO, 0, X0, 0, -PASSO, Y1), Affine(CELLA, 0, X0, 0, -CELLA, Y1)
+    rive = [forme["laguna"].buffer(-RIVA), mare.buffer(-RIVA)]
+    acqua = geometry_mask(rive, (RIGHE, COLONNE), fine, invert=True)
+    piene = np.isfinite(a_blocchi(np.zeros(acqua.shape), acqua))
+
+    def dentro(forma):
+        return geometry_mask([forma], piene.shape, larga, invert=True)[piene]
+
+    lontane = forme["laguna"].buffer(-SICURA).union(mare.buffer(-SICURA))
+    zone = {nome: dentro(forma.intersection(lontane)) for nome, forma in forme.items()}
+    zone["laguna"] = np.any([zone[n] for n in ("nord", "atolli", "est", "centro", "sud")], axis=0)
+    return SimpleNamespace(forme=forme, acqua=acqua, piene=piene, laguna=dentro(forme["laguna"]), zone=zone)
+
+
+# -------------------- UN PASSAGGIO --------------------
+
+
+def leggi(file, g):
+    """Un passaggio sulle celle d'acqua, in centesimi di grado: numeri interi, uguali a quelli scritti nel NetCDF."""
     d = np.load(file)
-    temperatura = d["temperatura"] * 0.00341802 + 149 - 273.15
-    buoni = acqua & (d["temperatura"] > 0) & ((d["maschera"] & 63) == 0)
+    gradi = d["temperatura"] * 0.00341802 + 149 - 273.15
+    buoni = g.acqua & (d["temperatura"] > 0) & ((d["maschera"] & 63) == 0)
     incertezza = d["incertezza"][buoni & (d["incertezza"] > 0)]
-    return (
-        pd.Timestamp(str(d["quando"])).tz_localize(None).round("s"),
-        int(d["satellite"]),
-        a_blocchi(temperatura, buoni),
-        float(np.median(incertezza)) / 100 if len(incertezza) else np.nan,
-    )
+    riga = {
+        "data_utc": pd.Timestamp(str(d["quando"])).tz_localize(None).round("s"),
+        "satellite": int(d["satellite"]),
+        "scena": file.stem.removesuffix("_02_T1"),
+        "incertezza_k": float(np.median(incertezza)) / 100 if len(incertezza) else np.nan,
+    }
+    return riga, np.round(a_blocchi(gradi, buoni)[g.piene] * 100)
 
 
-def ciclo_medio(quando, valori):
-    """Lo scarto di ogni passaggio dal ciclo dell'anno, descritto con due armoniche."""
-    w = 2 * np.pi * quando.dt.dayofyear.to_numpy() / 365.25
-    base = np.c_[np.ones(len(w)), np.cos(w), np.sin(w), np.cos(2 * w), np.sin(2 * w)]
-    c, *_ = np.linalg.lstsq(base, valori, rcond=None)
-    scarto = valori - base @ c
-    return scarto / (1.4826 * np.median(np.abs(scarto)))
+def mediana(valori):
+    return float(np.nanmedian(valori)) if np.isfinite(valori).any() else np.nan
 
 
-def togli_nubi(cubo, dentro):
-    """I bordi di nube sfuggiti alla maschera: celle della laguna troppo fredde rispetto al loro scarto abituale."""
-    laguna = cubo[:, dentro]
-    scarto = laguna - np.nanmedian(laguna, axis=1, keepdims=True)
-    solito = np.nanmedian(scarto, axis=0)
-    ampiezza = 1.4826 * np.nanmedian(np.abs(scarto - solito), axis=0)
-    nube = scarto < solito - np.maximum(1.8, 5 * ampiezza)
-    cubo[:, dentro] = np.where(nube, np.nan, laguna)
-    return int(nube.sum()), int(np.isfinite(laguna).sum())
+def onde(quando):
+    """Il giorno dell'anno in due armoniche: una descrive l'estate e l'inverno, l'altra quanto sono asimmetrici."""
+    w = 2 * np.pi * np.array([q.dayofyear for q in quando]) / 365.25
+    return np.c_[np.ones(len(w)), np.cos(w), np.sin(w), np.cos(2 * w), np.sin(2 * w)]
 
 
-def serie(zone, acqua, dentro):
-    file = sorted(LAVORO.glob("L*.npz"))
-    with ThreadPoolExecutor(6) as gruppo:
-        letti = sorted(gruppo.map(lambda f: (*leggi(f, acqua), f.stem), file), key=lambda p: p[0])
-    cubo = np.stack([p[2] for p in letti])
-    print("celle scartate per bordi di nube: %d su %d" % togli_nubi(cubo, dentro))
-    tabella = pd.DataFrame({"quando": [p[0] for p in letti], "satellite": [p[1] for p in letti]})
-    tabella["incertezza"] = [p[3] for p in letti]
-    tabella["scena"] = [re.sub(r"_02_T1$", "", p[4]) for p in letti]
-    for nome, dove in zone.items():
+def giudica(riga, valori, g, soglie):
+    """Toglie i bordi di nube e scrive nella riga se il passaggio entra nella serie. Conta solo questo passaggio."""
+    laguna = valori[g.laguna]
+    fredde = laguna - mediana(laguna) < soglie["celle"]
+    valori[g.laguna] = np.where(fredde, np.nan, laguna)
+    laguna, mare = valori[g.zone["laguna"]], valori[g.zone["mare"]]
+    riga["quota_laguna_visibile"] = np.isfinite(laguna).mean()
+    riga["quota_mare_visibile"] = np.isfinite(mare).mean()
+
+    def fredda(nome, dentro):
+        ciclo = soglie["cicli"][nome]
+        atteso = (onde([riga["data_utc"]]) @ ciclo["coefficienti"])[0]
+        return mediana(dentro) / 100 < atteso - ESTREMO * ciclo["scarto_tipico"]
+
+    if riga["quota_laguna_visibile"] < LAGUNA_MINIMA:
+        riga["esito"] = "laguna coperta"
+    elif riga["quota_mare_visibile"] < MARE_MINIMO:
+        riga["esito"] = "mare coperto"
+    elif fredda("laguna", laguna) and fredda("mare", mare):
+        riga["esito"] = "nubi sottili"
+    else:
+        riga["esito"] = "usato"
+    return riga, valori
+
+
+def illeggibile(scena, quando, satellite):
+    """Un passaggio che nell'archivio c'e', ma con un file rotto."""
+    quando = pd.Timestamp(quando).tz_localize(None).round("s")
+    return {
+        "data_utc": quando,
+        "satellite": int(satellite),
+        "scena": scena.removesuffix("_02_T1"),
+        "esito": "illeggibile",
+    }
+
+
+# -------------------- LE SOGLIE --------------------
+
+
+def calcola_soglie(letti, g):
+    """Lo scarto abituale di ogni cella dal resto della laguna e il ciclo medio dell'anno, da tutti i passaggi."""
+    laguna = np.stack([valori[g.laguna] for _, valori in letti])
+    scarto = laguna - np.array([[mediana(v)] for v in laguna])
+    solito = np.array([mediana(c) for c in scarto.T])
+    ampiezza = np.array([1.4826 * mediana(np.abs(c)) for c in (scarto - solito).T])
+    celle = np.round(solito - np.maximum(180, 5 * ampiezza)).astype(int)
+
+    # Per il ciclo dell'anno valgono solo i passaggi con laguna e mare in vista.
+    senza = {
+        "celle": celle,
+        "cicli": {n: {"coefficienti": [0] * 5, "scarto_tipico": 1e3} for n in ("laguna", "mare")},
+    }
+    puliti = [giudica(dict(riga), valori.copy(), g, senza) for riga, valori in letti]
+    puliti = [(riga["data_utc"], valori) for riga, valori in puliti if riga["esito"] == "usato"]
+    base, cicli = onde([quando for quando, _ in puliti]), {}
+    for nome in ("laguna", "mare"):
+        gradi = np.array([mediana(valori[g.zone[nome]]) for _, valori in puliti]) / 100
+        c, *_ = np.linalg.lstsq(base, gradi, rcond=None)
+        resto = np.abs(gradi - base @ c)
+        cicli[nome] = {
+            "coefficienti": [round(float(v), 4) for v in c],
+            "scarto_tipico": round(1.4826 * float(np.median(resto)), 4),
+        }
+    quando = [riga["data_utc"] for riga, _ in letti]
+    contenuto = {
+        "nota": "Soglie contro le nubi, calcolate da prepara_temperatura.py --soglie. Gradi per i cicli, centesimi per le celle.",
+        "dal": f"{min(quando):%Y-%m-%d}",
+        "al": f"{max(quando):%Y-%m-%d}",
+        "passaggi": len(letti),
+        "cicli": cicli,
+        "posti": np.flatnonzero(g.piene)[g.laguna].tolist(),
+        "celle": celle.tolist(),
+    }
+    SOGLIE.write_text(json.dumps(contenuto, separators=(",", ":")), encoding="utf-8")
+    print("soglie nuove da", len(letti), "passaggi:", cicli)
+
+
+def leggi_soglie(g):
+    soglie = json.loads(SOGLIE.read_text(encoding="utf-8"))
+    if soglie["posti"] != np.flatnonzero(g.piene)[g.laguna].tolist():
+        raise SystemExit("La costa o le saline sono cambiate: le soglie vanno ricalcolate con --soglie")
+    return soglie | {"celle": np.array(soglie["celle"])}
+
+
+# -------------------- LA SERIE --------------------
+
+
+def pubblicata(g):
+    """La serie com'e' adesso: il registro dei passaggi e le celle di quelli usati, rilette dal NetCDF."""
+    registro = pd.read_csv(USCITA / "passaggi.csv", parse_dates=["data_utc"])
+    with Dataset(USCITA / "temperatura_celle.nc") as d:
+        d.set_auto_maskandscale(False)
+        cubo = d["temperatura"][:][:, g.piene]
+    usate = registro.scena[registro.esito == "usato"]
+    assert len(usate) == len(cubo), "passaggi.csv e temperatura_celle.nc non coincidono"
+    return registro, dict(zip(usate, np.where(cubo == VUOTO, np.nan, cubo)))
+
+
+def escludi(registro, celle, g):
+    """Toglie i valori che un controllo a mano ha trovato sbagliati: tutto il passaggio oppure solo il mare."""
+    with open(ESCLUSIONI, encoding="utf-8") as f:
+        for riga in csv.DictReader(f):
+            dove = registro.scena == riga["scena"]
+            if not dove.any():
+                continue
+            registro.loc[dove, "nota"] = riga["motivo"]
+            if riga["che_cosa"] == "passaggio":
+                registro.loc[dove, "esito"] = "escluso a mano"
+                celle.pop(riga["scena"], None)
+            elif riga["che_cosa"] == "mare":
+                if riga["scena"] in celle:
+                    celle[riga["scena"]] = np.where(g.laguna, celle[riga["scena"]], np.nan)
+            else:
+                raise SystemExit(f"{ESCLUSIONI.name}: si puo' togliere solo 'passaggio' o 'mare'")
+
+
+def mediane(cubo, g):
+    """La mediana di ogni settore in ogni passaggio, in gradi. Vuota se si vede meno della meta' del settore."""
+    uscita = {}
+    for nome, dove in g.zone.items():
         dentro = cubo[:, dove]
-        quota = np.isfinite(dentro).mean(1)
-        mediana = np.array([np.nanmedian(r) if np.isfinite(r).any() else np.nan for r in dentro])
-        tabella[nome] = np.where(quota >= 0.5, mediana, np.nan)
-        if nome in ("laguna", "mare"):
-            tabella[f"vista_{nome}"] = quota
-    tieni = (tabella.vista_laguna >= LAGUNA_MINIMA) & (tabella.vista_mare >= MARE_MINIMO)
-    print(f"passaggi letti {len(tabella)}, con laguna e mare in vista {tieni.sum()}", end=", ")
-    tabella, cubo = tabella[tieni].reset_index(drop=True), cubo[tieni.to_numpy()]
-    fuori = (ciclo_medio(tabella.quando, tabella.mare).abs() > 3.5) & (
-        ciclo_medio(tabella.quando, tabella.laguna).abs() > 3.5
+        visto = np.isfinite(dentro).mean(1) >= 0.5
+        uscita[nome] = [round(mediana(v) / 100, 2) if si else None for v, si in zip(dentro, visto)]
+    return uscita
+
+
+def scrivi_tabella(tabella, nome):
+    tabella.round(2).to_csv(
+        USCITA / nome, index=False, encoding="utf-8", date_format="%Y-%m-%dT%H:%M:%S", lineterminator="\n"
     )
-    print("nubi sottili", tabella.scena[fuori].tolist())
-    return tabella[~fuori].reset_index(drop=True), cubo[~fuori.to_numpy()]
 
 
-def scrivi_celle(cubo, posti):
-    decimi = np.where(np.isfinite(cubo), np.round(cubo * 10), VUOTO).astype("<i2")
-    righe, colonne = np.nonzero(posti)
+def scrivi_celle(cubo):
+    """Per il sito: decimi di grado, un passaggio dopo l'altro. Compressi pesano la meta' che cella per cella."""
+    decimi = np.where(np.isfinite(cubo), np.round(cubo / 10), VUOTO).astype("<i2")
     with open(USCITA / "celle.bin.gz", "wb") as f:
         with gzip.GzipFile(filename="", fileobj=f, mode="wb", compresslevel=9, mtime=0) as z:
-            z.write(np.ascontiguousarray(decimi[:, righe, colonne].T).tobytes())
-    return (righe * (COLONNE // K) + colonne).tolist()
+            z.write(decimi.tobytes())
 
 
-def scrivi_netcdf(tabella, cubo):
-    import xarray as xr
+def scrivi_netcdf(usati, cubo, g):
+    """Un blocco compresso per passaggio: aggiungerne uno non cambia gli altri."""
+    with Dataset(USCITA / "temperatura_celle.nc", "w") as d:
+        d.setncatts(
+            {
+                "Conventions": "CF-1.8",
+                "title": "Temperatura superficiale dello Stagnone di Marsala, Landsat 8 e 9",
+                "institution": "Open Stagnone",
+                "source": "Landsat Collection 2 livello 2, traccia 190/034, U.S. Geological Survey",
+                "license": "CC BY 4.0",
+                "references": "https://open-stagnone.github.io",
+                "comment": "Celle da 90 metri a oltre 100 metri dalla riva. "
+                "Temperatura della pelle dell'acqua, ore 11:45 circa.",
+            }
+        )
+        for nome, quanti in (("time", None), ("y", NY), ("x", NX)):
+            d.createDimension(nome, quanti)
 
-    est = X0 + CELLA * (np.arange(cubo.shape[2]) + 0.5)
-    nord = Y1 - CELLA * (np.arange(cubo.shape[1]) + 0.5)
-    d = xr.Dataset(
-        {
-            "temperatura": (
-                ("time", "y", "x"),
-                cubo.astype("f4"),
-                {
-                    "long_name": "Temperatura superficiale dell'acqua",
-                    "standard_name": "sea_surface_skin_temperature",
-                    "units": "degree_Celsius",
-                    "grid_mapping": "crs",
-                },
-            ),
-            "incertezza": (
-                "time",
-                tabella.incertezza.to_numpy("f4"),
-                {"long_name": "Incertezza mediana dichiarata dal prodotto (ST_QA)", "units": "K"},
-            ),
-            "satellite": (
-                "time",
-                tabella.satellite.to_numpy("i1"),
-                {"long_name": "Landsat 8 oppure 9", "units": "1"},
-            ),
-            "crs": (
-                (),
-                0,
-                {
-                    "grid_mapping_name": "transverse_mercator",
-                    "epsg_code": "EPSG:32633",
-                    "semi_major_axis": 6378137.0,
-                    "inverse_flattening": 298.257223563,
-                    "latitude_of_projection_origin": 0.0,
-                    "longitude_of_central_meridian": 15.0,
-                    "false_easting": 500000.0,
-                    "false_northing": 0.0,
-                    "scale_factor_at_central_meridian": 0.9996,
-                },
-            ),
-        },
-        coords={
-            "time": tabella.quando.to_numpy("datetime64[ns]"),
-            "y": ("y", nord, {"standard_name": "projection_y_coordinate", "units": "m"}),
-            "x": ("x", est, {"standard_name": "projection_x_coordinate", "units": "m"}),
-        },
-        attrs={
-            "Conventions": "CF-1.8",
-            "title": "Temperatura superficiale dello Stagnone di Marsala, Landsat 8 e 9",
-            "institution": "Open Stagnone",
-            "source": "Landsat Collection 2 livello 2, traccia 190/034, U.S. Geological Survey",
-            "license": "CC BY 4.0",
-            "references": "https://open-stagnone.github.io",
-            "comment": "Celle da 90 metri a oltre 100 metri dalla riva. Temperatura della pelle dell'acqua, ore 11:45 circa.",
-        },
-    )
-    piccoli = {
-        "temperatura": {
-            "dtype": "i2",
-            "scale_factor": 0.01,
-            "_FillValue": VUOTO,
-            "zlib": True,
-            "complevel": 9,
-        },
-        "time": {"units": "seconds since 2013-01-01", "calendar": "standard", "dtype": "i4"},
-    }
-    d.to_netcdf(USCITA / "temperatura_celle.nc", engine="netcdf4", encoding=piccoli)
+        def variabile(nome, tipo, dimensioni, valori, attributi, **altro):
+            v = d.createVariable(nome, tipo, dimensioni, **altro)
+            v.set_auto_maskandscale(False)
+            v.setncatts(attributi)
+            v[...] = valori
+
+        secondi = ((usati.data_utc - pd.Timestamp("2013-01-01")) // pd.Timedelta("1s")).to_numpy("i4")
+        tempo = {"standard_name": "time", "units": "seconds since 2013-01-01", "calendar": "standard"}
+        variabile("time", "i4", ("time",), secondi, tempo)
+        nord, est = Y1 - CELLA * (np.arange(NY) + 0.5), X0 + CELLA * (np.arange(NX) + 0.5)
+        variabile("y", "f8", ("y",), nord, {"standard_name": "projection_y_coordinate", "units": "m"})
+        variabile("x", "f8", ("x",), est, {"standard_name": "projection_x_coordinate", "units": "m"})
+        pieno = np.full((len(cubo), NY, NX), VUOTO, "i2")
+        pieno[:, g.piene] = np.where(np.isfinite(cubo), cubo, VUOTO)
+        variabile(
+            "temperatura",
+            "i2",
+            ("time", "y", "x"),
+            pieno,
+            {
+                "long_name": "Temperatura superficiale dell'acqua",
+                "standard_name": "sea_surface_skin_temperature",
+                "units": "degree_Celsius",
+                "grid_mapping": "crs",
+                "scale_factor": 0.01,
+            },
+            zlib=True,
+            complevel=9,
+            chunksizes=(1, NY, NX),
+            fill_value=VUOTO,
+        )
+        incertezza = {"long_name": "Incertezza mediana dichiarata dal prodotto (ST_QA)", "units": "K"}
+        variabile("incertezza", "f4", ("time",), usati.incertezza_k.round(2).to_numpy("f4"), incertezza)
+        satellite = {"long_name": "Landsat 8 oppure 9", "units": "1"}
+        variabile("satellite", "i1", ("time",), usati.satellite.to_numpy("i1"), satellite)
+        proiezione = {
+            "grid_mapping_name": "transverse_mercator",
+            "epsg_code": "EPSG:32633",
+            "semi_major_axis": 6378137.0,
+            "inverse_flattening": 298.257223563,
+            "latitude_of_projection_origin": 0.0,
+            "longitude_of_central_meridian": 15.0,
+            "false_easting": 500000.0,
+            "false_northing": 0.0,
+            "scale_factor_at_central_meridian": 0.9996,
+        }
+        variabile("crs", "i4", (), 0, proiezione)
 
 
-def main():
+def pubblica(registro, celle, g):
+    """Scrive tutti i file che dipendono dai passaggi. celle: i valori di ogni passaggio usato, per nome."""
     USCITA.mkdir(exist_ok=True)
-    forme, mare = confini()
-    griglia = Affine(PASSO, 0, X0, 0, -PASSO, Y1)
-
-    def pixel(forma):
-        return geometry_mask([forma], (RIGHE, COLONNE), griglia, invert=True)
-
-    acqua = pixel(forme["laguna"].buffer(-RIVA)) | pixel(mare.buffer(-RIVA))
-    larga = Affine(CELLA, 0, X0, 0, -CELLA, Y1)
-    piene = np.isfinite(a_blocchi(np.zeros(acqua.shape), acqua))
-    lontane = forme["laguna"].buffer(-SICURA).union(mare.buffer(-SICURA))
-    zone = {
-        nome: piene & geometry_mask([forma.intersection(lontane)], piene.shape, larga, invert=True)
-        for nome, forma in forme.items()
-    }
-    zone["laguna"] = np.any([zone[n] for n in ("nord", "atolli", "est", "centro", "sud")], axis=0)
-    dentro = piene & geometry_mask([forme["laguna"]], piene.shape, larga, invert=True)
-    tabella, cubo = serie(zone, acqua, dentro)
-    if not len(tabella):
-        raise SystemExit("Nessun passaggio utile: lancia prima scarica_landsat.py")
-    posti = np.isfinite(cubo).sum(0) >= 0.3 * len(cubo)
-    cubo = np.where(posti, cubo, np.nan)
-    celle = scrivi_celle(cubo, posti)
-    scrivi_netcdf(tabella, cubo)
-
-    quali = list(SETTORI)
-    csv = tabella[["quando", "satellite", "scena", "vista_laguna", "incertezza", *quali]].round(2)
-    csv = csv.rename(columns={"quando": "data_utc", "vista_laguna": "quota_laguna_visibile"})
-    csv = csv.rename(columns={"incertezza": "incertezza_k"} | {n: f"{n}_c" for n in quali})
-    csv.to_csv(
-        USCITA / "temperatura_settori.csv", index=False, encoding="utf-8", date_format="%Y-%m-%dT%H:%M:%S"
+    registro = registro.reindex(columns=COLONNE_REGISTRO).sort_values(
+        ["data_utc", "scena"], ignore_index=True
     )
+    registro["nota"] = registro.nota.astype(object)
+    escludi(registro, celle, g)
+    usati = registro[registro.esito == "usato"].reset_index(drop=True)
+    cubo = np.stack([celle[scena] for scena in usati.scena])
+    valori = mediane(cubo, g)
 
-    nx, ny = COLONNE // K, RIGHE // K
-    poligoni = raster_web.polinomi(X0, Y1, CELLA, nx, ny)
-    settori = [
-        {"id": n, "nome": SETTORI[n][0], "dove": SETTORI[n][1], "celle": int((zone[n] & posti).sum())}
-        for n in quali
-    ]
-    # Il nome di un settore va nel punto piu' lontano dai suoi bordi.
-    centri = shapely.get_point(shapely.maximum_inscribed_circle([forme[n] for n in quali], 20), 0)
+    scrivi_tabella(registro, "passaggi.csv")
+    settori = usati[["data_utc", "satellite", "scena", "quota_laguna_visibile", "incertezza_k"]]
+    scrivi_tabella(settori.assign(**{f"{n}_c": valori[n] for n in SETTORI}), "temperatura_settori.csv")
+    scrivi_netcdf(usati, cubo, g)
+    scrivi_celle(cubo)
+    contenuto = {
+        "ultimo": f"{usati.data_utc.max():%Y-%m-%d}",
+        "controllato": date.today().isoformat(),
+        "coperti": int((registro.data_utc > usati.data_utc.max()).sum()),
+        "griglia": {
+            "nx": NX,
+            "ny": NY,
+            "lato": CELLA,
+            **raster_web.polinomi(X0, Y1, CELLA, NX, NY),
+            "celle": np.flatnonzero(g.piene).tolist(),
+        },
+        "settori": [
+            {"id": n, "nome": nome, "dove": dove, "celle": int(g.zone[n].sum())}
+            for n, (nome, dove) in SETTORI.items()
+        ],
+        "quando": usati.data_utc.dt.strftime("%Y-%m-%d").tolist(),
+        "satellite": usati.satellite.tolist(),
+        "valori": {n: valori[n] for n in SETTORI},
+    }
+    testo = json.dumps(contenuto, ensure_ascii=False, separators=(",", ":"))
+    (USCITA / "serie.json").write_text(testo, encoding="utf-8")
+    print(f"passaggi {len(registro)}, usati {len(usati)}, dal {usati.data_utc.min():%d/%m/%Y}", end=" ")
+    print(f"al {usati.data_utc.max():%d/%m/%Y}; {registro.esito.value_counts().to_dict()}")
+
+
+def disegna_settori(g):
+    """I confini per la mappa. Il nome di un settore va nel punto piu' lontano dai suoi bordi."""
+    forme = [g.forme[n] for n in SETTORI]
+    centri = shapely.get_point(shapely.maximum_inscribed_circle(forme, 20), 0)
     nomi = gpd.GeoSeries(centri, crs=UTM).to_crs(4326)
     mappa = gpd.GeoDataFrame(
         {
-            "id": quali,
-            "nome": [SETTORI[n][0] for n in quali],
-            "ettari": [round(forme[n].area / 1e4) for n in quali],
+            "id": list(SETTORI),
+            "nome": [nome for nome, _ in SETTORI.values()],
+            "ettari": [round(f.area / 1e4) for f in forme],
             "lon": [round(p.x, 5) for p in nomi],
             "lat": [round(p.y, 5) for p in nomi],
         },
-        geometry=[forme[n].simplify(4) for n in quali],
+        geometry=[f.simplify(4) for f in forme],
         crs=UTM,
     ).to_crs(4326)
     mappa.geometry = mappa.geometry.set_precision(1e-6)
     (USCITA / "settori.geojson").unlink(missing_ok=True)
     mappa.to_file(USCITA / "settori.geojson", driver="GeoJSON")
 
-    contenuto = {
-        "ultimo": tabella.quando.max().strftime("%Y-%m-%d"),
-        "calcolato": datetime.now().strftime("%Y-%m-%d"),
-        "griglia": {"nx": nx, "ny": ny, "lato": CELLA, **poligoni, "celle": celle},
-        "settori": settori,
-        "quando": tabella.quando.dt.strftime("%Y-%m-%d").tolist(),
-        "satellite": tabella.satellite.tolist(),
-        "valori": {n: [None if np.isnan(v) else round(float(v), 2) for v in tabella[n]] for n in quali},
-    }
-    testo = json.dumps(contenuto, ensure_ascii=False, separators=(",", ":"))
-    (USCITA / "serie.json").write_text(testo, encoding="utf-8")
-    print(f"passaggi {len(tabella)}, dal {tabella.quando.min():%d/%m/%Y} al {tabella.quando.max():%d/%m/%Y}")
-    print("celle", len(celle), {s["id"]: s["celle"] for s in settori})
+
+def main():
+    g = griglia()
+    file = sorted(LAVORO.glob("L*.npz"))
+    if not file:
+        raise SystemExit("Nessun ritaglio: lancia prima scarica_landsat.py")
+    with ThreadPoolExecutor(6) as gruppo:
+        letti = list(gruppo.map(lambda f: leggi(f, g), file))
+    if "--soglie" in sys.argv:
+        calcola_soglie(letti, g)
+    soglie = leggi_soglie(g)
+    letti = [giudica(riga, valori, g, soglie) for riga, valori in letti]
+    presenti = {f.stem for f in file}
+    rotti = [
+        illeggibile(scena, *dati)
+        for scena, dati in json.loads(ELENCO.read_text(encoding="utf-8")).items()
+        if scena not in presenti
+    ]
+    registro = pd.DataFrame([riga for riga, _ in letti] + rotti)
+    pubblica(registro, {r["scena"]: v for r, v in letti if r["esito"] == "usato"}, g)
+    disegna_settori(g)
     for f in sorted(USCITA.iterdir()):
         print(f"{f.name}: {f.stat().st_size / 1e3:.0f} kB")
 

@@ -35,6 +35,9 @@ export function creaDati() {
     const b = e.target.closest('[data-indirizzo]');
     if (b) copia(indirizzo(b.dataset.indirizzo), 'Indirizzo copiato: incollalo in QGIS.');
   };
+  /* I dati si aggiornano ogni settimana: nella citazione serve il giorno in cui si sono presi. */
+  const oggi = new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('#citazione').append(` Consultato il ${oggi}.`);
   $('#copia-citazione').onclick = () =>
     copia($('#citazione').textContent.replace(/\s+/g, ' ').trim(), 'Citazione copiata.');
   $('#mancano').innerHTML = catalogo.mancano

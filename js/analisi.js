@@ -58,9 +58,8 @@ export const statoAnalisi = () => ({
 
 /* ---------- dati ---------- */
 
-async function carica() {
-  if (serie) return;
-  const s = await leggi('dati/temperatura/serie.json');
+async function carica(opzioni) {
+  const s = await leggi('dati/temperatura/serie.json', 'json', opzioni);
   s.giorno = s.quando.map((d) => Math.round((Date.parse(d) - Date.parse(`${d.slice(0, 4)}-01-01`)) / 864e5));
   s.anno = s.quando.map((d) => +d.slice(0, 4));
   s.mese = s.quando.map((d) => +d.slice(5, 7));
@@ -71,17 +70,38 @@ async function carica() {
   stato.anno = s.anni.includes(stato.anno) ? stato.anno : s.anni.at(-1);
 }
 
-/* Le celle pesano quasi due megabyte: si scaricano solo quando servono. */
+async function leggiCelle(opzioni) {
+  let dati = await leggi('dati/temperatura/celle.bin.gz', 'arrayBuffer', opzioni);
+  const [a, b] = new Uint8Array(dati);
+  if (a === 0x1f && b === 0x8b) {
+    const flusso = new Blob([dati]).stream().pipeThrough(new DecompressionStream('gzip'));
+    dati = await new Response(flusso).arrayBuffer();
+  }
+  return new Int16Array(dati);
+}
+
+/* Le celle pesano un megabyte: si scaricano solo quando servono. Se nel frattempo il sito e' stato aggiornato, serie e
+   celle hanno un numero di passaggi diverso e i valori finirebbero nelle date sbagliate: allora si rilegge tutto. */
 let attesa;
 function caricaCelle() {
-  attesa ||= leggi('dati/temperatura/celle.bin.gz', 'arrayBuffer').then(async (dati) => {
-    const [a, b] = new Uint8Array(dati);
-    if (a === 0x1f && b === 0x8b) {
-      const flusso = new Blob([dati]).stream().pipeThrough(new DecompressionStream('gzip'));
-      dati = await new Response(flusso).arrayBuffer();
-    }
-    cubo = new Int16Array(dati);
-  });
+  const combaciano = (celle) => celle.length === serie.quando.length * serie.griglia.celle.length;
+  attesa ||= leggiCelle()
+    .then(async (celle) => {
+      const vecchie = !combaciano(celle);
+      if (vecchie) {
+        [celle] = await Promise.all([leggiCelle({ cache: 'reload' }), carica({ cache: 'reload' })]);
+        if (!combaciano(celle)) throw new Error('Serie e celle non combaciano');
+      }
+      cubo = celle;
+      if (vecchie) {
+        controllo();
+        disegna();
+      }
+    })
+    .catch((errore) => {
+      attesa = null;
+      throw errore;
+    });
   return attesa;
 }
 
@@ -90,8 +110,11 @@ const settore = (id) => serie.settori.find((s) => s.id === id);
 
 function grezzi(dove) {
   if (eSettore(dove)) return serie.valori[dove];
-  const n = serie.quando.length;
-  return Array.from(cubo.subarray(dove.k * n, (dove.k + 1) * n), (v) => (v === VUOTO ? null : v / 10));
+  const quante = serie.griglia.celle.length;
+  return serie.quando.map((_, i) => {
+    const v = cubo[i * quante + dove.k];
+    return v === VUOTO ? null : v / 10;
+  });
 }
 
 /* La serie da guardare: solo i passaggi con un valore, con la misura scelta gia' applicata. */
@@ -114,7 +137,9 @@ function scelta() {
 /* ---------- testi ---------- */
 
 const DATA = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const GIORNO = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const data = (i) => DATA.format(Date.parse(serie.quando[i]));
+const FERMO = 21; // giorni: il controllo e' settimanale, dopo tre volte saltate va detto
 const gradi = (v, segno = stato.misura !== 'valore') => {
   const x = Math.round(v * 10) / 10 || 0; // niente meno zero
   return `${segno && x > 0 ? '+' : ''}${num(x, 1)} °C`;
@@ -136,6 +161,23 @@ function ultimo({ righe, atteso }) {
     <p class="${giudizio === solito ? '' : 'fuori'}">${giudizio}: in questi giorni di solito fra ${gradi(norma.basso).replace(' °C', '')} e ${gradi(norma.alto)}</p>`;
 }
 
+/* Quanti passaggi ci sono e quando e' stata guardata l'ultima volta la fonte: chi legge deve sapere se il dato manca
+   perche' c'erano nubi o perche' il controllo automatico si e' fermato. */
+function controllo() {
+  const { controllato, coperti } = serie,
+    fermo = Date.now() - Date.parse(controllato) > FERMO * 864e5,
+    p = $('#a-controllo');
+  $('#a-quanti').textContent = serie.quando.length;
+  p.classList.toggle('fuori', fermo);
+  p.textContent = fermo
+    ? `L'ultimo controllo dell'archivio Landsat è del ${DATA.format(Date.parse(controllato))}: possono mancare passaggi più recenti.`
+    : `Archivio controllato il ${DATA.format(Date.parse(controllato))}.${
+        coperti
+          ? ` Dopo il ${GIORNO.format(Date.parse(serie.ultimo))} ${coperti === 1 ? 'un altro passaggio, coperto' : `altri ${coperti} passaggi, coperti`} da nubi.`
+          : ''
+      }`;
+}
+
 function numeri(righe) {
   const s = ordina(righe.map((r) => r.v)),
     t = tendenza(
@@ -151,7 +193,7 @@ function numeri(righe) {
     voce(
       'Tendenza',
       t
-        ? `${gradi(t.stima, true)} per decennio<small>Intervallo al 95%: da ${gradi(t.basso, true).replace(' °C', '')} a ${gradi(t.alto, true)}. ${t.basso <= 0 && t.alto >= 0 ? 'Non si distingue da zero.' : 'Si distingue da zero, ma quattordici anni sono pochi.'}</small>`
+        ? `${gradi(t.stima, true)} per decennio<small>Intervallo al 95%: da ${gradi(t.basso, true).replace(' °C', '')} a ${gradi(t.alto, true)}. ${t.basso <= 0 && t.alto >= 0 ? 'Non si distingue da zero.' : 'Si distingue da zero, ma la serie è ancora corta.'}</small>`
         : 'Troppo pochi passaggi per calcolarla',
     );
 }
@@ -288,7 +330,7 @@ function immagine() {
   const { nx, ny, celle } = serie.griglia,
     mesi = PERIODI[stato.mesi][1],
     scelti = serie.mese.flatMap((m, i) => (mesi.includes(m) ? [i] : [])),
-    valori = mappaDeiMesi(cubo, serie.quando.length, scelti, serie.valori.laguna, VUOTO),
+    valori = mappaDeiMesi(cubo, celle.length, scelti, serie.valori.laguna, VUOTO),
     piccola = new OffscreenCanvas(nx, ny),
     p = piccola.getContext('2d'),
     dati = p.createImageData(nx, ny);
@@ -471,14 +513,14 @@ async function entra() {
   soltanto([]);
   mappa.getContainer().classList.add('mirino');
   try {
-    await carica();
+    if (!serie) await carica();
   } catch (errore) {
     console.error(errore);
     return avviso('La serie di temperatura non è disponibile.');
   }
   if (sezione !== 'analisi') return;
   deviaClic(tocco);
-  $('#a-quanti').textContent = serie.quando.length;
+  controllo();
   $('#a-anno').innerHTML = [...serie.anni]
     .reverse()
     .map((a) => `<option>${a}</option>`)

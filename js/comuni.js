@@ -24,8 +24,8 @@ export const BOZZA =
 export const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const telefono = matchMedia('(max-width: 899px)');
 
-export async function leggi(indirizzo, tipo = 'json') {
-  const risposta = await fetch(indirizzo);
+export async function leggi(indirizzo, tipo = 'json', opzioni) {
+  const risposta = await fetch(indirizzo, opzioni);
   if (!risposta.ok) throw new Error(`${indirizzo}: ${risposta.status}`);
   return risposta[tipo]();
 }

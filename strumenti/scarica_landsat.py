@@ -1,7 +1,7 @@
 """Temperatura superficiale Landsat 8 e 9 sulla laguna: un ritaglio per ogni passaggio, dal 2013 a oggi.
 
 Livello 2, Collection 2, dall'archivio pubblico Microsoft Planetary Computer: non serve registrarsi. Si scaricano solo i
-passaggi che mancano, quindi per aggiornare la serie basta rilanciarlo.
+ritagli che mancano.
 
     python scarica_landsat.py                 tutti gli anni
     python scarica_landsat.py 2025 2026       solo questi
@@ -11,6 +11,7 @@ import json
 import os
 import sys
 import time
+import traceback
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
@@ -21,14 +22,17 @@ import numpy as np
 os.environ.update(
     GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
     GDAL_HTTP_MERGE_CONSECUTIVE_RANGES="YES",
-    GDAL_HTTP_MAX_RETRY="3",
-    GDAL_HTTP_TIMEOUT="40",
+    GDAL_HTTP_CONNECTTIMEOUT="10",
+    GDAL_HTTP_TIMEOUT="30",
+    GDAL_HTTP_MAX_RETRY="2",
+    GDAL_HTTP_RETRY_DELAY="2",
     GDAL_HTTP_USERAGENT="static-map-builder/1.0",
 )
 import rasterio as rio
 from rasterio.windows import from_bounds
 
 LAVORO = Path(__file__).resolve().parent / "_lavoro" / "landsat"
+ELENCO = LAVORO / "archivio.json"
 ARCHIVIO = "https://planetarycomputer.microsoft.com/api"
 AREA = [12.42, 37.80, 12.49, 37.91]
 # UTM 33N, sulla griglia dei pixel Landsat: 306 colonne e 390 righe da 30 metri, senza ricampionare.
@@ -39,13 +43,13 @@ BANDE = {"lwir11": "temperatura", "qa_pixel": "maschera", "qa": "incertezza"}
 def chiedi(indirizzo, corpo=None):
     testate = {"Content-Type": "application/json", "User-Agent": "static-map-builder/1.0"}
     richiesta = urllib.request.Request(indirizzo, data=corpo and json.dumps(corpo).encode(), headers=testate)
-    for prova in range(3):
+    for prova in range(4):
         try:
-            return json.loads(urllib.request.urlopen(richiesta, timeout=40).read())
+            return json.loads(urllib.request.urlopen(richiesta, timeout=30).read())
         except OSError:
-            if prova == 2:
+            if prova == 3:
                 raise
-            time.sleep(2**prova)
+            time.sleep(3 * 2**prova)
 
 
 def cerca(anno):
@@ -64,6 +68,13 @@ def cerca(anno):
     risposta = chiedi(f"{ARCHIVIO}/stac/v1/search", corpo)
     assert len(risposta["features"]) < 200, "Servono altre pagine di risultati"
     return risposta["features"]
+
+
+def archivio(anni=None):
+    """I passaggi che esistono nell'archivio, per nome."""
+    with ThreadPoolExecutor(4) as gruppo:
+        elenchi = list(gruppo.map(cerca, anni or range(2013, date.today().year + 1)))
+    return {p["id"]: p for elenco in elenchi for p in elenco}
 
 
 def leggi(indirizzo):
@@ -85,7 +96,7 @@ def scarica(passaggio, chiave):
             break
         except rio.errors.RasterioError as errore:
             if prova == 2:
-                print("non riuscito", passaggio["id"], type(errore).__name__)
+                print("non si legge", passaggio["id"], type(errore).__name__)
                 return False
             time.sleep(2 * (prova + 1))
     provvisorio = uscita.with_suffix(".tmp.npz")
@@ -96,19 +107,46 @@ def scarica(passaggio, chiave):
     return True
 
 
-def main():
+def prendi(passaggi):
+    """Scarica i ritagli che non ci sono ancora. Restituisce i nomi di quelli che l'archivio non riesce a dare."""
     LAVORO.mkdir(parents=True, exist_ok=True)
-    anni = [int(a) for a in sys.argv[1:]] or range(2013, date.today().year + 1)
-    with ThreadPoolExecutor(4) as gruppo:
-        passaggi = [p for elenco in gruppo.map(cerca, anni) for p in elenco]
     mancano = [p for p in passaggi if not (LAVORO / f"{p['id']}.npz").exists()]
+    if not mancano:
+        return []
     print(f"passaggi {len(passaggi)}, da scaricare {len(mancano)}", flush=True)
-    if mancano:
-        chiave = chiedi(f"{ARCHIVIO}/sas/v1/token/landsat-c2-l2")["token"]
-        with ThreadPoolExecutor(6) as gruppo:
-            esiti = list(gruppo.map(lambda p: scarica(p, chiave), mancano))
-        print("scaricati", sum(esiti), "su", len(mancano))
+    chiave = chiedi(f"{ARCHIVIO}/sas/v1/token/landsat-c2-l2")["token"]
+    with ThreadPoolExecutor(6) as gruppo:
+        esiti = list(gruppo.map(lambda p: scarica(p, chiave), mancano))
+    return [p["id"] for p, riuscito in zip(mancano, esiti) if not riuscito]
+
+
+def esegui(principale):
+    """Lancia uno script e chiude subito: dopo aver letto dalla rete, GDAL a volte resta appeso in uscita."""
+    codice = 0
+    try:
+        principale()
+    except SystemExit as uscita:
+        codice = uscita.code if isinstance(uscita.code, int) else int(bool(uscita.code))
+        if isinstance(uscita.code, str):
+            print(uscita.code, file=sys.stderr)
+    except BaseException:
+        traceback.print_exc()
+        codice = 1
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(codice)
+
+
+def main():
+    trovati = archivio([int(a) for a in sys.argv[1:]])
+    falliti = prendi(list(trovati.values()))
+    # L'elenco serve a prepara_temperatura.py per segnare anche i passaggi che non si leggono.
+    elenco = {i: [p["properties"]["datetime"], p["properties"]["platform"][-1]] for i, p in trovati.items()}
+    if ELENCO.exists():
+        elenco = json.loads(ELENCO.read_text(encoding="utf-8")) | elenco
+    ELENCO.write_text(json.dumps(elenco), encoding="utf-8")
+    print("letti", len(trovati) - len(falliti), "passaggi su", len(trovati))
 
 
 if __name__ == "__main__":
-    main()
+    esegui(main)

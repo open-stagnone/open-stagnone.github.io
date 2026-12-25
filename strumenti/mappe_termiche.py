@@ -31,11 +31,17 @@ from scarica_landsat import LAVORO
 
 warnings.filterwarnings("ignore")
 
-USCITA = Path(__file__).resolve().parents[1] / "dati/geotiff"
+DATI = Path(__file__).resolve().parents[1] / "dati"
+USCITA = DATI / "geotiff"
+SERIE = DATI / "temperatura/temperatura_settori.csv"
 RIGHE, COLONNE, PASSO = 390, 306, 30.0  # griglia comune in UTM 33N, celle di 30 m
 GRIGLIA = Affine(PASSO, 0, 269900.0, 0, -PASSO, 4199400.0)
 NATIVA = Affine(PASSO, 0, 269895.0, 0, -PASSO, 4199415.0)  # quella dei pixel Landsat
 VICINO = box(273500, 4180000, 290000, 4210000)  # del mare si mostra solo la fascia davanti a Isola Lunga
+STAGIONI = {
+    "estate": ("luglio-agosto", (7, 8), "temperatura_landsat_scarto.tif"),
+    "inverno": ("dicembre-febbraio", (12, 1, 2), "temperatura_landsat_inverno_scarto.tif"),
+}
 
 
 def maschera(*geometrie, rientro=RIVA):
@@ -109,26 +115,37 @@ def scarto_tipico(nome, file, leggi, laguna, acqua, copertura, descrizione):
     print(f"{nome}: {len(scene)} scene, laguna da {dentro[0]:.1f} a {dentro[2]:.1f} gradi (1-99%)")
 
 
+def zone():
+    """La laguna su cui si calcola la mediana e tutta l'acqua che si disegna."""
+    forme, mare = confini()
+    return maschera(forme["laguna"], rientro=SICURA), maschera(forme["laguna"], mare.intersection(VICINO))
+
+
+def passaggi(stagione):
+    """I passaggi della serie in quella stagione, per nome: le nubi sottili sono gia' escluse."""
+    serie = pd.read_csv(SERIE, parse_dates=["data_utc"])
+    return serie[serie.data_utc.dt.month.isin(STAGIONI[stagione][1])]
+
+
+def landsat(stagione, laguna, acqua):
+    """La mappa Landsat di una stagione. Servono i ritagli di tutti i suoi passaggi."""
+    mesi, _, nome = STAGIONI[stagione]
+    scelti = passaggi(stagione)
+    file = [LAVORO / f"{s}_02_T1.npz" for s in scelti.scena]
+    anni = f"{scelti.data_utc.dt.year.min()}-{scelti.data_utc.dt.year.max()}"
+    testo = f"Scarto dalla mediana della laguna, C, mattina, {mesi} {anni}"
+    scarto_tipico(nome, file, leggi_landsat, laguna, acqua, 0.7, testo)
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--ecostress", type=Path)
     a.add_argument("--orbite", type=Path)
     a = a.parse_args()
 
-    forme, mare = confini()
-    laguna = maschera(forme["laguna"], rientro=SICURA)
-    acqua = maschera(forme["laguna"], mare.intersection(VICINO))
-    # I passaggi buoni sono quelli della serie: nubi sottili gia' escluse.
-    serie = pd.read_csv(
-        LAVORO.parents[2] / "dati/temperatura/temperatura_settori.csv", parse_dates=["data_utc"]
-    )
-    for stagione, nome, mesi in (
-        ("luglio-agosto", "temperatura_landsat_scarto.tif", (7, 8)),
-        ("dicembre-febbraio", "temperatura_landsat_inverno_scarto.tif", (12, 1, 2)),
-    ):
-        file = [LAVORO / f"{s}_02_T1.npz" for s in serie.scena[serie.data_utc.dt.month.isin(mesi)]]
-        testo = f"Scarto dalla mediana della laguna, C, mattina, {stagione} 2013-2026"
-        scarto_tipico(nome, file, leggi_landsat, laguna, acqua, 0.7, testo)
+    laguna, acqua = zone()
+    for stagione in STAGIONI:
+        landsat(stagione, laguna, acqua)
     if a.ecostress:
         orbite = pd.read_csv(a.orbite)
         for fascia in ("pomeriggio", "notte"):

@@ -24,7 +24,6 @@ import shutil
 import sys
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
@@ -43,13 +42,14 @@ from scipy.ndimage import (
     uniform_filter,
 )
 
+from costa import coste
+
 QUI = Path(__file__).resolve().parent
 DATI = QUI.parent / "dati"
 LAVORO = Path(os.environ.get("LAVORO_FONDALE", QUI / "_lavoro" / "fondale"))
 FOTO = (
     "https://map.sitr.regione.sicilia.it/gis/rest/services/ortofoto/ortofoto_2013_25cm_sicilia/MapServer/tile"
 )
-OVERPASS = "https://overpass-api.de/api/interpreter"
 AGENTE = {"User-Agent": "static-map-builder/1.0"}
 FONTE = (
     "Ortofoto ATA 2012-2013, Regione Siciliana, CC BY 4.0. Scatti del 13 ottobre, 21 ottobre e 5 dicembre 2013, "
@@ -92,36 +92,6 @@ def in_parallelo(funzione):
 
 
 # ---------- foto ----------
-
-
-def coste():
-    """Mare e laguna secondo la linea di costa di OpenStreetMap (ODbL), in Web Mercator."""
-    import geopandas as gpd
-    from shapely.geometry import LineString, Point, box
-    from shapely.ops import polygonize, unary_union
-
-    f = LAVORO / "costa.json"
-    if not f.exists():
-        domanda = '[out:json][timeout:40];way["natural"="coastline"](37.775,12.38,37.935,12.54);out geom;'
-        corpo = urllib.parse.urlencode({"data": domanda}).encode()
-        f.write_bytes(
-            urllib.request.urlopen(urllib.request.Request(OVERPASS, corpo, AGENTE), timeout=60).read()
-        )
-    linee = [
-        LineString([(p["lon"], p["lat"]) for p in v["geometry"]])
-        for v in json.loads(f.read_text("utf-8"))["elements"]
-    ]
-    linee += [LineString(b) for b in BOCCHE]
-    pezzi = list(polygonize(unary_union([*linee, box(12.385, 37.785, 12.535, 37.93).exterior])))
-    scelti = [next(p for p in pezzi if p.contains(Point(q))) for q in ((12.40, 37.86), (12.46, 37.872))]
-    return gpd.GeoSeries(scelti, crs=4326).to_crs(3857)
-
-
-# Le due aperture verso il mare: il fondale si ferma qui. Le linee finiscono un poco dentro la terra.
-BOCCHE = (
-    [(12.4549, 37.9046), (12.4593, 37.9080)],
-    [(12.4462, 37.8447), (12.4450, 37.8207)],
-)
 
 
 def disegna(forme, k):

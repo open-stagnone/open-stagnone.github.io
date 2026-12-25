@@ -153,12 +153,21 @@ def numeri():
         anno, mese, giorno = testo.split("-")
         return f"{int(giorno)} {MESI[int(mese) - 1]} {anno}"
 
-    with open(DATI / "fonti_specie.csv", encoding="utf-8") as f:
-        raccolte = len(list(csv.DictReader(f)))
+    def ultimo_anno(*mesi):
+        return max(int(g[:4]) for g in serie["quando"] if int(g[5:7]) in mesi)
+
+    def righe(nome):
+        with open(DATI / nome, encoding="utf-8") as f:
+            return len(list(csv.DictReader(f)))
+
     return {
+        "registrati": righe("temperatura/passaggi.csv"),
         "passaggi": len(serie["quando"]),
         "primo": data(serie["quando"][0]),
         "ultimo": data(serie["quando"][-1]),
+        "anno": serie["quando"][-1][:4],
+        "anno_estate": ultimo_anno(7, 8),
+        "anno_inverno": ultimo_anno(12, 1, 2),
         "estate": passaggi("landsat"),
         "inverno": passaggi("landsat_inverno"),
         "pomeriggio": passaggi("ecostress_pomeriggio"),
@@ -166,7 +175,7 @@ def numeri():
         "specie": len(specie),
         "sommerse": len(specie) - uccelli,
         "uccelli": uccelli,
-        "raccolte": raccolte,
+        "raccolte": righe("fonti_specie.csv"),
         "quadrati": len(celle),
         "vuoti": sum(c["sommerse"] == 0 for c in celle),
     }

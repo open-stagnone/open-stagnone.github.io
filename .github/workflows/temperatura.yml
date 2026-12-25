@@ -1,0 +1,83 @@
+# Ogni lunedì cerca i passaggi Landsat nuovi e aggiorna la serie di temperatura.
+#
+# Il primo lavoro scarica, calcola e controlla, ma non ha il permesso di scrivere nel deposito.
+# Il secondo pubblica quello che il primo ha preparato, e soltanto i file della temperatura.
+# Se un controllo non passa, il sito resta com'è e GitHub avvisa per email.
+#
+# Per lanciarlo a mano: Actions, Temperatura, Run workflow. Con "prova" fa tutto tranne pubblicare.
+
+name: Temperatura
+
+on:
+  schedule:
+    - cron: '23 4 * * 1' # ora UTC: in Italia sono le 5:23, d'estate le 6:23
+  workflow_dispatch:
+    inputs:
+      prova:
+        description: Solo una prova, senza pubblicare
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: temperatura
+
+jobs:
+  calcola:
+    name: Calcola e controlla
+    if: github.repository == 'open-stagnone/open-stagnone.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      messaggio: ${{ steps.aggiorna.outputs.messaggio }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Installa le librerie
+        run: |
+          pip install --quiet --only-binary=:all: -r strumenti/requisiti.txt -c strumenti/vincoli.txt
+      - name: Aggiunge i passaggi nuovi e controlla tutto
+        id: aggiorna
+        run: python strumenti/aggiorna_temperatura.py
+      - name: Mette da parte i file cambiati
+        env:
+          MESSAGGIO: ${{ steps.aggiorna.outputs.messaggio }}
+        run: |
+          mkdir "$RUNNER_TEMP/novita"
+          git add --all dati
+          git diff --cached --name-only --diff-filter=d -z | xargs -0 -r cp --parents -t "$RUNNER_TEMP/novita"
+          { echo "$MESSAGGIO"; echo; echo '```'; git diff --cached --stat; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: novita
+          path: ${{ runner.temp }}/novita
+          if-no-files-found: error
+          retention-days: 14
+
+  pubblica:
+    name: Pubblica
+    needs: calcola
+    if: ${{ !inputs.prova }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # salvare i file nel deposito
+      pages: write # chiedere a GitHub Pages di rifare il sito
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: novita
+          path: ${{ runner.temp }}/novita
+      - name: Salva, pubblica e verifica
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGGIO: ${{ needs.calcola.outputs.messaggio }}
+        run: bash strumenti/pubblica_temperatura.sh "$RUNNER_TEMP/novita"

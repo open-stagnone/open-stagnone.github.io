@@ -1387,6 +1387,13 @@ summary::-webkit-details-marker {
   color: var(--medio);
   font-weight: 600;
 }
+.ultimo + .nota {
+  margin: 10px 16px 0;
+}
+.ultimo + .nota.fuori {
+  color: var(--medio);
+  font-weight: 600;
+}
 .testa-grafico {
   display: flex;
   align-items: center;

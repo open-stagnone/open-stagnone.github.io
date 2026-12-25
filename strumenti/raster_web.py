@@ -1,5 +1,6 @@
 """Da griglia UTM 33N a immagine per la mappa, valori interrogabili e GeoTIFF scaricabile."""
 
+import hashlib
 from pathlib import Path
 
 import numpy as np
@@ -64,6 +65,14 @@ def _colora(z, ok, colori, vmin, vmax, k, sfuma):
     return im
 
 
+def _impronta(geotiff):
+    """Il segno lasciato nel GeoTIFF dall'ultima esportazione."""
+    if not geotiff.exists():
+        return None
+    with rio.open(geotiff) as d:
+        return d.tags().get("impronta")
+
+
 def esporta(
     nome,
     z,
@@ -81,34 +90,39 @@ def esporta(
     sfuma=0,
     etichette=None,
 ):
-    """Scrive immagine, griglia di valori e GeoTIFF.
+    """Scrive immagine, griglia di valori e GeoTIFF, ma solo se valori, colori o testi sono cambiati.
 
     Con sfuma il bordo in mare aperto, a ovest, a nord e a sud, si dissolve in quel numero di celle.
     """
     ny, nx = z.shape
     ok = np.isfinite(z)
-    im = _colora(z, ok, mappa(colori), vmin, vmax, ingrandisci, sfuma)
-    Image.fromarray(im).save(cartella / f"{nome}.webp", quality=92, method=6)
-    np.where(ok, np.round(np.where(ok, z, 0) / scala), -32768).astype("<i2").tofile(cartella / f"{nome}.bin")
+    pieni = np.where(ok, z, -9999).astype("f4")
+    scelte = (pieni.shape, x0, y1, p, colori, vmin, vmax, scala, ingrandisci, sfuma, descr, etichette)
+    impronta = hashlib.sha1(pieni.tobytes() + repr(scelte).encode()).hexdigest()
+    immagine, valori = cartella / f"{nome}.webp", cartella / f"{nome}.bin"
     (DATI / "geotiff").mkdir(exist_ok=True)
     g = (DATI / "geotiff" if cartella == DATI else cartella) / f"{nome}.tif"
-    with rio.open(
-        g,
-        "w",
-        driver="GTiff",
-        height=ny,
-        width=nx,
-        count=1,
-        dtype="float32",
-        crs="EPSG:32633",
-        transform=Affine(p, 0, x0, 0, -p, y1),
-        nodata=-9999,
-        compress="deflate",
-        predictor=3,
-    ) as d:
-        d.write(np.where(ok, z, -9999).astype("f4"), 1)
-        d.set_band_description(1, descr)
-        d.update_tags(**(etichette or {}))
+    if not (immagine.exists() and valori.exists() and _impronta(g) == impronta):
+        im = _colora(z, ok, mappa(colori), vmin, vmax, ingrandisci, sfuma)
+        Image.fromarray(im).save(immagine, quality=92, method=6)
+        np.where(ok, np.round(np.where(ok, z, 0) / scala), -32768).astype("<i2").tofile(valori)
+        with rio.open(
+            g,
+            "w",
+            driver="GTiff",
+            height=ny,
+            width=nx,
+            count=1,
+            dtype="float32",
+            crs="EPSG:32633",
+            transform=Affine(p, 0, x0, 0, -p, y1),
+            nodata=-9999,
+            compress="deflate",
+            predictor=3,
+        ) as d:
+            d.write(pieni, 1)
+            d.set_band_description(1, descr)
+            d.update_tags(**(etichette or {}), impronta=impronta)
     rel = "dati" if cartella == DATI else f"dati/{cartella.name}"
     q = polinomi(x0, y1, p, nx, ny)
     return dict(

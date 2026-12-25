@@ -63,7 +63,7 @@ breve = "Dal giorno alla notte, dall'estate all'inverno"
 
 [[percorso.tappa]]
 titolo = "Al mattino"
-testo = "Questa mappa riassume <<estate>> passaggi di Landsat 8 e 9, in luglio e agosto dal 2013 al 2026. I colori caldi segnano i punti che di solito superano il valore mediano della laguna, quelli freddi i punti che restano sotto."
+testo = "Questa mappa riassume <<estate>> passaggi di Landsat 8 e 9, in luglio e agosto dal 2013 al <<anno_estate>>. I colori caldi segnano i punti che di solito superano il valore mediano della laguna, quelli freddi i punti che restano sotto."
 vista = "laguna"
 strati = ["calore_mattina"]
 figura = { tipo = "giornata", colonna = 0 }
@@ -93,7 +93,7 @@ testo = "Poco profonda, la laguna amplifica le stagioni. A giugno supera il mare
 vista = "laguna"
 strati = ["calore_inverno"]
 figura = { tipo = "annata" }
-fonte = [["Landsat 8 e 9, <<passaggi>> passaggi dal 2013 al 2026. Elaborazione Open Stagnone", ""]]
+fonte = [["Landsat 8 e 9, <<passaggi>> passaggi dal 2013 al <<anno>>. Elaborazione Open Stagnone", ""]]
 azione = ["analisi", "Apri le serie"]
 
 [[percorso.tappa]]

@@ -10,7 +10,7 @@ Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsal
 
 ## Che cosa ci trovi
 
-- **Analisi.** La temperatura superficiale dell'acqua dal 2013, da oltre duecento passaggi Landsat 8 e 9 in tutte le stagioni: per settore, per singola cella da 90 metri o come mappa dei mesi scelti. Ogni serie dice che cosa è normale in quel periodo dell'anno, quanto gli anni si scostano e se c'è una tendenza, con il suo intervallo. Si scarica in CSV e in NetCDF.
+- **Analisi.** La temperatura superficiale dell'acqua dal 2013, da oltre duecento passaggi Landsat 8 e 9 in tutte le stagioni, aggiornata ogni settimana: per settore, per singola cella da 90 metri o come mappa dei mesi scelti. Ogni serie dice che cosa è normale in quel periodo dell'anno, quanto gli anni si scostano e se c'è una tendenza, con il suo intervallo. Si scarica in CSV e in NetCDF.
 - **Strati** da accendere e interrogare, elencati qui sotto. Ognuno ha una scheda tecnica con metodo, risoluzione, limiti, riferimenti e codice.
 - **Specie d'acqua.** Pesci, invertebrati, alghe, piante sommerse e uccelli acquatici nelle banche dati aperte, e i quadrati della laguna dove nessuno ha ancora guardato.
 - **Quattro percorsi** a tappe su quello che è noto: Posidonia, temperatura, ricambio d'acqua, habitat e specie. Ogni fatto ha la sua fonte.
@@ -19,8 +19,8 @@ Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsal
 
 | Strato | Fonte | Affidabilità |
 |---|---|---|
-| Temperatura superficiale, mattina d'estate | Landsat 8 e 9, 2013–2026 | Solido |
-| Temperatura superficiale, mattina d'inverno | Landsat 8 e 9, 2013–2026 | Esplorativo |
+| Temperatura superficiale, mattina d'estate | Landsat 8 e 9, dal 2013 | Solido |
+| Temperatura superficiale, mattina d'inverno | Landsat 8 e 9, dal 2013 | Esplorativo |
 | Temperatura superficiale, pomeriggio e notte d'estate | ECOSTRESS, 2023–2026 | Esplorativo |
 | Bocche di scambio con il mare | Ingrassia et al., 2024 | Posizioni indicative |
 | Habitat della direttiva europea, riserva con zone A e B | Regione Siciliana | Solido |
@@ -60,7 +60,9 @@ Senza connessione restano visibili il satellite, il fondale, i nomi, tutti gli s
 | `grafica/` | Carattere, icone, immagini |
 | `strumenti/` | Gli script che scaricano, preparano e controllano i dati |
 
-**Le serie di temperatura.** Di ogni passaggio Landsat 8 o 9 si tengono i pixel d'acqua senza nubi, ombre e cirri, ad almeno 100 metri dalla riva, e si mediano in celle da 90 metri, vicine alla risoluzione vera del sensore termico. Un passaggio entra se si vede almeno il 70% della laguna. Si scartano i passaggi con nubi sottili non riconosciute e le singole celle troppo fredde rispetto al loro scarto abituale. Il valore di un settore è la mediana delle celle ad almeno 200 metri dalla riva: più vicino, di giorno, la terra calda può alzare la misura di qualche decimo di grado.
+**Le serie di temperatura.** Di ogni passaggio Landsat 8 o 9 si tengono i pixel d'acqua senza nubi, ombre e cirri, ad almeno 100 metri dalla riva, e si mediano in celle da 90 metri, vicine alla risoluzione vera del sensore termico. Un passaggio entra se si vede almeno il 70% della laguna. Si scartano le singole celle troppo fredde rispetto al loro scarto abituale, che sono bordi di nube, e i passaggi in cui mare e laguna sono insieme molto più freddi del solito, che sono nubi sottili. Il caldo eccezionale invece resta: nessuna nube scalda la misura. Il valore di un settore è la mediana delle celle ad almeno 200 metri dalla riva: più vicino, di giorno, la terra calda può alzare la misura di qualche decimo di grado.
+
+Le soglie contro le nubi sono state calcolate una volta sui passaggi dal 2013 al 2026 e stanno ferme in [soglie_temperatura.json](strumenti/soglie_temperatura.json): così ogni passaggio si giudica da solo, e aggiungerne uno non cambia quelli già pubblicati. Un velo sottile può sfuggire e abbassare la misura di un paio di gradi. I casi accertati, con confronti nell'infrarosso e con Sentinel-3, sono in [esclusioni_temperatura.csv](strumenti/esclusioni_temperatura.csv); il [registro dei passaggi](dati/temperatura/passaggi.csv) li elenca tutti, usati e scartati, con il motivo.
 
 Il valore tipico di ogni giorno dell'anno è una curva con due armoniche; gli anni si confrontano sugli scarti da quella curva, così non conta in che giorni è passato il satellite. La tendenza è una retta sugli scarti, con un intervallo al 95% ottenuto ricampionando gli anni interi. Il satellite misura la pelle dell'acqua, con un'incertezza dichiarata di circa 3 °C per pixel: le differenze nello stesso passaggio sono più sicure dei valori assoluti. Il codice è in [prepara_temperatura.py](strumenti/prepara_temperatura.py) e in [calcoli.js](js/calcoli.js).
 
@@ -69,6 +71,23 @@ Il valore tipico di ogni giorno dell'anno è una curva con due armoniche; gli an
 **Le specie d'acqua.** Per gli uccelli valgono le famiglie che Wetlands International considera acquatiche nel censimento mondiale; per tutto il resto le specie che il registro [WoRMS](https://www.marinespecies.org) indica come marine o salmastre. Il codice è in [prepara_specie.py](strumenti/prepara_specie.py).
 
 **Lo sfondo "Fondale".** La foto aerea regionale è un mosaico. Sulla laguna sono una trentina di scatti, presi il 13 ottobre, il 21 ottobre e il 5 dicembre 2013 con luci diverse (giorno e ora sono nei [grafici di volo della Regione](https://map.sitr.regione.sicilia.it/gis/rest/services/grafici_volo/ATA_2013/MapServer)): sull'acqua le giunture si vedono come macchie scure dai bordi netti. Lo script trova i confini fra uno scatto e l'altro, tiene le differenze fra punti vicini dentro ogni scatto, annulla quelle attraverso le giunture e ricostruisce l'immagine (equazione di Poisson). Poi pareggia luce e contrasto, toglie la grana e assegna i colori. Serve a guardare le forme, non a misurare i colori. Il codice è in [prepara_fondale.py](strumenti/prepara_fondale.py).
+
+## La serie di temperatura si aggiorna da sola
+
+[![Esito dell'ultimo aggiornamento](https://github.com/open-stagnone/open-stagnone.github.io/actions/workflows/temperatura.yml/badge.svg)](https://github.com/open-stagnone/open-stagnone.github.io/actions/workflows/temperatura.yml)
+
+Ogni lunedì mattina GitHub lancia [aggiorna_temperatura.py](strumenti/aggiorna_temperatura.py), secondo le istruzioni in [temperatura.yml](.github/workflows/temperatura.yml):
+
+1. cerca nell'archivio i passaggi Landsat usciti dall'ultima volta e scarica solo quelli;
+2. li giudica con le stesse soglie di tutti gli altri e li aggiunge alla serie, o li segna nel registro come scartati;
+3. se serve rifà la mappa della stagione, poi i cataloghi e i numeri citati nei testi;
+4. lancia `controlla.py`. Se qualcosa non torna si ferma: il sito resta com'è e arriva un'email a chi gestisce il deposito.
+
+I valori già pubblicati non cambiano, e il lavoro automatico può toccare soltanto i file della temperatura. Per lanciarlo a mano: **Actions**, **Temperatura**, **Run workflow**. Con "prova" fa tutto tranne pubblicare, e i file si scaricano dalla pagina del lavoro.
+
+**Togliere un passaggio sbagliato:** si aggiunge una riga a [esclusioni_temperatura.csv](strumenti/esclusioni_temperatura.csv), per tutto il passaggio o solo per il mare, con il motivo. Sparisce al prossimo aggiornamento.
+
+Prima di modificare i file sul proprio computer conviene un `git pull`: nel frattempo può essere arrivato un aggiornamento.
 
 ## Aggiornare i dati
 
@@ -79,9 +98,9 @@ Gli script stanno in `strumenti/` e si lanciano in quest'ordine:
 3. `costruisci.py` rigenera le mappe e i cataloghi, `miniature.py` le anteprime.
 4. `controlla.py` verifica che ogni strato, foto e tappa abbia fonte, licenza e file. Va lanciato sempre prima di pubblicare.
 
-Servono Python 3.11 e i pacchetti in `strumenti/requisiti.txt`.
+Servono Python 3.11 e i pacchetti in `strumenti/requisiti.txt`. Le versioni esatte usate dal lavoro automatico sono in `strumenti/vincoli.txt`. La linea di costa sta ferma in `strumenti/costa.geojson` e si rifà con `costa.py`.
 
-**Aggiungere i passaggi nuovi alla serie di temperatura** richiede un paio di minuti: `scarica_landsat.py` prende solo quelli che mancano, poi bastano `prepara_temperatura.py`, `mappe_termiche.py`, `costruisci.py` e `controlla.py`. I numeri citati nei testi si aggiornano da soli.
+**Aggiungere i passaggi nuovi alla serie di temperatura:** `aggiorna_temperatura.py` fa tutto in meno di un minuto. **Rifarla da capo:** `scarica_landsat.py`, `prepara_temperatura.py`, `mappe_termiche.py` e `costruisci.py`, circa tre minuti; il risultato è identico.
 
 **Aggiungere uno strato:** le descrizioni stanno in [strati.toml](strumenti/strati.toml). Basta copiare un blocco simile e cambiare i testi, senza toccare il codice.
 

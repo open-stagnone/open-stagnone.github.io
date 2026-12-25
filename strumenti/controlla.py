@@ -11,6 +11,7 @@ import gzip
 import json
 import re
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 SITO = Path(__file__).resolve().parents[1]
@@ -21,7 +22,9 @@ IGNORATI = {LOCALI, "_lavoro", "__pycache__", ".git"}
 PRIVATO = re.compile(
     r"[A-Za-z]:[\\/](Users|_)|[/]Users/|[/]home/\w|[\w.+-]+@(?!users\.noreply)[\w-]+\.[a-z]{2,}\b"
 )
-TESTI = set(".md .html .js .css .py .toml .json .geojson .csv .cff .yml .txt .cmd .svg .webmanifest".split())
+TESTI = set(
+    ".md .html .js .css .py .toml .json .geojson .csv .cff .yml .sh .txt .cmd .svg .webmanifest".split()
+)
 LICENZE_FOTO = re.compile(r"(CC0|Pubblico dominio|Attribuzione|CC BY(-SA)? \d\.\d( [a-z]{2})?)$")
 CARTELLE = (
     "dati/sfondo/",
@@ -39,6 +42,14 @@ CATALOGHI = {
     "dati/temperatura/celle.bin.gz",
 }
 SCRIPT = SITO / "strumenti"
+ESITI = {
+    "usato",
+    "laguna coperta",
+    "mare coperto",
+    "nubi sottili",
+    "illeggibile",
+    "escluso a mano",
+}
 
 problemi = []
 
@@ -125,6 +136,16 @@ def controlla_temperatura():
         verifica(letti == serie["valori"][nome], f"temperatura: {nome} diverso fra tabella e serie")
     disegnati = {f["properties"]["id"] for f in leggi(cartella / "settori.geojson")["features"]}
     verifica(disegnati == set(settori), "temperatura: settori diversi fra mappa e serie")
+
+    with open(cartella / "passaggi.csv", encoding="utf-8") as f:
+        registro = list(csv.DictReader(f))
+    usati = [r["scena"] for r in registro if r["esito"] == "usato"]
+    verifica(usati == [r["scena"] for r in righe], "temperatura: il registro dice altri passaggi usati")
+    verifica(len({r["scena"] for r in registro}) == len(registro), "temperatura: passaggi doppi nel registro")
+    verifica({r["esito"] for r in registro} <= ESITI, "temperatura: esito sconosciuto nel registro")
+    ultimo, controllo = (date.fromisoformat(serie[k]) for k in ("ultimo", "controllato"))
+    domani = date.today() + timedelta(days=1)  # il computer di GitHub e' un'ora o due indietro
+    verifica(ultimo <= controllo <= domani, "temperatura: data di controllo sbagliata")
     return passaggi
 
 

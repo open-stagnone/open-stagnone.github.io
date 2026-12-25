@@ -16,8 +16,7 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.4"
-aggiornato = "Dicembre 2026"
+versione = "0.5"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -95,7 +94,7 @@ ordine = 10
 stato = "solido"
 credito = "Landsat, USGS"
 fonte = "Landsat 8 e 9, Collection 2 livello 2, U.S. Geological Survey. Elaborazione Open Stagnone"
-periodo = "Luglio e agosto, dal 2013 al 2026"
+periodo = "Luglio e agosto, dal 2013 al <<anno_estate>>"
 licenza = "CC BY 4.0, da dati pubblici"
 metodo = "In ogni passaggio si tolgono nubi, ombre e cirri, poi si sottrae a ogni punto il valore mediano della laguna, calcolato ad almeno 200 metri dalla riva. La mappa è la mediana di <<estate>> differenze."
 risoluzione = "Griglia di 30 metri; il sensore termico ne vede circa 100"
@@ -197,7 +196,7 @@ ordine = 10
 stato = "esplorativo"
 credito = "Landsat, USGS"
 fonte = "Landsat 8 e 9, Collection 2 livello 2, U.S. Geological Survey. Elaborazione Open Stagnone"
-periodo = "Dicembre, gennaio e febbraio, dal 2013 al 2026"
+periodo = "Dicembre, gennaio e febbraio, dal 2013 al <<anno_inverno>>"
 licenza = "CC BY 4.0, da dati pubblici"
 metodo = "Lo stesso calcolo della mattina d'estate, con <<inverno>> passaggi verso le 10:50."
 risoluzione = "Griglia di 30 metri; il sensore termico ne vede circa 100"
@@ -550,15 +549,15 @@ voci = [["#2f9be0", "Canali e fossi"]]
 [[tabella]]
 id = "temperatura_settori"
 titolo = "Serie di temperatura per settore"
-testo = "Una riga per ogni passaggio Landsat 8 o 9 dal 2013, con la temperatura mediana di tutta la laguna, di cinque settori e del mare a ovest. È la serie della sezione Analisi."
+testo = "Una riga per ogni passaggio Landsat 8 o 9 dal 2013, con la temperatura mediana di tutta la laguna, di cinque settori e del mare a ovest. È la serie della sezione Analisi e si aggiorna ogni settimana."
 gruppo = "acqua"
 scarica = "dati/temperatura/temperatura_settori.csv"
 stato = "solido"
 fonte = "Landsat 8 e 9, Collection 2 livello 2, U.S. Geological Survey. Elaborazione Open Stagnone"
 periodo = "Dal <<primo>> al <<ultimo>>, <<passaggi>> passaggi"
 licenza = "CC BY 4.0"
-metodo = "Senza nubi, ombre e cirri. Mediana delle celle da 90 metri ad almeno 200 metri dalla riva. Un passaggio entra se si vede almeno il 70% della laguna."
-limite = "Temperatura della pelle dell'acqua verso le 9:50 UTC. L'incertezza dichiarata per ogni pixel, circa 3 gradi, è nella colonna incertezza_k. Manca ancora un confronto con sonde in acqua."
+metodo = "Senza nubi, ombre e cirri. Mediana delle celle da 90 metri ad almeno 200 metri dalla riva. Un passaggio entra se si vede almeno il 70% della laguna. Le soglie contro le nubi sono ferme: aggiungere un passaggio non cambia i valori già pubblicati."
+limite = "Temperatura della pelle dell'acqua verso le 9:50 UTC. L'incertezza dichiarata per ogni pixel, circa 3 gradi, è nella colonna incertezza_k. Un velo sottile di cirri può sfuggire ai controlli e abbassare la misura di un paio di gradi, soprattutto sul mare. Manca ancora un confronto con sonde in acqua."
 codice = "prepara_temperatura.py"
 
 [[tabella]]
@@ -573,6 +572,20 @@ periodo = "Dal <<primo>> al <<ultimo>>, <<passaggi>> passaggi"
 licenza = "CC BY 4.0"
 metodo = "Media dei pixel buoni da 30 metri in celle da 90, ad almeno 100 metri dalla riva. UTM 33N, EPSG:32633."
 limite = "Fra 100 e 200 metri dalla riva, di giorno, la terra calda può alzare la misura di qualche decimo di grado."
+codice = "prepara_temperatura.py"
+
+[[tabella]]
+id = "passaggi"
+titolo = "Registro dei passaggi"
+testo = "Tutti i passaggi di Landsat 8 e 9 dal 2013, anche quelli scartati, con la quota di laguna e di mare visibile e il motivo dello scarto."
+gruppo = "acqua"
+scarica = "dati/temperatura/passaggi.csv"
+stato = "solido"
+fonte = "Landsat 8 e 9, Collection 2 livello 2, U.S. Geological Survey. Elaborazione Open Stagnone"
+periodo = "Dal 2013, <<registrati>> passaggi di cui <<passaggi>> usati"
+licenza = "CC BY 4.0"
+metodo = "Laguna coperta: se ne vede meno del 70%. Mare coperto: se ne vede meno della metà. Nubi sottili: mare e laguna insieme molto sotto la temperatura tipica del periodo. Illeggibile: file rotto nell'archivio. La colonna nota spiega le correzioni fatte a mano."
+limite = "La quota visibile viene dalla maschera delle nubi del prodotto Landsat, che a volte sbaglia."
 codice = "prepara_temperatura.py"
 
 [[tabella]]

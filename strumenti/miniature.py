@@ -1,10 +1,11 @@
 """Immagini piccole del sito: un'anteprima per ogni strato e le foto dei percorsi guidati.
 
-Le anteprime nascono dai dati veri, disegnati sopra il satellite, cosi' cambiano da sole quando cambia uno strato. Le foto
-dei percorsi sono ritagli della foto aerea 2012-2013 della Regione Siciliana (CC BY 4.0), con il contrasto aumentato.
+Le anteprime nascono dai dati veri, disegnati sopra il satellite, cosi' cambiano da sole quando cambia uno strato. Le
+copertine dei percorsi vengono dal fondale, dalla foto aerea 2012-2013 della Regione Siciliana (CC BY 4.0) e, per i
+fenicotteri, da Wikimedia Commons (i crediti sono in dati/foto/crediti.json).
 """
 
-import io
+import csv
 import json
 import math
 import urllib.parse
@@ -12,9 +13,7 @@ import urllib.request
 from pathlib import Path
 
 import geopandas as gpd
-import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageOps
-from scipy.ndimage import gaussian_filter
 
 QUI = Path(__file__).resolve().parent
 SITO = QUI.parent
@@ -174,8 +173,28 @@ def anteprime(registro, cartella):
     return len(contenuto["strati"])
 
 
-def foto_aerea(centro, larghezza, misura, contrasto):
-    """Ritaglio della foto regionale, con i colori distesi per leggere meglio il fondale."""
+def ritaglio(centro, larghezza, misura):
+    """Un pezzo del fondale gia' pronto nel sito, dalle tessere a 47 centimetri; trasparente dove c'e' terra."""
+    z, lato = 18, 256
+    passo = 2 * MONDO / 2**z / lato
+    x, y = metri(*centro)
+    mezzo = larghezza / 2 / math.cos(math.radians(centro[1]))
+    colonne = [(x - mezzo + MONDO) / passo, (x + mezzo + MONDO) / passo]
+    alto = mezzo * misura[1] / misura[0]
+    righe = [(MONDO - y - alto) / passo, (MONDO - y + alto) / passo]
+    i0, i1, j0, j1 = (int(v // lato) for v in (*colonne, *righe))
+    tela = Image.new("RGBA", ((i1 - i0 + 1) * lato, (j1 - j0 + 1) * lato))
+    for i in range(i0, i1 + 1):
+        for j in range(j0, j1 + 1):
+            f = DATI / "fondale" / str(z) / str(i) / f"{j}.webp"
+            if f.exists():
+                tela.paste(Image.open(f).convert("RGBA"), ((i - i0) * lato, (j - j0) * lato))
+    taglio = [colonne[0] - i0 * lato, righe[0] - j0 * lato, colonne[1] - i0 * lato, righe[1] - j0 * lato]
+    return tela.resize(misura, Image.LANCZOS, box=taglio)
+
+
+def foto_aerea(centro, larghezza, misura):
+    """Ritaglio della foto regionale 2012-2013, con i suoi colori."""
     r = riquadro(centro, larghezza, misura[1] / misura[0])
     memoria = LAVORO / f"foto_{centro[0]}_{centro[1]}_{larghezza}_{misura[0]}.jpg"
     if not memoria.exists():
@@ -187,40 +206,68 @@ def foto_aerea(centro, larghezza, misura, contrasto):
             "f": "image",
         }
         domanda["size"] = f"{misura[0]},{misura[1]}"
-        richiesta = urllib.request.Request(
-            f"{FOTO}?{urllib.parse.urlencode(domanda)}", headers={"User-Agent": "static-map-builder/1.0"}
-        )
-        memoria.write_bytes(urllib.request.urlopen(richiesta, timeout=50).read())
-    a = np.asarray(Image.open(io.BytesIO(memoria.read_bytes())).convert("RGB")).astype(float)
-    if contrasto:
-        a = gaussian_filter(a, (1.3, 1.3, 0))  # il contrasto aumentato mostrerebbe la grana della foto
-        basso, alto = np.percentile(a, [0.4, 99.7], axis=(0, 1))
-        disteso = np.clip((a - basso) / (alto - basso), 0, 1) ** 0.92
-        # Il rosso, che l'acqua assorbe, si tiene basso: resta un azzurro naturale.
-        disteso *= np.array([0.66, 0.92, 0.97])
-        a = a * (1 - contrasto) + disteso * 255 * contrasto
-    return Image.fromarray(a.clip(0, 255).astype("u1"))
+        memoria.write_bytes(scarica(f"{FOTO}?{urllib.parse.urlencode(domanda)}"))
+    return Image.open(memoria).convert("RGB")
+
+
+def isola(centro, larghezza, misura):
+    """Terra dalla foto aerea, un poco piu' viva, e attorno il fondale."""
+    rosso, verde, blu = foto_aerea(centro, larghezza, misura).split()
+    terra = Image.merge("RGB", [rosso, verde, blu.point(lambda v: v * 0.9)])  # la foto tira al viola
+    terra = ImageEnhance.Contrast(ImageEnhance.Color(terra).enhance(1.12)).enhance(1.06)
+    terra = terra.convert("RGBA")
+    terra.alpha_composite(ritaglio(centro, larghezza, misura))
+    return terra
+
+
+def scarica(indirizzo):
+    richiesta = urllib.request.Request(indirizzo, headers={"User-Agent": "static-map-builder/1.0"})
+    return urllib.request.urlopen(richiesta, timeout=50).read()
+
+
+def fenicotteri():
+    """La stessa foto della scheda del fenicottero, presa piu' grande da Wikimedia Commons."""
+    memoria = LAVORO / "fenicotteri.jpg"
+    if not memoria.exists():
+        with open(QUI / "foto_specie.csv", encoding="utf-8") as f:
+            riga = next(r for r in csv.DictReader(f) if r["specie"] == "Phoenicopterus roseus")
+        memoria.write_bytes(scarica(riga["immagine"].split("?")[0].replace("/500px-", "/960px-")))
+    return Image.open(memoria).convert("RGB")
+
+
+def calore(misura):
+    """La mappa del pomeriggio sul satellite, nel formato delle copertine."""
+    strato = next(
+        s
+        for s in json.loads((DATI / "strati.json").read_text("utf-8"))["strati"]
+        if s["id"] == "calore_pomeriggio"
+    )
+    r = riquadro((12.4640, 37.8760), 7600)
+    tela = ImageEnhance.Brightness(satellite(r)).enhance(0.8).convert("RGBA")
+    tela.alpha_composite(disegna_mappa(strato, r))
+    return ImageOps.fit(tela.convert("RGB"), misura, Image.LANCZOS)
 
 
 def percorsi():
     cartella = SITO / "grafica" / "percorsi"
     cartella.mkdir(parents=True, exist_ok=True)
-    atolli = foto_aerea((12.4632, 37.8749), 520, (1600, 1000), 0.85)
-    atolli.resize((960, 600), Image.LANCZOS).save(SITO / "grafica" / "atolli.webp", quality=82, method=6)
-    piccole = {
-        "atolli": foto_aerea((12.46385, 37.87492), 190, (600, 600), 0.9),
-        "mozia": foto_aerea((12.4662, 37.8651), 330, (600, 600), 0),
-        "natura": ImageOps.fit(
-            Image.open(DATI / "foto" / "phoenicopterus-roseus.webp"), (400, 400), centering=(0.42, 0.3)
-        ),
-        "calore": Image.open(DATI / "miniature" / "calore_mattina.webp"),
+    apertura = ritaglio((12.46325, 37.87475), 520, (1100, 860)).convert("RGB")
+    apertura.save(SITO / "grafica" / "atolli.webp", quality=82, method=6)
+    misura = (480, 540)
+    copertine = {
+        "atolli": ritaglio((12.46378, 37.87492), 150, misura),
+        "calore": calore(misura),
+        "mozia": isola((12.4689, 37.8690), 1150, (960, 1080)),
+        "natura": ImageOps.fit(fenicotteri(), misura, Image.LANCZOS, centering=(0.36, 0.3)),
     }
-    for nome, immagine in piccole.items():
-        immagine.convert("RGB").resize((192, 192), Image.LANCZOS).save(cartella / f"{nome}.webp", quality=82)
-    return len(piccole)
+    for nome, immagine in copertine.items():
+        immagine.convert("RGB").resize(misura, Image.LANCZOS).save(
+            cartella / f"{nome}.webp", quality=80, method=6
+        )
+    return len(copertine)
 
 
 if __name__ == "__main__":
     pubbliche = anteprime(DATI / "strati.json", DATI / "miniature")
     locali = anteprime(DATI / "da_autorizzare" / "strati.json", DATI / "da_autorizzare" / "miniature")
-    print(pubbliche, "anteprime pubbliche,", locali, "solo in locale,", percorsi(), "foto dei percorsi")
+    print(pubbliche, "anteprime pubbliche,", locali, "solo in locale,", percorsi(), "copertine dei percorsi")

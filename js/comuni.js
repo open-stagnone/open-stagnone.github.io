@@ -30,6 +30,21 @@ export async function leggi(indirizzo, tipo = 'json') {
   return risposta[tipo]();
 }
 
+/* Aspetto scuro o chiaro: quello scelto resta per la prossima visita. */
+const RICORDO = 'open-stagnone-aspetto';
+export function aspetto(nuovo) {
+  const e = document.documentElement;
+  if (nuovo) {
+    e.dataset.aspetto = nuovo;
+    try {
+      localStorage.setItem(RICORDO, nuovo);
+    } catch {
+      /* senza memoria del browser vale solo per questa visita */
+    }
+  }
+  return e.dataset.aspetto;
+}
+
 let spento;
 export function avviso(testo) {
   const a = $('#avviso');

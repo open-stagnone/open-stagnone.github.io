@@ -1,8 +1,10 @@
 /* I percorsi guidati: ogni tappa muove la mappa, accende gli strati giusti e racconta una cosa sola. */
 
 import { $, BOZZA, annuncia, calmo, esc, icona, leggi } from './comuni.js';
-import { cambiaSfondo, inquadra, mappa, segnala, sfondo, vola } from './mappa.js';
-import { accesi, catalogo, soltanto } from './strati.js';
+import { disegna } from './figure.js';
+import { cambiaSfondo, cosaSiVede, inquadra, mappa, segnala, sfondo, vola, zoomGiusto } from './mappa.js';
+import { apri } from './specie.js';
+import { accesi, catalogo, soltanto, strato } from './strati.js';
 
 let percorsi = [],
   attuale = null, // { percorso, tappa }
@@ -24,9 +26,8 @@ export function creaElenco() {
   $('#percorsi').innerHTML = percorsi
     .map(
       (p) => `<li><button data-percorso="${p.id}">
-        <img src="${immagine(p)}" width="72" height="72" alt="" />
-        <span><b>${esc(p.titolo)}</b><small>${esc(p.breve)}</small><em>${p.tappe.length} tappe${p.riservato ? ', solo su questo computer' : ''}</em></span>
-        ${icona('chevron-right')}
+        <img src="${immagine(p)}" width="480" height="540" alt="" />
+        <span><b>${esc(p.titolo)}</b><small>${p.riservato ? 'Solo su questo computer' : `${p.tappe.length} tappe`}</small></span>
       </button></li>`,
     )
     .join('');
@@ -60,33 +61,51 @@ export function esci(ripristina = true) {
   annuncia('percorso', null);
 }
 
+/* Due fonti diverse, sempre distinte: da dove viene l'immagine sotto e da dove vengono i fatti del testo. */
+function fonti(t) {
+  const { titolo, credito } = cosaSiVede(t.vista === 'laguna' ? 12 : zoomGiusto(t.vista[2])),
+    strati = (t.strati || []).map(strato).filter(Boolean),
+    voci = [`${titolo} (${credito})`, ...strati.map((s) => `${esc(s.titolo)} (${esc(s.credito || s.fonte)})`)],
+    testo = (t.fonte || []).map(([nome, url]) => (url ? `<a href="${esc(url)}">${esc(nome)}</a>` : esc(nome)));
+  return `<dl class="fonti"><div><dt>Nella mappa</dt><dd>${voci.join('<br />')}</dd></div>${
+    testo.length ? `<div><dt>Per il testo</dt><dd>${testo.join('<br />')}</dd></div>` : ''
+  }</dl>`;
+}
+
 function vai(percorso, tappa) {
   attuale = { percorso, tappa };
   const t = percorso.tappe[tappa],
     quante = percorso.tappe.length,
-    ultima = tappa === quante - 1;
-  const s = $('#s-percorso');
-  s.innerHTML = `<header class="capo-percorso">
-      <button class="testuale" data-esci>${icona('arrow-left')}Tutti i percorsi</button>
+    ultima = tappa === quante - 1,
+    s = $('#s-percorso');
+  if (sfondo !== (t.sfondo || 'satellite')) cambiaSfondo(t.sfondo || 'satellite');
+  s.innerHTML = `<header class="copertina">
+      <img src="${immagine(percorso)}" alt="" />
+      <button data-esci aria-label="Tutti i percorsi">${icona('arrow-left')}</button>
       <p>${esc(percorso.titolo)}</p>
     </header>
     <ol class="passi" aria-label="Tappe">${percorso.tappe
       .map(
         (x, i) =>
-          `<li><button data-tappa="${i}" aria-label="Tappa ${i + 1}: ${esc(x.titolo)}"${i === tappa ? ' aria-current="step"' : ''}></button></li>`,
+          `<li><button data-tappa="${i}" aria-label="Tappa ${i + 1}: ${esc(x.titolo)}"${i === tappa ? ' aria-current="step"' : i < tappa ? ' class="fatta"' : ''}></button></li>`,
       )
       .join('')}</ol>
     <div class="tappa">
       <h1 tabindex="-1">${esc(t.titolo)}</h1>
       <p>${esc(t.testo)}</p>
-      ${t.figura ? `<figure class="prova"><img src="${esc(t.figura[0])}" alt="" /><figcaption>${esc(t.figura[1])}</figcaption></figure>` : ''}
+      <figure class="figura" hidden></figure>
       ${t.azione ? `<button class="pulsante" data-azione="${esc(t.azione[0])}">${esc(t.azione[1])}${icona('arrow-right')}</button>` : ''}
-      ${t.fonte ? `<p class="nota">Fonte: ${t.fonte.map(([testo, url]) => (url ? `<a href="${esc(url)}">${esc(testo)}</a>` : esc(testo))).join('; ')}</p>` : ''}
+      ${fonti(t)}
     </div>
     <footer class="avanti">
       <button class="pulsante" data-tappa="${tappa - 1}"${tappa ? '' : ' disabled'}>${icona('arrow-left')}Indietro</button>
       ${ultima ? '<button class="pulsante pieno" data-esci>Fine</button>' : `<button class="pulsante pieno" data-tappa="${tappa + 1}">Avanti${icona('arrow-right')}</button>`}
     </footer>`;
+  const figura = $('.figura', s);
+  disegna(t.figura).then((disegno) => {
+    figura.innerHTML = disegno;
+    figura.hidden = !disegno;
+  });
   s.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -96,12 +115,12 @@ function vai(percorso, tappa) {
     } else if (b.dataset.tappa) {
       vai(percorso, +b.dataset.tappa);
       $('h1', s).focus({ preventScroll: true });
-    } else if (b.dataset.azione) {
+    } else if (b.dataset.azione || b.dataset.specieAperta) {
       esci(false);
-      annuncia('sezione', b.dataset.azione);
+      annuncia('sezione', b.dataset.azione || 'specie');
+      if (b.dataset.specieAperta) apri(b.dataset.specieAperta);
     }
   };
-  if (sfondo !== (t.sfondo || 'satellite')) cambiaSfondo(t.sfondo || 'satellite');
   soltanto(t.strati || []);
   segnala(t.segno);
   /* Il pannello puo' cambiare altezza: la mappa si muove dopo, cosi' centra lo spazio che resta. */

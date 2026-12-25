@@ -1,27 +1,29 @@
 /* La mappa: sfondi, comandi, inquadrature e segni. */
 
 import { $, $$, annuncia, avviso, calmo, copia, leggi, telefono } from './comuni.js';
-import { SFONDI, coloriNomi, creaStile, tesseraFoto } from './stile-mappa.js';
+import { SFONDI, VICINO, coloriNomi, creaStile, descrivi, tesseraFondale, tesseraFoto } from './stile-mappa.js';
 
 export let mappa;
 export let sfondo = 'satellite';
 
-/* Spazio della mappa coperto dal pannello: le inquadrature centrano quello che si vede davvero. */
+/* Spazio della mappa coperto da pannello e legenda: le inquadrature centrano quello che si vede davvero. */
 export function margini() {
   const p = $('#pannello');
   if (!telefono.matches) {
-    const aperto = !document.body.classList.contains('chiuso');
-    return { top: 0, left: aperto ? p.offsetWidth : 0, right: 0, bottom: 0 };
+    const chiuso = document.body.classList.contains('chiuso'),
+      left = $('#guida').getBoundingClientRect().right + (chiuso ? 0 : p.offsetWidth),
+      right = $('#righe').hidden ? 0 : $('#legenda').offsetWidth + 14;
+    return { top: 0, left, right: innerWidth - left - right > 400 ? right : 0, bottom: 0 };
   }
   const foglio = parseFloat(document.body.style.getPropertyValue('--foglio')) || innerHeight / 2;
-  return { top: 0, left: 0, right: 0, bottom: foglio + $('#guida').offsetHeight };
+  return { top: 0, left: 0, right: 0, bottom: foglio + $('#guida').offsetHeight + 40 }; // 40: il titolo della legenda
 }
 
 export function inquadra(riquadro, animata = true) {
   const m = margini(),
     aria = telefono.matches ? 14 : 34;
   mappa.fitBounds(riquadro, {
-    padding: { top: m.top + aria, left: m.left + aria, right: m.right + aria + 30, bottom: m.bottom + aria },
+    padding: { top: m.top + aria, left: m.left + aria, right: m.right + aria, bottom: m.bottom + aria },
     animate: animata && !calmo,
     duration: 1400,
     pitch: 0,
@@ -29,11 +31,14 @@ export function inquadra(riquadro, animata = true) {
   });
 }
 
+/* Sul telefono si guarda da un poco piu' lontano, per far entrare le stesse cose. */
+export const zoomGiusto = (zoom) => (telefono.matches ? zoom - 0.7 : zoom);
+
 export function vola([lon, lat, zoom]) {
   const m = margini();
   mappa.easeTo({
     center: [lon, lat],
-    zoom: telefono.matches ? zoom - 0.7 : zoom,
+    zoom: zoomGiusto(zoom),
     offset: [(m.left - m.right) / 2, (m.top - m.bottom) / 2],
     pitch: 0,
     bearing: 0,
@@ -79,14 +84,17 @@ export function cambiaSfondo(nuovo) {
       mappa.setPaintProperty(id, 'text-halo-color', alone);
     }
   $$('#sfondi button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.base === nuovo));
-  didascalia();
   annuncia('sfondo', nuovo);
 }
 
-/* Da vicino il satellite lascia il posto alla foto aerea: il pulsante dice sempre che cosa si sta guardando. */
-function didascalia() {
-  const vicino = mappa.getZoom() >= 14;
-  $('#sfondi [data-base=satellite] span').textContent = vicino ? 'Foto aerea 2013' : 'Satellite 2026';
+/* Chi disegna la legenda deve sapere quando, avvicinandosi, l'immagine sotto cambia. */
+export const cosaSiVede = (zoom = mappa.getZoom()) => descrivi(sfondo, zoom);
+let vicino = null;
+function guarda() {
+  const ora = mappa.getZoom() >= VICINO;
+  if (ora === vicino) return;
+  vicino = ora;
+  annuncia('sfondo', sfondo);
 }
 
 function comandi(vista) {
@@ -151,6 +159,7 @@ function trovami() {
 export async function creaMappa(catalogo, vista) {
   const toponimi = await leggi('dati/toponimi.geojson').catch(() => ({ type: 'FeatureCollection', features: [] }));
   maplibregl.addProtocol('foto', tesseraFoto);
+  maplibregl.addProtocol('fondale', tesseraFondale);
   mappa = new maplibregl.Map({
     container: 'mappa',
     style: creaStile(toponimi),
@@ -176,11 +185,16 @@ export async function creaMappa(catalogo, vista) {
     'bottom-right',
   );
   mappa.addControl(new maplibregl.ScaleControl({ maxWidth: 110 }), 'bottom-right');
+  /* Le fonti aperte spingono su la legenda, che altrimenti ne coprirebbe un pezzo. */
+  const fonti = $('.maplibregl-ctrl-attrib');
+  new ResizeObserver(() => {
+    const aperte = fonti.classList.contains('maplibregl-compact-show');
+    $('#scena').style[aperte ? 'setProperty' : 'removeProperty']('--fonti', `${fonti.offsetHeight}px`);
+  }).observe(fonti);
   if (vista) mappa.jumpTo({ center: vista.slice(0, 2), zoom: vista[2] });
   else inquadra(catalogo.vista, false);
   comandi(catalogo.vista);
-  mappa.on('zoom', didascalia);
-  didascalia();
+  mappa.on('zoom', guarda);
   /* Un servizio esterno che non risponde non deve disturbare: sotto resta sempre lo sfondo del sito. */
   mappa.on('error', (e) => console.debug('Mappa:', e.error?.message));
   await new Promise((ok) => mappa.once('style.load', ok));

@@ -4,16 +4,16 @@ Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsal
 
 **[Apri la mappa](https://open-stagnone.github.io/)**
 
-![Open Stagnone: habitat protetti e scheda del fenicottero](grafica/schermata.jpg)
+![Open Stagnone: la pagina iniziale con i percorsi guidati e la laguna vista dal satellite](grafica/schermata.jpg)
 
-<sub>Sfondo: Open Stagnone, contiene dati Copernicus Sentinel modificati 2026. Habitat: Regione Siciliana, CC BY 4.0. Foto: El Golli Mohamed, CC BY-SA 4.0.</sub>
+<sub>Satellite: Open Stagnone, contiene dati Copernicus Sentinel modificati 2026. Atolli e Mozia: foto aerea 2012-2013, Regione Siciliana, CC BY 4.0, elaborata. Fenicotteri: El Golli Mohamed, CC BY-SA 4.0.</sub>
 
 ## Che cosa ci trovi
 
 - **Percorsi guidati.** Quattro racconti a tappe: gli atolli di Posidonia, dove l'acqua scalda, Mozia e il sale, chi vive qui. Ogni fatto ha la sua fonte.
 - **Quattordici strati** da accendere e interrogare, elencati qui sotto.
 - **467 specie** con foto libere, mesi di osservazione e categoria di rischio.
-- **Tre sfondi.** Il satellite dell'estate 2026, la foto aerea con i contrasti del fondale risaltati, dove si vedono gli atolli uno per uno, e una mappa chiara.
+- **Tre sfondi.** Il satellite dell'estate 2026, il fondale ricavato dalla foto aerea 2012-2013, dove si vedono gli atolli uno per uno, e una mappa chiara. La mappa dice sempre quale immagine stai guardando e da dove viene.
 - **Dati da scaricare**, con l'indirizzo pronto da incollare in QGIS.
 
 | Strato | Fonte | Affidabilità |
@@ -47,27 +47,27 @@ Mancano soprattutto: correnti e livelli misurati, sale e temperatura in acqua, u
 
 Scarica la cartella e fai doppio clic su `avvia.cmd` (serve solo Python). Su Mac o Linux: `python3 strumenti/avvia.py`.
 
-Senza connessione restano visibili il satellite, i nomi, tutti gli strati, i percorsi e le specie. Dalla rete arrivano soltanto la foto aerea da vicino e lo sfondo chiaro.
+Senza connessione restano visibili il satellite, il fondale, i nomi, tutti gli strati, i percorsi e le specie. Dalla rete arrivano soltanto la foto aerea da vicino e lo sfondo chiaro.
 
 ## Com'è fatto
 
 | Cartella | Contenuto |
 |---|---|
 | `js/` | Il codice, in moduli piccoli: mappa, strati, percorsi, specie, dati |
-| `dati/` | Strati, foto, tessere del satellite, cataloghi |
+| `dati/` | Strati, foto, tessere del satellite e del fondale, cataloghi |
 | `grafica/` | Carattere, icone, immagini |
 | `strumenti/` | Gli script che scaricano, preparano e controllano i dati |
 
 **Le mappe del calore.** Per ogni passaggio estivo si tengono solo i punti d'acqua senza nuvole e si toglie la media della laguna. Così giorni diversi diventano confrontabili. Poi, per ogni punto, si prende la mediana di tutti i passaggi. Il risultato dice dove l'acqua è *di solito* più calda o più fresca, non quanti gradi ci sono in un giorno preciso. I primi 100 metri dalla riva sono esclusi, perché lì il sensore mescola acqua e terra. Il codice è in [mappe_termiche.py](strumenti/mappe_termiche.py).
 
-**Lo sfondo "Fondale".** Dalla foto aerea regionale si sottrae, punto per punto, il colore medio dell'acqua attorno e si amplifica quello che resta. Spariscono le differenze di luce fra un volo e l'altro e compaiono praterie, cordoni e atolli. Serve a guardare, non a misurare. Il codice è in [prepara_sfondo.py](strumenti/prepara_sfondo.py) e [stile-mappa.js](js/stile-mappa.js).
+**Lo sfondo "Fondale".** La foto aerea regionale è un mosaico di una trentina di scatti presi con luci diverse: sull'acqua le giunture si vedono come macchie scure dai bordi netti. Lo script trova i confini fra uno scatto e l'altro, tiene le differenze fra punti vicini dentro ogni scatto, annulla quelle attraverso le giunture e ricostruisce l'immagine (equazione di Poisson). Poi pareggia luce e contrasto, toglie la grana e assegna i colori. Serve a guardare le forme, non a misurare i colori. Il codice è in [prepara_fondale.py](strumenti/prepara_fondale.py).
 
 ## Aggiornare i dati
 
 Gli script stanno in `strumenti/` e si lanciano in quest'ordine:
 
 1. `scarica_osm.py`, `scarica_biodiversita.py`, `scarica_posidonia.py`, `scarica_regione.py` e `scarica_sentinel.py` prendono i dati aperti più recenti.
-2. `prepara_vettori.py`, `prepara_regione.py`, `prepara_posidonia.py`, `prepara_tutele.py`, `prepara_foto.py`, `prepara_specie.py` e `prepara_sfondo.py` li elaborano.
+2. `prepara_vettori.py`, `prepara_regione.py`, `prepara_posidonia.py`, `prepara_tutele.py`, `prepara_foto.py`, `prepara_specie.py`, `prepara_sfondo.py`, `crea_velo.py` e `prepara_fondale.py` li elaborano.
 3. `costruisci.py` rigenera le mappe e i cataloghi, `miniature.py` le anteprime.
 4. `controlla.py` verifica che ogni strato, foto e tappa abbia fonte, licenza e file. Va lanciato sempre prima di pubblicare.
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it">
+<html lang="it" data-aspetto="scuro">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -8,7 +8,7 @@
       name="description"
       content="Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsala: mappe, habitat, specie e dati aperti."
     />
-    <meta name="theme-color" content="#0b333c" />
+    <meta name="theme-color" content="#04161b" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="it_IT" />
     <meta property="og:url" content="https://open-stagnone.github.io/" />
@@ -35,6 +35,11 @@
     />
     <link rel="stylesheet" href="vendor/maplibre-gl.css" />
     <link rel="stylesheet" href="stile.css" />
+    <script>
+      try {
+        document.documentElement.dataset.aspetto = localStorage.getItem('open-stagnone-aspetto') || 'scuro';
+      } catch {}
+    </script>
     <script defer src="vendor/maplibre-gl.js"></script>
     <script type="module" src="js/avvio.js"></script>
   </head>
@@ -58,6 +63,9 @@
       <button data-sezione="partecipa">
         <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#hand-heart" /></svg><span>Partecipa</span>
       </button>
+      <button id="aspetto" aria-label="Passa all'aspetto chiaro">
+        <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#sun" /></svg>
+      </button>
     </nav>
 
     <main id="pannello" tabindex="-1">
@@ -67,8 +75,8 @@
           <figure class="apertura">
             <img
               src="grafica/atolli.webp"
-              width="960"
-              height="600"
+              width="1100"
+              height="860"
               alt="Anelli chiari di Posidonia sul fondo scuro della laguna, visti dall'alto"
             />
           </figure>
@@ -81,22 +89,22 @@
             <h2>Percorsi guidati</h2>
             <ul class="percorsi" id="percorsi"></ul>
             <h2>La laguna in breve</h2>
-            <dl class="fatti">
+            <dl class="numeri">
               <div>
-                <dt>Estensione</dt>
-                <dd>Circa 20 chilometri quadrati</dd>
+                <dd>20 km²</dd>
+                <dt>di laguna, separata dal mare da Isola Lunga</dt>
               </div>
               <div>
-                <dt>Profondità media</dt>
-                <dd>1 metro a nord, 2 metri a sud</dd>
+                <dd>1 metro</dd>
+                <dt>la profondità media attorno a Mozia</dt>
               </div>
               <div>
-                <dt>Tutela</dt>
-                <dd>Riserva regionale dal 1984, 2.860 ettari</dd>
+                <dd>2.860 ettari</dd>
+                <dt>di riserva regionale, dal 1984</dt>
               </div>
               <div>
-                <dt>Biodiversità</dt>
-                <dd>467 specie segnalate, 165 di uccelli</dd>
+                <dd>467 specie</dd>
+                <dt>segnalate, 165 sono uccelli</dt>
               </div>
             </dl>
             <p class="nota">
@@ -104,8 +112,7 @@
               <a
                 href="https://iris.unipa.it/retrieve/e3ad8916-f25c-da0e-e053-3705fe0a2b96/245-264%20Bellissimo%20etc..pdf"
                 >Bellissimo e Orestano, 2014</a
-              >. Nella foto gli atolli di Posidonia a nord-ovest di Mozia: volo 2012-2013, Regione Siciliana, contrasto
-              aumentato.
+              >. In alto, atolli di Posidonia a nord-ovest di Mozia, dalla foto aerea 2012-2013 della Regione Siciliana.
             </p>
             <footer class="piede">
               <p>
@@ -120,7 +127,7 @@
           </div>
         </section>
 
-        <section id="s-percorso" class="testo" hidden></section>
+        <section id="s-percorso" hidden></section>
 
         <section id="s-strati" class="testo" aria-labelledby="h-strati" hidden>
           <header class="capo">
@@ -182,7 +189,7 @@
           </p>
           <h2>Come citare</h2>
           <blockquote id="citazione">
-            Open Stagnone, piattaforma aperta sullo Stagnone di Marsala, versione 0.2, 2026.
+            Open Stagnone, piattaforma aperta sullo Stagnone di Marsala, versione 0.3, 2026.
             https://open-stagnone.github.io
           </blockquote>
           <button class="pulsante" id="copia-citazione">
@@ -290,14 +297,27 @@
           </button>
         </div>
       </div>
-      <div id="basso">
-        <div id="legenda" hidden></div>
-        <div id="sfondi" role="group" aria-label="Sfondo della mappa">
-          <button data-base="satellite" aria-pressed="true"><i></i><span>Satellite</span></button>
-          <button data-base="fondale" aria-pressed="false"><i></i><span>Fondale 2013</span></button>
-          <button data-base="mappa" aria-pressed="false"><i></i><span>Mappa</span></button>
+      <section id="legenda" aria-label="Che cosa vedi">
+        <button class="testata" aria-expanded="true" aria-controls="righe">
+          <i class="figurina"></i><span><b id="sotto-nome"></b><small id="sotto-credito"></small></span>
+          <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chevron-down" /></svg>
+        </button>
+        <div id="righe">
+          <div id="sfondi" role="group" aria-label="Sfondo della mappa">
+            <button data-base="satellite" aria-pressed="true"><i class="figurina"></i>Satellite</button>
+            <button data-base="fondale" aria-pressed="false"><i class="figurina"></i>Fondale</button>
+            <button data-base="mappa" aria-pressed="false"><i class="figurina"></i>Mappa</button>
+          </div>
+          <details>
+            <summary>
+              Com'è fatta l'immagine
+              <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chevron-down" /></svg>
+            </summary>
+            <p id="sotto-testo"></p>
+          </details>
+          <div id="accese"></div>
         </div>
-      </div>
+      </section>
       <div id="orario" hidden>
         <button id="gioca" aria-label="Pausa">
           <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#pause" /></svg>

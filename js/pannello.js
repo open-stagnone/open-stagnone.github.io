@@ -1,6 +1,6 @@
 /* Navigazione fra le sezioni e pannello: colonna sul computer, foglio trascinabile sul telefono. */
 
-import { $, $$, annuncia, ascolta, calmo, telefono } from './comuni.js';
+import { $, $$, annuncia, ascolta, aspetto, calmo, telefono } from './comuni.js';
 import { esci } from './percorsi.js';
 
 const SEZIONI = ['esplora', 'percorso', 'strati', 'specie', 'dati', 'partecipa'];
@@ -87,7 +87,7 @@ export function vai(nuova, fuoco = false) {
   document.body.classList.toggle('in-percorso', nuova === 'percorso');
   for (const s of SEZIONI) $(`#s-${s}`).hidden = s !== nuova;
   const voce = nuova === 'percorso' ? 'esplora' : nuova;
-  $$('#guida button').forEach((b) =>
+  $$('#guida [data-sezione]').forEach((b) =>
     b.dataset.sezione === voce ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'),
   );
   $('#contenuto').scrollTop = nuova === 'percorso' ? 0 : posizioni[nuova] || 0;
@@ -95,10 +95,19 @@ export function vai(nuova, fuoco = false) {
   annuncia('stato');
 }
 
+function luce(nuovo) {
+  const ora = aspetto(nuovo),
+    b = $('#aspetto');
+  b.ariaLabel = b.title = ora === 'scuro' ? "Passa all'aspetto chiaro" : "Passa all'aspetto scuro";
+  $('use', b).setAttribute('href', `grafica/icone.svg#${ora === 'scuro' ? 'sun' : 'moon'}`);
+}
+
 export function avviaPannello() {
+  luce();
   $('#guida').onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
+    if (b.id === 'aspetto') return luce(aspetto() === 'scuro' ? 'chiaro' : 'scuro');
     const stessa = b.dataset.sezione === sezione;
     piega(false);
     if (telefono.matches) alza(stessa && foglio === 'mezzo' ? 'alto' : stessa && foglio === 'alto' ? 'mezzo' : 'mezzo');

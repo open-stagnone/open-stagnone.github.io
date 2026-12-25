@@ -20,7 +20,12 @@ PRIVATO = re.compile(
 )
 TESTI = set(".md .html .js .css .py .toml .json .geojson .csv .cff .yml .txt .cmd .svg .webmanifest".split())
 LICENZE_FOTO = re.compile(r"(CC0|Pubblico dominio|Attribuzione|CC BY(-SA)? \d\.\d( [a-z]{2})?)$")
-CARTELLE = ("dati/sfondo/", "dati/foto/", "dati/miniature/")  # si controllano a parte, non strato per strato
+CARTELLE = (
+    "dati/sfondo/",
+    "dati/fondale/",
+    "dati/foto/",
+    "dati/miniature/",
+)  # si controllano a parte, non strato per strato
 CATALOGHI = {
     "dati/strati.json",
     "dati/percorsi.json",
@@ -80,7 +85,31 @@ def controlla_strato(strato, locale):
             verifica(usate <= set(classi), f"{nome}: classi senza colore {sorted(usate - set(classi))}")
 
 
+def controlla_fondale():
+    """L'elenco che il sito consulta deve dire esattamente quali tessere esistono."""
+    elenco = leggi(DATI / "fondale" / "elenco.json")
+    dette = {
+        f"{z}/{x}/{y}.webp"
+        for z, righe in elenco.items()
+        for y, tratti in righe.items()
+        for da, a in tratti
+        for x in range(da, a + 1)
+    }
+    presenti = {f.relative_to(DATI / "fondale").as_posix() for f in (DATI / "fondale").rglob("*.webp")}
+    verifica(dette == presenti, f"fondale: elenco e tessere non coincidono ({len(dette ^ presenti)})")
+
+
+def controlla_figura(figura, dove, specie):
+    tipi = set(re.findall(r"^  (?:async )?(\w+)[(:]", (SITO / "js/figure.js").read_text("utf-8"), re.M))
+    verifica(figura.get("tipo") in tipi, f"{dove}: figura sconosciuta ({figura.get('tipo')})")
+    if figura.get("file"):
+        verifica((SITO / figura["file"]).is_file(), f"{dove}: manca l'immagine della figura")
+    ignote = set(figura.get("latini", [])) - specie
+    verifica(not ignote, f"{dove}: specie senza foto {sorted(ignote)}")
+
+
 def controlla_percorsi(percorsi, strati):
+    specie = set(leggi(DATI / "foto" / "crediti.json"))
     for percorso in percorsi:
         nome = f"percorso {percorso['id']}"
         verifica(
@@ -93,6 +122,8 @@ def controlla_percorsi(percorsi, strati):
             ignoti = set(tappa.get("strati", [])) - strati
             verifica(not ignoti, f"{nome}, tappa {k}: strati non pubblici {sorted(ignoti)}")
             verifica(tappa.get("fonte") or tappa.get("azione"), f"{nome}, tappa {k}: manca la fonte")
+            if tappa.get("figura"):
+                controlla_figura(tappa["figura"], f"{nome}, tappa {k}", specie)
 
 
 def controlla_foto():
@@ -147,6 +178,7 @@ def main():
     percorsi = leggi(DATI / "percorsi.json")
     controlla_percorsi(percorsi, {s["id"] for s in catalogo["strati"]})
     foto = controlla_foto()
+    controlla_fondale()
     controlla_pagina()
 
     dichiarati = CATALOGHI | {f for s in catalogo["strati"] for f in file_di(s)}

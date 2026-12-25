@@ -1,7 +1,7 @@
 /* Le schede degli strati nel pannello e la legenda sulla mappa. */
 
 import { $, $$, ascolta, avviso, esc, icona, telefono } from './comuni.js';
-import { inquadra } from './mappa.js';
+import { cosaSiVede, inquadra } from './mappa.js';
 import { alza } from './pannello.js';
 import { accendi, accesi, cartella, catalogo, soltanto, strato, trasparenza } from './strati.js';
 
@@ -114,22 +114,29 @@ function aggiorna({ alPosto }) {
   spiegato ||= alPosto;
 }
 
-/* La legenda sulla mappa: solo gli strati accesi, dal piu' in alto. */
-let ripiegata = telefono.matches; // sul telefono lo spazio serve alla mappa
+/* Sulla mappa: prima che immagine c'e' sotto e da dove viene, poi gli strati accesi, dal piu' in alto. */
 function sullaMappa() {
-  const attivi = [...accesi].map(strato).sort((a, b) => b.ordine - a.ordine),
-    con = attivi.filter((s) => s.legenda),
-    l = $('#legenda');
-  l.hidden = !con.length;
-  if (!con.length) return;
-  l.innerHTML = `<button class="testata" aria-expanded="${!ripiegata}">Legenda${icona('chevron-down')}</button>
-    <div class="righe"${ripiegata ? ' hidden' : ''}>${con
-      .map((s) => `<section><h2>${esc(s.titolo)}</h2>${legenda(s)}</section>`)
-      .join('')}</div>`;
-  $('.testata', l).onclick = () => {
-    ripiegata = !ripiegata;
-    sullaMappa();
-  };
+  const { id, titolo, credito, testo } = cosaSiVede();
+  $('#legenda').dataset.sotto = id;
+  $('#sotto-nome').textContent = titolo;
+  $('#sotto-credito').textContent = credito;
+  $('#sotto-testo').textContent = testo;
+  $('#accese').innerHTML = [...accesi]
+    .map(strato)
+    .filter((s) => s.legenda)
+    .sort((a, b) => b.ordine - a.ordine)
+    .map((s) =>
+      s.legenda.voci?.length === 1
+        ? `<section>${legenda({ ...s, legenda: { voci: [[s.legenda.voci[0][0], s.titolo]] } })}</section>`
+        : `<section><h2>${esc(s.titolo)}</h2>${legenda(s)}</section>`,
+    )
+    .join('');
+}
+
+/* Sul telefono lo spazio serve alla mappa: resta il titolo, il resto si apre con un tocco. */
+function ripiega(si) {
+  $('#righe').hidden = si;
+  $('#legenda .testata').setAttribute('aria-expanded', !si);
 }
 
 /* ---------- inquadrature ---------- */
@@ -194,5 +201,9 @@ export function creaSchede() {
     if (id) trasparenza(strato(id), 1 - e.target.value);
   };
   $('#spegni').onclick = () => soltanto([]);
+  $('#legenda .testata').onclick = () => ripiega(!$('#righe').hidden);
+  telefono.addEventListener('change', () => ripiega(telefono.matches));
+  ripiega(telefono.matches);
   ascolta('strati', aggiorna);
+  ascolta('sfondo', sullaMappa);
 }

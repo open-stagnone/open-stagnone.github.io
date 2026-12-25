@@ -2,62 +2,66 @@
 
 const RADICE = new URL('.', document.baseURI).href;
 const FOTO = 'https://map.sitr.regione.sicilia.it/gis/rest/services/ortofoto/ortofoto_2013_25cm_sicilia/MapServer/tile';
-/* Maschera: trasparenza dove la foto finisce, chiaro dove c'e' acqua. Colore medio dell'acqua attorno a ogni punto. */
-const VELI = { zoom: 15, colonna: 17513, riga: 12647, maschera: 128, acqua: 64 };
+/* La maschera dice dove il volo finisce: li' la foto diventa trasparente e sotto resta il satellite. */
+const MASCHERA = { file: 'dati/sfondo/maschera.png', zoom: 15, colonna: 17513, riga: 12647, passo: 128 };
+/* Punti d'acqua dove il volo non e' arrivato: li' la mappa lo scrive. */
+const SENZA_FOTO = [
+  [12.4479, 37.8312],
+  [12.43, 37.864],
+  [12.418, 37.885],
+  [12.43, 37.913],
+  [12.43, 37.84],
+];
 const CC = '<a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a>';
 
-let veli;
-const immagine = async (risposta) => createImageBitmap(await (await risposta).blob());
-const leggiVeli = () =>
-  (veli ||= Promise.all([immagine(fetch('dati/sfondo/maschera.png')), immagine(fetch('dati/sfondo/acqua.webp'))]));
+const immagine = async (indirizzo, opzioni) => {
+  const risposta = await fetch(indirizzo, opzioni);
+  if (!risposta.ok) throw new Error(`${indirizzo}: ${risposta.status}`);
+  return createImageBitmap(await risposta.blob());
+};
 
 const tela = () => {
   const t = document.createElement('canvas');
   t.width = t.height = 256;
   return t.getContext('2d', { willReadFrequently: true });
 };
-const tele = [tela(), tela(), tela()];
+const tele = [tela(), tela()];
+let velo;
 
-/* La foto aerea arriva a tessere dal servizio della Regione. Qui si toglie il bianco dove il volo finisce, sfumando il
-   bordo sul satellite. Per lo sfondo "fondale" si sottrae anche il colore medio dell'acqua e si amplifica quel che resta:
-   compaiono praterie, cordoni e atolli. */
+/* La foto aerea arriva a tessere dal servizio della Regione: qui si toglie il bianco dove il volo finisce, e un
+   poco di blu, perche' tira al viola. */
 export async function tesseraFoto({ url }, { signal }) {
-  const [modo, z, x, y] = url.slice(7).split('/'),
-    [foto, [maschera, acqua]] = await Promise.all([
-      fetch(`${FOTO}/${z}/${y}/${x}`, { signal }).then((r) => {
-        if (!r.ok) throw new Error('Foto aerea non disponibile');
-        return immagine(r);
-      }),
-      leggiVeli(),
+  const [z, x, y] = url.slice(7).split('/'),
+    [foto, maschera] = await Promise.all([
+      immagine(`${FOTO}/${z}/${y}/${x}`, { signal }),
+      (velo ||= immagine(MASCHERA.file)),
     ]),
-    k = 2 ** (z - VELI.zoom);
-  const pixel = (disegno, c, passo) => {
-    c.clearRect(0, 0, 256, 256);
-    c.imageSmoothingQuality = 'high';
-    if (passo) {
-      const da = [(x / k - VELI.colonna) * passo, (y / k - VELI.riga) * passo];
-      c.drawImage(disegno, ...da, passo / k, passo / k, 0, 0, 256, 256);
-    } else c.drawImage(disegno, 0, 0, 256, 256);
-    return c.getImageData(0, 0, 256, 256);
-  };
-  const esito = pixel(foto, tele[0]),
+    k = 2 ** (z - MASCHERA.zoom),
+    { passo } = MASCHERA,
+    da = [(x / k - MASCHERA.colonna) * passo, (y / k - MASCHERA.riga) * passo];
+  for (const c of tele) c.clearRect(0, 0, 256, 256);
+  tele[0].drawImage(foto, 0, 0, 256, 256);
+  tele[1].drawImage(maschera, ...da, passo / k, passo / k, 0, 0, 256, 256);
+  const esito = tele[0].getImageData(0, 0, 256, 256),
     a = esito.data,
-    m = pixel(maschera, tele[1], VELI.maschera).data;
-  if (modo === 'fondale') {
-    const b = pixel(acqua, tele[2], VELI.acqua).data,
-      forza = [2.4, 2.8, 2.3],
-      base = [24, 64, 88];
-    for (let i = 0; i < a.length; i += 4) {
-      const w = m[i] / 255;
-      if (w) for (let j = 0; j < 3; j++) a[i + j] += (base[j] + forza[j] * (a[i + j] - b[i + j]) - a[i + j]) * w;
-    }
-  }
+    m = tele[1].getImageData(0, 0, 256, 256).data;
   /* Vicino al bordo del volo il bianco pieno e' assenza di foto, non sale. */
   for (let i = 0; i < a.length; i += 4) {
     const alfa = m[i + 3];
     a[i + 3] = alfa < 255 && Math.min(a[i], a[i + 1], a[i + 2]) > 244 ? 0 : alfa;
+    a[i + 2] *= 0.91;
   }
   return { data: await createImageBitmap(esito) };
+}
+
+/* Il fondale e' gia' pronto nel sito, ma solo dove c'e' acqua: l'elenco evita di chiedere tessere che non esistono. */
+let elenco;
+export async function tesseraFondale({ url }, { signal }) {
+  const [z, x, y] = url.slice(10).split('/').map(Number);
+  elenco ||= fetch('dati/fondale/elenco.json').then((r) => r.json());
+  const tratti = (await elenco)[z]?.[y] || [];
+  if (!tratti.some(([da, a]) => x >= da && x <= a)) return { data: await createImageBitmap(new ImageData(1, 1)) };
+  return { data: await immagine(`dati/fondale/${z}/${x}/${y}.webp`, { signal }) };
 }
 
 const dalla = (z0, v0, z1, v1) => ['interpolate', ['linear'], ['zoom'], z0, v0, z1, v1];
@@ -210,21 +214,32 @@ const aerea = [
     source: 'foto',
     minzoom: 13.8,
     paint: {
-      'raster-opacity': dalla(13.8, 0, 14.2, 1),
-      'raster-saturation': -0.08,
-      'raster-contrast': 0.1,
+      'raster-opacity': dalla(13.8, 0, 14, 1),
+      'raster-saturation': 0.1,
+      'raster-contrast': 0.08,
       'raster-fade-duration': 200,
     },
   },
 ];
 
-const fondale = {
-  id: 'fondale',
+/* Nella foto naturale l'acqua mostra le giunture fra uno scatto e l'altro: al suo posto si mette il fondale ricucito,
+   con un contrasto piu' vicino a quello vero. */
+const calma = {
+  id: 'acqua-calma',
   type: 'raster',
   source: 'fondale',
-  minzoom: 11.5,
-  paint: { 'raster-opacity': dalla(11.5, 0, 12, 1), 'raster-fade-duration': 200 },
+  minzoom: 13.8,
+  paint: {
+    'raster-opacity': dalla(13.8, 0, 14, 1),
+    'raster-contrast': -0.24,
+    'raster-saturation': 0.12,
+    'raster-fade-duration': 200,
+  },
 };
+
+/* L'ombra che lascia in luce la riserva; da vicino si alza. */
+const ombra = { id: 'ombra', type: 'raster', source: 'ombra', paint: { 'raster-opacity': dalla(13.5, 1, 16, 0) } };
+const fondale = { id: 'fondale', type: 'raster', source: 'fondale', paint: { 'raster-fade-duration': 200 } };
 
 /* I nomi: corsivo per l'acqua come nelle carte nautiche, piu' grande quello che conta di piu'. In ordine di precedenza. */
 const TIPI = {
@@ -294,21 +309,60 @@ function livelliNomi(toponimi) {
   );
 }
 
+/* A Bocca Sud il volo non ha foto: meglio dirlo che lasciare un riquadro sfocato senza spiegazione. */
+const buco = {
+  id: 'senza-foto',
+  type: 'symbol',
+  source: 'senza-foto',
+  minzoom: 14,
+  layout: {
+    'text-field': 'Qui il volo non ha foto: vedi il satellite',
+    'text-font': ['Stagnone Italic'],
+    'text-size': 13,
+    'text-max-width': 11,
+    'text-line-height': 1.25,
+  },
+  paint: { 'text-color': '#d7ebea', 'text-halo-color': 'rgba(6, 30, 38, 0.72)', 'text-halo-width': 1.2 },
+};
+
+const sottoTutto = [...aerea, ombra, buco].map((s) => s.id);
 export const SFONDI = {
-  satellite: aerea.map((s) => s.id),
-  fondale: [...aerea.map((s) => s.id).filter((id) => id !== 'foto'), 'fondale'],
+  satellite: [...sottoTutto, 'acqua-calma'],
+  fondale: [...sottoTutto, 'fondale'],
   mappa: chiara.map((s) => s.id),
 };
 
-const foto = (modo, minzoom) => ({
-  type: 'raster',
-  tiles: [`foto://${modo}/{z}/{x}/{y}`],
-  tileSize: 256,
-  minzoom,
-  maxzoom: 19,
-  bounds: [12.405, 37.786, 12.522, 37.927],
-  attribution: `Foto aerea 2012-2013 <a href="https://www.sitr.regione.sicilia.it/licenza-duso/">Regione Siciliana</a>, ${CC}`,
-});
+/* Che cosa si sta guardando, detto a parole. Il satellite, da vicino, lascia il posto alla foto aerea. */
+const PAROLE = {
+  satellite: {
+    titolo: 'Satellite, estate 2026',
+    credito: 'Copernicus Sentinel-2',
+    testo:
+      'Ogni punto è largo dieci metri. È il valore tipico di quindici passaggi limpidi fra agosto e settembre. Attorno alla laguna abbiamo schiarito l’acqua, per far vedere canali e bassifondi.',
+  },
+  foto: {
+    titolo: 'Foto aerea, 2012-2013',
+    credito: 'Regione Siciliana',
+    testo:
+      'Ogni punto è largo venticinque centimetri. Da vicino prende il posto del satellite, che qui sarebbe sfocato. Case, campi e saline sono quelli di allora. Abbiamo scaldato un poco i colori e, nell’acqua, tolto le giunture fra uno scatto e l’altro.',
+  },
+  fondale: {
+    titolo: 'Fondale, 2012-2013',
+    credito: 'Foto della Regione, ritoccata',
+    testo:
+      'È la foto aerea della Regione Siciliana, fatta di una trentina di scatti con luci diverse. Li abbiamo ricuciti, abbiamo pareggiato la luce e aumentato il contrasto. Il chiaro è di solito sabbia, o prateria che arriva quasi in superficie. A Bocca Sud la foto manca e ci sono i colori del satellite, meno nitidi. Serve a guardare, non a misurare.',
+  },
+  mappa: {
+    titolo: 'Mappa',
+    credito: 'OpenStreetMap',
+    testo: 'Strade, case e acqua disegnate dai volontari di OpenStreetMap.',
+  },
+};
+export const VICINO = 13.9;
+export function descrivi(sfondo, zoom) {
+  const id = sfondo === 'satellite' && zoom >= VICINO ? 'foto' : sfondo;
+  return { id, ...PAROLE[id] };
+}
 
 export function creaStile(toponimi) {
   const visibile = (si) => (s) => ({ ...s, layout: { ...s.layout, visibility: si ? 'visible' : 'none' } });
@@ -336,14 +390,47 @@ export function creaStile(toponimi) {
         bounds: [12.28, 37.69, 12.65, 38.03],
         attribution: 'Contiene dati Copernicus Sentinel modificati, estate 2026',
       },
-      foto: foto('foto', 15),
-      fondale: foto('fondale', 12),
+      foto: {
+        type: 'raster',
+        tiles: ['foto://{z}/{x}/{y}'],
+        tileSize: 256,
+        minzoom: 15,
+        maxzoom: 19,
+        bounds: [12.405, 37.786, 12.522, 37.927],
+        attribution: `Foto aerea 2012-2013 <a href="https://www.sitr.regione.sicilia.it/licenza-duso/">Regione Siciliana</a>, ${CC}`,
+      },
+      fondale: {
+        type: 'raster',
+        tiles: ['fondale://{z}/{x}/{y}'],
+        tileSize: 256,
+        minzoom: 12,
+        maxzoom: 18,
+        bounds: [12.4406, 37.8109, 12.4873, 37.9117],
+        attribution: `Fondale: Open Stagnone, dalla foto aerea 2012-2013 della <a href="https://www.sitr.regione.sicilia.it/licenza-duso/">Regione Siciliana</a>, ${CC}. A Bocca Sud contiene dati Copernicus Sentinel modificati, estate 2026`,
+      },
+      ombra: {
+        type: 'image',
+        url: `${RADICE}dati/sfondo/velo.webp`,
+        coordinates: [
+          [11.7, 38.45],
+          [13.25, 38.45],
+          [13.25, 37.3],
+          [11.7, 37.3],
+        ],
+      },
       toponimi: { type: 'geojson', data: toponimi },
+      'senza-foto': {
+        type: 'geojson',
+        data: { type: 'MultiPoint', coordinates: SENZA_FOTO },
+      },
     },
     layers: [
       ...chiara.map(visibile(false)),
       ...aerea.map(visibile(true)),
+      visibile(true)(calma),
+      visibile(true)(ombra),
       visibile(false)(fondale),
+      visibile(true)(buco),
       ...livelliNomi(toponimi),
     ],
   };

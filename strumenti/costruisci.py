@@ -12,6 +12,7 @@ import json
 import tomllib
 from pathlib import Path
 
+import geopandas as gpd
 import numpy as np
 import rasterio as rio
 
@@ -105,6 +106,35 @@ def toponimi():
     return len(elementi)
 
 
+def valori_giornata():
+    """Quanto sono piu' caldi o piu' freschi tre luoghi della laguna, mattina, pomeriggio e notte: mediana entro il raggio."""
+    luoghi = (
+        ("Dietro la Bocca Nord", 277200, 4197900, 250),
+        ("Atolli", 276500, 4194150, 350),
+        ("Bocca Sud", 276300, 4190500, 600),
+    )
+    momenti = ("landsat", "ecostress_pomeriggio", "ecostress_notte")
+    righe = [[nome] for nome, *_ in luoghi]
+    for momento in momenti:
+        with rio.open(DATI / "geotiff" / f"temperatura_{momento}_scarto.tif") as d:
+            valori = d.read(1).astype(float)
+            valori[valori == d.nodata] = np.nan
+            y, x = np.indices(valori.shape)
+            est, nord = d.transform.c + d.transform.a * (x + 0.5), d.transform.f + d.transform.e * (y + 0.5)
+        for riga, (_, e, n, raggio) in zip(righe, luoghi):
+            riga.append(round(float(np.nanmedian(valori[np.hypot(est - e, nord - n) < raggio])), 2))
+    return righe
+
+
+def valori_ettari(strati):
+    """Superficie di ogni classe della carta degli habitat, dalla piu' grande."""
+    habitat = next(s for s in strati if s["id"] == "habitat")
+    g = gpd.read_file(DATI / "habitat.geojson").to_crs(32633)
+    ettari = (g.area.groupby(g.nome).sum() / 1e4).sort_values(ascending=False)
+    colori = {nome: colore for colore, nome in habitat["legenda"]["voci"]}
+    return [[nome, round(float(v)), colori[nome]] for nome, v in ettari.items()]
+
+
 def percorsi(strati):
     voci = tomllib.loads((QUI / "percorsi.toml").read_text(encoding="utf-8"))["percorso"]
     noti = {s["id"] for s in strati}
@@ -113,6 +143,11 @@ def percorsi(strati):
             ignoti = set(tappa.get("strati", [])) - noti
             if ignoti:
                 raise SystemExit(f"percorsi.toml, {percorso['id']}: strati inesistenti {sorted(ignoti)}")
+            figura = tappa.get("figura", {})
+            if figura.get("tipo") == "giornata":
+                figura["valori"] = valori_giornata()
+            if figura.get("tipo") == "ettari":
+                figura["valori"] = valori_ettari(strati)
         percorso["tappe"] = percorso.pop("tappa")
     scrivi(DATI / "percorsi.json", voci)
     return len(voci)

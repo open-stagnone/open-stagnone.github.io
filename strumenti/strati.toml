@@ -10,7 +10,7 @@
 #   famiglia   strati che si mostrano come una sola scheda con piu' scelte (vedi [[famiglia]])
 
 titolo = "Open Stagnone"
-versione = "0.2"
+versione = "0.3"
 aggiornato = "Dicembre 2026"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
@@ -526,3 +526,15 @@ fonte = "Contiene dati Copernicus Sentinel modificati. Elaborazione Open Stagnon
 periodo = "Dal 1 agosto all'8 settembre 2026"
 licenza = "CC BY 4.0"
 limite = "I colori sono ritoccati per l'occhio: per misurare servono i dati originali di Sentinel-2."
+
+[[tabella]]
+id = "fondale"
+titolo = "Il fondale visto dall'alto"
+testo = "La foto aerea del 2012-2013 a due metri per punto, con gli scatti ricuciti, la luce pareggiata e il contrasto aumentato. Si leggono atolli, cordoni, canali e secche."
+gruppo = "natura"
+scarica = "dati/geotiff/fondale_2013.tif"
+stato = "esplorativo"
+fonte = "Ortofoto 2012-2013, Regione Siciliana. A Bocca Sud contiene dati Copernicus Sentinel modificati, 2026. Elaborazione Open Stagnone"
+periodo = "Volo 2012-2013"
+licenza = "CC BY 4.0"
+limite = "I colori non sono misure: il chiaro può essere sabbia o prateria quasi in superficie. A Bocca Sud il volo non ha dati: lì ci sono i colori del satellite, meno nitidi."

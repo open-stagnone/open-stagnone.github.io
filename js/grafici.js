@@ -130,6 +130,19 @@ export function annoPerAnno(dove, { punti, mediane, anno, etichetta }, scegli) {
   );
 }
 
+/* La stima del satellite lungo il laser: una linea, interrotta dove per 60 metri non ci sono misure. */
+function linea(punti, x, y) {
+  let ultimo = -Infinity;
+  return punti
+    .filter((p) => p.stima !== null)
+    .map((p) => {
+      const passo = `${p.da - ultimo > 60 ? 'M' : 'L'}${x(p.da).toFixed(1)} ${y(p.stima).toFixed(1)}`;
+      ultimo = p.da;
+      return passo;
+    })
+    .join('');
+}
+
 /* Il fondo lungo un passaggio del laser, da sud a nord. Lo zero e' la barriera di Posidonia fra i due bacini: cosi' tutti i
    profili si leggono con lo stesso metro. */
 export function profiloDelFondo(dove, { punti, altri, etichetta }, guarda) {
@@ -150,7 +163,8 @@ export function profiloDelFondo(dove, { punti, altri, etichetta }, guarda) {
     <text x="22" y="${alto + 4}" text-anchor="end">0</text>
     <path class="barriera" d="M${x(0).toFixed(1)} ${alto - 6}V${fondo}"/><text class="forte" x="${x(0).toFixed(1)}" y="12" text-anchor="middle">Barriera</text>
     ${altri.map((p) => `<circle class="singolo" cx="${x(p.da).toFixed(1)}" cy="${y(p.p).toFixed(1)}" r="1.5"/>`).join('')}
-    ${suoi.map((p) => `<circle class="misura" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.4"/>`).join('')}
+    <path class="stima" d="${linea(punti, x, y)}"/>
+    ${suoi.map((p) => `<circle class="misura" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="1.9"/>`).join('')}
     <path class="superficie" d="M30 ${alto}H${larghezza - 8}"/>
     ${chilometri.map((k) => `<text x="${x(k * 1000).toFixed(1)}" y="${fondo + 17}" text-anchor="middle">${num(Math.abs(k))}</text>`).join('')}
     <text x="30" y="224">Sud, km</text><text x="${larghezza - 8}" y="224" text-anchor="end">Nord, km</text>

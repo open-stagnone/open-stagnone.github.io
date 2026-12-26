@@ -10,7 +10,7 @@ Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsal
 
 ## Che cosa ci trovi
 
-- **Analisi.** La temperatura superficiale dell'acqua dal 2013, da oltre duecento passaggi Landsat 8 e 9 in tutte le stagioni, aggiornata ogni settimana: per settore, per singola cella da 90 metri o come mappa dei mesi scelti. Ogni serie dice che cosa è normale in quel periodo dell'anno, quanto gli anni si scostano e se c'è una tendenza, con il suo intervallo. Si scarica in CSV e in NetCDF. Accanto ci sono i profili di profondità misurati dal laser del satellite ICESat-2.
+- **Analisi.** La temperatura superficiale dell'acqua dal 2013, da oltre duecento passaggi Landsat 8 e 9 in tutte le stagioni, aggiornata ogni settimana: per settore, per singola cella da 90 metri o come mappa dei mesi scelti. Ogni serie dice che cosa è normale in quel periodo dell'anno, quanto gli anni si scostano e se c'è una tendenza, con il suo intervallo. Si scarica in CSV e in NetCDF. Accanto c'è la profondità di tutta la laguna, stimata dal satellite: quanta acqua contiene ogni settore e quanto la stima si avvicina alle misure del laser, passaggio per passaggio.
 - **Strati** da accendere e interrogare, elencati qui sotto. Ognuno ha una scheda tecnica con metodo, risoluzione, limiti, riferimenti e codice.
 - **Specie d'acqua.** Pesci, invertebrati, alghe, piante sommerse e uccelli acquatici nelle banche dati aperte, e i quadrati della laguna dove nessuno ha ancora guardato.
 - **Quattro percorsi** a tappe su quello che è noto: Posidonia, temperatura, ricambio d'acqua, habitat e specie. Ogni fatto ha la sua fonte.
@@ -22,6 +22,7 @@ Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsal
 | Temperatura superficiale, mattina d'estate | Landsat 8 e 9, dal 2013 | Solido |
 | Temperatura superficiale, mattina d'inverno | Landsat 8 e 9, dal 2013 | Esplorativo |
 | Temperatura superficiale, pomeriggio e notte d'estate | ECOSTRESS, 2023–2026 | Esplorativo |
+| Profondità della laguna | Sentinel-2 tarato su ICESat-2, 2019–2026 | Esplorativo, errore medio 13 cm |
 | Profondità lungo le tracce del laser | ICESat-2, NASA, dal 2019 | Solido |
 | Bocche di scambio con il mare | Ingrassia et al., 2024 | Posizioni indicative |
 | Habitat della direttiva europea, riserva con zone A e B | Regione Siciliana | Solido |
@@ -42,7 +43,7 @@ Basta anche una sola misura, se è documentata.
 
 La paternità del dato resta tua ed è sempre visibile accanto allo strato. Puoi chiedere di pubblicare solo dati aggregati, oppure dopo una certa data.
 
-Mancano soprattutto: temperatura sul fondo, correnti e livelli alle bocche, salinità, ossigeno e nutrienti, una carta completa delle profondità, mappe recenti della Posidonia, campionamenti sott'acqua.
+Mancano soprattutto: temperatura sul fondo, correnti e livelli alle bocche, salinità, ossigeno e nutrienti, misure di profondità in acqua per controllare la mappa, mappe recenti della Posidonia, campionamenti sott'acqua.
 
 ## Usarlo sul proprio computer
 
@@ -71,6 +72,10 @@ Il valore tipico di ogni giorno dell'anno è una curva con due armoniche; gli an
 
 **Le profondità.** Il laser verde di ICESat-2 misura superficie e fondo lungo linee sottili. Dal prodotto ATL24 della NASA, versione 3, si tengono gli echi del fondo con fiducia di almeno 0,6 e codice di qualità normale. Gli altri codici vanno tolti: con l'acqua a specchio lo strumento vede due falsi fondi, sempre a 0,70 e 1,10 metri. Ogni punto è la mediana di almeno tre echi in 10 metri. Le profondità sono riferite al livello mediano dell'acqua in tutte le date, così giorni diversi si possono confrontare: dove le tracce si incrociano, la differenza tipica è di 8 centimetri. Dentro le praterie il laser può misurare la cima delle foglie. Il codice è in [scarica_icesat.py](strumenti/scarica_icesat.py), che chiede un account gratuito NASA Earthdata, e in [prepara_profondita.py](strumenti/prepara_profondita.py).
 
+**La mappa della profondità.** Il laser misura solo lungo linee sottili; fra una e l'altra la profondità si stima dai colori di Sentinel-2. Di ogni giorno limpido si toglie la luce riflessa dalla superficie, che è quella rimasta nell'infrarosso a 1.600 nanometri, e si prende la mediana di 103 giorni fra maggio e ottobre, dal 2019 al 2026. Una regressione robusta sui logaritmi di cinque bande (blu, verde, rosso, rosso profondo e infrarosso vicino) dà i metri d'acqua, secondo il metodo di [Lyzenga, Malinas e Tanis, 2006](https://doi.org/10.1109/TGRS.2006.872909); i pesi li decide il laser. Il rapporto fra blu e verde, che si usa in mare, qui non basta: in laguna i due colori dicono più il tipo di fondo che la profondità. Il rosso profondo, a 705 nanometri, perde invece più di metà della luce a ogni metro.
+
+L'errore si misura dove la taratura non ha guardato. Escludendo a turno zone di 2 chilometri è in media di 13 centimetri, e resta 13 escludendo un bacino intero; oltre i due metri sale a 20. Usando una metà dei giorni o l'altra la stima cambia in genere di 4 centimetri. Sotto il mezzo metro il laser non misura, quindi lì manca un controllo, e manca ancora un confronto con misure fatte in acqua. Il codice è in [scarica_sentinel_laguna.py](strumenti/scarica_sentinel_laguna.py) e in [prepara_batimetria.py](strumenti/prepara_batimetria.py): dallo scaricamento alla mappa servono pochi minuti.
+
 **Le specie d'acqua.** Per gli uccelli valgono le famiglie che Wetlands International considera acquatiche nel censimento mondiale; per tutto il resto le specie che il registro [WoRMS](https://www.marinespecies.org) indica come marine o salmastre. Il codice è in [prepara_specie.py](strumenti/prepara_specie.py).
 
 **Lo sfondo "Fondale".** La foto aerea regionale è un mosaico. Sulla laguna sono una trentina di scatti, presi il 13 ottobre, il 21 ottobre e il 5 dicembre 2013 con luci diverse (giorno e ora sono nei [grafici di volo della Regione](https://map.sitr.regione.sicilia.it/gis/rest/services/grafici_volo/ATA_2013/MapServer)): sull'acqua le giunture si vedono come macchie scure dai bordi netti. Lo script trova i confini fra uno scatto e l'altro, tiene le differenze fra punti vicini dentro ogni scatto, annulla quelle attraverso le giunture e ricostruisce l'immagine (equazione di Poisson). Poi pareggia luce e contrasto, toglie la grana e assegna i colori. Serve a guardare le forme, non a misurare i colori. Il codice è in [prepara_fondale.py](strumenti/prepara_fondale.py).
@@ -96,8 +101,8 @@ Prima di modificare i file sul proprio computer conviene un `git pull`: nel frat
 
 Gli script stanno in `strumenti/` e si lanciano in quest'ordine:
 
-1. `scarica_landsat.py`, `scarica_icesat.py`, `scarica_osm.py`, `scarica_biodiversita.py`, `scarica_posidonia.py`, `scarica_regione.py` e `scarica_sentinel.py` prendono i dati aperti più recenti.
-2. `prepara_vettori.py`, `prepara_temperatura.py`, `mappe_termiche.py`, `prepara_profondita.py`, `prepara_regione.py`, `prepara_posidonia.py`, `prepara_tutele.py`, `prepara_foto.py`, `prepara_specie.py`, `prepara_sfondo.py`, `crea_velo.py` e `prepara_fondale.py` li elaborano.
+1. `scarica_landsat.py`, `scarica_icesat.py`, `scarica_osm.py`, `scarica_biodiversita.py`, `scarica_posidonia.py`, `scarica_regione.py`, `scarica_sentinel.py` e `scarica_sentinel_laguna.py` prendono i dati aperti più recenti.
+2. `prepara_vettori.py`, `prepara_temperatura.py`, `mappe_termiche.py`, `prepara_profondita.py`, `prepara_batimetria.py`, `prepara_regione.py`, `prepara_posidonia.py`, `prepara_tutele.py`, `prepara_foto.py`, `prepara_specie.py`, `prepara_sfondo.py`, `crea_velo.py` e `prepara_fondale.py` li elaborano.
 3. `costruisci.py` rigenera le mappe e i cataloghi, `miniature.py` le anteprime.
 4. `controlla.py` verifica che ogni strato, foto e tappa abbia fonte, licenza e file. Va lanciato sempre prima di pubblicare.
 

@@ -1,20 +1,29 @@
-/* Analisi delle profondita': i profili del fondo misurati dal laser ICESat-2. Sulla mappa si vede dove passano; toccando un
-   punto si sceglie il suo profilo, scorrendo il grafico si vede il posto sulla mappa. */
+/* Analisi delle profondita'. La mappa e' stimata dai colori di Sentinel-2 e tarata sul laser di ICESat-2: qui si vede quanta
+   acqua c'e' in ogni settore e, lungo ogni passaggio del laser, quanto stima e misura si somigliano. Toccando un punto del
+   laser si sceglie il suo profilo, toccando altrove si legge la mappa. */
 
-import { $, annuncia, avviso, esc, leggi, num } from './comuni.js';
+import { $, $$, annuncia, avviso, esc, leggi, num } from './comuni.js';
 import { mediana } from './calcoli.js';
 import { profiloDelFondo } from './grafici.js';
 import { mappa } from './mappa.js';
 import { sezione } from './pannello.js';
 import { altraLegenda, legenda } from './schede.js';
-import { primoNome, strato } from './strati.js';
+import { primoNome, strato, valore } from './strati.js';
 
 const LARGO = 0.1; // chilometri: gli altri passaggi si confrontano se corrono cosi' vicini
-const LIVELLI = ['profili-tutti', 'profili-alone', 'profili-scelto', 'profili-qui'];
+const CLASSI = [
+  ['Meno di 0,5 m', 0.25],
+  ['0,5–1', 0.75],
+  ['1–1,5', 1.25],
+  ['1,5–2', 1.75],
+  ['Oltre 2 m', 2.5],
+]; // le stesse di prepara_batimetria.py, con la profondita' che da' il colore
+const LIVELLI = ['profili-mappa', 'profili-settore', 'profili-tutti', 'profili-alone', 'profili-scelto', 'profili-qui'];
 const VUOTA = { type: 'FeatureCollection', features: [] };
 
 let dati, // elenco dei profili e misure ripetute
-  punti, // tutti i tratti da 10 metri, come sulla mappa
+  stima, // errori della mappa e quanta acqua c'e' in ogni settore
+  punti, // tutti i tratti da 10 metri, come sulla mappa, con la stima del satellite nello stesso posto
   scelto = null, // il nome breve del profilo, com'e' nell'indirizzo
   attivi = false;
 
@@ -22,19 +31,80 @@ export const statoProfili = () => ({ profilo: scelto });
 
 async function carica() {
   if (dati) return;
-  const [d, g] = await Promise.all([
+  const [d, g, m] = await Promise.all([
     leggi('dati/profondita/profili.json'),
     leggi('dati/profondita/profondita_laser.geojson'),
+    leggi('dati/profondita/mappa.json'),
   ]);
-  punti = g.features.map(({ properties: p, geometry: { coordinates } }) => ({
+  punti = g.features.map(({ properties: p, geometry: { coordinates } }, i) => ({
     ...p,
     lng: coordinates[0],
     lat: coordinates[1],
+    stima: m.stime[i],
   }));
-  dati = { ...d, mappa: g };
+  stima = m;
+  dati = { ...d, tracce: g };
 }
 
 const metri = (v, decimali = 2) => `${num(v, decimali)} m`;
+
+/* Il colore di una profondita', dalla stessa scala della mappa. */
+function tinta(v) {
+  const { colori, intervallo } = strato('batimetria').legenda,
+    x = Math.max(0, Math.min(1, (v - intervallo[0]) / (intervallo[1] - intervallo[0]))) * (colori.length - 1),
+    i = Math.min(colori.length - 2, Math.floor(x)),
+    rgb = (c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)),
+    [a, b] = [rgb(colori[i]), rgb(colori[i + 1])];
+  return `rgb(${a.map((n, k) => Math.round(n + (b[k] - n) * (x - i))).join(' ')})`;
+}
+
+/* ---------- tutta la laguna ---------- */
+
+function insieme() {
+  const [tutta] = stima.bacini,
+    { medio_cm, zone } = stima.errore;
+  $('#p-insieme').innerHTML =
+    `<p><b>${metri(tutta.media, 1)}</b><span>profondità media della laguna, circa ${num(tutta.volume, 1)} milioni di metri cubi d'acqua</span></p>
+    <p>La mappa sbaglia in media di ${medio_cm} centimetri, misurati in ${zone} zone escluse a turno dalla taratura.</p>`;
+  $('#p-settori').innerHTML =
+    `<thead><tr><th scope="col">Settore</th><th scope="col" aria-label="Quote per profondità"></th><th scope="col">Media</th><th scope="col">Mln m³</th></tr></thead><tbody>${stima.bacini
+      .map(
+        (b) =>
+          `<tr${b.id === 'laguna' ? ' class="totale"' : ''}><th scope="row"><button data-settore="${b.id}" aria-pressed="false">${esc(b.nome)}</button></th><td><span class="quote" role="img" aria-label="${esc(CLASSI.map(([nome], i) => `${nome}: ${b.quote[i]}%`).join(', '))}">${b.quote
+            .map(
+              (q, i) =>
+                q &&
+                `<i style="flex-grow:${q};background:${tinta(CLASSI[i][1])}" title="${esc(CLASSI[i][0])}: ${q}%"></i>`,
+            )
+            .filter(Boolean)
+            .join('')}</span></td><td>${metri(b.media, 1)}</td><td>${num(b.volume, 1)}</td></tr>`,
+      )
+      .join('')}</tbody>`;
+  $('#p-classi').innerHTML = CLASSI.map(
+    ([nome, v]) => `<li><i class="casella" style="background:${tinta(v)}"></i>${esc(nome)}</li>`,
+  ).join('');
+  const soglia = (v) => String(v).replace('.', ',');
+  $('#p-fasce').textContent = stima.fasce
+    .map(([da, a, cm], i, tutte) =>
+      i === 0
+        ? `${cm} centimetri sotto ${soglia(a)} metri`
+        : i === tutte.length - 1
+          ? `${cm} oltre i ${soglia(da)}`
+          : `${cm} fra ${soglia(da)} e ${soglia(a)}`,
+    )
+    .join(', ');
+}
+
+/* Il contorno del settore scelto nella tabella. Un secondo tocco lo toglie. */
+function segnaSettore(id) {
+  const righe = [...$$('#p-settori [data-settore]')],
+    gia = righe.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.settore,
+    ora = id === gia ? null : id;
+  righe.forEach((b) => b.setAttribute('aria-pressed', b.dataset.settore === ora));
+  if (mappa.getLayer('profili-settore')) mappa.setFilter('profili-settore', ['==', ['get', 'id'], ora || '']);
+}
+
+/* ---------- un passaggio del laser ---------- */
 
 /* Le tracce sono quasi dritte: una retta basta a dire quanto dista ogni altro punto da quella scelta. */
 function vicini(suoi, k) {
@@ -56,10 +126,14 @@ function racconta(p, suoi) {
       return v.length >= 4 ? metri(mediana(v), 1) : v.length ? 'Troppo poche misure' : 'Non ci passa';
     },
     voce = (che, valore) => `<div><dt>${che}</dt><dd>${valore}</dd></div>`,
+    con = suoi.filter((q) => q.stima !== null),
+    errore = Math.round((con.reduce((s, q) => s + Math.abs(q.stima - q.p), 0) / con.length) * 100),
     { confronti, mediana_cm, p90_cm } = dati.ripetute;
-  $('#p-ultimo').innerHTML = `<p><b>${metri(p.mediana, 1)}</b><span>profondità mediana lungo questo profilo</span></p>
-    <p>Alle ${esc(p.ora)} UTC. L'acqua quel giorno era ${scarto ? quanto(scarto) : 'al'} livello tipico: le profondità sono già riportate a quel livello.</p>`;
   $('#p-numeri').innerHTML =
+    voce(
+      'Mediana',
+      `${metri(p.mediana, 1)}<small>Alle ${esc(p.ora)} UTC l'acqua era ${scarto ? quanto(scarto) : 'al'} livello tipico. Le profondità sono già riportate a quel livello.</small>`,
+    ) +
     voce(
       'Bacino sud',
       meta((q) => q.da < -200),
@@ -71,6 +145,10 @@ function racconta(p, suoi) {
     voce(
       'Bacino nord',
       meta((q) => q.da > 200),
+    ) +
+    voce(
+      'Errore della mappa',
+      `${errore} cm in media lungo questo profilo<small>La stima di ogni zona è fatta con una taratura che non l'ha mai vista.</small>`,
     ) +
     voce(
       'Misure ripetute',
@@ -90,7 +168,7 @@ function disegna() {
     {
       punti: suoi.map((q) => ({
         ...q,
-        testo: `${metri(q.p)}, ${q.da < 0 ? 'bacino sud' : 'bacino nord'}, a ${num(Math.abs(q.da))} m dalla barriera`,
+        testo: `Laser ${metri(q.p)}${q.stima === null ? '' : `, satellite ${metri(q.stima)}`}`,
       })),
       altri: vicini(suoi, k),
       etichetta: esc(`Profilo del fondo da sud a nord, ${p.nome}: profondità mediana ${metri(p.mediana, 1)}`),
@@ -111,17 +189,49 @@ const luogo = ({ lng, lat }) => ({
 function creaLivelli() {
   if (mappa.getSource('profili')) return;
   const { gradi } = strato('profondita').stile,
+    { file, angoli, credito } = strato('batimetria'),
     colore = ['interpolate', ['linear'], ['get', 'p'], ...gradi.flat()],
     raggio = (r) => ['interpolate', ['exponential', 1.6], ['zoom'], 11, r, 14, r * 2, 17, r * 4],
     sotto = primoNome();
-  mappa.addSource('profili', { type: 'geojson', data: dati.mappa, attribution: 'ICESat-2, NASA' });
+  mappa.addSource('profili-mappa', { type: 'image', url: file, coordinates: angoli });
+  mappa.addSource('profili-settore', {
+    type: 'geojson',
+    data: 'dati/temperatura/settori.geojson',
+    attribution: credito,
+  });
+  mappa.addSource('profili', { type: 'geojson', data: dati.tracce });
   mappa.addSource('profili-qui', { type: 'geojson', data: VUOTA });
+  mappa.addLayer(
+    {
+      id: 'profili-mappa',
+      type: 'raster',
+      source: 'profili-mappa',
+      paint: { 'raster-opacity': 0.92, 'raster-fade-duration': 0 },
+    },
+    sotto,
+  );
+  mappa.addLayer(
+    {
+      id: 'profili-settore',
+      type: 'line',
+      source: 'profili-settore',
+      paint: { 'line-color': '#ffffff', 'line-width': 3.5 },
+      filter: ['==', ['get', 'id'], ''],
+    },
+    sotto,
+  );
   mappa.addLayer(
     {
       id: 'profili-tutti',
       type: 'circle',
       source: 'profili',
-      paint: { 'circle-color': colore, 'circle-radius': raggio(1.7), 'circle-opacity': 0.75 },
+      paint: {
+        'circle-color': colore,
+        'circle-radius': raggio(1.7),
+        'circle-stroke-color': '#0a2c33',
+        'circle-stroke-opacity': 0.5,
+        'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 12, 0.35, 14, 0.8],
+      },
     },
     sotto,
   );
@@ -147,8 +257,8 @@ function creaLivelli() {
 const vedi = (si) =>
   LIVELLI.forEach((id) => mappa.getLayer(id) && mappa.setLayoutProperty(id, 'visibility', si ? 'visible' : 'none'));
 
-/* Un tocco sulla mappa sceglie il profilo piu' vicino, se ce n'e' uno sotto il dito. */
-export function toccoProfili(dove) {
+/* Un tocco sulla mappa sceglie il profilo piu' vicino, se ce n'e' uno sotto il dito; altrimenti legge la stima. */
+export async function toccoProfili(dove) {
   const { x, y } = mappa.project(dove),
     trovati = mappa.queryRenderedFeatures(
       [
@@ -162,7 +272,14 @@ export function toccoProfili(dove) {
       return Math.hypot(q.x - x, q.y - y);
     },
     vicino = trovati.filter((f) => f.properties.k >= 0).sort((a, b) => distanza(a) - distanza(b))[0];
-  if (!vicino) return avviso('Qui il laser non è passato: tocca uno dei punti colorati.');
+  if (!vicino) {
+    const v = await valore(strato('batimetria'), dove);
+    return avviso(
+      v === null
+        ? 'Qui non c’è una stima: la mappa copre la laguna, da 20 metri dalla riva in poi.'
+        : `Qui circa ${metri(v, 1)} d’acqua, stimati dal satellite.`,
+    );
+  }
   scelto = dati.profili[vicino.properties.k].id;
   disegna();
 }
@@ -176,6 +293,8 @@ export async function entraProfili() {
     return avviso('Le profondità non sono disponibili.');
   }
   if (!attivi || sezione !== 'analisi') return;
+  insieme();
+  $('#p-giorni').textContent = stima.giorni;
   $('#p-quanti').textContent = num(dati.tratti);
   $('#p-date').textContent = dati.date;
   $('#p-livello').textContent = num(Math.abs(dati.livello), 2);
@@ -185,8 +304,12 @@ export async function entraProfili() {
     .join('');
   if (!dati.profili.some((p) => p.id === scelto)) scelto = [...dati.profili].sort((a, b) => b.tratti - a.tratti)[0].id;
   creaLivelli();
+  segnaSettore(null);
   vedi(true);
-  altraLegenda('analisi', `<section><h2>Profondità misurata</h2>${legenda(strato('profondita'))}</section>`);
+  altraLegenda(
+    'analisi',
+    `<section><h2>Profondità della laguna</h2>${legenda(strato('batimetria'))}<p class="nota">I puntini sono le misure del laser.</p></section>`,
+  );
   disegna();
 }
 
@@ -201,6 +324,10 @@ export function avviaProfili(profilo) {
   $('#p-profilo').onchange = (e) => {
     scelto = e.target.value;
     disegna();
+  };
+  $('#p-settori').onclick = (e) => {
+    const b = e.target.closest('[data-settore]');
+    if (b) segnaSettore(b.dataset.settore);
   };
   let larga = 0;
   new ResizeObserver(([{ contentRect }]) => {

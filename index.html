@@ -266,28 +266,41 @@
 
           <div id="a-profondita" role="tabpanel" hidden>
             <p class="intro">
-              Il fondo misurato dal laser del satellite <span class="intero">ICESat-2</span>:
-              <span id="p-quanti">migliaia di</span> tratti da 10 metri in <span id="p-date">oltre venti</span> date.
-              Scegli un profilo o tocca un punto sulla mappa.
+              Quanta acqua c'è in ogni punto della laguna, stimata dai colori di Sentinel-2 e tarata sul laser del
+              satellite <span class="intero">ICESat-2</span>. Tocca la mappa per leggere la profondità.
+            </p>
+            <div class="ultimo" id="p-insieme"></div>
+            <h2>Settore per settore</h2>
+            <table class="settori" id="p-settori"></table>
+            <ul class="chiave" id="p-classi"></ul>
+
+            <h2>Lungo il laser</h2>
+            <p class="nota">
+              <span id="p-quanti">Migliaia di</span> misure da 10 metri in <span id="p-date">oltre venti</span> date.
+              Scegli un passaggio o tocca uno dei puntini sulla mappa.
             </p>
             <label class="scegli-profilo"
-              >Profilo
+              >Passaggio
               <select id="p-profilo"></select>
               <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chevron-down" /></svg>
             </label>
-            <div class="ultimo" id="p-ultimo" role="status"></div>
-            <h2>Dal bacino sud al bacino nord</h2>
-            <p class="nota">Metri di profondità lungo il passaggio. Lo zero è la barriera di Posidonia.</p>
+            <p class="nota">Metri di profondità, da sud a nord. Lo zero è la barriera di Posidonia.</p>
             <figure class="grafico" id="p-grafico"></figure>
             <ul class="chiave">
-              <li><i class="misura"></i>Questo passaggio</li>
-              <li><i class="altri"></i>Altre date, a meno di 100 metri</li>
+              <li><i class="misura"></i>Laser, questo passaggio</li>
+              <li><i class="altri"></i>Laser, altre date a meno di 100 metri</li>
+              <li><i class="stima"></i>Stima dal satellite</li>
             </ul>
             <dl class="fatti" id="p-numeri"></dl>
             <div class="azioni">
+              <a class="pulsante piccolo" href="dati/geotiff/profondita_laguna.tif" download>
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Mappa, GeoTIFF
+              </a>
+              <a class="pulsante piccolo" href="dati/profondita/bacini.csv" download>
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Settori, CSV
+              </a>
               <a class="pulsante piccolo" href="dati/profondita/profondita_laser.csv" download>
-                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Tutte le misure,
-                CSV
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Laser, CSV
               </a>
             </div>
             <details>
@@ -297,13 +310,24 @@
               </summary>
               <ul class="punti">
                 <li>
+                  La mappa nasce da <span id="p-giorni">un centinaio di</span> giorni limpidi di Sentinel-2, fra maggio
+                  e ottobre dal 2019. Tolta la luce riflessa dalla superficie, cinque bande dicono quanta acqua c'è
+                  sopra il fondo. Conta soprattutto il rosso profondo, a 705 nanometri: ogni metro d'acqua ne spegne più
+                  della metà.
+                </li>
+                <li>
+                  A tradurre i colori in metri è il laser. Per misurare l'errore si escludono a turno zone di 2
+                  chilometri e si confronta la stima con le misure che la taratura non ha visto. Errore medio:
+                  <span id="p-fasce">fra 10 e 20 centimetri secondo la profondità</span>.
+                </li>
+                <li>
                   ICESat-2 manda impulsi di luce verde e misura il tempo di ritorno dalla superficie e dal fondo. Usiamo
                   il prodotto ATL24 della NASA, versione 3, già corretto per la rifrazione dell'acqua.
                 </li>
                 <li>
-                  Ogni punto è la mediana di almeno tre echi in un tratto di 10 metri, ad almeno 20 metri dalla riva.
-                  Con l'acqua a specchio lo strumento vede due falsi fondi, sempre a 0,70 e 1,10 metri: quegli echi sono
-                  stati tolti.
+                  Ogni misura del laser è la mediana di almeno tre echi in un tratto di 10 metri, ad almeno 20 metri
+                  dalla riva. Con l'acqua a specchio lo strumento vede due falsi fondi, sempre a 0,70 e 1,10 metri:
+                  quegli echi sono stati tolti.
                 </li>
                 <li>
                   Le profondità sono riferite al livello mediano dell'acqua in tutte le date,
@@ -311,19 +335,29 @@
                   quota del fondo e il livello di ogni giorno.
                 </li>
                 <li>
-                  Dentro le praterie il laser può misurare la cima delle foglie invece del fondo. Dove l'acqua è più
-                  bassa di mezzo metro distingue male fondo e superficie, quindi quelle zone mancano.
+                  Dentro le praterie il laser può misurare la cima delle foglie invece del fondo, e la mappa fa lo
+                  stesso. Sotto il mezzo metro il laser distingue male fondo e superficie: lì la stima non ha un
+                  controllo.
                 </li>
                 <li>
-                  Sono linee, non una mappa: fra una traccia e l'altra non si sa nulla. Non vanno usate per navigare.
+                  Fra una traccia e l'altra la profondità è una stima, non una misura, e manca ancora un confronto con
+                  misure fatte in acqua. Non va usata per navigare.
                 </li>
               </ul>
               <p class="nota">
                 Codice:
                 <a
+                  href="https://github.com/open-stagnone/open-stagnone.github.io/blob/main/strumenti/prepara_batimetria.py"
+                  >prepara_batimetria.py</a
+                >
+                per la mappa,
+                <a
                   href="https://github.com/open-stagnone/open-stagnone.github.io/blob/main/strumenti/prepara_profondita.py"
                   >prepara_profondita.py</a
-                >. Dati: <a href="https://doi.org/10.5067/ATLAS/ATL24.003">ICESat-2 ATL24, NASA NSIDC DAAC</a>.
+                >
+                per il laser. Dati:
+                <a href="https://doi.org/10.5067/ATLAS/ATL24.003">ICESat-2 ATL24, NASA NSIDC DAAC</a>; contiene dati
+                Copernicus Sentinel modificati.
               </p>
             </details>
           </div>

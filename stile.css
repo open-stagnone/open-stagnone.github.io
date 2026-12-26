@@ -1538,6 +1538,12 @@ summary::-webkit-details-marker {
 .grafico .misura {
   fill: var(--accento);
 }
+.grafico .stima {
+  fill: none;
+  stroke: var(--testo);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
 .chiave .misura,
 .chiave .altri {
   width: 9px;
@@ -1591,6 +1597,16 @@ summary::-webkit-details-marker {
   border-radius: 50%;
   background: var(--accento);
 }
+.chiave .stima {
+  width: 18px;
+  height: 2px;
+  background: var(--testo);
+}
+.chiave .casella {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
 .chiave .curva {
   width: 18px;
   height: 2px;
@@ -1602,6 +1618,59 @@ summary::-webkit-details-marker {
   border-radius: 3px;
   background: var(--primario);
   opacity: 0.4;
+}
+/* Quanta acqua c'e' in ogni settore: il nome si tocca, la barra dice quanto e' profondo. */
+.settori {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.settori :is(th, td) {
+  padding: 0 0 0 10px;
+  border-bottom: 1px solid var(--riga);
+  text-align: right;
+  white-space: nowrap;
+}
+.settori :is(th, td):first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.settori thead th {
+  padding-bottom: 4px;
+  color: var(--tenue);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.settori td:nth-child(2) {
+  width: 100%;
+}
+.settori button {
+  min-height: 44px;
+  font-weight: 500;
+  text-align: left;
+}
+.settori .totale :is(button, td) {
+  font-weight: 700;
+}
+.settori button[aria-pressed='true'] {
+  color: var(--legame);
+  font-weight: 700;
+}
+.settori .quote {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+}
+.settori .quote i {
+  flex: 1 1 0;
+  min-width: 2px;
+}
+.settori .quote i:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.settori .quote i:last-child {
+  border-radius: 0 4px 4px 0;
 }
 .colora {
   display: flex;

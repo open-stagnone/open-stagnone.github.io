@@ -41,6 +41,7 @@ CATALOGHI = {
     "dati/temperatura/serie.json",
     "dati/temperatura/celle.bin.gz",
     "dati/profondita/profili.json",
+    "dati/profondita/mappa.json",
 }
 SCRIPT = SITO / "strumenti"
 ESITI = {
@@ -172,6 +173,27 @@ def controlla_profondita():
     )
 
 
+def controlla_batimetria():
+    """La mappa della profondita', le stime lungo il laser e la tabella dei settori vengono dallo stesso calcolo."""
+    cartella = DATI / "profondita"
+    mappa, laser = leggi(cartella / "mappa.json"), leggi(cartella / "profili.json")
+    verifica(
+        len(mappa["stime"]) == laser["tratti"], "batimetria: le stime non sono una per ogni tratto del laser"
+    )
+    verifica(all(v is None or 0 <= v < 4 for v in mappa["stime"]), "batimetria: stime impossibili")
+    verifica(mappa["errore"]["medio_cm"] <= 20, "batimetria: errore troppo alto per pubblicarla")
+    tutta, *settori = mappa["bacini"]
+    verifica(all(98 <= sum(b["quote"]) <= 102 for b in mappa["bacini"]), "batimetria: le quote non fanno 100")
+    for che in ("km2", "volume"):
+        verifica(
+            abs(sum(b[che] for b in settori) - tutta[che]) < 0.5, f"batimetria: {che} non torna fra i settori"
+        )
+    with open(cartella / "bacini.csv", encoding="utf-8") as f:
+        righe = [(r["settore"], r["profondita_media_m"]) for r in csv.DictReader(f)]
+    attese = [(b["nome"], f"{b['media']:.2f}") for b in mappa["bacini"]]
+    verifica(righe == attese, "batimetria: tabella e sito diversi")
+
+
 def controlla_fondale():
     """L'elenco che il sito consulta deve dire esattamente quali tessere esistono."""
     elenco = leggi(DATI / "fondale" / "elenco.json")
@@ -268,6 +290,7 @@ def main():
     foto = controlla_foto()
     passaggi = controlla_temperatura()
     controlla_profondita()
+    controlla_batimetria()
     controlla_fondale()
     controlla_pagina()
 

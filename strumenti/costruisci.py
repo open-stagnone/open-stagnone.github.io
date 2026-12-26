@@ -160,8 +160,16 @@ def numeri():
         with open(DATI / nome, encoding="utf-8") as f:
             return len(list(csv.DictReader(f)))
 
-    laser = leggi(DATI / "profondita" / "profili.json")
+    laser, mappa = (leggi(DATI / "profondita" / f"{nome}.json") for nome in ("profili", "mappa"))
+    laguna = mappa["bacini"][0]
     return {
+        "mappa_giorni": mappa["giorni"],
+        "mappa_dal": mappa["primo"][:4],
+        "mappa_al": mappa["ultimo"][:4],
+        "mappa_cm": mappa["errore"]["medio_cm"],
+        "mappa_fonda_cm": mappa["fasce"][-1][2],
+        "mappa_media": f"{laguna['media']:.1f}".replace(".", ","),
+        "mappa_volume": f"{laguna['volume']:.1f}".replace(".", ","),
         "laser_tratti": f"{laser['tratti']:,}".replace(",", "."),
         "laser_date": laser["date"],
         "laser_primo": data(laser["primo"]),

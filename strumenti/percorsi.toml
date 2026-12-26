@@ -20,6 +20,7 @@ breve = "Barriera, atolli e limiti di sopravvivenza"
 titolo = "Una laguna quasi chiusa"
 testo = "Lo Stagnone copre circa venti chilometri quadrati. Il bacino nord, attorno a Mozia, è profondo in media un metro; quello sud, verso Marsala, circa due. Isola Lunga lo separa dal mare aperto."
 vista = "laguna"
+strati = ["batimetria"]
 figura = { tipo = "bacini" }
 fonte = [["Bellissimo e Orestano, 2014", "https://iris.unipa.it/retrieve/e3ad8916-f25c-da0e-e053-3705fe0a2b96/245-264%20Bellissimo%20etc..pdf"]]
 
@@ -116,7 +117,7 @@ breve = "Due bocche, marea, vento"
 titolo = "Due bocche molto diverse"
 testo = "La Bocca Nord è larga 400 metri e profonda in media 30 centimetri. La Bocca Sud è larga circa 2,9 chilometri e profonda da 1 a 1,5 metri. In sezione, il passaggio a sud è circa trenta volte più grande."
 vista = "laguna"
-strati = ["ingressi"]
+strati = ["batimetria", "ingressi"]
 figura = { tipo = "bocche" }
 fonte = [["Ingrassia, Nasello e Ciraolo, 2024", "https://doi.org/10.3390/w16182602"]]
 
@@ -146,7 +147,7 @@ azione = ["analisi", "Confronta i settori"]
 
 [[percorso.tappa]]
 titolo = "Che cosa serve per misurarlo"
-testo = "Correnti e livelli alle due bocche, salinità e temperatura sul fondo, tutti nello stesso periodo, e una batimetria aggiornata. Le campagne usate finora per tarare i modelli duravano una settimana: anche poche settimane di misure cambierebbero molto."
+testo = "Correnti e livelli alle due bocche, salinità e temperatura sul fondo, tutti nello stesso periodo, e misure di profondità per controllare la mappa del satellite. Le campagne usate finora per tarare i modelli duravano una settimana: anche poche settimane di misure cambierebbero molto."
 vista = "laguna"
 strati = ["ingressi"]
 azione = ["partecipa", "Che cosa manca"]

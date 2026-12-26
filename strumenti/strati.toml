@@ -221,8 +221,8 @@ segno = true
 id = "ingressi"
 credito = "Ingrassia et al., 2024"
 titolo = "Bocche di scambio con il mare"
-breve = "Bocca Nord, Bocca Sud e canale di Altavilla"
-testo = "Il mare entra dalla Bocca Sud, larga circa 2,9 chilometri e profonda da 1 a 1,5 metri, e dalla Bocca Nord, larga 400 metri e profonda in media 30 centimetri. Ad Altavilla un canale attraversa il nord di Isola Lunga."
+breve = "Bocca Nord e Bocca Sud"
+testo = "Il mare entra dalla Bocca Sud, larga circa 2,9 chilometri e profonda da 1 a 1,5 metri, e dalla Bocca Nord, larga 400 metri e profonda in media 30 centimetri. Il vecchio canale della salina di Altavilla, nel nord di Isola Lunga, non è un terzo ingresso: nella foto aerea del 2013 il suo imbocco sul mare è chiuso dalla sabbia."
 gruppo = "acqua"
 tipo = "geojson"
 ordine = 70
@@ -234,7 +234,7 @@ fonte = "Open Stagnone. Misure delle bocche da Ingrassia, Nasello e Ciraolo, 202
 periodo = "2026"
 licenza = "CC BY 4.0"
 limite = "Posizioni indicative."
-riferimenti = [["Ingrassia, Nasello e Ciraolo, 2024. Water 16, 2602", "https://doi.org/10.3390/w16182602"]]
+riferimenti = [["Ingrassia, Nasello e Ciraolo, 2024. Water 16, 2602", "https://doi.org/10.3390/w16182602"], ["Ortofoto ATA 2012-2013, Regione Siciliana", "https://www.sitr.regione.sicilia.it/geoportale/it/metadata/details/608"]]
 codice = "prepara_vettori.py"
 
 [strato.stile]
@@ -244,7 +244,7 @@ etichette = 11.4
 lato = ["right", "top"]
 
 [strato.legenda]
-voci = [["#0e6e78", "Bocche e canale"]]
+voci = [["#0e6e78", "Bocche"]]
 
 
 # -------------------- HABITAT E SPECIE --------------------

@@ -29,12 +29,14 @@ git commit --quiet --message "${MESSAGGIO:-Temperatura: archivio controllato}"
 # Se nel frattempo il deposito è cambiato, l'invio viene rifiutato e il lavoro si ferma: vale quello che c'è già.
 git push origin "HEAD:${GITHUB_REF_NAME:-main}"
 
-# Le modifiche fatte da un lavoro automatico non fanno partire Pages da sole: va chiesto.
-gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
-
 atteso=$(sha256sum < dati/temperatura/serie.json)
 for prova in $(seq 1 30); do
   sleep "$attesa"
+  # Di solito Pages parte da solo. La documentazione di GitHub però non lo garantisce per le modifiche fatte da un lavoro
+  # automatico: se dopo due minuti il sito è ancora fermo, glielo si chiede.
+  if [ "$prova" = 6 ]; then
+    gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+  fi
   visto=$(curl -fsS "$sito/dati/temperatura/serie.json?prova=$prova-$RANDOM" | sha256sum || true)
   if [ "$visto" = "$atteso" ]; then
     echo 'Il sito mostra i dati nuovi.'

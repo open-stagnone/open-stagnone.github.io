@@ -4,7 +4,6 @@
 "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
 "features": [
 { "type": "Feature", "properties": { "id": "N", "nome": "Bocca Nord", "misura": "400 m × 0,30 m", "nota": "larghezza e profondità media" }, "geometry": { "type": "Point", "coordinates": [ 12.457703, 37.905881 ] } },
-{ "type": "Feature", "properties": { "id": "A", "nome": "Canale di Altavilla", "misura": "Da misurare", "nota": "attraversa il nord di Isola Lunga" }, "geometry": { "type": "Point", "coordinates": [ 12.446108, 37.890942 ] } },
 { "type": "Feature", "properties": { "id": "S", "nome": "Bocca Sud", "misura": "2.900 m × 1–1,5 m", "nota": "larghezza e profondità" }, "geometry": { "type": "Point", "coordinates": [ 12.439894, 37.832326 ] } }
 ]
 }

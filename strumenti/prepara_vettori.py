@@ -15,7 +15,6 @@ DATI = QUI.parent / "dati"
 ISOLE = {"Isola Grande": "Isola Lunga (Isola Grande)", "Isola San Pantaleo": "Mozia (San Pantaleo)"}
 BOCCHE = {  # posizioni indicative, in UTM 33N; misure da Ingrassia, Nasello e Ciraolo, 2024
     "N": (276490, 4198420, "Bocca Nord", "400 m × 0,30 m", "larghezza e profondità media"),
-    "A": (275425, 4196790, "Canale di Altavilla", "Da misurare", "attraversa il nord di Isola Lunga"),
     "S": (274700, 4190300, "Bocca Sud", "2.900 m × 1–1,5 m", "larghezza e profondità"),
 }
 

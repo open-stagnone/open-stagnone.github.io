@@ -83,7 +83,7 @@ Ogni lunedì mattina GitHub lancia [aggiorna_temperatura.py](strumenti/aggiorna_
 3. se serve rifà la mappa della stagione, poi i cataloghi e i numeri citati nei testi;
 4. lancia `controlla.py`. Se qualcosa non torna si ferma: il sito resta com'è e arriva un'email a chi gestisce il deposito.
 
-I valori già pubblicati non cambiano, e il lavoro automatico può toccare soltanto i file della temperatura. Per lanciarlo a mano: **Actions**, **Temperatura**, **Run workflow**. Con "prova" fa tutto tranne pubblicare, e i file si scaricano dalla pagina del lavoro.
+I valori già pubblicati non cambiano, e il lavoro automatico può toccare soltanto i file della temperatura. Per lanciarlo a mano: **Actions**, **Temperatura**, **Run workflow**. Con "prova" rilegge gli ultimi quattro passaggi come se fossero nuovi, controlla che i valori tornino uguali e non pubblica niente.
 
 **Togliere un passaggio sbagliato:** si aggiunge una riga a [esclusioni_temperatura.csv](strumenti/esclusioni_temperatura.csv), per tutto il passaggio o solo per il mare, con il motivo. Sparisce al prossimo aggiornamento.
 

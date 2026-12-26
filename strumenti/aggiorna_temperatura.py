@@ -7,8 +7,11 @@ Alla fine lancia controlla.py. Se qualcosa non torna esce con un errore: in quel
 Lo lancia GitHub ogni lunedi', vedi .github/workflows/temperatura.yml. Sul proprio computer basta
 
     python aggiorna_temperatura.py
+    python aggiorna_temperatura.py --rileggi 4     rilegge gli ultimi 4 passaggi come se fossero nuovi: i valori devono
+                                                   tornare uguali. Serve a provare tutto il giro quando di nuovi non ce ne sono
 """
 
+import argparse
 import os
 from datetime import date
 
@@ -91,8 +94,13 @@ def racconta(aggiunte):
 
 
 def main():
-    g, prima = serie.griglia(), righe()
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("--rileggi", type=int, default=0, metavar="N")
+    g, prima, rileggi = serie.griglia(), righe(), a.parse_args().rileggi
     registro, celle = serie.pubblicata(g)
+    if rileggi:
+        registro = registro[:-rileggi]
+        celle = {scena: valori for scena, valori in celle.items() if scena in set(registro.scena)}
     trovati = {p["id"].removesuffix("_02_T1"): p for p in archivio().values()}
     aggiunte = aggiungi(da_leggere(trovati, registro), registro, celle, g)
 

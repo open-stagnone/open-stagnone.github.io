@@ -4,7 +4,8 @@
 # Il secondo pubblica quello che il primo ha preparato, e soltanto i file della temperatura.
 # Se un controllo non passa, il sito resta com'è e GitHub avvisa per email.
 #
-# Per lanciarlo a mano: Actions, Temperatura, Run workflow. Con "prova" fa tutto tranne pubblicare.
+# Per lanciarlo a mano: Actions, Temperatura, Run workflow. Con "prova" rilegge gli ultimi quattro passaggi come se fossero
+# nuovi, controlla che i valori tornino uguali e non pubblica niente.
 
 name: Temperatura
 
@@ -33,6 +34,7 @@ jobs:
       contents: read
     outputs:
       messaggio: ${{ steps.aggiorna.outputs.messaggio }}
+      novita: ${{ steps.raccolta.outputs.novita }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,8 +47,9 @@ jobs:
           pip install --quiet --only-binary=:all: -r strumenti/requisiti.txt -c strumenti/vincoli.txt
       - name: Aggiunge i passaggi nuovi e controlla tutto
         id: aggiorna
-        run: python strumenti/aggiorna_temperatura.py
+        run: python strumenti/aggiorna_temperatura.py --rileggi ${{ inputs.prova && 4 || 0 }}
       - name: Mette da parte i file cambiati
+        id: raccolta
         env:
           MESSAGGIO: ${{ steps.aggiorna.outputs.messaggio }}
         run: |
@@ -54,7 +57,9 @@ jobs:
           git add --all dati
           git diff --cached --name-only --diff-filter=d -z | xargs -0 -r cp --parents -t "$RUNNER_TEMP/novita"
           { echo "$MESSAGGIO"; echo; echo '```'; git diff --cached --stat; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          git diff --cached --quiet || echo 'novita=si' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.raccolta.outputs.novita == 'si'
         with:
           name: novita
           path: ${{ runner.temp }}/novita
@@ -64,7 +69,7 @@ jobs:
   pubblica:
     name: Pubblica
     needs: calcola
-    if: ${{ !inputs.prova }}
+    if: ${{ !inputs.prova && needs.calcola.outputs.novita == 'si' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

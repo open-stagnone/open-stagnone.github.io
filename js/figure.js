@@ -89,6 +89,22 @@ const FIGURE = {
     </svg>${didascalia('Temperatura superficiale mediana di ogni mese, in gradi, a metà mattina.')}`;
   },
 
+  /* Il fondo attraverso la barriera: la linea e' la mediana di tutte le date, la fascia tiene otto misure su dieci. */
+  scalino: ({ valori: { righe, date } }) => {
+    const x = (m) => 190 + m * 0.162,
+      y = (p) => 26 + p * 46,
+      linea = (k, da = righe) => da.map((r) => `${x(r[0]).toFixed(1)} ${y(r[k]).toFixed(1)}`).join('L');
+    return `<svg viewBox="0 0 360 192" role="img" aria-label="Da sud a nord il fondo sale da circa due metri e mezzo a meno di uno sulla barriera, poi resta attorno a un metro">
+      <path class="acqua" d="M${x(righe[0][0])} 26H${x(righe.at(-1)[0])}V${y(righe.at(-1)[1])}L${linea(1, [...righe].reverse())}Z" />
+      ${[1, 2].map((v) => `<path class="asse" d="M26 ${y(v)}H354" /><text class="piccolo" x="18" y="${y(v) + 4}" text-anchor="end">${v} m</text>`).join('')}
+      <path class="tra" d="M${linea(2)}L${linea(3, [...righe].reverse())}Z" /><path class="linea laguna" d="M${linea(1)}" />
+      <path class="onda" d="M${x(righe[0][0])} 26H${x(righe.at(-1)[0])}" />
+      <text class="nome" x="190" y="14" text-anchor="middle">Barriera</text>
+      <text x="30" y="14">Bacino sud</text><text x="354" y="14" text-anchor="end">Bacino nord</text>
+      ${[-1000, -500, 0, 500, 1000].map((m) => `<text class="piccolo" x="${x(m)}" y="184" text-anchor="${m === -1000 ? 'start' : m === 1000 ? 'end' : 'middle'}">${m ? `${num(Math.abs(m))} m` : '0'}</text>`).join('')}
+    </svg>${didascalia(`Il fondo misurato dal laser ICESat-2 in ${date} date. La fascia contiene otto misure su dieci. L’altezza è esagerata.`)}`;
+  },
+
   ettari: ({ valori }) => {
     const alto = Math.max(...valori.map((v) => v[1]));
     return `<ul class="ettari">${valori

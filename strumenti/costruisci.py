@@ -160,7 +160,13 @@ def numeri():
         with open(DATI / nome, encoding="utf-8") as f:
             return len(list(csv.DictReader(f)))
 
+    laser = leggi(DATI / "profondita" / "profili.json")
     return {
+        "laser_tratti": f"{laser['tratti']:,}".replace(",", "."),
+        "laser_date": laser["date"],
+        "laser_primo": data(laser["primo"]),
+        "laser_ultimo": data(laser["ultimo"]),
+        "laser_cm": laser["ripetute"]["mediana_cm"],
         "registrati": righe("temperatura/passaggi.csv"),
         "passaggi": len(serie["quando"]),
         "primo": data(serie["quando"][0]),
@@ -198,6 +204,22 @@ def valori_annata():
     return {"laguna": mesi.laguna_c.tolist(), "mare": mesi.mare_c.tolist()}
 
 
+def valori_scalino():
+    """Il fondo attraverso la barriera di Posidonia, dal laser: mediana e fascia ogni 50 metri, tutte le date insieme."""
+    t = pd.read_csv(DATI / "profondita" / "profondita_laser.csv")
+    t = t[t.lon.between(12.4466, 12.4648) & t.dalla_barriera_m.between(-1000, 999)]
+    g = t.groupby(t.dalla_barriera_m // 50 * 50 + 25).profondita_m
+    righe = g.agg(["size", "median", lambda v: v.quantile(0.1), lambda v: v.quantile(0.9)])
+    return {
+        "date": int(t.data.nunique()),
+        "righe": [
+            [int(m), *(round(float(v), 2) for v in r[1:])]
+            for m, r in zip(righe.index, righe.to_numpy())
+            if r[0] >= 4
+        ],
+    }
+
+
 def valori_gruppi():
     """Quante specie d'acqua per gruppo, dal piu' numeroso."""
     gruppi = pd.Series([s["gruppo"] for s in leggi(DATI / "specie.json")]).value_counts()
@@ -219,6 +241,8 @@ def percorsi(strati):
                 figura["valori"] = valori_ettari(strati)
             if figura.get("tipo") == "annata":
                 figura["valori"] = valori_annata()
+            if figura.get("tipo") == "scalino":
+                figura["valori"] = valori_scalino()
             if figura.get("tipo") == "gruppi":
                 figura["valori"] = valori_gruppi()
         percorso["tappe"] = percorso.pop("tappa")

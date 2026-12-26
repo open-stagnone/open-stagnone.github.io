@@ -29,7 +29,7 @@ export async function leggiCatalogo() {
 
 /* ---------- disegno ---------- */
 
-const TIPI = { fill: ['f', 'l'], line: ['l'], circle: ['c', 't'] };
+const TIPI = { fill: ['f', 'l'], line: ['l'], circle: ['c', 't'], punti: ['p'] };
 const livelli = (s) =>
   s.tipo === 'geojson' ? TIPI[s.stile.tipo].map((x) => `${s.id}-${x}`) : [s.id, `${s.id}-credito`];
 /* Le mappe a colori coprono tutta l'acqua: se ne vede una per volta. */
@@ -94,6 +94,15 @@ function crea(s) {
     });
   }
   if (q.tipo === 'line') aggiungi('l', 'line', { 'line-color': q.colore, 'line-width': q.spessore ?? 2 });
+  /* Tante misure una accanto all'altra: puntini senza nome, che crescono avvicinandosi. */
+  if (q.tipo === 'punti')
+    aggiungi('p', 'circle', {
+      'circle-color': tinta(q),
+      'circle-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 11, 2, 14, 4.2, 17, 9],
+      'circle-stroke-color': '#0a2c33',
+      'circle-stroke-opacity': 0.45,
+      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 12, 0, 14, 0.8],
+    });
   if (q.tipo === 'circle') {
     aggiungi('c', 'circle', {
       'circle-color': q.colore,
@@ -214,13 +223,18 @@ async function interroga(e) {
     [e.point.x - 6, e.point.y - 6],
     [e.point.x + 6, e.point.y + 6],
   ];
+  const lontano = (f) => {
+    const { x, y } = mappa.project(f.geometry.coordinates);
+    return Math.hypot(x - e.point.x, y - e.point.y);
+  };
   const attivi = catalogo.strati.filter((s) => s.tipo === 'geojson' && s.popup && accesi.has(s.id));
   for (const s of attivi) {
-    const punti = s.stile.tipo === 'circle',
+    const punti = ['circle', 'punti'].includes(s.stile.tipo),
       trovati = mappa.queryRenderedFeatures(punti ? riquadro : e.point, {
         layers: livelli(s).filter((id) => mappa.getLayer(id) && !id.endsWith('-l')),
       });
     if (!trovati.length || visti.has(s.id)) continue;
+    if (punti) trovati.sort((a, b) => lontano(a) - lontano(b));
     visti.add(s.id);
     const p = trovati[0].properties,
       leggibile = (k) => (typeof p[k] === 'number' && k !== 'anno' ? num(p[k]) : esc(p[k] ?? '')),

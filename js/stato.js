@@ -25,7 +25,9 @@ export function leggiStato() {
     vista: vista?.length === 3 && vista.every(Number.isFinite) ? vista : undefined,
     percorso: q.get('percorso') || undefined,
     specie: q.get('specie') || undefined,
-    analisi: Object.fromEntries(['dove', 'misura', 'mesi', 'anno'].map((k) => [k, q.get(k) || undefined])),
+    analisi: Object.fromEntries(
+      ['che', 'dove', 'misura', 'mesi', 'anno', 'profilo'].map((k) => [k, q.get(k) || undefined]),
+    ),
   };
 }
 

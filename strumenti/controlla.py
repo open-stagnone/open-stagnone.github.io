@@ -40,6 +40,7 @@ CATALOGHI = {
     "dati/LICENZE.md",
     "dati/temperatura/serie.json",
     "dati/temperatura/celle.bin.gz",
+    "dati/profondita/profili.json",
 }
 SCRIPT = SITO / "strumenti"
 ESITI = {
@@ -149,6 +150,28 @@ def controlla_temperatura():
     return passaggi
 
 
+def controlla_profondita():
+    """Tabella, mappa e profili del laser vengono dallo stesso calcolo."""
+    cartella = DATI / "profondita"
+    profili = leggi(cartella / "profili.json")
+    punti = [f["properties"] for f in leggi(cartella / "profondita_laser.geojson")["features"]]
+    with open(cartella / "profondita_laser.csv", encoding="utf-8") as f:
+        righe = list(csv.DictReader(f))
+    verifica(len(punti) == len(righe) == profili["tratti"], "profondita': tabella e mappa non coincidono")
+    verifica(
+        all(p["p"] == float(r["profondita_m"]) for p, r in zip(punti, righe)),
+        "profondita': valori diversi fra tabella e mappa",
+    )
+    verifica(all(0.1 < p["p"] < 4 for p in punti), "profondita': valori impossibili")
+    for k, profilo in enumerate(profili["profili"]):
+        verifica(
+            sum(p["k"] == k for p in punti) == profilo["tratti"], f"profondita': {profilo['id']} incompleto"
+        )
+    verifica(
+        len({p["id"] for p in profili["profili"]}) == len(profili["profili"]), "profondita': profili doppi"
+    )
+
+
 def controlla_fondale():
     """L'elenco che il sito consulta deve dire esattamente quali tessere esistono."""
     elenco = leggi(DATI / "fondale" / "elenco.json")
@@ -244,6 +267,7 @@ def main():
     controlla_percorsi(percorsi, {s["id"] for s in catalogo["strati"]})
     foto = controlla_foto()
     passaggi = controlla_temperatura()
+    controlla_profondita()
     controlla_fondale()
     controlla_pagina()
 

@@ -1,10 +1,12 @@
-/* Analisi: la temperatura superficiale nel tempo, per settore o per singola cella, e la mappa dei mesi scelti. */
+/* Analisi. Temperatura superficiale nel tempo, per settore o per singola cella, con la mappa dei mesi scelti. Le
+   profondita' sono in profili.js. */
 
 import { $, $$, annuncia, ascolta, avviso, esc, leggi, num } from './comuni.js';
 import { ciclo, fascia, mappaDeiMesi, mediana, ordina, quantile, tendenza } from './calcoli.js';
 import { annoPerAnno, cicloDellAnno } from './grafici.js';
 import { inquadra, mappa } from './mappa.js';
 import { sezione } from './pannello.js';
+import { avviaProfili, entraProfili, esciProfili, statoProfili, toccoProfili } from './profili.js';
 import { altraLegenda, legenda } from './schede.js';
 import { accesi, catalogo, deviaClic, polinomio, primoNome, soltanto } from './strati.js';
 
@@ -44,17 +46,16 @@ const stato = { dove: 'laguna', misura: 'valore', mesi: 'estate', anno: null, co
 let serie, // passaggi, settori e mediane
   cubo, // ogni cella, in decimi di grado
   prima = null, // strati accesi quando si e' entrati, da ritrovare all'uscita
-  ferma = false; // con un indirizzo condiviso la mappa resta dove dice l'indirizzo
+  ferma = false, // con un indirizzo condiviso la mappa resta dove dice l'indirizzo
+  tema = 'temperatura'; // oppure profondita
 
 /* Il luogo com'e' scritto nell'indirizzo: un settore oppure longitudine e latitudine, anche prima di trovare la cella. */
 const luogo = (d) =>
   typeof d === 'string' ? d : Array.isArray(d) ? d.join(',') : `${d.lng.toFixed(5)},${d.lat.toFixed(5)}`;
-export const statoAnalisi = () => ({
-  dove: luogo(stato.dove),
-  misura: stato.misura,
-  mesi: stato.mesi,
-  anno: stato.anno,
-});
+export const statoAnalisi = () =>
+  tema === 'profondita'
+    ? { che: tema, ...statoProfili() }
+    : { dove: luogo(stato.dove), misura: stato.misura, mesi: stato.mesi, anno: stato.anno };
 
 /* ---------- dati ---------- */
 
@@ -215,7 +216,13 @@ function tabella(righe) {
 
 function disegna() {
   /* Una cella si puo' disegnare solo quando le celle sono arrivate. */
-  if (!serie || sezione !== 'analisi' || !(eSettore(stato.dove) || (cubo && 'k' in stato.dove))) return;
+  if (
+    !serie ||
+    sezione !== 'analisi' ||
+    tema !== 'temperatura' ||
+    !(eSettore(stato.dove) || (cubo && 'k' in stato.dove))
+  )
+    return;
   const q = scelta(),
     [titolo, mesi] = PERIODI[stato.mesi],
     nelPeriodo = q.righe.filter((r) => mesi.includes(r.mese)),
@@ -451,7 +458,7 @@ let giro = 0;
 async function sullaMappa() {
   const mio = ++giro;
   await creaLivelli();
-  if (sezione !== 'analisi') return;
+  if (sezione !== 'analisi' || tema !== 'temperatura') return;
   vedi(true);
   mappa.setFilter('analisi-scelto', ['==', ['get', 'id'], eSettore(stato.dove) ? stato.dove : '']);
   const c = stato.dove,
@@ -477,7 +484,7 @@ async function sullaMappa() {
   mappa.setLayoutProperty('analisi-mappa', 'visibility', stato.colora ? 'visible' : 'none');
   if (!stato.colora) return altraLegenda('analisi', '');
   await caricaCelle();
-  if (mio !== giro || sezione !== 'analisi') return;
+  if (mio !== giro || sezione !== 'analisi' || tema !== 'temperatura') return;
   const { url, quanti } = immagine();
   mappa.getSource('analisi-mappa').updateImage({ url });
   altraLegenda(
@@ -512,13 +519,22 @@ async function entra() {
   prima ??= [...accesi];
   soltanto([]);
   mappa.getContainer().classList.add('mirino');
+  $$('#a-che button').forEach((b) => b.setAttribute('aria-selected', b.dataset.che === tema));
+  $('#a-temperatura').hidden = tema !== 'temperatura';
+  $('#a-profondita').hidden = tema !== 'profondita';
+  if (tema === 'profondita') {
+    if (!ferma) inquadra(catalogo.vista);
+    ferma = false;
+    deviaClic(toccoProfili);
+    return entraProfili();
+  }
   try {
     if (!serie) await carica();
   } catch (errore) {
     console.error(errore);
     return avviso('La serie di temperatura non è disponibile.');
   }
-  if (sezione !== 'analisi') return;
+  if (sezione !== 'analisi' || tema !== 'temperatura') return;
   deviaClic(tocco);
   controllo();
   $('#a-anno').innerHTML = [...serie.anni]
@@ -541,13 +557,26 @@ function esci() {
   deviaClic(null);
   mappa.getContainer().classList.remove('mirino');
   vedi(false);
-  altraLegenda('analisi', '');
+  esciProfili();
   if (prima) soltanto(prima);
   prima = null;
 }
 
+/* Dalla temperatura alle profondita' e ritorno: la vista sulla mappa resta dov'e'. */
+function passaA(nuovo) {
+  if (nuovo === tema) return;
+  vedi(false);
+  esciProfili();
+  giro++; // una mappa dei mesi ancora in preparazione non deve comparire
+  tema = nuovo;
+  ferma = true;
+  entra();
+  annuncia('stato');
+}
+
 /* Un indirizzo condiviso puo' dire luogo, misura, mesi e anno. */
 function ricorda(q = {}) {
+  if (q.che === 'profondita') tema = q.che;
   const coordinate = q.dove?.split(',').map(Number);
   if (coordinate?.length === 2 && coordinate.every(Number.isFinite)) stato.dove = coordinate;
   else if (q.dove) stato.dove = q.dove;
@@ -575,7 +604,12 @@ export function avviaAnalisi(q, vistaDecisa) {
   $('#a-mesi').onchange = (e) => cambia({ mesi: e.target.value });
   $('#a-colora').onclick = () => cambia({ colora: !stato.colora });
   $('#a-csv').onclick = csv;
+  $('#a-che').onclick = (e) => {
+    const b = e.target.closest('[data-che]');
+    if (b) passaA(b.dataset.che);
+  };
   ricorda(q);
+  avviaProfili(q?.profilo);
   ascolta('cambio', ({ da, a }) => {
     if (a === 'analisi' && da !== 'analisi') entra();
     if (da === 'analisi' && a !== 'analisi') esci();

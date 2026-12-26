@@ -27,6 +27,7 @@ RIQUADRI = {
     "praterie": ((12.4600, 37.8690), 2600),
     "saline": ((12.4850, 37.8640), 2600),
     "ingressi": ((12.4560, 37.8700), 10000),
+    "profondita": ((12.4590, 37.8480), 5200),
     "riserva": ((12.4590, 37.8660), 12500),
     "natura2000": ((12.4590, 37.8660), 14000),
     "specie_sommerse": ((12.4590, 37.8620), 9000),
@@ -105,6 +106,13 @@ def disegna_forme(strato, r):
         return [((x - r[0]) * k, (r[3] - y) * k) for x, y in linea.coords]
 
     g = gpd.read_file(SITO / strato["file"]).to_crs(3857)
+    if stile["tipo"] == "punti":
+        disegno = ImageDraw.Draw(velo)
+        for x, y, v in zip(g.geometry.x, g.geometry.y, g[stile["campo"]]):
+            a, b = (x - r[0]) * k, (r[3] - y) * k
+            scelto = [c for soglia, c in stile["gradi"] if v >= soglia] or [stile["gradi"][0][1]]
+            disegno.ellipse((a - 7, b - 7, a + 7, b + 7), fill=colore(scelto[-1]))
+        return velo
     if stile["tipo"] != "circle":
         g = g.cx[r[0] : r[2], r[1] : r[3]]
     spesso = max(3, round(stile.get("spessore", 1) * 3))

@@ -37,7 +37,7 @@ function cornice(dove, altezza, valori, segno) {
 }
 
 /* Passando sopra, o con le frecce della tastiera, si legge il punto piu' vicino. */
-function leggibile(dove, punti, alClic) {
+function leggibile(dove, punti, alClic, alPasso) {
   const svg = dove.querySelector('svg'),
     bolla = document.createElement('p'),
     segno = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -51,6 +51,7 @@ function leggibile(dove, punti, alClic) {
   dove.append(bolla);
   let quale = -1;
   const mostra = (i) => {
+    if (i !== quale) alPasso?.(punti[i]);
     quale = i;
     const p = punti[i];
     segno.style.display = p ? '' : 'none';
@@ -127,4 +128,32 @@ export function annoPerAnno(dove, { punti, mediane, anno, etichetta }, scegli) {
     con.map((m) => ({ ...m, x: x(m.anno), y: c.y(m.v) })),
     (p) => scegli(p.anno),
   );
+}
+
+/* Il fondo lungo un passaggio del laser, da sud a nord. Lo zero e' la barriera di Posidonia fra i due bacini: cosi' tutti i
+   profili si leggono con lo stesso metro. */
+export function profiloDelFondo(dove, { punti, altri, etichetta }, guarda) {
+  const larghezza = dove.clientWidth || 360,
+    alto = 24,
+    fondo = 190,
+    da = Math.min(punti[0].da, -200) / 1000,
+    a = Math.max(punti.at(-1).da, 200) / 1000,
+    x = (m) => 30 + ((m / 1000 - da) / (a - da)) * (larghezza - 38),
+    y = (p) => alto + (p / 3.4) * (fondo - alto),
+    passo = a - da > 5 ? 2 : 1,
+    primo = Math.ceil(da / passo),
+    chilometri = Array.from({ length: Math.floor(a / passo) - primo + 1 }, (_, i) => (primo + i) * passo),
+    suoi = punti.map((p) => ({ ...p, x: x(p.da), y: y(p.p) }));
+  dove.innerHTML = `<svg viewBox="0 0 ${larghezza} 226" height="226" role="img" tabindex="0" aria-label="${etichetta}">
+    <rect class="acqua" x="30" y="${alto}" width="${larghezza - 38}" height="${fondo - alto}"/>
+    ${[1, 2, 3].map((v) => `<path class="griglia" d="M30 ${y(v).toFixed(1)}H${larghezza - 8}"/><text x="22" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${v}</text>`).join('')}
+    <text x="22" y="${alto + 4}" text-anchor="end">0</text>
+    <path class="barriera" d="M${x(0).toFixed(1)} ${alto - 6}V${fondo}"/><text class="forte" x="${x(0).toFixed(1)}" y="12" text-anchor="middle">Barriera</text>
+    ${altri.map((p) => `<circle class="singolo" cx="${x(p.da).toFixed(1)}" cy="${y(p.p).toFixed(1)}" r="1.5"/>`).join('')}
+    ${suoi.map((p) => `<circle class="misura" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.4"/>`).join('')}
+    <path class="superficie" d="M30 ${alto}H${larghezza - 8}"/>
+    ${chilometri.map((k) => `<text x="${x(k * 1000).toFixed(1)}" y="${fondo + 17}" text-anchor="middle">${num(Math.abs(k))}</text>`).join('')}
+    <text x="30" y="224">Sud, km</text><text x="${larghezza - 8}" y="224" text-anchor="end">Nord, km</text>
+  </svg>`;
+  leggibile(dove, suoi, null, guarda);
 }

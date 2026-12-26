@@ -16,7 +16,7 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.5"
+versione = "0.6"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -27,7 +27,7 @@ mancano = [
     ["thermometer", "Temperatura sul fondo", "Sonde fisse, anche per una sola estate: il satellite vede solo la superficie."],
     ["waves", "Correnti e livelli", "Misure alle due bocche nello stesso periodo, anche per pochi giorni."],
     ["droplets", "Salinità, ossigeno, nutrienti", "Con data, ora, profondità e strumento."],
-    ["ruler", "Una batimetria con data e riferimento", "Completa di Bocca Nord e bassifondi."],
+    ["ruler", "Una carta delle profondità", "Il laser dà profili precisi e datati, ma solo lungo le sue tracce: mancano Bocca Nord e i bassifondi."],
     ["sprout", "Mappe della Posidonia dopo il 2017", "Con anno, metodo e verifica sul campo."],
     ["fish", "Campionamenti sott'acqua", "In <<vuoti>> quadrati su <<quadrati>> non risulta nessuna osservazione aperta."],
 ]
@@ -215,6 +215,40 @@ titolo = "Scarto dal valore mediano della laguna"
 tacche = [[-2, "−2"], [-1, "−1"], [0, "0"], [1, "+1"], [2, "+2 °C"]]
 unita = "°C"
 segno = true
+
+
+[[strato]]
+id = "profondita"
+credito = "ICESat-2, NASA"
+titolo = "Profondità misurata dal laser"
+breve = "ICESat-2, <<laser_date>> date"
+testo = "Il laser di un satellite della NASA attraversa l'acqua e misura il fondo lungo linee sottili. Qui ci sono <<laser_tratti>> tratti da 10 metri. Si riconosce lo scalino fra il bacino sud, profondo più di due metri, e quello nord, attorno a un metro."
+gruppo = "acqua"
+tipo = "geojson"
+ordine = 64
+file = "dati/profondita/profondita_laser.geojson"
+scarica = "dati/profondita/profondita_laser.csv"
+popup = "Profondità<b>{metri}</b>{data}"
+stato = "solido"
+fonte = "ICESat-2 ATL24 versione 3, NASA NSIDC DAAC. Elaborazione Open Stagnone"
+periodo = "Dal <<laser_primo>> al <<laser_ultimo>>, <<laser_date>> date"
+licenza = "CC BY 4.0, da dati pubblici"
+metodo = "Mediana di almeno tre echi del fondo ogni 10 metri, ad almeno 20 metri dalla riva. Tolti i falsi fondi che lo strumento vede quando l'acqua è a specchio. Profondità riferite al livello mediano dell'acqua in tutte le date."
+risoluzione = "Un punto ogni 10 metri lungo le tracce; l'impronta del laser è larga circa 11 metri"
+limite = "Dove passaggi di giorni diversi si incrociano la differenza tipica è di <<laser_cm>> centimetri. Dentro le praterie può misurare la cima delle foglie. Mancano le zone più basse di mezzo metro e tutto quello che sta fra le tracce. Non usare per la navigazione."
+riferimenti = [["ICESat-2 L3A Along Track Coastal and Nearshore Bathymetry, versione 3", "https://doi.org/10.5067/ATLAS/ATL24.003"]]
+codice = "prepara_profondita.py"
+
+[strato.stile]
+tipo = "punti"
+campo = "p"
+gradi = [[0.5, "#fff4c2"], [1.0, "#8fe0cf"], [1.5, "#3fb2e8"], [2.2, "#4a78e6"], [3.0, "#7a45d6"]]
+
+[strato.legenda]
+titolo = "Metri sotto il livello tipico dell'acqua"
+colori = ["#fff4c2", "#8fe0cf", "#3fb2e8", "#4789e7", "#5c65e0", "#7a45d6"]
+intervallo = [0.5, 3]
+tacche = [[0.5, "0,5"], [1, "1"], [1.5, "1,5"], [2, "2"], [3, "3 m"]]
 
 
 [[strato]]

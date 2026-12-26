@@ -149,109 +149,184 @@
 
         <section id="s-analisi" class="testo" aria-labelledby="h-analisi" hidden>
           <header class="capo"><h1 id="h-analisi">Analisi</h1></header>
-          <p class="intro">
-            Temperatura superficiale dell'acqua dal 2013, da <span id="a-quanti">oltre duecento</span> passaggi di
-            Landsat 8 e 9. Scegli un settore o tocca l'acqua sulla mappa.
-          </p>
-          <div class="filtri" id="a-dove" role="group" aria-label="Dove"></div>
-          <p class="nota" id="a-luogo"></p>
-          <div class="scelta" id="a-misura" role="group" aria-label="Che cosa guardare"></div>
-          <div class="ultimo" id="a-ultimo" role="status"></div>
-          <p class="nota" id="a-controllo"></p>
-
-          <div class="testa-grafico">
-            <h2>Nel corso dell'anno</h2>
-            <label class="ordina"
-              >Anno
-              <select id="a-anno"></select
-            ></label>
-          </div>
-          <figure class="grafico" id="a-ciclo"></figure>
-          <ul class="chiave">
-            <li>
-              <i class="passaggio"></i><span>Passaggi del <b id="a-chiave-anno">2026</b></span>
-            </li>
-            <li><i class="curva"></i>Mediana degli altri anni</li>
-            <li><i class="banda"></i>Fra 10° e 90° percentile</li>
-          </ul>
-
-          <div class="testa-grafico">
-            <h2>Anno per anno</h2>
-            <label class="ordina"
-              >Mesi
-              <select id="a-mesi"></select
-            ></label>
-          </div>
-          <p class="nota">
-            Gradi in più o in meno rispetto al valore tipico di quei giorni. La barra è la mediana dell'anno.
-          </p>
-          <figure class="grafico" id="a-anni"></figure>
-          <button class="colora" id="a-colora" role="switch" aria-checked="true">
-            Colora la mappa con questi mesi<i class="interruttore" aria-hidden="true"></i>
-          </button>
-          <dl class="fatti" id="a-numeri"></dl>
-          <div class="azioni">
-            <button class="pulsante piccolo" id="a-csv">
-              <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Questa serie, CSV
+          <div class="linguette" id="a-che" role="tablist" aria-label="Che cosa analizzare">
+            <button role="tab" data-che="temperatura" aria-selected="true" aria-controls="a-temperatura">
+              Temperatura
             </button>
-            <a class="pulsante piccolo" href="dati/temperatura/temperatura_celle.nc" download>
-              <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Tutte le celle,
-              NetCDF
-            </a>
+            <button role="tab" data-che="profondita" aria-selected="false" aria-controls="a-profondita">
+              Profondità
+            </button>
           </div>
-          <details>
-            <summary>
-              Tabella dei valori
-              <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chevron-down" /></svg>
-            </summary>
-            <div class="scorri" tabindex="0"><table id="a-tabella"></table></div>
-          </details>
-          <details>
-            <summary>
-              Metodo e limiti
-              <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chevron-down" /></svg>
-            </summary>
-            <ul class="punti">
-              <li>
-                Landsat 8 e 9, Collection 2 livello 2, traccia 190/034, verso le 9:50 UTC. Si tolgono nubi, ombre e
-                cirri; un passaggio entra se si vede almeno il 70% della laguna.
-              </li>
-              <li>
-                Le celle sono larghe 90 metri, vicine alla risoluzione vera del sensore termico. I primi 100 metri dalla
-                riva sono esclusi. Il valore di un settore è la mediana delle celle ad almeno 200 metri dalla riva.
-              </li>
-              <li>
-                Si misura la pelle dell'acqua, non il fondo. L'incertezza dichiarata per ogni pixel è di circa 3 °C: le
-                differenze nello stesso passaggio sono più sicure dei valori assoluti. Manca ancora un confronto con
-                sonde in acqua.
-              </li>
-              <li>
-                Il valore tipico di ogni giorno è una curva con due armoniche. La tendenza è una retta sugli scarti da
-                quella curva; l'intervallo si ottiene ricampionando gli anni interi.
-              </li>
-              <li>
-                Il mare di confronto sta davanti a Isola Lunga e può raffreddarsi per giorni: il 18 luglio 2024 era a
-                22,2 °C, lo stesso valore misurato da Sentinel-3.
-              </li>
-              <li>
-                Un velo sottile di nubi può sfuggire ai controlli e abbassare la misura di un paio di gradi. I casi
-                accertati si tolgono a mano e restano scritti nel
-                <a href="dati/temperatura/passaggi.csv" download>registro dei passaggi</a>, insieme al motivo di ogni
-                scarto.
-              </li>
-              <li>
-                Un programma cerca i passaggi nuovi ogni lunedì e li aggiunge da solo. Le soglie contro le nubi sono
-                ferme, calcolate sul 2013–2026: un passaggio in più non cambia quelli già pubblicati.
-              </li>
-            </ul>
-            <p class="nota">
-              Codice:
-              <a
-                href="https://github.com/open-stagnone/open-stagnone.github.io/blob/main/strumenti/prepara_temperatura.py"
-                >prepara_temperatura.py</a
-              >. Dati: Landsat, U.S. Geological Survey.
+          <div id="a-temperatura" role="tabpanel">
+            <p class="intro">
+              Temperatura superficiale dell'acqua dal 2013, da <span id="a-quanti">oltre duecento</span> passaggi di
+              Landsat 8 e 9. Scegli un settore o tocca l'acqua sulla mappa.
             </p>
-          </details>
+            <div class="filtri" id="a-dove" role="group" aria-label="Dove"></div>
+            <p class="nota" id="a-luogo"></p>
+            <div class="scelta" id="a-misura" role="group" aria-label="Che cosa guardare"></div>
+            <div class="ultimo" id="a-ultimo" role="status"></div>
+            <p class="nota" id="a-controllo"></p>
+
+            <div class="testa-grafico">
+              <h2>Nel corso dell'anno</h2>
+              <label class="ordina"
+                >Anno
+                <select id="a-anno"></select
+              ></label>
+            </div>
+            <figure class="grafico" id="a-ciclo"></figure>
+            <ul class="chiave">
+              <li>
+                <i class="passaggio"></i><span>Passaggi del <b id="a-chiave-anno">2026</b></span>
+              </li>
+              <li><i class="curva"></i>Mediana degli altri anni</li>
+              <li><i class="banda"></i>Fra 10° e 90° percentile</li>
+            </ul>
+
+            <div class="testa-grafico">
+              <h2>Anno per anno</h2>
+              <label class="ordina"
+                >Mesi
+                <select id="a-mesi"></select
+              ></label>
+            </div>
+            <p class="nota">
+              Gradi in più o in meno rispetto al valore tipico di quei giorni. La barra è la mediana dell'anno.
+            </p>
+            <figure class="grafico" id="a-anni"></figure>
+            <button class="colora" id="a-colora" role="switch" aria-checked="true">
+              Colora la mappa con questi mesi<i class="interruttore" aria-hidden="true"></i>
+            </button>
+            <dl class="fatti" id="a-numeri"></dl>
+            <div class="azioni">
+              <button class="pulsante piccolo" id="a-csv">
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Questa serie, CSV
+              </button>
+              <a class="pulsante piccolo" href="dati/temperatura/temperatura_celle.nc" download>
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Tutte le celle,
+                NetCDF
+              </a>
+            </div>
+            <details>
+              <summary>
+                Tabella dei valori
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chevron-down" /></svg>
+              </summary>
+              <div class="scorri" tabindex="0"><table id="a-tabella"></table></div>
+            </details>
+            <details>
+              <summary>
+                Metodo e limiti
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chevron-down" /></svg>
+              </summary>
+              <ul class="punti">
+                <li>
+                  Landsat 8 e 9, Collection 2 livello 2, traccia 190/034, verso le 9:50 UTC. Si tolgono nubi, ombre e
+                  cirri; un passaggio entra se si vede almeno il 70% della laguna.
+                </li>
+                <li>
+                  Le celle sono larghe 90 metri, vicine alla risoluzione vera del sensore termico. I primi 100 metri
+                  dalla riva sono esclusi. Il valore di un settore è la mediana delle celle ad almeno 200 metri dalla
+                  riva.
+                </li>
+                <li>
+                  Si misura la pelle dell'acqua, non il fondo. L'incertezza dichiarata per ogni pixel è di circa 3 °C:
+                  le differenze nello stesso passaggio sono più sicure dei valori assoluti. Manca ancora un confronto
+                  con sonde in acqua.
+                </li>
+                <li>
+                  Il valore tipico di ogni giorno è una curva con due armoniche. La tendenza è una retta sugli scarti da
+                  quella curva; l'intervallo si ottiene ricampionando gli anni interi.
+                </li>
+                <li>
+                  Il mare di confronto sta davanti a Isola Lunga e può raffreddarsi per giorni: il 18 luglio 2024 era a
+                  22,2 °C, lo stesso valore misurato da Sentinel-3.
+                </li>
+                <li>
+                  Un velo sottile di nubi può sfuggire ai controlli e abbassare la misura di un paio di gradi. I casi
+                  accertati si tolgono a mano e restano scritti nel
+                  <a href="dati/temperatura/passaggi.csv" download>registro dei passaggi</a>, insieme al motivo di ogni
+                  scarto.
+                </li>
+                <li>
+                  Un programma cerca i passaggi nuovi ogni lunedì e li aggiunge da solo. Le soglie contro le nubi sono
+                  ferme, calcolate sul 2013–2026: un passaggio in più non cambia quelli già pubblicati.
+                </li>
+              </ul>
+              <p class="nota">
+                Codice:
+                <a
+                  href="https://github.com/open-stagnone/open-stagnone.github.io/blob/main/strumenti/prepara_temperatura.py"
+                  >prepara_temperatura.py</a
+                >. Dati: Landsat, U.S. Geological Survey.
+              </p>
+            </details>
+          </div>
+
+          <div id="a-profondita" role="tabpanel" hidden>
+            <p class="intro">
+              Il fondo misurato dal laser del satellite <span class="intero">ICESat-2</span>:
+              <span id="p-quanti">migliaia di</span> tratti da 10 metri in <span id="p-date">oltre venti</span> date.
+              Scegli un profilo o tocca un punto sulla mappa.
+            </p>
+            <label class="scegli-profilo"
+              >Profilo
+              <select id="p-profilo"></select>
+              <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chevron-down" /></svg>
+            </label>
+            <div class="ultimo" id="p-ultimo" role="status"></div>
+            <h2>Dal bacino sud al bacino nord</h2>
+            <p class="nota">Metri di profondità lungo il passaggio. Lo zero è la barriera di Posidonia.</p>
+            <figure class="grafico" id="p-grafico"></figure>
+            <ul class="chiave">
+              <li><i class="misura"></i>Questo passaggio</li>
+              <li><i class="altri"></i>Altre date, a meno di 100 metri</li>
+            </ul>
+            <dl class="fatti" id="p-numeri"></dl>
+            <div class="azioni">
+              <a class="pulsante piccolo" href="dati/profondita/profondita_laser.csv" download>
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Tutte le misure,
+                CSV
+              </a>
+            </div>
+            <details>
+              <summary>
+                Metodo e limiti
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chevron-down" /></svg>
+              </summary>
+              <ul class="punti">
+                <li>
+                  ICESat-2 manda impulsi di luce verde e misura il tempo di ritorno dalla superficie e dal fondo. Usiamo
+                  il prodotto ATL24 della NASA, versione 3, già corretto per la rifrazione dell'acqua.
+                </li>
+                <li>
+                  Ogni punto è la mediana di almeno tre echi in un tratto di 10 metri, ad almeno 20 metri dalla riva.
+                  Con l'acqua a specchio lo strumento vede due falsi fondi, sempre a 0,70 e 1,10 metri: quegli echi sono
+                  stati tolti.
+                </li>
+                <li>
+                  Le profondità sono riferite al livello mediano dell'acqua in tutte le date,
+                  <span id="p-livello">circa 0,4</span> metri sotto il geoide EGM2008. Nel file CSV ci sono anche la
+                  quota del fondo e il livello di ogni giorno.
+                </li>
+                <li>
+                  Dentro le praterie il laser può misurare la cima delle foglie invece del fondo. Dove l'acqua è più
+                  bassa di mezzo metro distingue male fondo e superficie, quindi quelle zone mancano.
+                </li>
+                <li>
+                  Sono linee, non una mappa: fra una traccia e l'altra non si sa nulla. Non vanno usate per navigare.
+                </li>
+              </ul>
+              <p class="nota">
+                Codice:
+                <a
+                  href="https://github.com/open-stagnone/open-stagnone.github.io/blob/main/strumenti/prepara_profondita.py"
+                  >prepara_profondita.py</a
+                >. Dati: <a href="https://doi.org/10.5067/ATLAS/ATL24.003">ICESat-2 ATL24, NASA NSIDC DAAC</a>.
+              </p>
+            </details>
+          </div>
         </section>
 
         <section id="s-specie" class="testo" aria-labelledby="h-specie" hidden>
@@ -303,7 +378,7 @@
           </p>
           <h2>Come citare</h2>
           <blockquote id="citazione">
-            Open Stagnone, piattaforma aperta sullo Stagnone di Marsala, versione 0.5, 2026.
+            Open Stagnone, piattaforma aperta sullo Stagnone di Marsala, versione 0.6, 2026.
             https://open-stagnone.github.io
           </blockquote>
           <button class="pulsante" id="copia-citazione">

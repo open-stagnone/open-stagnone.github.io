@@ -3,6 +3,7 @@
 | File | Licenza | Come citare |
 |---|---|---|
 | `temperatura_landsat*_scarto.*`, `temperatura/serie.json`, `temperatura/temperatura_settori.csv`, `temperatura/passaggi.csv`, `temperatura/temperatura_celle.nc`, `temperatura/celle.bin.gz` | CC BY 4.0 | Open Stagnone, da dati Landsat 8 e 9 per gentile concessione di U.S. Geological Survey |
+| `profondita/*` | CC BY 4.0 | Open Stagnone, da dati ICESat-2 ATL24 versione 3, NASA NSIDC DAAC, https://doi.org/10.5067/ATLAS/ATL24.003 |
 | `temperatura/settori.geojson` | ODbL 1.0 | Open Stagnone, dalla linea di costa di © OpenStreetMap contributors |
 | `temperatura_ecostress_*_scarto.*` | CC BY 4.0 | Open Stagnone, da dati ECOSTRESS, NASA LP DAAC |
 | `geotiff/satellite_estate_2026.tif`, `sfondo/9` … `sfondo/13` | CC BY 4.0 | Open Stagnone. Contiene dati Copernicus Sentinel modificati, 2026 |

@@ -25,11 +25,13 @@ fonte = [["Bellissimo e Orestano, 2014", "https://iris.unipa.it/retrieve/e3ad891
 
 [[percorso.tappa]]
 titolo = "La prateria che fa da barriera"
-testo = "Tra Punta dello Stagnone e Punta Palermo la Posidonia è cresciuta fin quasi a pelo d'acqua. È una barriera lunga circa ottocento metri, che divide la laguna in due bacini: la più estesa descritta nel Mediterraneo."
+testo = "Tra Punta dello Stagnone e Punta Palermo la Posidonia è cresciuta fin quasi a pelo d'acqua. È una barriera lunga circa ottocento metri, che divide la laguna in due bacini: la più estesa descritta nel Mediterraneo. Il laser di un satellite la vede come uno scalino: in poche centinaia di metri il fondo sale da più di due metri a circa ottanta centimetri."
 vista = [12.4555, 37.8428, 14.8]
 sfondo = "fondale"
+strati = ["profondita"]
 segno = [12.4555, 37.8425, "Barriera di Posidonia"]
-fonte = [["Spinelli, tesi di dottorato, Università di Palermo, 2018", "https://iris.unipa.it/retrieve/e3ad891c-020e-da0e-e053-3705fe0a2b96/PhD%20Thesis%20Marco_Spinelli.pdf"]]
+figura = { tipo = "scalino" }
+fonte = [["Spinelli, tesi di dottorato, Università di Palermo, 2018", "https://iris.unipa.it/retrieve/e3ad891c-020e-da0e-e053-3705fe0a2b96/PhD%20Thesis%20Marco_Spinelli.pdf"], ["ICESat-2 ATL24, NASA. Elaborazione Open Stagnone", "https://doi.org/10.5067/ATLAS/ATL24.003"]]
 
 [[percorso.tappa]]
 titolo = "Gli atolli"

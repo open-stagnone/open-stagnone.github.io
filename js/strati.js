@@ -93,7 +93,7 @@ function crea(s) {
       ...(q.tratto && { 'line-dasharray': q.tratto }),
     });
   }
-  if (q.tipo === 'line') aggiungi('l', 'line', { 'line-color': q.colore, 'line-width': q.spessore ?? 2 });
+  if (q.tipo === 'line') aggiungi('l', 'line', { 'line-color': tinta(q), 'line-width': q.spessore ?? 2 });
   /* Tante misure una accanto all'altra: puntini senza nome, che crescono avvicinandosi. */
   if (q.tipo === 'punti')
     aggiungi('p', 'circle', {
@@ -230,8 +230,9 @@ async function interroga(e) {
   const attivi = catalogo.strati.filter((s) => s.tipo === 'geojson' && s.popup && accesi.has(s.id));
   for (const s of attivi) {
     const punti = ['circle', 'punti'].includes(s.stile.tipo),
-      trovati = mappa.queryRenderedFeatures(punti ? riquadro : e.point, {
-        layers: livelli(s).filter((id) => mappa.getLayer(id) && !id.endsWith('-l')),
+      riga = s.stile.tipo === 'line',
+      trovati = mappa.queryRenderedFeatures(punti || riga ? riquadro : e.point, {
+        layers: livelli(s).filter((id) => mappa.getLayer(id) && (riga || !id.endsWith('-l'))),
       });
     if (!trovati.length || visti.has(s.id)) continue;
     if (punti) trovati.sort((a, b) => lontano(a) - lontano(b));

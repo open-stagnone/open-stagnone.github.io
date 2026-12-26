@@ -16,7 +16,7 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.7"
+versione = "0.8"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -228,7 +228,7 @@ tipo = "raster"
 ordine = 12
 stato = "esplorativo"
 fonte = "Contiene dati Copernicus Sentinel modificati, <<mappa_dal>>-<<mappa_al>>. Taratura su ICESat-2 ATL24 versione 3, NASA NSIDC DAAC. Elaborazione Open Stagnone"
-periodo = "<<mappa_giorni>> giorni limpidi fra maggio e ottobre, dal <<mappa_dal>> al <<mappa_al>>"
+periodo = "<<mappa_giorni>> giorni limpidi fra maggio e ottobre, dal <<mappa_dal>> al <<mappa_al>>. Manca il 2022, assente dal catalogo usato"
 licenza = "CC BY 4.0, da dati pubblici"
 metodo = "Di ogni giorno si toglie la luce riflessa dalla superficie, poi si prende la mediana. Una regressione su cinque bande di Sentinel-2 traduce i colori in metri: i suoi pesi li decide il laser di ICESat-2. L'errore è misurato su zone di 2 chilometri che la taratura non ha mai visto."
 risoluzione = "Griglia di 10 metri; il rosso profondo, la banda che conta di più, ne vede 20"
@@ -310,6 +310,41 @@ lato = ["right", "top"]
 
 [strato.legenda]
 voci = [["#0e6e78", "Bocche"]]
+
+
+[[strato]]
+id = "punta"
+credito = "Landsat e Copernicus Sentinel-2"
+titolo = "Punta d'Alga dal 1984"
+breve = "La riva di <<punta_estati>> estati"
+testo = "La lingua di sabbia che chiude la laguna a sud si sposta verso il mare aperto: <<punta_metri>> metri fra il <<punta_dal>> e il <<punta_al>>. Fra il <<punta_rotta_dal>> e il <<punta_rotta_al>> la sua metà nord non emergeva. Nella sezione Analisi si scorrono le immagini di ogni estate."
+gruppo = "acqua"
+tipo = "geojson"
+ordine = 66
+file = "dati/riva/punta_alga.geojson"
+scarica = "dati/riva/punta_alga.geojson"
+popup = "Riva dell'estate<b>{anno}</b>{satelliti}"
+stato = "solido"
+fonte = "Landsat 5, 7 e 8, U.S. Geological Survey. Contiene dati Copernicus Sentinel modificati, 2016-<<punta_al>>. Elaborazione Open Stagnone"
+periodo = "Estati dal 1984 al <<punta_al>>, da giugno a settembre"
+licenza = "CC BY 4.0, da dati pubblici"
+metodo = "Di ogni estate si prende la mediana dei giorni limpidi: da Landsat fino al 2015, da Sentinel-2 dal 2016. La riva è dove l'infrarosso vicino passa una soglia, perché l'acqua lo assorbe e la sabbia lo riflette. La soglia di Sentinel-2 ritrova la riva della foto aerea del 3 luglio 2019; quella di Landsat dà la stessa riva di Sentinel-2 nelle estati in comune."
+risoluzione = "Punti da 30 metri con Landsat, da 10 con Sentinel-2. Fra un punto e l'altro la riva si interpola"
+limite = "Contro le rive tracciate a mano sulle foto aeree la differenza media è di <<punta_foto_2005>> metri nel 2005 e di <<punta_foto_2008>> nel 2008. Verso la laguna il limite è meno netto, per la sabbia bagnata e le foglie morte. Il livello dell'acqua cambia da un giorno all'altro: la mediana dell'estate attenua l'effetto, non lo toglie."
+riferimenti = [["Foto aeree del 1999, 2005 e 2019: ISPRA, Assetto costiero", "https://sinacloud.isprambiente.it/arcgisadv/rest/services/coste"], ["Foto aeree del 2007-2008: Regione Siciliana, linea di costa", "https://map.sitr.regione.sicilia.it/gis/rest/services/tematismi/linea_di_costa_sicilia_2008/MapServer"]]
+codice = "prepara_riva.py"
+
+[strato.stile]
+tipo = "line"
+campo = "anno"
+spessore = 2.2
+gradi = [[1984, "#8877ff"], [1998, "#d970d6"], [2012, "#ff9270"], [2026, "#ffe680"]]
+
+[strato.legenda]
+titolo = "Estate"
+colori = ["#8877ff", "#d970d6", "#ff9270", "#ffe680"]
+intervallo = [1984, 2026]
+tacche = [[1984, "1984"], [1998, "1998"], [2012, "2012"], [2026, "2026"]]
 
 
 # -------------------- HABITAT E SPECIE --------------------
@@ -654,6 +689,21 @@ limite = "La quota visibile viene dalla maschera delle nubi del prodotto Landsat
 codice = "prepara_temperatura.py"
 
 [[tabella]]
+id = "punta_misure"
+titolo = "Punta d'Alga, estate per estate"
+testo = "Una riga per ogni estate dal 1984: di quanti metri la riva si è spostata verso il mare aperto, quanto è larga la sabbia asciutta, fin dove arriva a nord, con quali satelliti e quante immagini."
+gruppo = "acqua"
+scarica = "dati/riva/punta_alga.csv"
+stato = "solido"
+fonte = "Landsat 5, 7 e 8, U.S. Geological Survey. Contiene dati Copernicus Sentinel modificati, 2016-<<punta_al>>. Elaborazione Open Stagnone"
+periodo = "Estati dal 1984 al <<punta_al>>, da giugno a settembre"
+licenza = "CC BY 4.0"
+metodo = "Lo spostamento si misura sulla riva verso il mare, in sette tagli da ovest a est, ogni 50 metri: il valore è la mediana, rispetto al 1984. Dove la sabbia emerge in meno di quattro tagli la lingua è interrotta e i valori mancano."
+limite = "Contro le rive tracciate a mano sulle foto aeree la differenza media è di <<punta_foto_2005>> metri nel 2005 e di <<punta_foto_2008>> nel 2008. Verso la laguna il limite è meno netto, per la sabbia bagnata e le foglie morte. Il livello dell'acqua cambia da un giorno all'altro: la mediana dell'estate attenua l'effetto, non lo toglie."
+codice = "prepara_riva.py"
+
+
+[[tabella]]
 id = "bacini"
 titolo = "Quanta acqua c'è, settore per settore"
 testo = "Superficie, profondità media e volume della laguna e dei suoi cinque settori, e quanta parte sta in ogni classe di profondità."
@@ -661,7 +711,7 @@ gruppo = "acqua"
 scarica = "dati/profondita/bacini.csv"
 stato = "esplorativo"
 fonte = "Contiene dati Copernicus Sentinel modificati, <<mappa_dal>>-<<mappa_al>>. Taratura su ICESat-2 ATL24 versione 3, NASA NSIDC DAAC. Elaborazione Open Stagnone"
-periodo = "Dal <<mappa_dal>> al <<mappa_al>>"
+periodo = "Dal <<mappa_dal>> al <<mappa_al>>, senza il 2022"
 licenza = "CC BY 4.0"
 metodo = "Media della profondità stimata dentro ogni settore, moltiplicata per la sua superficie. Contano anche i primi 20 metri dalla riva, che la mappa non mostra. I settori sono quelli delle serie di temperatura."
 limite = "Vale per il livello tipico dell'acqua: dieci centimetri in più o in meno spostano il volume di circa due milioni di metri cubi. Per la media di un settore l'errore può arrivare a una decina di centimetri."

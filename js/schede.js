@@ -125,19 +125,21 @@ function aggiorna({ alPosto }) {
   spiegato ||= alPosto;
 }
 
-/* Legende che non vengono da uno strato, come la mappa della sezione Analisi. */
+/* Legende che non vengono da uno strato, come la mappa della sezione Analisi. Con immagine si dice anche che cosa si vede
+   al centro, quando non e' lo sfondo: il nome dello sfondo resta accanto, per quello che c'e' attorno. */
 const altre = new Map();
-export function altraLegenda(id, testo) {
-  testo ? altre.set(id, testo) : altre.delete(id);
+export function altraLegenda(id, testo, immagine) {
+  testo ? altre.set(id, { testo, immagine }) : altre.delete(id);
   sullaMappa();
 }
 
 /* Sulla mappa: prima che immagine c'e' sotto e da dove viene, poi gli strati accesi, dal piu' in alto. */
 function sullaMappa() {
-  const { id, titolo, credito, testo } = cosaSiVede();
+  const { id, titolo, credito, testo } = cosaSiVede(),
+    immagine = [...altre.values()].find((a) => a.immagine)?.immagine;
   $('#legenda').dataset.sotto = id;
-  $('#sotto-nome').textContent = titolo;
-  $('#sotto-credito').textContent = credito;
+  $('#sotto-nome').textContent = immagine || titolo;
+  $('#sotto-credito').textContent = immagine ? `Attorno: ${titolo[0].toLowerCase()}${titolo.slice(1)}` : credito;
   $('#sotto-testo').textContent = testo;
   $('#accese').innerHTML = [...accesi]
     .map(strato)
@@ -148,7 +150,7 @@ function sullaMappa() {
         ? `<section>${legenda({ ...s, legenda: { voci: [[s.legenda.voci[0][0], s.titolo]] } })}</section>`
         : `<section><h2>${esc(s.titolo)}</h2>${legenda(s)}</section>`,
     )
-    .concat(...altre.values())
+    .concat([...altre.values()].map((a) => a.testo))
     .join('');
 }
 

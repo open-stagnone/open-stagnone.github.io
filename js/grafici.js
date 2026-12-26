@@ -1,4 +1,4 @@
-/* I grafici dell'analisi: il ciclo dell'anno e il confronto fra gli anni. SVG disegnati sulla larghezza del pannello. */
+/* I grafici dell'analisi: temperatura, profilo del fondo e riva. SVG disegnati sulla larghezza del pannello. */
 
 import { num } from './comuni.js';
 
@@ -170,4 +170,60 @@ export function profiloDelFondo(dove, { punti, altri, etichetta }, guarda) {
     <text x="30" y="224">Sud, km</text><text x="${larghezza - 8}" y="224" text-anchor="end">Nord, km</text>
   </svg>`;
   leggibile(dove, suoi, null, guarda);
+}
+
+/* La lingua di sabbia vista di lato nel tempo: in alto il mare aperto, in basso la laguna. La fascia va da una riva
+   all'altra; dove manca, la lingua era interrotta. I rombi sono le rive tracciate sulle foto aeree. */
+export function rivaNelTempo(dove, { estati, foto, interrotta, anno, etichetta }, scegli) {
+  const larghezza = dove.clientWidth || 360,
+    alto = 26,
+    fondo = 196,
+    con = estati.filter((e) => e.spostamento !== null),
+    valori = con.flatMap((e) => [e.spostamento, e.spostamento - e.larghezza]),
+    [basso, cima] = [Math.min(...valori) - 12, Math.max(...valori) + 14],
+    [primo, ultimo] = [estati[0].anno, estati.at(-1).anno],
+    x = (a) => 44 + ((a - primo) / (ultimo - primo)) * (larghezza - 58),
+    y = (v) => alto + ((cima - v) / (cima - basso)) * (fondo - alto),
+    posto = (a, v) => `${x(a).toFixed(1)} ${y(v).toFixed(1)}`,
+    tratti = con.reduce((t, e) => {
+      if (e.anno - (t.at(-1)?.at(-1).anno ?? -9) > 1) t.push([]);
+      t.at(-1).push(e);
+      return t;
+    }, []),
+    segni = [-100, 0, 100, 200, 300].filter((v) => v > basso && v < cima),
+    decenni = [1990, 2000, 2010, 2020].filter((a) => a > primo && a < ultimo),
+    vuoto = [x(interrotta[0] - 0.6), x(interrotta[1] + 0.6)],
+    scelta = estati.find((e) => e.anno === anno);
+  dove.innerHTML = `<svg viewBox="0 0 ${larghezza} 226" height="226" role="img" tabindex="0" aria-label="${etichetta}">
+    ${segni.map((v) => `<path class="griglia${v ? '' : ' zero'}" d="M44 ${y(v).toFixed(1)}H${larghezza - 14}"/><text x="37" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${conSegno(v, true, 0)}</text>`).join('')}
+    <rect class="vuoto" x="${vuoto[0].toFixed(1)}" y="${alto}" width="${(vuoto[1] - vuoto[0]).toFixed(1)}" height="${fondo - alto}"/>
+    <text x="44" y="14">Verso il mare aperto</text><text x="44" y="${fondo - 5}">Verso la laguna</text>
+    <path class="ora" d="M${x(anno).toFixed(1)} ${alto}V${fondo}"/>
+    <text${anno >= interrotta[0] && anno <= interrotta[1] ? ' class="sopra"' : ''} x="${((vuoto[0] + vuoto[1]) / 2).toFixed(1)}" y="${((alto + fondo) / 2 + 4).toFixed(1)}" text-anchor="middle">Interrotta</text>
+    ${tratti
+      .map(
+        (t) =>
+          `<path class="sabbia" d="M${t.map((e) => posto(e.anno, e.spostamento)).join('L')}L${[...t]
+            .reverse()
+            .map((e) => posto(e.anno, e.spostamento - e.larghezza))
+            .join('L')}Z"/><path class="riva" d="M${t.map((e) => posto(e.anno, e.spostamento)).join('L')}"/>`,
+      )
+      .join('')}
+    ${foto.map((f) => `<path class="foto" d="M${x(f.anno).toFixed(1)} ${(y(f.spostamento_m) - 5.5).toFixed(1)}l5.5 5.5-5.5 5.5-5.5-5.5z"/>`).join('')}
+    ${scelta.spostamento === null ? '' : `<circle class="passaggio" cx="${x(anno).toFixed(1)}" cy="${y(scelta.spostamento).toFixed(1)}" r="5.5"/>`}
+    ${decenni.map((a) => `<text x="${x(a).toFixed(1)}" y="${fondo + 18}" text-anchor="middle">${a}</text>`).join('')}
+  </svg>`;
+  leggibile(
+    dove,
+    estati.map((e) => ({
+      ...e,
+      x: x(e.anno),
+      y: e.spostamento === null ? (alto + fondo) / 2 : y(e.spostamento),
+      testo:
+        e.spostamento === null
+          ? `${e.anno}: interrotta`
+          : `${e.anno}: ${conSegno(e.spostamento, true, 0)} m, larga ${num(e.larghezza)}`,
+    })),
+    (p) => scegli(p.anno),
+  );
 }

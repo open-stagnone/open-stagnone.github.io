@@ -105,6 +105,21 @@ const FIGURE = {
     </svg>${didascalia(`Il fondo misurato dal laser ICESat-2 in ${date} date. La fascia contiene otto misure su dieci. L’altezza è esagerata.`)}`;
   },
 
+  /* Dove stava la lingua di sabbia ogni estate, vista di lato: la linea e' la riva verso il mare. */
+  lingua: ({ valori: { estati, interrotta } }) => {
+    const [primo, ultimo] = [estati[0][0], estati.at(-1)[0]],
+      x = (a) => 8 + ((a - primo) / (ultimo - primo)) * 344,
+      y = (v) => 26 + (215 - v) * 0.3,
+      linea = (t, sotto = 0) => t.map(([a, s, l]) => `${x(a).toFixed(1)} ${y(s - sotto * l).toFixed(1)}`).join('L'),
+      tratti = [estati.filter((e) => e[0] < interrotta[0]), estati.filter((e) => e[0] > interrotta[1])];
+    return `<svg viewBox="0 0 360 158" role="img" aria-label="Dal ${tratti[1][0][0]} al ${ultimo} la lingua di sabbia si sposta verso il mare aperto e dal 2017 si restringe. Fra il ${interrotta[0]} e il ${interrotta[1]} era interrotta">
+      ${tratti.map((t) => `<path class="sabbia" d="M${linea(t)}L${linea([...t].reverse(), 1)}Z" /><path class="linea laguna" d="M${linea(t)}" />`).join('')}
+      <text x="8" y="14">Mare aperto</text><text x="8" y="136">Laguna</text>
+      <text x="${x((interrotta[0] + interrotta[1]) / 2)}" y="84" text-anchor="middle">Interrotta</text>
+      ${[primo, 2003, 2015, ultimo].map((a, i, t) => `<text class="piccolo" x="${x(a)}" y="155" text-anchor="${i ? (i === t.length - 1 ? 'end' : 'middle') : 'start'}">${a}</text>`).join('')}
+    </svg>${didascalia('La posizione e la larghezza della sabbia asciutta, estate per estate.')}`;
+  },
+
   ettari: ({ valori }) => {
     const alto = Math.max(...valori.map((v) => v[1]));
     return `<ul class="ettari">${valori

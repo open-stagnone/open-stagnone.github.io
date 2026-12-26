@@ -162,7 +162,17 @@ def numeri():
 
     laser, mappa = (leggi(DATI / "profondita" / f"{nome}.json") for nome in ("profili", "mappa"))
     laguna = mappa["bacini"][0]
+    riva = leggi(DATI / "riva" / "riva.json")
+    foto = {f["anno"]: round(f["differenza_m"]) for f in riva["controlli"]["foto"]}
     return {
+        "punta_estati": len(riva["estati"]),
+        "punta_metri": riva["fasi"]["ora"]["metri"],
+        "punta_dal": riva["fasi"]["ora"]["da"],
+        "punta_al": riva["fasi"]["ora"]["a"],
+        "punta_rotta_dal": riva["interrotta"][0],
+        "punta_rotta_al": riva["interrotta"][1],
+        "punta_foto_2005": foto[2005],
+        "punta_foto_2008": foto[2008],
         "mappa_giorni": mappa["giorni"],
         "mappa_dal": mappa["primo"][:4],
         "mappa_al": mappa["ultimo"][:4],
@@ -228,6 +238,15 @@ def valori_scalino():
     }
 
 
+def valori_lingua():
+    """Posizione e larghezza di Punta d'Alga ogni estate; mancano quelle in cui era interrotta."""
+    riva = leggi(DATI / "riva" / "riva.json")
+    return {
+        "interrotta": riva["interrotta"],
+        "estati": [[anno, dove, larga] for anno, *_, dove, larga in riva["estati"] if dove is not None],
+    }
+
+
 def valori_gruppi():
     """Quante specie d'acqua per gruppo, dal piu' numeroso."""
     gruppi = pd.Series([s["gruppo"] for s in leggi(DATI / "specie.json")]).value_counts()
@@ -251,6 +270,8 @@ def percorsi(strati):
                 figura["valori"] = valori_annata()
             if figura.get("tipo") == "scalino":
                 figura["valori"] = valori_scalino()
+            if figura.get("tipo") == "lingua":
+                figura["valori"] = valori_lingua()
             if figura.get("tipo") == "gruppi":
                 figura["valori"] = valori_gruppi()
         percorso["tappe"] = percorso.pop("tappa")

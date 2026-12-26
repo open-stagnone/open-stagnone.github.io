@@ -663,6 +663,9 @@ h3 {
   font-size: 19px;
   font-weight: 720;
 }
+.figura .sabbia {
+  fill: #e9c98f;
+}
 .figura .acqua {
   fill: #2a8f98;
 }
@@ -1369,6 +1372,45 @@ summary::-webkit-details-marker {
   color: var(--testo);
   box-shadow: inset 0 -3px 0 var(--primario);
 }
+.anni {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+.anni button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--primario);
+  color: var(--su-primario);
+}
+.anni input::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    90deg,
+    var(--primario) calc(var(--fatto, 1) * 100%),
+    var(--traccia) calc(var(--fatto, 1) * 100%)
+  );
+}
+.anni input::-moz-range-progress {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--primario);
+}
+.anni output {
+  flex: none;
+  min-width: 3.1em;
+  font-size: 1.5rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.anni + .nota {
+  min-height: 3em;
+}
 .scegli-profilo {
   position: relative;
   display: block;
@@ -1526,6 +1568,34 @@ summary::-webkit-details-marker {
 .grafico .acqua {
   fill: var(--velato);
 }
+.grafico .sabbia {
+  fill: #e9c98f;
+  opacity: 0.85;
+}
+.grafico .riva {
+  fill: none;
+  stroke: var(--testo);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.grafico .vuoto {
+  fill: var(--riga);
+  opacity: 0.55;
+}
+.grafico .sopra {
+  stroke: var(--fondo);
+  stroke-width: 5;
+  paint-order: stroke;
+}
+.grafico .ora {
+  stroke: var(--accento);
+  stroke-width: 1.5;
+}
+.grafico .foto {
+  fill: var(--fondo);
+  stroke: var(--testo);
+  stroke-width: 1.8;
+}
 .grafico .superficie {
   stroke: #4aa8e8;
   stroke-width: 2.4;
@@ -1601,6 +1671,23 @@ summary::-webkit-details-marker {
   width: 18px;
   height: 2px;
   background: var(--testo);
+}
+.chiave .riva {
+  width: 18px;
+  height: 0;
+  border-top: 2px solid var(--testo);
+}
+.chiave .sabbia {
+  width: 16px;
+  height: 12px;
+  border-radius: 3px;
+  background: #e9c98f;
+}
+.chiave .foto {
+  width: 9px;
+  height: 9px;
+  border: 1.8px solid var(--testo);
+  transform: rotate(45deg);
 }
 .chiave .casella {
   width: 14px;

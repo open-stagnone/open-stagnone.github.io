@@ -10,7 +10,7 @@ Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsal
 
 ## Che cosa ci trovi
 
-- **Analisi.** La temperatura superficiale dell'acqua dal 2013, da oltre duecento passaggi Landsat 8 e 9 in tutte le stagioni, aggiornata ogni settimana: per settore, per singola cella da 90 metri o come mappa dei mesi scelti. Ogni serie dice che cosa è normale in quel periodo dell'anno, quanto gli anni si scostano e se c'è una tendenza, con il suo intervallo. Si scarica in CSV e in NetCDF. Accanto c'è la profondità di tutta la laguna, stimata dal satellite: quanta acqua contiene ogni settore e quanto la stima si avvicina alle misure del laser, passaggio per passaggio.
+- **Analisi.** La temperatura superficiale dell'acqua dal 2013, da oltre duecento passaggi Landsat 8 e 9 in tutte le stagioni, aggiornata ogni settimana: per settore, per singola cella da 90 metri o come mappa dei mesi scelti. Ogni serie dice che cosa è normale in quel periodo dell'anno, quanto gli anni si scostano e se c'è una tendenza, con il suo intervallo. Si scarica in CSV e in NetCDF. Accanto c'è la profondità di tutta la laguna, stimata dal satellite: quanta acqua contiene ogni settore e quanto la stima si avvicina alle misure del laser, passaggio per passaggio. Infine la riva: Punta d'Alga, la lingua di sabbia che chiude la laguna a sud, estate per estate dal 1984.
 - **Strati** da accendere e interrogare, elencati qui sotto. Ognuno ha una scheda tecnica con metodo, risoluzione, limiti, riferimenti e codice.
 - **Specie d'acqua.** Pesci, invertebrati, alghe, piante sommerse e uccelli acquatici nelle banche dati aperte, e i quadrati della laguna dove nessuno ha ancora guardato.
 - **Quattro percorsi** a tappe su quello che è noto: Posidonia, temperatura, ricambio d'acqua, habitat e specie. Ogni fatto ha la sua fonte.
@@ -25,6 +25,7 @@ Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsal
 | Profondità della laguna | Sentinel-2 tarato su ICESat-2, 2019–2026 | Esplorativo, errore medio 13 cm |
 | Profondità lungo le tracce del laser | ICESat-2, NASA, dal 2019 | Solido |
 | Bocche di scambio con il mare | Ingrassia et al., 2024 | Posizioni indicative |
+| Punta d'Alga, la riva di ogni estate dal 1984 | Landsat 5, 7 e 8, Sentinel-2 | Solido, controllata sulle foto aeree |
 | Habitat della direttiva europea, riserva con zone A e B | Regione Siciliana | Solido |
 | Siti Natura 2000 | Agenzia europea dell'ambiente, attraverso EMODnet | Solido |
 | Posidonia oceanica, carta nazionale | ISPRA, attraverso EMODnet, edizione 2025 | Solido, a scala nazionale |
@@ -57,8 +58,8 @@ Senza connessione restano visibili il satellite, il fondale, i nomi, tutti gli s
 
 | Cartella | Contenuto |
 |---|---|
-| `js/` | Il codice, in moduli piccoli: mappa, strati, analisi, profili, calcoli, grafici, percorsi, specie, dati |
-| `dati/` | Strati, serie di temperatura, profondità, foto, tessere del satellite e del fondale, cataloghi |
+| `js/` | Il codice, in moduli piccoli: mappa, strati, analisi, profili, riva, calcoli, grafici, percorsi, specie, dati |
+| `dati/` | Strati, serie di temperatura, profondità, riva, foto, tessere del satellite e del fondale, cataloghi |
 | `grafica/` | Carattere, icone, immagini |
 | `strumenti/` | Gli script che scaricano, preparano e controllano i dati |
 
@@ -72,9 +73,13 @@ Il valore tipico di ogni giorno dell'anno è una curva con due armoniche; gli an
 
 **Le profondità.** Il laser verde di ICESat-2 misura superficie e fondo lungo linee sottili. Dal prodotto ATL24 della NASA, versione 3, si tengono gli echi del fondo con fiducia di almeno 0,6 e codice di qualità normale. Gli altri codici vanno tolti: con l'acqua a specchio lo strumento vede due falsi fondi, sempre a 0,70 e 1,10 metri. Ogni punto è la mediana di almeno tre echi in 10 metri. Le profondità sono riferite al livello mediano dell'acqua in tutte le date, così giorni diversi si possono confrontare: dove le tracce si incrociano, la differenza tipica è di 8 centimetri. Dentro le praterie il laser può misurare la cima delle foglie. Il codice è in [scarica_icesat.py](strumenti/scarica_icesat.py), che chiede un account gratuito NASA Earthdata, e in [prepara_profondita.py](strumenti/prepara_profondita.py).
 
-**La mappa della profondità.** Il laser misura solo lungo linee sottili; fra una e l'altra la profondità si stima dai colori di Sentinel-2. Di ogni giorno limpido si toglie la luce riflessa dalla superficie, che è quella rimasta nell'infrarosso a 1.600 nanometri, e si prende la mediana di 103 giorni fra maggio e ottobre, dal 2019 al 2026. Una regressione robusta sui logaritmi di cinque bande (blu, verde, rosso, rosso profondo e infrarosso vicino) dà i metri d'acqua, secondo il metodo di [Lyzenga, Malinas e Tanis, 2006](https://doi.org/10.1109/TGRS.2006.872909); i pesi li decide il laser. Il rapporto fra blu e verde, che si usa in mare, qui non basta: in laguna i due colori dicono più il tipo di fondo che la profondità. Il rosso profondo, a 705 nanometri, perde invece più di metà della luce a ogni metro.
+**La mappa della profondità.** Il laser misura solo lungo linee sottili; fra una e l'altra la profondità si stima dai colori di Sentinel-2. Di ogni giorno limpido si toglie la luce riflessa dalla superficie, che è quella rimasta nell'infrarosso a 1.600 nanometri, e si prende la mediana di 103 giorni fra maggio e ottobre, dal 2019 al 2026 (manca il 2022, che nel catalogo usato non c'è). Una regressione robusta sui logaritmi di cinque bande (blu, verde, rosso, rosso profondo e infrarosso vicino) dà i metri d'acqua, secondo il metodo di [Lyzenga, Malinas e Tanis, 2006](https://doi.org/10.1109/TGRS.2006.872909); i pesi li decide il laser. Il rapporto fra blu e verde, che si usa in mare, qui non basta: in laguna i due colori dicono più il tipo di fondo che la profondità. Il rosso profondo, a 705 nanometri, perde invece più di metà della luce a ogni metro.
 
 L'errore si misura dove la taratura non ha guardato. Escludendo a turno zone di 2 chilometri è in media di 13 centimetri, e resta 13 escludendo un bacino intero; oltre i due metri sale a 20. Usando una metà dei giorni o l'altra la stima cambia in genere di 4 centimetri. Sotto il mezzo metro il laser non misura, quindi lì manca un controllo, e manca ancora un confronto con misure fatte in acqua. Il codice è in [scarica_sentinel_laguna.py](strumenti/scarica_sentinel_laguna.py) e in [prepara_batimetria.py](strumenti/prepara_batimetria.py): dallo scaricamento alla mappa servono pochi minuti.
+
+**La riva a Punta d'Alga.** Di ogni estate dal 1984 si prende la mediana dei giorni limpidi fra giugno e settembre: da Landsat fino al 2015, da Sentinel-2 dal 2016. La riva è dove l'infrarosso vicino passa una soglia, perché l'acqua lo assorbe e la sabbia lo riflette. La soglia di Sentinel-2 ritrova la riva tracciata sulla foto aerea del 3 luglio 2019; quella di Landsat dà la stessa riva di Sentinel-2 nelle undici estati in cui ci sono tutti e due, con 2 metri di differenza media. Lo spostamento si misura sulla riva verso il mare, in sette tagli da ovest a est.
+
+Fra il 2005 e il 2026 la lingua di sabbia si è spostata di 315 metri verso il mare aperto, circa 15 all'anno (intervallo al 95%: da 13 a 16). Fra il 1990 e il 2002 la sua metà nord non emergeva: lo conferma la linea di costa ISPRA tracciata sulla foto aerea del 1999. Due foto aeree che non sono servite a scegliere le soglie danno una differenza media di 5 metri (ISPRA, 2005) e di 9 (Regione Siciliana, 2007-2008). Con soglie più basse o più alte lo spostamento resta fra 311 e 330 metri. La Bocca Nord, misurata allo stesso modo, è ferma. Il codice è in [scarica_riva.py](strumenti/scarica_riva.py) e in [prepara_riva.py](strumenti/prepara_riva.py).
 
 **Le specie d'acqua.** Per gli uccelli valgono le famiglie che Wetlands International considera acquatiche nel censimento mondiale; per tutto il resto le specie che il registro [WoRMS](https://www.marinespecies.org) indica come marine o salmastre. Il codice è in [prepara_specie.py](strumenti/prepara_specie.py).
 
@@ -101,8 +106,8 @@ Prima di modificare i file sul proprio computer conviene un `git pull`: nel frat
 
 Gli script stanno in `strumenti/` e si lanciano in quest'ordine:
 
-1. `scarica_landsat.py`, `scarica_icesat.py`, `scarica_osm.py`, `scarica_biodiversita.py`, `scarica_posidonia.py`, `scarica_regione.py`, `scarica_sentinel.py` e `scarica_sentinel_laguna.py` prendono i dati aperti più recenti.
-2. `prepara_vettori.py`, `prepara_temperatura.py`, `mappe_termiche.py`, `prepara_profondita.py`, `prepara_batimetria.py`, `prepara_regione.py`, `prepara_posidonia.py`, `prepara_tutele.py`, `prepara_foto.py`, `prepara_specie.py`, `prepara_sfondo.py`, `crea_velo.py` e `prepara_fondale.py` li elaborano.
+1. `scarica_landsat.py`, `scarica_icesat.py`, `scarica_osm.py`, `scarica_biodiversita.py`, `scarica_posidonia.py`, `scarica_regione.py`, `scarica_sentinel.py`, `scarica_sentinel_laguna.py` e `scarica_riva.py` prendono i dati aperti più recenti.
+2. `prepara_vettori.py`, `prepara_temperatura.py`, `mappe_termiche.py`, `prepara_profondita.py`, `prepara_batimetria.py`, `prepara_regione.py`, `prepara_posidonia.py`, `prepara_tutele.py`, `prepara_foto.py`, `prepara_specie.py`, `prepara_sfondo.py`, `crea_velo.py`, `prepara_fondale.py` e `prepara_riva.py` li elaborano.
 3. `costruisci.py` rigenera le mappe e i cataloghi, `miniature.py` le anteprime.
 4. `controlla.py` verifica che ogni strato, foto e tappa abbia fonte, licenza e file. Va lanciato sempre prima di pubblicare.
 

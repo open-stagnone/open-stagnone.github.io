@@ -29,6 +29,7 @@ RIQUADRI = {
     "ingressi": ((12.4560, 37.8700), 10000),
     "batimetria": ((12.4610, 37.8560), 6400),
     "profondita": ((12.4590, 37.8480), 5200),
+    "punta": ((12.4437, 37.8182), 1650),
     "riserva": ((12.4590, 37.8660), 12500),
     "natura2000": ((12.4590, 37.8660), 14000),
     "specie_sommerse": ((12.4590, 37.8620), 9000),
@@ -131,7 +132,12 @@ def disegna_forme(strato, r):
             d.ellipse((x - 34, y - 34, x + 34, y + 34), fill="white")
             d.ellipse((x - 24, y - 24, x + 24, y + 24), fill=colore(stile["colore"]))
         elif stile["tipo"] == "line":
-            d.line(punti(forma), fill=colore(stile["colore"]), width=12, joint="curve")
+            d.line(
+                punti(forma),
+                fill=colore(tinta(stile, proprieta)),
+                width=5 if "gradi" in stile else 12,
+                joint="curve",
+            )
         else:
             d.polygon(punti(forma.exterior), fill=colore(tinta(stile, proprieta), opacita(stile, proprieta)))
             for buco in forma.interiors:

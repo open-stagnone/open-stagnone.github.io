@@ -42,6 +42,8 @@ CATALOGHI = {
     "dati/temperatura/celle.bin.gz",
     "dati/profondita/profili.json",
     "dati/profondita/mappa.json",
+    "dati/riva/riva.json",
+    "dati/riva/estati.webp",
 }
 SCRIPT = SITO / "strumenti"
 ESITI = {
@@ -194,6 +196,37 @@ def controlla_batimetria():
     verifica(righe == attese, "batimetria: tabella e sito diversi")
 
 
+def controlla_riva():
+    """Tabella, mappa, numeri e immagini di Punta d'Alga vengono dallo stesso calcolo."""
+    cartella = DATI / "riva"
+    riva = leggi(cartella / "riva.json")
+    estati = {e[0]: e for e in riva["estati"]}
+    verifica(list(estati) == list(range(min(estati), max(estati) + 1)), "riva: manca qualche estate")
+    with open(cartella / "punta_alga.csv", encoding="utf-8") as f:
+        righe = list(csv.DictReader(f))
+    lette = [[int(r["anno"]), r["satelliti"], int(r["immagini"])] for r in righe]
+    verifica(lette == [e[:3] for e in riva["estati"]], "riva: tabella e sito diversi")
+    for r, (*_, spostamento, larghezza) in zip(righe, riva["estati"]):
+        coppie = ((r["spostamento_m"], spostamento), (r["larghezza_m"], larghezza))
+        verifica(all(a == ("" if b is None else str(b)) for a, b in coppie), f"riva: {r['anno']} diverso")
+    disegnate = {f["properties"]["anno"]: f for f in leggi(cartella / "punta_alga.geojson")["features"]}
+    verifica(list(disegnate) == list(estati), "riva: la mappa ha altre estati")
+    verifica(all(f["geometry"]["coordinates"] for f in disegnate.values()), "riva: un'estate senza riva")
+    foto = [f["differenza_m"] for f in riva["controlli"]["foto"]]
+    verifica(max(foto) <= 15 and riva["controlli"]["satelliti"]["media"] <= 5, "riva: controlli non superati")
+
+
+def controlla_versione(catalogo):
+    """La stessa versione in catalogo, citazione e pagina."""
+    attesa = catalogo["versione"]
+    verifica(
+        f'version: "{attesa}"' in (SITO / "CITATION.cff").read_text("utf-8"), "CITATION.cff: altra versione"
+    )
+    verifica(
+        f'id="versione">{attesa}<' in (SITO / "index.html").read_text("utf-8"), "index.html: altra versione"
+    )
+
+
 def controlla_fondale():
     """L'elenco che il sito consulta deve dire esattamente quali tessere esistono."""
     elenco = leggi(DATI / "fondale" / "elenco.json")
@@ -291,6 +324,8 @@ def main():
     passaggi = controlla_temperatura()
     controlla_profondita()
     controlla_batimetria()
+    controlla_riva()
+    controlla_versione(catalogo)
     controlla_fondale()
     controlla_pagina()
 

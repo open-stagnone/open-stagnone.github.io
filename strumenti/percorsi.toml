@@ -131,10 +131,19 @@ fonte = [["Ingrassia, Nasello e Ciraolo, 2024", "https://doi.org/10.3390/w161826
 
 [[percorso.tappa]]
 titolo = "Una bocca che si chiude"
-testo = "Alla Bocca Nord si accumulano sedimenti e foglie morte di piante marine. Il ricambio si riduce, l'acqua resta più a lungo e d'estate diventa più calda e più salata."
+testo = "Alla Bocca Nord si accumulano sedimenti e foglie morte di piante marine. Il ricambio si riduce, l'acqua resta più a lungo e d'estate diventa più calda e più salata. Vista dal satellite la bocca è larga come nel 1984: se si chiude, lo fa dal fondo."
 vista = [12.4590, 37.9060, 14.6]
 strati = ["ingressi"]
-fonte = [["Ingrassia, Nasello e Ciraolo, 2024", "https://doi.org/10.3390/w16182602"]]
+fonte = [["Ingrassia, Nasello e Ciraolo, 2024", "https://doi.org/10.3390/w16182602"], ["Larghezza: Landsat, estati dal 1984. Elaborazione Open Stagnone", ""]]
+
+[[percorso.tappa]]
+titolo = "Una punta che si sposta"
+testo = "A sud il bordo si muove. Punta d'Alga, la lingua di sabbia che chiude la laguna, cammina verso il mare aperto: <<punta_metri>> metri fra il <<punta_dal>> e il <<punta_al>>. Fra il <<punta_rotta_dal>> e il <<punta_rotta_al>> la sua metà nord era sparita sott'acqua. Ogni linea è la riva di un'estate."
+vista = [12.4437, 37.8188, 14.7]
+strati = ["punta"]
+figura = { tipo = "lingua" }
+azione = ["analisi", "Scorri le estati", "riva"]
+fonte = [["Landsat e Sentinel-2, estati dal 1984. Elaborazione Open Stagnone", ""], ["Controllo sulle foto aeree: ISPRA, Assetto costiero", "https://sinacloud.isprambiente.it/arcgisadv/rest/services/coste"]]
 
 [[percorso.tappa]]
 titolo = "Le tracce nella temperatura"

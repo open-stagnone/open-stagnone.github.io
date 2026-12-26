@@ -1,5 +1,5 @@
 /* Analisi. Temperatura superficiale nel tempo, per settore o per singola cella, con la mappa dei mesi scelti. Le
-   profondita' sono in profili.js. */
+   profondita' sono in profili.js, la riva di Punta d'Alga in riva.js. */
 
 import { $, $$, annuncia, ascolta, avviso, esc, leggi, num } from './comuni.js';
 import { ciclo, fascia, mappaDeiMesi, mediana, ordina, quantile, tendenza } from './calcoli.js';
@@ -7,6 +7,7 @@ import { annoPerAnno, cicloDellAnno } from './grafici.js';
 import { inquadra, mappa } from './mappa.js';
 import { sezione } from './pannello.js';
 import { avviaProfili, entraProfili, esciProfili, statoProfili, toccoProfili } from './profili.js';
+import { avviaRiva, entraRiva, esciRiva, statoRiva, toccoRiva } from './riva.js';
 import { altraLegenda, legenda } from './schede.js';
 import { accesi, catalogo, deviaClic, polinomio, primoNome, soltanto } from './strati.js';
 
@@ -47,7 +48,9 @@ let serie, // passaggi, settori e mediane
   cubo, // ogni cella, in decimi di grado
   prima = null, // strati accesi quando si e' entrati, da ritrovare all'uscita
   ferma = false, // con un indirizzo condiviso la mappa resta dove dice l'indirizzo
-  tema = 'temperatura'; // oppure profondita
+  tema = 'temperatura'; // oppure profondita, oppure riva
+
+const TEMI = ['temperatura', 'profondita', 'riva'];
 
 /* Il luogo com'e' scritto nell'indirizzo: un settore oppure longitudine e latitudine, anche prima di trovare la cella. */
 const luogo = (d) =>
@@ -55,7 +58,9 @@ const luogo = (d) =>
 export const statoAnalisi = () =>
   tema === 'profondita'
     ? { che: tema, ...statoProfili() }
-    : { dove: luogo(stato.dove), misura: stato.misura, mesi: stato.mesi, anno: stato.anno };
+    : tema === 'riva'
+      ? { che: tema, ...statoRiva() }
+      : { dove: luogo(stato.dove), misura: stato.misura, mesi: stato.mesi, anno: stato.anno };
 
 /* ---------- dati ---------- */
 
@@ -520,8 +525,13 @@ async function entra() {
   soltanto([]);
   mappa.getContainer().classList.add('mirino');
   $$('#a-che button').forEach((b) => b.setAttribute('aria-selected', b.dataset.che === tema));
-  $('#a-temperatura').hidden = tema !== 'temperatura';
-  $('#a-profondita').hidden = tema !== 'profondita';
+  for (const t of TEMI) $(`#a-${t}`).hidden = tema !== t;
+  if (tema === 'riva') {
+    const sposta = !ferma;
+    ferma = false;
+    deviaClic(toccoRiva);
+    return entraRiva(sposta);
+  }
   if (tema === 'profondita') {
     if (!ferma) inquadra(catalogo.vista);
     ferma = false;
@@ -558,25 +568,27 @@ function esci() {
   mappa.getContainer().classList.remove('mirino');
   vedi(false);
   esciProfili();
+  esciRiva();
   if (prima) soltanto(prima);
   prima = null;
 }
 
-/* Dalla temperatura alle profondita' e ritorno: la vista sulla mappa resta dov'e'. */
+/* Fra temperatura e profondita' la vista sulla mappa resta dov'e'; la riva invece riguarda un posto solo. */
 function passaA(nuovo) {
   if (nuovo === tema) return;
   vedi(false);
   esciProfili();
+  esciRiva();
   giro++; // una mappa dei mesi ancora in preparazione non deve comparire
+  ferma = tema !== 'riva' && nuovo !== 'riva';
   tema = nuovo;
-  ferma = true;
   entra();
   annuncia('stato');
 }
 
 /* Un indirizzo condiviso puo' dire luogo, misura, mesi e anno. */
 function ricorda(q = {}) {
-  if (q.che === 'profondita') tema = q.che;
+  if (TEMI.includes(q.che)) tema = q.che;
   const coordinate = q.dove?.split(',').map(Number);
   if (coordinate?.length === 2 && coordinate.every(Number.isFinite)) stato.dove = coordinate;
   else if (q.dove) stato.dove = q.dove;
@@ -610,6 +622,8 @@ export function avviaAnalisi(q, vistaDecisa) {
   };
   ricorda(q);
   avviaProfili(q?.profilo);
+  avviaRiva(q?.estate);
+  ascolta('tema', (t) => TEMI.includes(t) && (tema = t)); // chi manda qui puo' dire quale linguetta aprire
   ascolta('cambio', ({ da, a }) => {
     if (a === 'analisi' && da !== 'analisi') entra();
     if (da === 'analisi' && a !== 'analisi') esci();

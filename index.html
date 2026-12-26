@@ -156,6 +156,7 @@
             <button role="tab" data-che="profondita" aria-selected="false" aria-controls="a-profondita">
               Profondità
             </button>
+            <button role="tab" data-che="riva" aria-selected="false" aria-controls="a-riva">Riva</button>
           </div>
           <div id="a-temperatura" role="tabpanel">
             <p class="intro">
@@ -361,6 +362,78 @@
               </p>
             </details>
           </div>
+
+          <div id="a-riva" role="tabpanel" hidden>
+            <p class="intro">
+              Punta d'Alga, la lingua di sabbia che chiude la laguna a sud, non sta ferma. Fai scorrere le estati dal
+              1984.
+            </p>
+            <div class="anni">
+              <button id="r-gioca" aria-label="Fai scorrere gli anni"></button>
+              <input type="range" id="r-anno" min="1984" max="2026" step="1" aria-label="Estate" />
+              <output id="r-estate" for="r-anno">2026</output>
+            </div>
+            <p class="nota" id="r-scena" role="status"></p>
+            <div class="ultimo" id="r-insieme"></div>
+
+            <h2>Quanto si è spostata</h2>
+            <p class="nota">Metri rispetto al 1984. In alto il mare aperto, in basso la laguna.</p>
+            <figure class="grafico" id="r-grafico"></figure>
+            <ul class="chiave">
+              <li><i class="riva"></i>Riva verso il mare</li>
+              <li><i class="sabbia"></i>Sabbia asciutta</li>
+              <li><i class="foto"></i>Foto aeree</li>
+            </ul>
+            <dl class="fatti" id="r-numeri"></dl>
+            <div class="azioni">
+              <a class="pulsante piccolo" href="dati/riva/punta_alga.geojson" download>
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Rive, GeoJSON
+              </a>
+              <a class="pulsante piccolo" href="dati/riva/punta_alga.csv" download>
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Misure, CSV
+              </a>
+            </div>
+            <details>
+              <summary>
+                Metodo e limiti
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chevron-down" /></svg>
+              </summary>
+              <ul class="punti">
+                <li>
+                  Ogni immagine è la mediana dei giorni limpidi fra giugno e settembre: Landsat fino al 2015, con punti
+                  da 30 metri, poi Sentinel-2, da 10.
+                </li>
+                <li>
+                  La riva è dove l'infrarosso vicino passa una soglia: l'acqua lo assorbe, la sabbia lo riflette. La
+                  soglia di Sentinel-2 ritrova la riva della foto aerea del 3 luglio 2019; quella di Landsat dà la
+                  stessa riva di Sentinel-2 nelle estati in comune.
+                </li>
+                <li>
+                  Lo spostamento si misura sulla riva verso il mare, in sette tagli da ovest a est, ogni 50 metri. Il
+                  valore è la mediana. Dove la sabbia emerge in meno di quattro tagli la lingua è detta interrotta.
+                </li>
+                <li>
+                  La larghezza conta solo la sabbia asciutta. Verso la laguna il limite è meno netto: ci sono sabbia
+                  bagnata e foglie morte, e la foto aerea del 2019 ci mette altri 40 metri di terra.
+                </li>
+                <li>
+                  Se la lingua si interrompe di nuovo può cambiare il ricambio d'acqua della laguna, ma nessuno l'ha
+                  ancora calcolato. Gli anni passati non dicono quando può succedere.
+                </li>
+              </ul>
+              <p class="nota">
+                Codice:
+                <a href="https://github.com/open-stagnone/open-stagnone.github.io/blob/main/strumenti/prepara_riva.py"
+                  >prepara_riva.py</a
+                >. Dati: Landsat, U.S. Geological Survey; contiene dati Copernicus Sentinel modificati. Foto aeree:
+                <a href="https://sinacloud.isprambiente.it/arcgisadv/rest/services/coste">ISPRA, Assetto costiero</a>, e
+                <a
+                  href="https://map.sitr.regione.sicilia.it/gis/rest/services/tematismi/linea_di_costa_sicilia_2008/MapServer"
+                  >Regione Siciliana, linea di costa 2008</a
+                >.
+              </p>
+            </details>
+          </div>
         </section>
 
         <section id="s-specie" class="testo" aria-labelledby="h-specie" hidden>
@@ -412,7 +485,7 @@
           </p>
           <h2>Come citare</h2>
           <blockquote id="citazione">
-            Open Stagnone, piattaforma aperta sullo Stagnone di Marsala, versione 0.6, 2026.
+            Open Stagnone, piattaforma aperta sullo Stagnone di Marsala, versione <span id="versione">0.8</span>, 2026.
             https://open-stagnone.github.io
           </blockquote>
           <button class="pulsante" id="copia-citazione">

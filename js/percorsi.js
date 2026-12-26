@@ -94,7 +94,7 @@ function vai(percorso, tappa) {
       <h1 tabindex="-1">${esc(t.titolo)}</h1>
       <p>${esc(t.testo)}</p>
       <figure class="figura" hidden></figure>
-      ${t.azione ? `<button class="pulsante" data-azione="${esc(t.azione[0])}">${esc(t.azione[1])}${icona('arrow-right')}</button>` : ''}
+      ${t.azione ? `<button class="pulsante" data-azione="${esc(t.azione[0])}" data-tema="${esc(t.azione[2])}">${esc(t.azione[1])}${icona('arrow-right')}</button>` : ''}
       ${fonti(t)}
     </div>
     <footer class="avanti">
@@ -117,6 +117,7 @@ function vai(percorso, tappa) {
       $('h1', s).focus({ preventScroll: true });
     } else if (b.dataset.azione || b.dataset.specieAperta) {
       esci(false);
+      if (b.dataset.tema) annuncia('tema', b.dataset.tema);
       annuncia('sezione', b.dataset.azione || 'specie');
       if (b.dataset.specieAperta) apri(b.dataset.specieAperta);
     }

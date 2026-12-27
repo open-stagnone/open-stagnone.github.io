@@ -359,6 +359,11 @@ h3 {
   border-color: var(--primario-vivo);
   background: var(--primario-vivo);
 }
+#r-gioca:disabled,
+#r-anno:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 .pulsante:disabled {
   opacity: 0.35;
   pointer-events: none;

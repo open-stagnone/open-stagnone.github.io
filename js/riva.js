@@ -277,14 +277,23 @@ export function toccoRiva(dove) {
   scegli(trovate.at(-1).properties.anno);
 }
 
+/* Finche' i dati non arrivano il cursore degli anni e il pulsante stanno fermi. */
+function pronti(si, testo) {
+  $('#r-anno').disabled = $('#r-gioca').disabled = !si;
+  if (!si) $('#r-scena').textContent = testo;
+}
+
 export async function entraRiva(sposta) {
   attiva = true;
+  if (!dati) pronti(false, 'Le estati stanno arrivando…');
   try {
     await carica();
   } catch (errore) {
     console.error(errore);
+    pronti(false, 'Le estati non sono arrivate: ricarica la pagina.');
     return avviso('Le rive non sono disponibili.');
   }
+  pronti(true);
   if (!attiva || sezione !== 'analisi') return;
   const { fasi, passi } = dati,
     [prima, poi] = passi.map((p) => p.velocita[0]),

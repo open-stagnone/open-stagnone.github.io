@@ -226,6 +226,7 @@ function disegna() {
 }
 
 function scegli(a) {
+  if (!dati) return;
   anno = a;
   mostra(a);
   mappa.setFilter('riva-scia', ['<', ['get', 'anno'], a]);
@@ -250,6 +251,7 @@ function ferma() {
 }
 
 function gioca() {
+  if (!dati) return;
   if (orologio) return ferma();
   const ultimo = estati.at(-1).anno;
   if (anno === ultimo) scegli(estati[0].anno);
@@ -277,7 +279,7 @@ export function toccoRiva(dove) {
   scegli(trovate.at(-1).properties.anno);
 }
 
-/* Finche' i dati non arrivano il cursore degli anni e il pulsante stanno fermi. */
+/* Il cursore degli anni e il pulsante nascono fermi, in index.html: si accendono quando arrivano i dati. */
 function pronti(si, testo) {
   $('#r-anno').disabled = $('#r-gioca').disabled = !si;
   if (!si) $('#r-scena').textContent = testo;
@@ -285,7 +287,6 @@ function pronti(si, testo) {
 
 export async function entraRiva(sposta) {
   attiva = true;
-  if (!dati) pronti(false, 'Le estati stanno arrivando…');
   try {
     await carica();
   } catch (errore) {

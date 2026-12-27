@@ -16,7 +16,7 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.8"
+versione = "0.9"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -317,7 +317,7 @@ id = "punta"
 credito = "Landsat e Copernicus Sentinel-2"
 titolo = "Punta d'Alga dal 1984"
 breve = "La riva di <<punta_estati>> estati"
-testo = "La lingua di sabbia che chiude la laguna a sud si sposta verso il mare aperto: <<punta_metri>> metri fra il <<punta_dal>> e il <<punta_al>>. Fra il <<punta_rotta_dal>> e il <<punta_rotta_al>> la sua metà nord non emergeva. Nella sezione Analisi si scorrono le immagini di ogni estate."
+testo = "La lingua di sabbia che chiude la laguna a sud si sposta verso il mare aperto: <<punta_metri>> metri fra il <<punta_dal>> e il <<punta_al>>, circa <<punta_prima>> all'anno fino al <<punta_svolta>> e <<punta_poi>> dopo. Fra il <<punta_rotta_dal>> e il <<punta_rotta_al>> la sua metà nord non emergeva. Nella sezione Analisi si scorrono le immagini di ogni estate."
 gruppo = "acqua"
 tipo = "geojson"
 ordine = 66
@@ -330,7 +330,7 @@ periodo = "Estati dal 1984 al <<punta_al>>, da giugno a settembre"
 licenza = "CC BY 4.0, da dati pubblici"
 metodo = "Di ogni estate si prende la mediana dei giorni limpidi: da Landsat fino al 2015, da Sentinel-2 dal 2016. La riva è dove l'infrarosso vicino passa una soglia, perché l'acqua lo assorbe e la sabbia lo riflette. La soglia di Sentinel-2 ritrova la riva della foto aerea del 3 luglio 2019; quella di Landsat dà la stessa riva di Sentinel-2 nelle estati in comune."
 risoluzione = "Punti da 30 metri con Landsat, da 10 con Sentinel-2. Fra un punto e l'altro la riva si interpola"
-limite = "Contro le rive tracciate a mano sulle foto aeree la differenza media è di <<punta_foto_2005>> metri nel 2005 e di <<punta_foto_2008>> nel 2008. Verso la laguna il limite è meno netto, per la sabbia bagnata e le foglie morte. Il livello dell'acqua cambia da un giorno all'altro: la mediana dell'estate attenua l'effetto, non lo toglie."
+limite = "Contro <<punta_fini>> immagini satellitari a 2 metri, misurate a parte, la riva differisce di solito di <<punta_fini_m>> metri; contro le rive tracciate a mano sulle foto aeree di <<punta_foto_2005>> nel 2005 e di <<punta_foto_2008>> nel 2008. Verso la laguna il limite è meno netto, per la sabbia bagnata e le foglie morte. Il livello dell'acqua cambia da un giorno all'altro: la mediana dell'estate attenua l'effetto, non lo toglie."
 riferimenti = [["Foto aeree del 1999, 2005 e 2019: ISPRA, Assetto costiero", "https://sinacloud.isprambiente.it/arcgisadv/rest/services/coste"], ["Foto aeree del 2007-2008: Regione Siciliana, linea di costa", "https://map.sitr.regione.sicilia.it/gis/rest/services/tematismi/linea_di_costa_sicilia_2008/MapServer"]]
 codice = "prepara_riva.py"
 
@@ -699,9 +699,23 @@ fonte = "Landsat 5, 7 e 8, U.S. Geological Survey. Contiene dati Copernicus Sent
 periodo = "Estati dal 1984 al <<punta_al>>, da giugno a settembre"
 licenza = "CC BY 4.0"
 metodo = "Lo spostamento si misura sulla riva verso il mare, in sette tagli da ovest a est, ogni 50 metri: il valore è la mediana, rispetto al 1984. Dove la sabbia emerge in meno di quattro tagli la lingua è interrotta e i valori mancano."
-limite = "Contro le rive tracciate a mano sulle foto aeree la differenza media è di <<punta_foto_2005>> metri nel 2005 e di <<punta_foto_2008>> nel 2008. Verso la laguna il limite è meno netto, per la sabbia bagnata e le foglie morte. Il livello dell'acqua cambia da un giorno all'altro: la mediana dell'estate attenua l'effetto, non lo toglie."
+limite = "Contro <<punta_fini>> immagini satellitari a 2 metri, misurate a parte, la riva differisce di solito di <<punta_fini_m>> metri; contro le rive tracciate a mano sulle foto aeree di <<punta_foto_2005>> nel 2005 e di <<punta_foto_2008>> nel 2008. Verso la laguna il limite è meno netto, per la sabbia bagnata e le foglie morte. Il livello dell'acqua cambia da un giorno all'altro: la mediana dell'estate attenua l'effetto, non lo toglie."
 codice = "prepara_riva.py"
 
+
+[[tabella]]
+id = "punta_controllo"
+titolo = "Punta d'Alga, le misure di controllo a 2 metri"
+testo = "Le stesse misure su <<punta_fini>> immagini satellitari molto più dettagliate, fra il <<punta_fini_dal>> e il <<punta_fini_al>>: giorno, spostamento della riva dal 1984, larghezza della sabbia e fin dove arriva a nord. Servono a controllare la serie delle estati. Le immagini hanno licenza commerciale: qui ci sono solo i numeri."
+gruppo = "acqua"
+scarica = "dati/riva/controllo_2m.csv"
+stato = "solido"
+fonte = "Misure su immagini QuickBird, GeoEye-1, WorldView e WorldView Legion (Vantor, già Maxar), SPOT 6 e Pléiades (CNES, Airbus DS). Elaborazione Open Stagnone"
+periodo = "<<punta_fini>> giorni fra il <<punta_fini_dal>> e il <<punta_fini_al>>, in tutte le stagioni"
+licenza = "CC BY 4.0, solo le misure"
+metodo = "Ogni immagine è riportata sulla foto aerea del 2019 con strade e case della terraferma. La riva è dove l'infrarosso vicino supera il 30% della distanza fra il mare e la sabbia asciutta, negli stessi sette tagli della serie delle estati. Il codice indicato qui fa il confronto con la serie, non la misura: quella ha bisogno delle immagini."
+limite = "Sono giorni singoli: il livello dell'acqua sposta la riva di qualche metro, e la larghezza molto di più. Con soglie fra il 20 e il 40% lo spostamento cambia in genere di 1 o 2 metri. L'immagine del 2015 ha punti da 6 metri."
+codice = "prepara_riva.py"
 
 [[tabella]]
 id = "bacini"

@@ -214,6 +214,13 @@ def controlla_riva():
     verifica(all(f["geometry"]["coordinates"] for f in disegnate.values()), "riva: un'estate senza riva")
     foto = [f["differenza_m"] for f in riva["controlli"]["foto"]]
     verifica(max(foto) <= 15 and riva["controlli"]["satelliti"]["media"] <= 5, "riva: controlli non superati")
+    fini = riva["controlli"]["due_metri"]
+    with open(cartella / "controllo_2m.csv", encoding="utf-8") as f:
+        misure = list(csv.DictReader(f))
+    verifica([int(m["spostamento_m"]) for m in misure] == [v for _, v in fini["punti"]], "riva: misure a 2 metri diverse")
+    verifica(fini["tipica"] <= 6, "riva: le immagini a 2 metri non confermano la serie")
+    for passo, contro in zip(riva["passi"], fini["velocita"]):
+        verifica(abs(passo["velocita"][0] - contro[0]) <= 3, f"riva: velocità diversa dal {passo['da']}")
 
 
 def controlla_versione(catalogo):

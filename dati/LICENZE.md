@@ -6,6 +6,7 @@
 | `profondita/profondita_laser.*`, `profondita/profili.json` | CC BY 4.0 | Open Stagnone, da dati ICESat-2 ATL24 versione 3, NASA NSIDC DAAC, https://doi.org/10.5067/ATLAS/ATL24.003 |
 | `profondita_laguna.*`, `geotiff/profondita_laguna.tif`, `profondita/mappa.json`, `profondita/bacini.csv` | CC BY 4.0 | Open Stagnone. Contiene dati Copernicus Sentinel modificati, 2019-2026. Taratura su ICESat-2 ATL24 versione 3, NASA NSIDC DAAC, https://doi.org/10.5067/ATLAS/ATL24.003 |
 | `riva/*` | CC BY 4.0 | Open Stagnone, da dati Landsat 5, 7 e 8 per gentile concessione di U.S. Geological Survey. Contiene dati Copernicus Sentinel modificati, 2016-2026 |
+| `riva/controllo_2m.csv` | CC BY 4.0, solo le misure | Open Stagnone, misure su immagini QuickBird, GeoEye-1, WorldView e WorldView Legion (Vantor, già Maxar), SPOT 6 e Pléiades (CNES, Airbus DS). Le immagini hanno licenza commerciale e non sono distribuite |
 | `temperatura/settori.geojson` | ODbL 1.0 | Open Stagnone, dalla linea di costa di © OpenStreetMap contributors |
 | `temperatura_ecostress_*_scarto.*` | CC BY 4.0 | Open Stagnone, da dati ECOSTRESS, NASA LP DAAC |
 | `geotiff/satellite_estate_2026.tif`, `sfondo/9` … `sfondo/13` | CC BY 4.0 | Open Stagnone. Contiene dati Copernicus Sentinel modificati, 2026 |

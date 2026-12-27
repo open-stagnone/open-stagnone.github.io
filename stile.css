@@ -1591,6 +1591,11 @@ summary::-webkit-details-marker {
   stroke: var(--accento);
   stroke-width: 1.5;
 }
+.grafico .fine {
+  fill: var(--primario);
+  stroke: var(--fondo);
+  stroke-width: 1.2;
+}
 .grafico .foto {
   fill: var(--fondo);
   stroke: var(--testo);
@@ -1682,6 +1687,12 @@ summary::-webkit-details-marker {
   height: 12px;
   border-radius: 3px;
   background: #e9c98f;
+}
+.chiave .fine {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primario);
 }
 .chiave .foto {
   width: 9px;

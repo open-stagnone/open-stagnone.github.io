@@ -149,12 +149,13 @@ const vedi = (si) =>
 const metri = (v) => `${num(Math.abs(v))} m`;
 
 function racconta(e) {
-  const { fasi, controlli, interrotta, bocca_nord_m: nord } = dati,
+  const { fasi, passi, controlli, interrotta, bocca_nord_m: nord } = dati,
+    fini = controlli.due_metri,
     voce = (che, valore, nota) => `<div><dt>${che}</dt><dd>${valore}<small>${nota}</small></dd></div>`,
     ultima = estati.at(-1),
     larga = estati.reduce((m, x) => ((x.larghezza ?? 0) > m.larghezza ? x : m)),
     prima = estati.findLast((x) => x.anno < interrotta[0]),
-    [v, basso, alto] = fasi.ora.velocita,
+    [prima_, poi] = passi.map((p) => p.velocita),
     libere = controlli.foto.filter((f) => !f.taratura); // quelle che non hanno deciso le soglie
   $('#r-estate').textContent = e.anno;
   altraLegenda(
@@ -172,23 +173,23 @@ function racconta(e) {
   $('#r-numeri').innerHTML =
     voce(
       'Velocità',
-      `${num(v)} metri all'anno`,
-      `Dal ${fasi.ora.da}, con un intervallo al 95% fra ${num(basso)} e ${num(alto)}. Fra ${fasi.prima.da} e ${fasi.prima.a} erano ${num(fasi.prima.velocita[0])}.`,
+      `${num(prima_[0], 1)} metri all'anno, poi ${num(poi[0], 1)}`,
+      `Dal ${passi[0].da} al ${passi[0].a} fra ${num(prima_[1], 1)} e ${num(prima_[2], 1)}, dopo fra ${num(poi[1], 1)} e ${num(poi[2], 1)} (intervalli al 95%). Fra ${fasi.prima.da} e ${fasi.prima.a} erano ${num(fasi.prima.velocita[0], 1)}.`,
     ) +
     voce(
       `Dal ${interrotta[0]} al ${interrotta[1]}`,
       'Interrotta',
-      `La metà nord era sott'acqua. Lo conferma la foto aerea del 1999. Nel ${interrotta[1] + 1} è ricomparsa, più vicina alla laguna.`,
+      `La metà nord era sott'acqua. Lo confermano le foto aeree del 1997 e del 1999. Nel ${interrotta[1] + 1} è ricomparsa, più vicina alla laguna.`,
     ) +
     voce(
       'Larghezza',
       `Da ${metri(larga.larghezza)} a ${num(ultima.larghezza)}`,
-      `Fra ${larga.anno} e ${ultima.anno}, solo la sabbia asciutta. Nel ${prima.anno}, l'ultima estate prima dell'interruzione, era ${metri(prima.larghezza)}.`,
+      `Fra ${larga.anno} e ${ultima.anno}, solo la sabbia asciutta. Nel ${prima.anno}, l'ultima estate prima dell'interruzione, era ${metri(prima.larghezza)}. Il lato verso la laguna si bagna e si asciuga: in un mese la larghezza può cambiare di 40 metri.`,
     ) +
     voce(
       'Controllo',
-      `${libere.map((f) => num(f.differenza_m)).join(' e ')} metri di differenza`,
-      `Dalla riva tracciata a mano sulle foto aeree del ${libere.map((f) => f.anno).join(' e del ')}, che non sono servite a scegliere le soglie. Fra Landsat e Sentinel-2, nelle stesse estati, ${num(controlli.satelliti.media)} in media.`,
+      `${num(fini.tipica)} metri di differenza tipica`,
+      `Da ${num(fini.date)} immagini satellitari con dettagli di 2 metri, fra il ${fini.dal} e il ${fini.al}, misurate a parte; la massima, ${num(fini.massima)}, è del ${fini.massima_anno}, quando la lingua era appena riemersa. Dalle rive tracciate a mano sulle foto aeree del ${libere.map((f) => f.anno).join(' e del ')} la differenza è di ${libere.map((f) => num(f.differenza_m)).join(' e ')} metri.`,
     ) +
     voce(
       'Bocca Nord',
@@ -210,6 +211,7 @@ function disegna() {
     {
       estati,
       foto: dati.controlli.foto,
+      fini: dati.controlli.due_metri.punti,
       interrotta: dati.interrotta,
       anno,
       etichetta: esc(
@@ -284,10 +286,11 @@ export async function entraRiva(sposta) {
     return avviso('Le rive non sono disponibili.');
   }
   if (!attiva || sezione !== 'analisi') return;
-  const { fasi } = dati,
+  const { fasi, passi } = dati,
+    [prima, poi] = passi.map((p) => p.velocita[0]),
     ultima = estati.at(-1);
   $('#r-insieme').innerHTML =
-    `<p><b>${metri(fasi.ora.metri)}</b><span>verso il mare aperto fra il ${fasi.ora.da} e il ${fasi.ora.a}, circa ${num(fasi.ora.velocita[0])} all'anno</span></p>`;
+    `<p><b>${metri(fasi.ora.metri)}</b><span>verso il mare aperto fra il ${fasi.ora.da} e il ${fasi.ora.a}. Dal ${passi[1].da} va più ${poi < prima ? 'piano' : 'in fretta'}: ${num(poi, 1)} all'anno invece di ${num(prima, 1)}</span></p>`;
   $('#r-anno').min = estati[0].anno;
   $('#r-anno').max = ultima.anno;
   if (!quella(anno)) anno = ultima.anno;

@@ -173,13 +173,13 @@ export function profiloDelFondo(dove, { punti, altri, etichetta }, guarda) {
 }
 
 /* La lingua di sabbia vista di lato nel tempo: in alto il mare aperto, in basso la laguna. La fascia va da una riva
-   all'altra; dove manca, la lingua era interrotta. I rombi sono le rive tracciate sulle foto aeree. */
-export function rivaNelTempo(dove, { estati, foto, interrotta, anno, etichetta }, scegli) {
+   all'altra; dove manca, la lingua era interrotta. I rombi sono le rive tracciate sulle foto aeree, i punti le misure a 2 metri. */
+export function rivaNelTempo(dove, { estati, foto, fini, interrotta, anno, etichetta }, scegli) {
   const larghezza = dove.clientWidth || 360,
     alto = 26,
     fondo = 196,
     con = estati.filter((e) => e.spostamento !== null),
-    valori = con.flatMap((e) => [e.spostamento, e.spostamento - e.larghezza]),
+    valori = [...con.flatMap((e) => [e.spostamento, e.spostamento - e.larghezza]), ...fini.map((f) => f[1])],
     [basso, cima] = [Math.min(...valori) - 12, Math.max(...valori) + 14],
     [primo, ultimo] = [estati[0].anno, estati.at(-1).anno],
     x = (a) => 44 + ((a - primo) / (ultimo - primo)) * (larghezza - 58),
@@ -209,6 +209,7 @@ export function rivaNelTempo(dove, { estati, foto, interrotta, anno, etichetta }
             .join('L')}Z"/><path class="riva" d="M${t.map((e) => posto(e.anno, e.spostamento)).join('L')}"/>`,
       )
       .join('')}
+    ${fini.map(([t, v]) => `<circle class="fine" cx="${x(t).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3"/>`).join('')}
     ${foto.map((f) => `<path class="foto" d="M${x(f.anno).toFixed(1)} ${(y(f.spostamento_m) - 5.5).toFixed(1)}l5.5 5.5-5.5 5.5-5.5-5.5z"/>`).join('')}
     ${scelta.spostamento === null ? '' : `<circle class="passaggio" cx="${x(anno).toFixed(1)}" cy="${y(scelta.spostamento).toFixed(1)}" r="5.5"/>`}
     ${decenni.map((a) => `<text x="${x(a).toFixed(1)}" y="${fondo + 18}" text-anchor="middle">${a}</text>`).join('')}

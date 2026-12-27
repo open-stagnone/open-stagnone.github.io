@@ -10,7 +10,8 @@ Punta d'Alga e' la lingua di sabbia che chiude la laguna a sud. Metodo:
 4. lo spostamento si misura sulla riva verso il mare, la piu' netta, in sette tagli da ovest a est; si prende la mediana.
 
 Il controllo viene dalle linee di costa che ISPRA e Regione Siciliana hanno tracciato a mano sulle foto aeree. La Bocca Nord
-si misura con lo stesso metodo: e' il confronto con una bocca che non si muove.
+si misura con lo stesso metodo: e' il confronto con una bocca che non si muove. Un altro controllo sono le misure fatte a parte
+su immagini a 2 metri: hanno licenza commerciale, quindi nel sito ci sono solo i numeri, in dati/riva/controllo_2m.csv.
 
 Scrive in dati/riva/:
     punta_alga.geojson   la riva di ogni estate
@@ -23,6 +24,7 @@ import csv
 import json
 import warnings
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 from pathlib import Path
 
 import contourpy
@@ -205,6 +207,40 @@ def velocita(anni, metri, prove=2000):
     pendenze = [np.polyfit(anni[k], metri[k], 1)[0] for k in scelte if len(set(k)) > 2]
     basso, alto = np.percentile(pendenze, [2.5, 97.5])
     return [round(float(v), 1) for v in (np.polyfit(anni, metri, 1)[0], basso, alto)]
+
+
+def cambio_di_passo(anni, metri):
+    """L'estate in cui la velocita' cambia: due rette unite, con almeno quattro estati per parte, che sbagliano meno di tutte."""
+    t, v = np.array(anni, "f8"), np.array(metri, "f8")
+
+    def errore(anno):
+        x = np.c_[np.ones_like(t), t - anno, np.maximum(t - anno, 0)]
+        return ((v - x @ np.linalg.lstsq(x, v, rcond=None)[0]) ** 2).sum()
+
+    return min(anni[4:-4], key=errore)
+
+
+def due_metri(righe, svolta):
+    """Le misure a parte contro l'estate dello stesso anno. Nel grafico le estati stanno al primo agosto."""
+    estati = {r["anno"]: r["spostamento_m"] for r in righe}
+    with open(DATI / "riva" / "controllo_2m.csv", encoding="utf-8") as f:
+        misure = [(date.fromisoformat(m["giorno"]), int(m["spostamento_m"])) for m in csv.DictReader(f)]
+    quando = [round(g.year + (g.timetuple().tm_yday - 213) / 365.25, 2) for g, _ in misure]
+    scarti = {g: abs(v - estati[g.year]) for g, v in misure}
+    peggiore = max(scarti, key=scarti.get)
+    dopo = [(t, v) for t, (_, v) in zip(quando, misure) if t > 2005]
+    return {
+        "date": len(misure),
+        "dal": misure[0][0].year,
+        "al": misure[-1][0].year,
+        "tipica": round(float(np.median(list(scarti.values())))),
+        "massima": scarti[peggiore],
+        "massima_anno": peggiore.year,
+        "velocita": [
+            velocita(*zip(*[p for p in dopo if vale(p[0])])) for vale in (lambda t: t <= svolta + 0.5, lambda t: t >= svolta - 0.5)
+        ],
+        "punti": [[t, v] for t, (_, v) in zip(quando, misure)],
+    }
 
 
 # ---------- le immagini ----------
@@ -405,6 +441,7 @@ def main():
         for nome, da, a in (("prima", righe[0]["anno"], min(vuoti) - 1), ("ora", rinata, righe[-1]["anno"]))
     }
     larghezze = [v for (famiglia, _), v in bocca_nord(estati("nord")).items() if famiglia == "landsat"]
+    svolta = cambio_di_passo(*zip(*[(r["anno"], r["spostamento_m"]) for r in fasi["ora"]]))
 
     (DATI / "riva").mkdir(exist_ok=True)
     scrivi_rive(scelte, righe)
@@ -426,7 +463,15 @@ def main():
             }
             for nome, suoi in fasi.items()
         },
-        "controlli": controlla(raccolta, rive),
+        "passi": [
+            {
+                "da": da,
+                "a": a,
+                "velocita": velocita(*zip(*[(r["anno"], r["spostamento_m"]) for r in fasi["ora"] if da <= r["anno"] <= a])),
+            }
+            for da, a in ((rinata, svolta), (svolta, righe[-1]["anno"]))
+        ],
+        "controlli": controlla(raccolta, rive) | {"due_metri": due_metri(righe, svolta)},
         "bocca_nord_m": [round(float(f(larghezze))) for f in (np.median, min, max)],
         "fotogrammi": fotogrammi(scelte),
     }

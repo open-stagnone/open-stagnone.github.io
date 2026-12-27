@@ -25,7 +25,7 @@ Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsal
 | Profondità della laguna | Sentinel-2 tarato su ICESat-2, 2019–2026 | Esplorativo, errore medio 13 cm |
 | Profondità lungo le tracce del laser | ICESat-2, NASA, dal 2019 | Solido |
 | Bocche di scambio con il mare | Ingrassia et al., 2024 | Posizioni indicative |
-| Punta d'Alga, la riva di ogni estate dal 1984 | Landsat 5, 7 e 8, Sentinel-2 | Solido, controllata sulle foto aeree |
+| Punta d'Alga, la riva di ogni estate dal 1984 | Landsat 5, 7 e 8, Sentinel-2 | Solido, controllata su foto aeree e su 21 immagini a 2 metri |
 | Habitat della direttiva europea, riserva con zone A e B | Regione Siciliana | Solido |
 | Siti Natura 2000 | Agenzia europea dell'ambiente, attraverso EMODnet | Solido |
 | Posidonia oceanica, carta nazionale | ISPRA, attraverso EMODnet, edizione 2025 | Solido, a scala nazionale |
@@ -79,7 +79,9 @@ L'errore si misura dove la taratura non ha guardato. Escludendo a turno zone di 
 
 **La riva a Punta d'Alga.** Di ogni estate dal 1984 si prende la mediana dei giorni limpidi fra giugno e settembre: da Landsat fino al 2015, da Sentinel-2 dal 2016. La riva è dove l'infrarosso vicino passa una soglia, perché l'acqua lo assorbe e la sabbia lo riflette. La soglia di Sentinel-2 ritrova la riva tracciata sulla foto aerea del 3 luglio 2019; quella di Landsat dà la stessa riva di Sentinel-2 nelle undici estati in cui ci sono tutti e due, con 2 metri di differenza media. Lo spostamento si misura sulla riva verso il mare, in sette tagli da ovest a est.
 
-Fra il 2005 e il 2026 la lingua di sabbia si è spostata di 315 metri verso il mare aperto, circa 15 all'anno (intervallo al 95%: da 13 a 16). Fra il 1990 e il 2002 la sua metà nord non emergeva: lo conferma la linea di costa ISPRA tracciata sulla foto aerea del 1999. Due foto aeree che non sono servite a scegliere le soglie danno una differenza media di 5 metri (ISPRA, 2005) e di 9 (Regione Siciliana, 2007-2008). Con soglie più basse o più alte lo spostamento resta fra 311 e 330 metri. La Bocca Nord, misurata allo stesso modo, è ferma. Il codice è in [scarica_riva.py](strumenti/scarica_riva.py) e in [prepara_riva.py](strumenti/prepara_riva.py).
+Fra il 2005 e il 2026 la lingua di sabbia si è spostata di 315 metri verso il mare aperto. Il passo si è dimezzato: 20,5 metri all'anno fino al 2015 (intervallo al 95%: da 18,8 a 21,5), 10 dopo (da 9,3 a 10,9). Fra il 1990 e il 2002 la sua metà nord non emergeva: lo confermano la foto aerea del luglio 1997 e la linea di costa ISPRA tracciata su quella del 1999.
+
+Il controllo più severo sono 21 immagini satellitari con dettagli di 2 metri, fra il 2003 e il 2026, misurate a parte: la differenza tipica è di 3 metri, la massima di 20, nel 2003. Fra il 2006 e il 2026 danno 295 metri contro 290, e lo stesso cambio di passo. Hanno licenza commerciale: qui ci sono solo le misure, in [controllo_2m.csv](dati/riva/controllo_2m.csv). Due foto aeree che non sono servite a scegliere le soglie danno una differenza media di 5 metri (ISPRA, 2005) e di 9 (Regione Siciliana, 2007-2008). Con soglie più basse o più alte lo spostamento resta fra 311 e 330 metri. La Bocca Nord, misurata allo stesso modo, è ferma. Il codice è in [scarica_riva.py](strumenti/scarica_riva.py) e in [prepara_riva.py](strumenti/prepara_riva.py).
 
 **Le specie d'acqua.** Per gli uccelli valgono le famiglie che Wetlands International considera acquatiche nel censimento mondiale; per tutto il resto le specie che il registro [WoRMS](https://www.marinespecies.org) indica come marine o salmastre. Il codice è in [prepara_specie.py](strumenti/prepara_specie.py).
 

@@ -1,16 +1,26 @@
 /* Analisi. Temperatura superficiale nel tempo, per settore o per singola cella, con la mappa dei mesi scelti. Le misure
-   fatte in acqua sono in acqua.js, le profondita' in profili.js, la riva di Punta d'Alga in riva.js. */
+   fatte in acqua sono in acqua.js, il ricambio calcolato dal modello in ricambio.js, le profondita' in profili.js, la riva
+   di Punta d'Alga in riva.js. */
 
-import { $, $$, annuncia, ascolta, avviso, esc, leggi, num } from './comuni.js';
+import { $, $$, annuncia, ascolta, avviso, esc, leggi, leggiCompresso, num } from './comuni.js';
 import { avviaAcqua, entraAcqua, esciAcqua, statoAcqua, toccoAcqua } from './acqua.js';
 import { ciclo, fascia, mappaDeiMesi, mediana, ordina, quantile, tendenza } from './calcoli.js';
 import { annoPerAnno, cicloDellAnno } from './grafici.js';
+import { NIENTE, VUOTA, angoliDi, cellaDi, immagineDi, segnoDi, sfuma } from './griglia.js';
 import { inquadra, mappa } from './mappa.js';
 import { sezione } from './pannello.js';
 import { avviaProfili, entraProfili, esciProfili, statoProfili, toccoProfili } from './profili.js';
+import {
+  avviaRicambio,
+  entraRicambio,
+  esciRicambio,
+  mostraRicambio,
+  statoRicambio,
+  toccoRicambio,
+} from './ricambio.js';
 import { avviaRiva, entraRiva, esciRiva, statoRiva, toccoRiva } from './riva.js';
 import { altraLegenda, legenda } from './schede.js';
-import { accesi, catalogo, deviaClic, polinomio, primoNome, soltanto } from './strati.js';
+import { accesi, catalogo, deviaClic, primoNome, soltanto } from './strati.js';
 
 const VUOTO = -32768;
 const PERIODI = {
@@ -51,12 +61,12 @@ let serie, // passaggi, settori e mediane
   ferma = false, // con un indirizzo condiviso la mappa resta dove dice l'indirizzo
   tema = 'temperatura';
 
-const TEMI = ['temperatura', 'acqua', 'profondita', 'riva'];
+const TEMI = ['temperatura', 'acqua', 'ricambio', 'profondita', 'riva'];
 
 /* Il luogo com'e' scritto nell'indirizzo: un settore oppure longitudine e latitudine, anche prima di trovare la cella. */
 const luogo = (d) =>
   typeof d === 'string' ? d : Array.isArray(d) ? d.join(',') : `${d.lng.toFixed(5)},${d.lat.toFixed(5)}`;
-const ALTRI = { acqua: statoAcqua, profondita: statoProfili, riva: statoRiva };
+const ALTRI = { acqua: statoAcqua, ricambio: statoRicambio, profondita: statoProfili, riva: statoRiva };
 export const statoAnalisi = () =>
   ALTRI[tema]
     ? { che: tema, ...ALTRI[tema]() }
@@ -76,15 +86,7 @@ async function carica(opzioni) {
   stato.anno = s.anni.includes(stato.anno) ? stato.anno : s.anni.at(-1);
 }
 
-async function leggiCelle(opzioni) {
-  let dati = await leggi('dati/temperatura/celle.bin.gz', 'arrayBuffer', opzioni);
-  const [a, b] = new Uint8Array(dati);
-  if (a === 0x1f && b === 0x8b) {
-    const flusso = new Blob([dati]).stream().pipeThrough(new DecompressionStream('gzip'));
-    dati = await new Response(flusso).arrayBuffer();
-  }
-  return new Int16Array(dati);
-}
+const leggiCelle = async (opzioni) => new Int16Array(await leggiCompresso('dati/temperatura/celle.bin.gz', opzioni));
 
 /* Le celle pesano un megabyte: si scaricano solo quando servono. Se nel frattempo il sito e' stato aggiornato, serie e
    celle hanno un numero di passaggi diverso e i valori finirebbero nelle date sbagliate: allora si rilegge tutto. */
@@ -317,66 +319,33 @@ function csv() {
 
 /* ---------- mappa ---------- */
 
-/* Dall'angolo di una cella alle coordinate: gli stessi polinomi che servono per il percorso inverso. */
-function angolo(colonna, riga) {
-  const { nx, ny, lon, lat } = serie.griglia,
-    [lon0, lat0] = catalogo.centro;
-  return [
-    lon0 + polinomio(lon, colonna - nx / 2, riga - ny / 2),
-    lat0 + polinomio(lat, colonna - nx / 2, riga - ny / 2),
-  ];
-}
-
 function cellaIn({ lng, lat }) {
-  const { col, riga, nx, ny } = serie.griglia,
-    [lon0, lat0] = catalogo.centro,
-    c = Math.floor(polinomio(col, lng - lon0, lat - lat0)),
-    r = Math.floor(polinomio(riga, lng - lon0, lat - lat0));
-  if (c < 0 || r < 0 || c >= nx || r >= ny) return null;
-  const k = serie.posto.get(r * nx + c);
-  return k === undefined ? null : { k, c, r, lng, lat };
-}
-
-function tinta(v) {
-  const x = Math.max(0, Math.min(1, (v / ESTREMO + 1) / 2)) * (COLORI.length - 1),
-    i = Math.min(COLORI.length - 2, Math.floor(x)),
-    rgb = (c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)),
-    [a, b] = [rgb(COLORI[i]), rgb(COLORI[i + 1])];
-  return a.map((n, k) => n + (b[k] - n) * (x - i));
+  const q = cellaDi(serie.griglia, { lng, lat }),
+    k = q && serie.posto.get(q.r * serie.griglia.nx + q.c);
+  return q && k !== undefined ? { ...q, k, lng, lat } : null;
 }
 
 function immagine() {
   const { nx, ny, celle } = serie.griglia,
     mesi = PERIODI[stato.mesi][1],
     scelti = serie.mese.flatMap((m, i) => (mesi.includes(m) ? [i] : [])),
-    valori = mappaDeiMesi(cubo, celle.length, scelti, serie.valori.laguna, VUOTO),
-    piccola = new OffscreenCanvas(nx, ny),
-    p = piccola.getContext('2d'),
-    dati = p.createImageData(nx, ny);
-  celle.forEach((cella, k) => {
-    if (!Number.isFinite(valori[k])) return;
+    valori = mappaDeiMesi(cubo, celle.length, scelti, serie.valori.laguna, VUOTO);
+  const url = immagineDi(serie.griglia, (cella) => {
+    const v = valori[serie.posto.get(cella)];
+    if (!Number.isFinite(v)) return null;
     const c = cella % nx,
       r = (cella - c) / nx,
       forza = Math.min(1, Math.max(0, (c - OVEST) / 5), r / 5, (ny - 1 - r) / 5);
-    dati.data.set([...tinta(valori[k]), forza * 255], cella * 4);
+    return [...sfuma(COLORI, (v / ESTREMO + 1) / 2), forza * 255];
   });
-  p.putImageData(dati, 0, 0);
-  const grande = document.createElement('canvas');
-  [grande.width, grande.height] = [nx * 6, ny * 6];
-  const g = grande.getContext('2d');
-  g.imageSmoothingQuality = 'high';
-  g.filter = 'blur(3px)'; // mezza cella: toglie i gradini lungo la riva
-  g.drawImage(piccola, 0, 0, grande.width, grande.height);
-  return { url: grande.toDataURL(), quanti: scelti.length };
+  return { url, quanti: scelti.length };
 }
 
 const LIVELLI = ['analisi-mappa', 'analisi-bordi', 'analisi-scelto', 'analisi-cella', 'analisi-mirino', 'analisi-nomi'];
-const VUOTA = { type: 'FeatureCollection', features: [] };
 
 async function creaLivelli() {
   if (mappa.getSource('analisi-settori')) return;
   const settori = await leggi('dati/temperatura/settori.geojson'),
-    { nx, ny } = serie.griglia,
     sotto = primoNome();
   if (mappa.getSource('analisi-settori')) return;
   settori.features = settori.features.filter((f) => f.properties.id !== 'laguna');
@@ -387,8 +356,8 @@ async function creaLivelli() {
   }));
   mappa.addSource('analisi-mappa', {
     type: 'image',
-    url: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
-    coordinates: [angolo(0, 0), angolo(nx, 0), angolo(nx, ny), angolo(0, ny)],
+    url: NIENTE,
+    coordinates: angoliDi(serie.griglia),
   });
   mappa.addSource('analisi-settori', { type: 'geojson', data: settori, attribution: 'Landsat, USGS' });
   mappa.addSource('analisi-cella', { type: 'geojson', data: VUOTA });
@@ -473,26 +442,7 @@ async function sullaMappa() {
   if (sezione !== 'analisi' || tema !== 'temperatura') return;
   vedi(true);
   mappa.setFilter('analisi-scelto', ['==', ['get', 'id'], eSettore(stato.dove) ? stato.dove : '']);
-  const c = stato.dove,
-    contorno = eSettore(c)
-      ? VUOTA
-      : {
-          type: 'GeometryCollection',
-          geometries: [
-            { type: 'Point', coordinates: angolo(c.c + 0.5, c.r + 0.5) },
-            {
-              type: 'LineString',
-              coordinates: [
-                [0, 0],
-                [1, 0],
-                [1, 1],
-                [0, 1],
-                [0, 0],
-              ].map(([x, y]) => angolo(c.c + x, c.r + y)),
-            },
-          ],
-        };
-  mappa.getSource('analisi-cella').setData(contorno);
+  mappa.getSource('analisi-cella').setData(eSettore(stato.dove) ? VUOTA : segnoDi(serie.griglia, stato.dove));
   mappa.setLayoutProperty('analisi-mappa', 'visibility', stato.colora ? 'visible' : 'none');
   if (!stato.colora) return altraLegenda('analisi', '');
   await caricaCelle();
@@ -539,11 +489,16 @@ async function entra() {
     deviaClic(toccoRiva);
     return entraRiva(sposta);
   }
-  if (tema === 'acqua' || tema === 'profondita') {
+  if (tema !== 'temperatura') {
     if (!ferma) inquadra(catalogo.vista);
     ferma = false;
-    deviaClic(tema === 'acqua' ? toccoAcqua : toccoProfili);
-    return tema === 'acqua' ? entraAcqua() : entraProfili();
+    const [tocca, comincia] = {
+      acqua: [toccoAcqua, entraAcqua],
+      ricambio: [toccoRicambio, entraRicambio],
+      profondita: [toccoProfili, entraProfili],
+    }[tema];
+    deviaClic(tocca);
+    return comincia();
   }
   try {
     if (!serie) await carica();
@@ -575,6 +530,7 @@ function esci() {
   mappa.getContainer().classList.remove('mirino');
   vedi(false);
   esciAcqua();
+  esciRicambio();
   esciProfili();
   esciRiva();
   if (prima) soltanto(prima);
@@ -586,6 +542,7 @@ function passaA(nuovo) {
   if (nuovo === tema) return;
   vedi(false);
   esciAcqua();
+  esciRicambio();
   esciProfili();
   esciRiva();
   giro++; // una mappa dei mesi ancora in preparazione non deve comparire
@@ -631,9 +588,16 @@ export function avviaAnalisi(q, vistaDecisa) {
   };
   ricorda(q);
   avviaAcqua(q);
+  avviaRicambio(q);
   avviaProfili(q?.profilo);
   avviaRiva(q?.estate);
-  ascolta('tema', (t) => TEMI.includes(t) && (tema = t)); // chi manda qui puo' dire quale linguetta aprire
+  /* Chi manda qui puo' dire quale linguetta aprire e, per il ricambio, quale vista: "ricambio:aperture". */
+  ascolta('tema', (t) => {
+    const [quale, vista] = t.split(':');
+    if (!TEMI.includes(quale)) return;
+    tema = quale;
+    if (vista) mostraRicambio(vista);
+  });
   ascolta('cambio', ({ da, a }) => {
     if (a === 'analisi' && da !== 'analisi') entra();
     if (da === 'analisi' && a !== 'analisi') esci();

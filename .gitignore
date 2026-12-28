@@ -3,3 +3,6 @@ dati/da_autorizzare/
 # File di lavoro degli script
 strumenti/_lavoro/
 __pycache__/
+# Dati scaricati e risultati del modello delle correnti: si rifanno con gli script
+strumenti/modello/ingressi/
+strumenti/modello/risultati/

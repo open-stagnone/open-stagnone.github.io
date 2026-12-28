@@ -154,6 +154,7 @@
               Temperatura
             </button>
             <button role="tab" data-che="acqua" aria-selected="false" aria-controls="a-acqua">In acqua</button>
+            <button role="tab" data-che="ricambio" aria-selected="false" aria-controls="a-ricambio">Ricambio</button>
             <button role="tab" data-che="profondita" aria-selected="false" aria-controls="a-profondita">
               Profondità
             </button>
@@ -369,6 +370,84 @@
                 <a href="https://github.com/open-stagnone/open-stagnone.github.io/blob/main/strumenti/prepara_acqua.py"
                   >prepara_acqua.py</a
                 >. Dati: ARPA Sicilia, Regione Siciliana; Landsat, U.S. Geological Survey.
+              </p>
+            </details>
+          </div>
+
+          <div id="a-ricambio" role="tabpanel" hidden>
+            <p class="intro">
+              Quanto resta l'acqua in laguna e come si muove. Nessuno strumento lo misura: è un calcolo, fatto per tutto il
+              2024 e controllato con livelli, sale e galleggianti veri.
+            </p>
+            <div class="scelta" id="w-che" role="group" aria-label="Che cosa guardare"></div>
+            <div class="filtri" id="w-dove" role="group" aria-label="Quale"></div>
+            <p class="nota" id="w-luogo"></p>
+            <div class="ultimo" id="w-valore" role="status"></div>
+            <div class="testa-grafico">
+              <h2 id="w-titolo">Mese per mese</h2>
+              <label class="ordina" id="w-quale"
+                >Sulla mappa
+                <select id="w-mese"></select
+              ></label>
+            </div>
+            <p class="nota" id="w-spiega"></p>
+            <figure class="grafico" id="w-grafico"></figure>
+            <ul class="chiave" id="w-chiave"></ul>
+            <dl class="fatti" id="w-numeri"></dl>
+
+            <h2>Quanto fidarsi</h2>
+            <dl class="fatti" id="w-verifica"></dl>
+            <div class="azioni">
+              <a class="pulsante piccolo" href="dati/geotiff/giorni_in_laguna_mesi.tif" download>
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Giorni, 12 mesi
+              </a>
+              <a class="pulsante piccolo" href="dati/geotiff/sale_calcolato_mesi.tif" download>
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Sale, 12 mesi
+              </a>
+            </div>
+            <details>
+              <summary>
+                Metodo e limiti
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chevron-down" /></svg>
+              </summary>
+              <ul class="punti">
+                <li>
+                  La laguna è divisa in celle di 50 metri. Minuto per minuto il modello calcola livello e corrente dalla
+                  marea, dal vento e dall'attrito del fondo, e sposta con l'acqua sale, calore ed età.
+                </li>
+                <li>
+                  Il fondale è la nostra mappa della profondità. Fuori dalla laguna è quello pubblicato
+                  dall'<a href="https://doi.org/10.5281/zenodo.25524111">Università di Palermo</a>, alzato di livello con
+                  il laser di ICESat-2.
+                </li>
+                <li>
+                  Il livello del mare viene dal mareografo di Marettimo, ogni dieci minuti. Il vento unisce la misura
+                  dell'aeroporto di Birgi e i dati ECMWF, con i pesi che meglio rifanno il vento misurato in laguna nel
+                  luglio 2025. La pioggia è quella misurata a Birgi. Il sale del mare è la media delle boe Argo.
+                </li>
+                <li>
+                  L'attrito è tarato sui livelli misurati dall'Università di Palermo nel luglio 2025. Le misure di sale
+                  di ARPA sono servite solo a scartare le ipotesi che non reggono.
+                </li>
+                <li>
+                  L'età si conta dall'ultimo contatto con il mare aperto. L'acqua che esce da una bocca e rientra subito
+                  conserva la sua; se arriva al largo, riparte da zero.
+                </li>
+                <li>
+                  C'è una sola velocità per colonna d'acqua. Mancano le onde, il giro verticale dell'acqua sotto vento e
+                  gli scarichi. Del sale contano le differenze, più del numero esatto.
+                </li>
+                <li>
+                  Le aperture sono prove scelte da noi, con misure tonde. Non sono progetti e non dicono niente su costi,
+                  permessi, praterie rimosse o torbidità.
+                </li>
+              </ul>
+              <p class="nota">
+                Codice:
+                <a href="https://github.com/open-stagnone/open-stagnone.github.io/tree/main/strumenti/modello"
+                  >strumenti/modello</a
+                >. Dati: Università di Palermo, CC BY 4.0; NOAA; ECMWF da Open-Meteo, CC BY 4.0; IOC Sea Level Monitoring;
+                Argo; ARPA Sicilia.
               </p>
             </details>
           </div>
@@ -594,7 +673,7 @@
           </p>
           <h2>Come citare</h2>
           <blockquote id="citazione">
-            Open Stagnone, piattaforma aperta sullo Stagnone di Marsala, versione <span id="versione">0.10</span>, 2026.
+            Open Stagnone, piattaforma aperta sullo Stagnone di Marsala, versione <span id="versione">0.11</span>, 2026.
             https://open-stagnone.github.io
           </blockquote>
           <button class="pulsante" id="copia-citazione">
@@ -731,7 +810,10 @@
           <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#pause" /></svg>
         </button>
         <div>
-          <p id="oratesto"></p>
+          <p>
+            <select id="quando" aria-label="Giorno da guardare"></select>
+            <span id="oratesto"></span>
+          </p>
           <input id="ora" type="range" min="0" max="23.99" step="0.05" value="0" aria-label="Ora del giorno" />
         </div>
       </div>

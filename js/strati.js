@@ -19,7 +19,6 @@ export async function leggiCatalogo() {
       const unisci = (a, b = []) => [...a, ...b].sort((x, y) => x.pos - y.pos);
       catalogo.strati = unisci(catalogo.strati, riservato.strati);
       catalogo.gruppi = unisci(catalogo.gruppi, riservato.gruppi);
-      catalogo.correnti = riservato.correnti;
     } catch {
       /* nessuno strato in preparazione: resta la versione pubblica */
     }

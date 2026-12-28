@@ -137,6 +137,51 @@ export function mesePerMese(
   leggibile(dove, suoi, (p) => scegli(p.mese));
 }
 
+/* Un risultato del modello, mese per mese: la linea sono le ipotesi di riferimento, la fascia quanto cambia con le altre, i
+   rombi quello che e' stato misurato davvero. */
+export function mesiDelModello(dove, { valori, basso, alto, misure, riferimento, mese, testo, etichetta }, scegli) {
+  const c = cornice(
+      dove,
+      226,
+      [...valori, ...(basso || []), ...(alto || []), ...misure.map(([, v]) => v), ...(riferimento ? [riferimento] : [])],
+      false,
+    ),
+    x = (g) => MARGINI.sinistra + (g / 365) * c.dentro,
+    centro = (i) => (x(INIZI[i]) + x(INIZI[i + 1])) / 2,
+    posti = (v) => v.map((n, i) => `${centro(i).toFixed(1)} ${c.y(n).toFixed(1)}`),
+    suoi = valori.map((v, i) => ({ v, mese: i + 1, x: centro(i), y: c.y(v), testo: testo(v, i + 1) }));
+  dove.innerHTML = `<svg viewBox="0 0 ${c.larghezza} 226" height="226" role="img" tabindex="0" aria-label="${etichetta}">
+    <rect class="mesi-scelti" x="${x(INIZI[mese - 1]).toFixed(1)}" y="${MARGINI.alto}" width="${(x(INIZI[mese]) - x(INIZI[mese - 1])).toFixed(1)}" height="${c.fondo - MARGINI.alto}"/>
+    ${c.righe}
+    ${MESI.map((m, i) => `<text x="${centro(i).toFixed(1)}" y="218" text-anchor="middle"${i + 1 === mese ? ' class="forte"' : ''}>${m}</text>`).join('')}
+    ${basso ? `<path class="banda" d="M${posti(alto).join('L')}L${posti(basso).reverse().join('L')}Z"/>` : ''}
+    ${riferimento ? `<path class="riferimento" d="M${MARGINI.sinistra} ${c.y(riferimento).toFixed(1)}H${c.larghezza - MARGINI.destra}"/>` : ''}
+    <path class="serie" d="M${posti(valori).join('L')}"/>
+    ${suoi.map((p) => `<circle class="passaggio" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.mese === mese ? 6.5 : 4.5}"/>`).join('')}
+    ${misure.map(([m, v]) => `<path class="foto" d="M${centro(m - 1).toFixed(1)} ${(c.y(v) - 4.5).toFixed(1)}l4.5 4.5-4.5 4.5-4.5-4.5z"/>`).join('')}
+  </svg>`;
+  leggibile(dove, suoi, (p) => scegli(p.mese));
+}
+
+/* Quanta acqua passa da una bocca in un giorno: una barra per ora, sopra lo zero se entra e sotto se esce. */
+export function portataOraria(dove, { valori, etichetta }, scegli) {
+  const c = cornice(dove, 196, [...valori, 0], true),
+    largo = c.dentro / 24,
+    x = (h) => MARGINI.sinistra + (h + 0.5) * largo,
+    suoi = valori.map((v, ora) => ({
+      ora,
+      x: x(ora),
+      y: c.y(v),
+      testo: `Ore ${ora}: ${num(Math.abs(v))} m³/s ${v >= 0 ? 'in entrata' : 'in uscita'}`,
+    }));
+  dove.innerHTML = `<svg viewBox="0 0 ${c.larghezza} 196" height="196" role="img" tabindex="0" aria-label="${etichetta}">
+    ${c.righe}
+    ${[0, 6, 12, 18, 23].map((h) => `<text x="${x(h).toFixed(1)}" y="188" text-anchor="middle">${h}</text>`).join('')}
+    ${valori.map((v, h) => `<rect class="${v >= 0 ? 'entra' : 'esce'}" x="${(x(h) - largo * 0.36).toFixed(1)}" y="${Math.min(c.y(v), c.y(0)).toFixed(1)}" width="${(largo * 0.72).toFixed(1)}" height="${Math.max(1, Math.abs(c.y(v) - c.y(0))).toFixed(1)}" rx="1.5"/>`).join('')}
+  </svg>`;
+  leggibile(dove, suoi, (p) => scegli(p.ora));
+}
+
 /* Uno scarto per passaggio e, per ogni anno, la mediana. Toccando un anno lo si porta nel primo grafico. */
 export function annoPerAnno(dove, { punti, mediane, anno, etichetta }, scegli) {
   const c = cornice(dove, 178, [...punti.map((p) => p.v), 0.5, -0.5], true),

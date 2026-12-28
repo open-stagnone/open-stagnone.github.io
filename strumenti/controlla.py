@@ -26,7 +26,7 @@ SITO = Path(__file__).resolve().parents[1]
 DATI = SITO / "dati"
 LOCALI = "da_autorizzare"  # cartella degli strati in preparazione, esclusa da git
 OBBLIGATORI = ("titolo", "breve", "testo", "fonte", "credito", "periodo", "licenza", "stato", "limite")
-IGNORATI = {LOCALI, "_lavoro", "__pycache__", ".git"}
+IGNORATI = {LOCALI, "_lavoro", "__pycache__", ".git", "ingressi", "risultati"}  # le ultime due sono del modello
 PRIVATO = re.compile(
     r"[A-Za-z]:[\\/](Users|_)|[/]Users/|[/]home/\w|[\w.+-]+@(?!users\.noreply)[\w-]+\.[a-z]{2,}\b"
 )
@@ -49,6 +49,13 @@ CATALOGHI = {
     "dati/temperatura/serie.json",
     "dati/temperatura/celle.bin.gz",
     "dati/acqua/acqua.json",
+    "dati/correnti/giorni.json",
+    "dati/correnti/ricambio.json",
+    "dati/correnti/mesi.bin.gz",
+    "dati/correnti/opere.bin.gz",
+    "dati/correnti/brezza.bin.gz",
+    "dati/correnti/maestrale.bin.gz",
+    "dati/correnti/scirocco.bin.gz",
     "dati/profondita/profili.json",
     "dati/profondita/mappa.json",
     "dati/riva/riva.json",
@@ -212,6 +219,39 @@ def controlla_acqua():
         prepara_acqua.mappa(contenuto) == leggi(DATI / "acqua" / "punti_di_misura.geojson"),
         "acqua: punti sulla mappa da rifare, lancia prepara_acqua.py",
     )
+
+
+def controlla_correnti():
+    """I numeri del modello scritti nella scheda devono tornare con le mappe cella per cella e con i file da scaricare."""
+    scheda, giorni = (leggi(DATI / "correnti" / f"{n}.json") for n in ("ricambio", "giorni"))
+    byte = lambda nome, tipo: np.frombuffer(gzip.decompress((SITO / nome).read_bytes()), dtype=tipo)
+    for g in giorni["giorni"]:
+        campo = byte(g["file"], "i1")
+        verifica(campo.size == 48 * giorni["nx"] * giorni["ny"], f"correnti: {g['id']} ha una misura sbagliata")
+        verifica(all(len(g[k]) == 24 for k in ("vento", "livello", "nord", "sud")), f"correnti: {g['id']} incompleto")
+    nx, ny = scheda["griglia"]["nx"], scheda["griglia"]["ny"]
+    mesi = byte(scheda["mappe"]["file"], "u1").reshape(-1, 12, ny, nx)
+    acqua = mesi[0, 0] != 255
+    zone = {z["id"]: z for z in scheda["zone"]}
+    for nome, sorgente in (("giorni", "giorni_in_laguna"), ("sale", "sale_calcolato")):
+        c = scheda["mappe"]["campi"][nome]
+        valori = np.where(acqua, c["zero"] + mesi[c["posto"]] * c["scala"], np.nan)
+        with rasterio.open(DATI / "geotiff" / f"{sorgente}_mesi.tif") as d:
+            esatti = np.where(acqua, d.read(), np.nan)
+        verifica(np.nanmax(np.abs(valori - esatti)) <= c["scala"], f"ricambio: {nome}, mappe diverse dal file")
+        if nome == "giorni":
+            with rasterio.open(DATI / "geotiff" / f"{sorgente}_estate.tif") as d:
+                estate = np.where(acqua, d.read(1), np.nan)
+            verifica(np.nanmax(np.abs(esatti[6:8].mean(0) - estate)) < 0.05, "ricambio: mappa d'estate diversa")
+        media = np.nanmean(valori, axis=(1, 2))
+        verifica(np.abs(media - zone["laguna"][nome]).max() < 0.5, f"ricambio: {nome}, media della laguna diversa")
+        for z in scheda["zone"]:
+            basso, mezzo, alto = (np.array(z[k]) for k in (f"{nome}_basso", nome, f"{nome}_alto"))
+            verifica(((basso <= mezzo) & (mezzo <= alto)).all(), f"ricambio: {z['id']}, {nome} fuori dalla fascia")
+    opere = byte(scheda["mappe"]["opere"]["file"], "i1")
+    verifica(opere.size == len(scheda["opere"]) * nx * ny, "ricambio: mappe delle opere di misura sbagliata")
+    for o in scheda["opere"]:
+        verifica(o["basso"] <= o["giorni"] <= o["alto"], f"ricambio: {o['id']} fuori dalla fascia")
 
 
 def controlla_profondita():
@@ -404,6 +444,7 @@ def main():
     foto = controlla_foto()
     passaggi = controlla_temperatura()
     controlla_acqua()
+    controlla_correnti()
     controlla_profondita()
     controlla_batimetria()
     controlla_riva()

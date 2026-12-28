@@ -167,7 +167,18 @@ def numeri():
     acqua = leggi(DATI / "acqua" / "acqua.json")
     sale = {p["codice"]: p["sale"] for p in acqua["punti"]}
     virgola = lambda v: f"{v:.1f}".replace(".", ",").replace("-", "−")
+    modello = leggi(DATI / "correnti" / "ricambio.json")
+    atolli = next(z for z in modello["zone"] if z["id"] == "atolli")
+    estate = lambda campo: round(sum(atolli[campo][6:8]) / 2)  # luglio e agosto
+    opere = {f"meno_{o['id']}": round(abs(o["giorni"])) for o in modello["opere"]}
     return {
+        **opere,
+        "ricambio_giorni": estate("giorni"),
+        "ricambio_basso": estate("giorni_basso"),
+        "ricambio_alto": estate("giorni_alto"),
+        "ricambio_ipotesi": modello["ipotesi"],
+        "livelli_cm": virgola(modello["verifica"]["livelli"]["verifica"]),
+        "sale_errore": virgola(modello["verifica"]["sale"]["errore"]),
         "sonde_punti": len(sale),
         "sonde_anno": acqua["anno"],
         "sonde_medio": virgola(acqua["confronti"]["medio"]),
@@ -340,6 +351,7 @@ def main():
         strato["pos"] = 10 * k
         descrivi_file(strato)
     catalogo["strati"] = strati
+    catalogo["correnti"] = leggi(DATI / "correnti" / "giorni.json")
     scrivi(DATI / "strati.json", catalogo)
     aggiorna_locali()
 

@@ -3,6 +3,7 @@
 
 import { $, $$, annuncia, avviso, esc, leggi, num } from './comuni.js';
 import { mesePerMese } from './grafici.js';
+import { VUOTA, sfuma } from './griglia.js';
 import { mappa } from './mappa.js';
 import { sezione } from './pannello.js';
 import { altraLegenda, legenda } from './schede.js';
@@ -11,7 +12,6 @@ const MESI =
   'gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split(' ');
 const nel = (m) => `${MESI[m - 1][0] === 'a' ? 'ad' : 'a'} ${MESI[m - 1]}`;
 const LIVELLI = ['acqua-scelto', 'acqua-punti', 'acqua-valori', 'acqua-nomi'];
-const VUOTA = { type: 'FeatureCollection', features: [] };
 
 /* Per ogni grandezza: nome, unita', decimali, colori della mappa e come si racconta un valore. */
 const GRANDEZZE = {
@@ -77,13 +77,7 @@ const scrivi = (v, g = GRANDEZZE[stato.grandezza]) => `${num(v, g.decimali)}${g.
 
 /* ---------- la mappa ---------- */
 
-function tinta(v, { colori, intervallo: [basso, alto] }) {
-  const x = Math.max(0, Math.min(1, (v - basso) / (alto - basso))) * (colori.length - 1),
-    i = Math.min(colori.length - 2, Math.floor(x)),
-    rgb = (c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)),
-    [a, b] = [rgb(colori[i]), rgb(colori[i + 1])];
-  return a.map((n, k) => Math.round(n + (b[k] - n) * (x - i)));
-}
+const tinta = (v, { colori, intervallo: [basso, alto] }) => sfuma(colori, (v - basso) / (alto - basso)).map(Math.round);
 
 /* Da lontano, come sul telefono, i cerchi si rimpiccioliscono per non coprirsi. */
 const secondoZoom = (piccolo, grande) => ['interpolate', ['linear'], ['zoom'], 11.2, piccolo, 12.4, grande];

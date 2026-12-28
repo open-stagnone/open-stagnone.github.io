@@ -26,7 +26,9 @@ export function leggiStato() {
     percorso: q.get('percorso') || undefined,
     specie: q.get('specie') || undefined,
     analisi: Object.fromEntries(
-      ['che', 'dove', 'misura', 'mesi', 'anno', 'grandezza', 'punto', 'mese', 'profilo', 'estate'].map((k) => [k, q.get(k) || undefined]),
+      ['che', 'dove', 'misura', 'mesi', 'anno', 'grandezza', 'punto', 'mese', 'mostra', 'giorno', 'opera', 'profilo', 'estate'].map(
+        (k) => [k, q.get(k) || undefined],
+      ),
     ),
   };
 }

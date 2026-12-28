@@ -1,11 +1,15 @@
-/* Le correnti animate: particelle che seguono il campo di velocita' ora per ora. */
+/* Le correnti animate: particelle che seguono il campo di velocita' ora per ora, in uno di tre giorni veri: brezza,
+   maestrale, scirocco. Le usano lo strato delle correnti e la linguetta Ricambio dell'analisi. */
 
-import { $, calmo, leggi, num } from './comuni.js';
+import { $, annuncia, avviso, calmo, esc, leggiCompresso, num } from './comuni.js';
 import { mappa, sfondo } from './mappa.js';
 import { accesi, catalogo, strato } from './strati.js';
 
 const VUOTO = -128;
-let campo, velocita, bagnate, tela, c;
+const letti = new Map(); // i giorni gia' scaricati
+let campo, // griglia e scala, uguali per tutti i giorni
+  giorno, // quello che si vede: vento, livello e portate ora per ora
+  velocita, bagnate, tela, c;
 let acceso = false,
   scorre = !calmo,
   ora = 0,
@@ -23,10 +27,19 @@ function nasce() {
   };
 }
 
-async function prepara() {
-  if (campo) return;
-  campo = catalogo.correnti;
-  velocita = new Int8Array(await leggi(campo.file, 'arrayBuffer'));
+async function carica(id) {
+  campo ||= catalogo.correnti;
+  const voluto = campo.giorni.find((g) => g.id === id) || giorno || campo.giorni[0];
+  if (voluto === giorno && velocita) return;
+  if (!letti.has(voluto.id)) letti.set(voluto.id, new Int8Array(await leggiCompresso(voluto.file)));
+  giorno = voluto;
+  velocita = letti.get(voluto.id);
+  $('#quando').value = giorno.id;
+  prepara();
+}
+
+function prepara() {
+  if (tela) return;
   bagnate = [];
   for (let i = 0; i < campo.nx * campo.ny; i++) if (velocita[i] !== VUOTO) bagnate.push(i);
   particelle = Array.from({ length: innerWidth < 700 ? 900 : 1900 }, nasce);
@@ -83,13 +96,13 @@ function scrivi() {
   const a = ora | 0,
     b = (a + 1) % 24,
     f = ora - a,
-    [forza, da] = campo.vento[a],
-    livello = campo.livello[a] * (1 - f) + campo.livello[b] * f,
+    [forza, da] = giorno.vento[a],
+    livello = Math.round((giorno.livello[a] * (1 - f) + giorno.livello[b] * f) * 100),
     minuti = Math.floor(f * 60);
   $('#ora').value = ora;
   $('#oratesto').innerHTML =
     `<b>${String(a).padStart(2, '0')}:${String(minuti - (minuti % 5)).padStart(2, '0')}</b>` +
-    `<span>Vento ${num(forza)} m/s da ${da}</span><span>Mare ${livello >= 0 ? '+' : '−'}${num(Math.abs(livello * 100))} cm</span>`;
+    `<span>Vento ${num(forza)} m/s da ${da}</span><span>Mare ${livello > 0 ? '+' : ''}${num(livello || 0)} cm</span>`;
 }
 
 const suScuro = () => sfondo === 'satellite' || [...accesi].some((id) => strato(id).tipo === 'raster');
@@ -162,8 +175,35 @@ function pulsante() {
   $('use', g).setAttribute('href', `grafica/icone.svg#${scorre ? 'pause' : 'play'}`);
 }
 
+/* Cambia giorno; chi disegna i numeri accanto lo viene a sapere. */
+async function passaAlGiorno(id) {
+  try {
+    await carica(id);
+  } catch (errore) {
+    console.error(errore);
+    return avviso('Le correnti non sono disponibili.');
+  }
+  scrivi();
+  ferma();
+  annuncia('correnti', { giorno: giorno.id, ora });
+}
+
 export const correnti = {
+  quale: () => giorno?.id,
+  passaAlGiorno,
+  /* Porta l'animazione a un'ora e la ferma li'. */
+  allOra(quando) {
+    ora = quando;
+    scorre = false;
+    pulsante();
+    scrivi();
+    ferma();
+  },
   avvia() {
+    $('#quando').innerHTML = (catalogo.correnti?.giorni || [])
+      .map((g) => `<option value="${g.id}">${esc(g.nome)}</option>`)
+      .join('');
+    $('#quando').onchange = (e) => passaAlGiorno(e.target.value);
     $('#gioca').onclick = () => {
       scorre = !scorre;
       pulsante();
@@ -172,18 +212,19 @@ export const correnti = {
         requestAnimationFrame(passo);
       }
     };
-    $('#ora').oninput = (e) => {
-      ora = +e.target.value;
-      scorre = false;
-      pulsante();
-      scrivi();
-      ferma();
-    };
+    $('#ora').oninput = (e) => correnti.allOra(+e.target.value);
   },
-  async mostra(si) {
+  async mostra(si, id) {
     const prima = acceso;
     acceso = si;
-    if (si) await prepara();
+    if (si)
+      try {
+        await carica(id);
+      } catch (errore) {
+        console.error(errore);
+        acceso = false;
+        avviso('Le correnti non sono disponibili.');
+      }
     $('#orario').hidden = !acceso;
     document.body.classList.toggle('con-orario', acceso);
     if (!campo) return;

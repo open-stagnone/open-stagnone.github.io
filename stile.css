@@ -1368,14 +1368,17 @@ summary::-webkit-details-marker {
 }
 .linguette {
   display: flex;
-  gap: clamp(12px, 4.4vw, 20px);
+  gap: clamp(8px, 2.6vw, 12px);
   margin: 10px 0 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
   box-shadow: inset 0 -1px 0 var(--riga);
 }
 .linguette button {
+  flex: none;
   min-height: 44px;
   color: var(--tenue);
-  font-size: clamp(0.875rem, 4.1vw, 1.0625rem);
+  font-size: clamp(0.8125rem, 3.5vw, 0.9rem);
   font-weight: 650;
   white-space: nowrap;
 }
@@ -1523,6 +1526,73 @@ summary::-webkit-details-marker {
 .giudizi .cauto {
   color: var(--cauto);
 }
+/* Le prove di apertura: una riga per prova, con la barra del risultato e sopra la fascia delle ipotesi. */
+.opere {
+  display: grid;
+  gap: 6px;
+}
+.opere button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 58px;
+  padding: 8px 12px 10px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: var(--carta);
+  text-align: left;
+}
+.opere [aria-pressed='true'] {
+  border-color: var(--accento);
+}
+.opere span {
+  font-size: 0.9375rem;
+  font-weight: 620;
+}
+.opere small {
+  display: block;
+  color: var(--tenue);
+  font-size: 0.8125rem;
+  font-weight: 450;
+}
+.opere b {
+  font-size: 1.125rem;
+}
+.opere .barra {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--riga);
+}
+.opere .barra > i:first-child {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--primario);
+}
+.opere .fascia {
+  position: absolute;
+  top: 2.5px;
+  height: 2px;
+  background: var(--testo);
+}
+.opere .fascia::before,
+.opere .fascia::after {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 8px;
+  background: var(--testo);
+  content: '';
+}
+.opere .fascia::before {
+  left: 0;
+}
+.opere .fascia::after {
+  right: 0;
+}
 .testa-grafico {
   display: flex;
   align-items: center;
@@ -1662,6 +1732,12 @@ summary::-webkit-details-marker {
   stroke: var(--testo);
   stroke-width: 1.8;
 }
+.grafico .entra {
+  fill: var(--primario);
+}
+.grafico .esce {
+  fill: var(--accento);
+}
 .grafico .superficie {
   stroke: #4aa8e8;
   stroke-width: 2.4;
@@ -1780,6 +1856,15 @@ summary::-webkit-details-marker {
   width: 18px;
   height: 2px;
   background: var(--primario);
+}
+.chiave :is(.entra, .esce) {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--primario);
+}
+.chiave .esce {
+  background: var(--accento);
 }
 .chiave .banda {
   width: 16px;
@@ -2276,6 +2361,18 @@ canvas.correnti {
   gap: 0 14px;
   font-size: 0.9rem;
 }
+#oratesto {
+  display: contents;
+}
+#quando {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+}
 #orario b {
   min-width: 2.9em;
 }
@@ -2678,7 +2775,12 @@ canvas.correnti {
     top: calc(68px + env(safe-area-inset-top, 0px));
     left: 12px;
     width: calc(100% - 84px);
+    padding: 6px 14px 3px 7px;
     transform: none;
+  }
+  #orario p {
+    gap: 0 9px;
+    font-size: 0.78rem;
   }
   #mappa .maplibregl-ctrl-bottom-right {
     right: 4px;

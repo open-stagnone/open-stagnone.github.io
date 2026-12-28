@@ -208,7 +208,8 @@ def numeri():
         "uccelli": uccelli,
         "raccolte": righe("fonti_specie.csv"),
         "quadrati": len(celle),
-        "vuoti": sum(c["sommerse"] == 0 for c in celle),
+        "vuoti": sum(c["sommerse"] == 0 for c in celle),  # possono avere uccelli
+        "deserti": sum(c["sommerse"] + c["uccelli"] == 0 for c in celle),
     }
 
 

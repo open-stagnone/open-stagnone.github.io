@@ -1,7 +1,8 @@
 """Controlli da fare prima di pubblicare.
 
 Ogni strato deve avere fonte, periodo, licenza e limiti, ogni foto un autore e una licenza libera, ogni tappa dei percorsi
-una vista e strati che esistono. Le tre versioni della serie di temperatura devono dire le stesse cose. I file citati devono
+una vista e strati che esistono. Le tre versioni della serie di temperatura devono dire le stesse cose, e
+i numeri che il sito mostra si ricalcolano dai file da scaricare: un valore cambiato o fuori posto si vede. I file citati devono
 esserci, e nella parte pubblica non deve comparire niente che sia ancora in preparazione, ne' percorsi del computer o
 indirizzi email.
 """
@@ -13,6 +14,12 @@ import re
 import sys
 from datetime import date, timedelta
 from pathlib import Path
+
+import numpy as np
+import rasterio
+from netCDF4 import Dataset, num2date
+
+import prepara_temperatura
 
 SITO = Path(__file__).resolve().parents[1]
 DATI = SITO / "dati"
@@ -115,21 +122,52 @@ def controlla_strato(strato, locale):
             verifica(usate <= set(classi), f"{nome}: classi senza colore {sorted(usate - set(classi))}")
 
 
+def controlla_celle(cartella, serie):
+    """Le celle del sito e le mediane dei settori si ricalcolano dal NetCDF: cosi' si vede anche un valore fuori posto."""
+    g = prepara_temperatura.griglia()
+    with Dataset(cartella / "temperatura_celle.nc") as d:
+        d.set_auto_maskandscale(False)
+        cubo, tempo = d["temperatura"][:][:, g.piene], d["time"]
+        quando = [f"{q:%Y-%m-%d}" for q in num2date(tempo[:], tempo.units)]
+        satelliti = d["satellite"][:].tolist()
+    verifica(quando == serie["quando"], "temperatura: date diverse fra NetCDF e serie")
+    verifica(satelliti == serie["satellite"], "temperatura: satelliti diversi fra NetCDF e serie")
+    verifica(np.flatnonzero(g.piene).tolist() == serie["griglia"]["celle"], "temperatura: celle diverse")
+    gradi = np.where(cubo == prepara_temperatura.VUOTO, np.nan, cubo)
+    with gzip.open(cartella / "celle.bin.gz") as f:
+        verifica(f.read() == prepara_temperatura.decimi(gradi).tobytes(), "temperatura: celle.bin.gz diverso dal NetCDF")
+    if len(quando) == len(serie["quando"]):
+        rifatte = prepara_temperatura.mediane(gradi, g)
+        for nome, valori in serie["valori"].items():
+            verifica(rifatte[nome] == valori, f"temperatura: le mediane di {nome} non tornano con le celle")
+
+
+def controlla_valori(strato):
+    """I numeri che si leggono toccando la mappa devono essere quelli del GeoTIFF da scaricare."""
+    nome, griglia = strato["id"], strato["griglia"]
+    with rasterio.open(SITO / strato["scarica"]) as d:
+        vero = d.read(1, masked=True).astype(float).filled(np.nan)
+    letti = np.fromfile(SITO / griglia["file"], "<i2").astype(float)
+    if letti.size != vero.size or vero.shape != (griglia["ny"], griglia["nx"]):
+        return verifica(False, f"{nome}: griglia dei valori e GeoTIFF di dimensioni diverse")
+    letti[letti == -32768] = np.nan
+    letti = letti.reshape(vero.shape) * griglia["scala"]
+    verifica((np.isnan(letti) == np.isnan(vero)).all(), f"{nome}: vuoti diversi fra mappa e GeoTIFF")
+    verifica(np.nanmax(np.abs(letti - vero)) <= griglia["scala"], f"{nome}: valori diversi fra mappa e GeoTIFF")
+
+
 def controlla_temperatura():
     """Serie, celle, tabella e settori vengono dallo stesso calcolo: devono avere gli stessi passaggi."""
     cartella = DATI / "temperatura"
     serie = leggi(cartella / "serie.json")
-    passaggi, celle = len(serie["quando"]), serie["griglia"]["celle"]
+    passaggi = len(serie["quando"])
     settori = [s["id"] for s in serie["settori"]]
     verifica(serie["quando"] == sorted(serie["quando"]), "temperatura: passaggi non in ordine")
     for nome in settori:
         valori = serie["valori"][nome]
         verifica(len(valori) == passaggi, f"temperatura: {nome} ha un numero di passaggi diverso")
         verifica(all(v is None or 0 < v < 45 for v in valori), f"temperatura: {nome} ha valori impossibili")
-    with gzip.open(cartella / "celle.bin.gz") as f:
-        verifica(
-            len(f.read()) == len(celle) * passaggi * 2, "temperatura: celle.bin.gz di dimensione sbagliata"
-        )
+    controlla_celle(cartella, serie)
     with open(cartella / "temperatura_settori.csv", encoding="utf-8") as f:
         righe = list(csv.DictReader(f))
     verifica(
@@ -184,6 +222,19 @@ def controlla_batimetria():
     )
     verifica(all(v is None or 0 <= v < 4 for v in mappa["stime"]), "batimetria: stime impossibili")
     verifica(mappa["errore"]["medio_cm"] <= 20, "batimetria: errore troppo alto per pubblicarla")
+    with open(cartella / "profondita_laser.csv", encoding="utf-8") as f:
+        misure = list(csv.DictReader(f))
+    coppie = [(v, float(r["profondita_m"])) for v, r in zip(mappa["stime"], misure) if v is not None]
+    stima, vera = np.array(coppie).T
+    scarti = np.abs(stima - vera)
+    scritto = mappa["errore"]
+    verifica(len(coppie) == scritto["tratti"], "batimetria: numero di stime diverso da quello dichiarato")
+    # Le stime sono scritte al centimetro, l'errore viene da quelle intere: puo' cambiare di un'unita'.
+    rifatto = {"medio_cm": scarti.mean() * 100, "p90_cm": np.percentile(scarti, 90) * 100}
+    for chiave, valore in rifatto.items():
+        verifica(abs(valore - scritto[chiave]) <= 1, f"batimetria: {chiave} rifatto {valore:.1f}, scritto {scritto[chiave]}")
+    r = np.corrcoef(stima, vera)[0, 1] if stima.std() else 0
+    verifica(abs(r - scritto["r"]) <= 0.01, f"batimetria: correlazione rifatta {r:.2f}, scritta {scritto['r']}")
     tutta, *settori = mappa["bacini"]
     verifica(all(98 <= sum(b["quote"]) <= 102 for b in mappa["bacini"]), "batimetria: le quote non fanno 100")
     for che in ("km2", "volume"):
@@ -332,6 +383,9 @@ def main():
     controlla_profondita()
     controlla_batimetria()
     controlla_riva()
+    for strato in catalogo["strati"]:
+        if strato.get("griglia") and strato.get("scarica", "").endswith(".tif"):
+            controlla_valori(strato)
     controlla_versione(catalogo)
     controlla_fondale()
     controlla_pagina()

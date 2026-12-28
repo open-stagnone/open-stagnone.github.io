@@ -12,7 +12,7 @@ Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsal
 
 - **Analisi.** La temperatura superficiale dell'acqua dal 2013, da oltre duecento passaggi Landsat 8 e 9 in tutte le stagioni, aggiornata ogni settimana: per settore, per singola cella da 90 metri o come mappa dei mesi scelti. Ogni serie dice che cosa è normale in quel periodo dell'anno, quanto gli anni si scostano e se c'è una tendenza, con il suo intervallo. Si scarica in CSV e in NetCDF. Accanto c'è la profondità di tutta la laguna, stimata dal satellite: quanta acqua contiene ogni settore e quanto la stima si avvicina alle misure del laser, passaggio per passaggio. Infine la riva: Punta d'Alga, la lingua di sabbia che chiude la laguna a sud, estate per estate dal 1984.
 - **Strati** da accendere e interrogare, elencati qui sotto. Ognuno ha una scheda tecnica con metodo, risoluzione, limiti, riferimenti e codice.
-- **Specie d'acqua.** Pesci, invertebrati, alghe, piante sommerse e uccelli acquatici nelle banche dati aperte, e i quadrati della laguna dove nessuno ha ancora guardato.
+- **Specie d'acqua.** Pesci, invertebrati, alghe, piante sommerse e uccelli acquatici nelle banche dati aperte, e i quadrati della laguna dove mancano osservazioni.
 - **Quattro percorsi** a tappe su quello che è noto: Posidonia, temperatura, ricambio d'acqua, habitat e specie. Ogni fatto ha la sua fonte.
 - **Tre sfondi.** Il satellite dell'estate 2026, il fondale ricavato dalla foto aerea dell'autunno 2013, dove si vedono gli atolli uno per uno, e una mappa chiara. La mappa dice sempre quale immagine stai guardando e da dove viene.
 - **Dati da scaricare**, con l'indirizzo pronto da incollare in QGIS.
@@ -40,9 +40,9 @@ Basta anche una sola misura, se è documentata.
 
 1. Compila la [scheda dei dati](contributi/scheda_dati.md).
 2. Per le misure usa il [modello pronto](contributi/modello_misure.csv).
-3. Apri una [nuova segnalazione](https://github.com/open-stagnone/open-stagnone.github.io/issues/new/choose) e allega i file.
+3. Apri una [nuova segnalazione](https://github.com/open-stagnone/open-stagnone.github.io/issues/new/choose) e allega i file che possono essere pubblici subito.
 
-La paternità del dato resta tua ed è sempre visibile accanto allo strato. Puoi chiedere di pubblicare solo dati aggregati, oppure dopo una certa data.
+La paternità del dato resta tua ed è sempre visibile accanto allo strato. Le segnalazioni su GitHub si leggono da tutti, allegati compresi. Se i dati si possono pubblicare solo più avanti, o solo aggregati, descrivili e basta: il file lo aggiungi quando è pronto, o già aggregato.
 
 Mancano soprattutto: temperatura sul fondo, correnti e livelli alle bocche, salinità, ossigeno e nutrienti, misure di profondità in acqua per controllare la mappa, mappe recenti della Posidonia, campionamenti sott'acqua.
 
@@ -79,7 +79,7 @@ L'errore si misura dove la taratura non ha guardato. Escludendo a turno zone di 
 
 **La riva a Punta d'Alga.** Di ogni estate dal 1984 si prende la mediana dei giorni limpidi fra giugno e settembre: da Landsat fino al 2015, da Sentinel-2 dal 2016. La riva è dove l'infrarosso vicino passa una soglia, perché l'acqua lo assorbe e la sabbia lo riflette. La soglia di Sentinel-2 ritrova la riva tracciata sulla foto aerea del 3 luglio 2019; quella di Landsat dà la stessa riva di Sentinel-2 nelle undici estati in cui ci sono tutti e due, con 2 metri di differenza media. Lo spostamento si misura sulla riva verso il mare, in sette tagli da ovest a est.
 
-Fra il 2005 e il 2026 la lingua di sabbia si è spostata di 315 metri verso il mare aperto. Il passo si è dimezzato: 20,5 metri all'anno fino al 2015 (intervallo al 95%: da 18,8 a 21,5), 10 dopo (da 9,3 a 10,9). Fra il 1990 e il 2002 la sua metà nord non emergeva: lo confermano la foto aerea del luglio 1997 e la linea di costa ISPRA tracciata su quella del 1999.
+Fra il 2005 e il 2026 la lingua di sabbia si è spostata di 315 metri verso il mare aperto. Il passo si è dimezzato: 20,5 metri all'anno fino al 2015 circa (intervallo al 95%: da 18,8 a 21,5), 10 dopo (da 9,3 a 10,9). Fra il 1990 e il 2002 la sua metà nord non emergeva: lo confermano la foto aerea del luglio 1997 e la linea di costa ISPRA tracciata su quella del 1999.
 
 Il controllo più severo sono 21 immagini satellitari con dettagli di 2 metri, fra il 2003 e il 2026, misurate a parte: la differenza tipica è di 3 metri, la massima di 20, nel 2003. Fra il 2006 e il 2026 danno 295 metri contro 290, e lo stesso cambio di passo. Hanno licenza commerciale: qui ci sono solo le misure, in [controllo_2m.csv](dati/riva/controllo_2m.csv). Due foto aeree che non sono servite a scegliere le soglie danno una differenza media di 5 metri (ISPRA, 2005) e di 9 (Regione Siciliana, 2007-2008). Con soglie più basse o più alte lo spostamento resta fra 311 e 330 metri. La Bocca Nord, misurata allo stesso modo, è ferma. Il codice è in [scarica_riva.py](strumenti/scarica_riva.py) e in [prepara_riva.py](strumenti/prepara_riva.py).
 
@@ -128,6 +128,8 @@ Servono Python 3.11 e i pacchetti in `strumenti/requisiti.txt`; solo per `scaric
 ```
 python strumenti/aggiungi_misure.py misure.csv --fonte "Nome dell'ente, anno" --licenza "CC BY 4.0"
 ```
+
+Ogni grandezza in ogni unità diventa uno strato. Valori presi a profondità diverse nello stesso punto restano separati. Se lo stesso nome compare in due posti a più di 100 metri, il comando si ferma e lo dice. Lo strato nasce "da confermare"; dopo un controllo con altri dati si alza con `--stato`.
 
 Lo strato compare prima solo in locale. Con `--pubblico` entra nella versione in rete. Aggiungendo `?pubblico` all'indirizzo locale si vede il sito come appare a tutti.
 

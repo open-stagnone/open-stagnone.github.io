@@ -16,7 +16,7 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.9"
+versione = "0.9.1"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -29,7 +29,7 @@ mancano = [
     ["droplets", "Salinità, ossigeno, nutrienti", "Con data, ora, profondità e strumento."],
     ["ruler", "Profondità misurate in acqua", "Per controllare la mappa ricavata dal satellite: oltre i due metri, nei bassifondi e alle due bocche."],
     ["sprout", "Mappe della Posidonia dopo il 2017", "Con anno, metodo e verifica sul campo."],
-    ["fish", "Campionamenti sott'acqua", "In <<vuoti>> quadrati su <<quadrati>> non risulta nessuna osservazione aperta."],
+    ["fish", "Campionamenti sott'acqua", "In <<vuoti>> quadrati su <<quadrati>> non risulta nessuna specie sommersa; in <<deserti>> nessuna specie d'acqua, nemmeno uccelli."],
 ]
 
 [[gruppi]]
@@ -317,7 +317,7 @@ id = "punta"
 credito = "Landsat e Copernicus Sentinel-2"
 titolo = "Punta d'Alga dal 1984"
 breve = "La riva di <<punta_estati>> estati"
-testo = "La lingua di sabbia che chiude la laguna a sud si sposta verso il mare aperto: <<punta_metri>> metri fra il <<punta_dal>> e il <<punta_al>>, circa <<punta_prima>> all'anno fino al <<punta_svolta>> e <<punta_poi>> dopo. Fra il <<punta_rotta_dal>> e il <<punta_rotta_al>> la sua metà nord non emergeva. Nella sezione Analisi si scorrono le immagini di ogni estate."
+testo = "La lingua di sabbia che chiude la laguna a sud si sposta verso il mare aperto: <<punta_metri>> metri fra il <<punta_dal>> e il <<punta_al>>, <<punta_prima>> all'anno fino al <<punta_svolta>> circa e <<punta_poi>> dopo. Fra il <<punta_rotta_dal>> e il <<punta_rotta_al>> la sua metà nord non emergeva. Nella sezione Analisi si scorrono le immagini di ogni estate."
 gruppo = "acqua"
 tipo = "geojson"
 ordine = 66

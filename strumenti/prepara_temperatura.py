@@ -303,12 +303,15 @@ def scrivi_tabella(tabella, nome):
     )
 
 
+def decimi(cubo):
+    return np.where(np.isfinite(cubo), np.round(cubo / 10), VUOTO).astype("<i2")
+
+
 def scrivi_celle(cubo):
     """Per il sito: decimi di grado, un passaggio dopo l'altro. Compressi pesano la meta' che cella per cella."""
-    decimi = np.where(np.isfinite(cubo), np.round(cubo / 10), VUOTO).astype("<i2")
     with open(USCITA / "celle.bin.gz", "wb") as f:
         with gzip.GzipFile(filename="", fileobj=f, mode="wb", compresslevel=9, mtime=0) as z:
-            z.write(decimi.tobytes())
+            z.write(decimi(cubo).tobytes())
 
 
 def scrivi_netcdf(usati, cubo, g):

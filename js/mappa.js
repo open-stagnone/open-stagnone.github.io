@@ -15,8 +15,11 @@ export function margini() {
       right = $('#righe').hidden ? 0 : $('#legenda').offsetWidth + 14;
     return { top: 0, left, right: innerWidth - left - right > 400 ? right : 0, bottom: 0 };
   }
-  const foglio = parseFloat(document.body.style.getPropertyValue('--foglio')) || innerHeight / 2;
-  return { top: 0, left: 0, right: 0, bottom: foglio + $('#guida').offsetHeight + 40 }; // 40: il titolo della legenda
+  /* Con il pannello aperto del tutto la mappa non si vede: si inquadra come se fosse a meta', cosi' quando si abbassa e' a posto. */
+  const barra = $('#guida').offsetHeight,
+    foglio = parseFloat(document.body.style.getPropertyValue('--foglio')) || innerHeight / 2,
+    coperto = Math.min(foglio, (innerHeight - barra) * 0.58);
+  return { top: 0, left: 0, right: 0, bottom: coperto + barra + 40 }; // 40: il titolo della legenda
 }
 
 export function inquadra(riquadro, animata = true) {

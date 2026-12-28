@@ -300,7 +300,7 @@ export async function entraRiva(sposta) {
     [prima, poi] = passi.map((p) => p.velocita[0]),
     ultima = estati.at(-1);
   $('#r-insieme').innerHTML =
-    `<p><b>${metri(fasi.ora.metri)}</b><span>verso il mare aperto fra il ${fasi.ora.da} e il ${fasi.ora.a}. Dal ${passi[1].da} va più ${poi < prima ? 'piano' : 'in fretta'}: ${num(poi, 1)} all'anno invece di ${num(prima, 1)}</span></p>`;
+    `<p><b>${metri(fasi.ora.metri)}</b><span>verso il mare aperto fra il ${fasi.ora.da} e il ${fasi.ora.a}. Dal ${passi[1].da} circa va più ${poi < prima ? 'piano' : 'in fretta'}: ${num(poi, 1)} all'anno invece di ${num(prima, 1)}</span></p>`;
   $('#r-anno').min = estati[0].anno;
   $('#r-anno').max = ultima.anno;
   if (!quella(anno)) anno = ultima.anno;

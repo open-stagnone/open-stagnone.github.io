@@ -2,6 +2,8 @@
 
 Compila quello che sai. Un campo vuoto è meglio di un campo inventato.
 
+**Le segnalazioni su GitHub sono pubbliche, allegati compresi.** Allega soltanto file che chiunque può vedere da subito. Se il dato si può pubblicare più avanti o solo in forma aggregata, manda questa scheda senza il file: lo aggiungi quando è pronto, o già aggregato.
+
 ## Il dato
 
 - **Titolo:**
@@ -26,8 +28,8 @@ Compila quello che sai. Un campo vuoto è meglio di un campo inventato.
 - **Pubblicazione collegata:** (titolo o DOI)
 - **Licenza scelta:** CC BY 4.0, CC0, oppure altra
 - **Si può pubblicare:** subito, dopo il giorno __/__/____, oppure solo in forma aggregata
-- **Contiene posizioni delicate:** nidi, specie protette, reperti
+- **Contiene posizioni delicate:** nidi, specie protette, reperti. Se sì, toglile dal file prima di allegarlo
 
 ## Contatto
 
-- **Chi risponde alle domande sul dato:**
+- **Chi risponde alle domande sul dato:** (basta il nome utente GitHub; niente telefono o email che non vuoi rendere pubblici)

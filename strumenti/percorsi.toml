@@ -167,7 +167,7 @@ fonte = [["Campagne del 2006 e 2007: Ingrassia, Nasello e Ciraolo, 2024", "https
 id = "natura"
 icona = "fish"
 titolo = "Habitat e specie d'acqua"
-breve = "Che cosa è noto e dove nessuno ha guardato"
+breve = "Che cosa è noto e dove mancano osservazioni"
 
 [[percorso.tappa]]
 titolo = "Gli habitat sulla carta"
@@ -187,8 +187,8 @@ azione = ["specie", "Sfoglia le specie"]
 fonte = [["Osservazioni libere su GBIF, <<raccolte>> raccolte", "https://www.gbif.org"], ["Ambienti da WoRMS", "https://www.marinespecies.org"]]
 
 [[percorso.tappa]]
-titolo = "Dove nessuno ha guardato"
-testo = "In <<vuoti>> quadrati su <<quadrati>> non risulta nessuna osservazione sott'acqua. Un quadrato vuoto non è un quadrato senza vita: è un posto da campionare."
+titolo = "Dove mancano osservazioni"
+testo = "In <<vuoti>> quadrati su <<quadrati>> non risulta nessuna specie sommersa. Un quadrato vuoto non è un quadrato senza vita: è un posto da campionare."
 vista = "laguna"
 strati = ["specie_sommerse"]
 azione = ["partecipa", "Come contribuire"]

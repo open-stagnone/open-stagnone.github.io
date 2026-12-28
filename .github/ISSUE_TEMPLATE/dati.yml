@@ -7,7 +7,9 @@ body:
     attributes:
       value: |
         Grazie. Compila quello che sai: un campo vuoto è meglio di un campo inventato.
-        Questa pagina è pubblica. **Non scrivere qui posizioni di nidi, specie fragili o reperti.**
+        **Questa pagina è pubblica: chiunque può leggerla e scaricare gli allegati appena la invii.**
+        Se i dati non possono ancora essere pubblici, descrivili e basta: non allegare il file e non mettere collegamenti.
+        Non scrivere qui posizioni di nidi, specie fragili o reperti, né recapiti privati.
   - type: textarea
     id: cosa
     attributes:
@@ -50,12 +52,19 @@ body:
       label: Quando si può pubblicare
       options:
         - Subito
-        - Solo in forma aggregata
-        - Dopo una certa data, la scrivo sotto
+        - Solo in forma aggregata (allega soltanto la versione aggregata)
+        - Dopo una certa data, la scrivo sotto (per ora non allegare il file)
     validations:
       required: true
   - type: textarea
     id: file
     attributes:
       label: File e note
-      description: Trascina qui i file, meglio se in un archivio ZIP. Per file grandi basta un collegamento.
+      description: Solo file che possono essere pubblici da subito. Trascinali qui, meglio se in un archivio ZIP. Per file grandi basta un collegamento.
+  - type: checkboxes
+    id: pubblico
+    attributes:
+      label: Prima di inviare
+      options:
+        - label: Quello che scrivo e allego qui può essere visto da tutti da subito
+          required: true

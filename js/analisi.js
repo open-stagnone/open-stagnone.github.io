@@ -150,6 +150,12 @@ const gradi = (v, segno = stato.misura !== 'valore') => {
   const x = Math.round(v * 10) / 10 || 0; // niente meno zero
   return `${segno && x > 0 ? '+' : ''}${num(x, 1)} °C`;
 };
+/* Un intervallo che non tocca lo zero non deve leggersi "da 0,0": in quel caso si aggiunge un decimale. */
+const intervallo = (basso, alto) => {
+  const fini = basso * alto > 0 && Math.min(Math.abs(basso), Math.abs(alto)) < 0.05,
+    scrivi = (v) => (fini ? `${v > 0 ? '+' : ''}${num(v, 2)} °C` : gradi(v, true));
+  return `da ${scrivi(basso).replace(' °C', '')} a ${scrivi(alto)}`;
+};
 const punto = ({ lng, lat }) => `${num(lat, 4)} N, ${num(lng, 4)} E`;
 const nome = (dove) => (eSettore(dove) ? settore(dove).nome : `Cella ${punto(dove)}`);
 
@@ -199,7 +205,7 @@ function numeri(righe) {
     voce(
       'Tendenza',
       t
-        ? `${gradi(t.stima, true)} per decennio<small>Intervallo al 95%: da ${gradi(t.basso, true).replace(' °C', '')} a ${gradi(t.alto, true)}. ${t.basso <= 0 && t.alto >= 0 ? 'Non si distingue da zero.' : 'Si distingue da zero, ma la serie è ancora corta.'}</small>`
+        ? `${gradi(t.stima, true)} per decennio<small>Intervallo al 95%: ${intervallo(t.basso, t.alto)}. ${t.basso <= 0 && t.alto >= 0 ? 'Non si distingue da zero.' : 'Si distingue da zero, ma la serie è ancora corta.'}</small>`
         : 'Troppo pochi passaggi per calcolarla',
     );
 }
@@ -291,8 +297,9 @@ async function cambia(nuovo) {
   sullaMappa();
 }
 
+/* Il file contiene i passaggi che si vedono: il periodo scelto e' anche nel nome. */
 function csv() {
-  const { righe } = scelta(),
+  const righe = scelta().righe.filter((r) => PERIODI[stato.mesi][1].includes(r.mese)),
     dove = eSettore(stato.dove) ? stato.dove : `${stato.dove.lat.toFixed(5)}N_${stato.dove.lng.toFixed(5)}E`,
     colonna = { valore: 'temperatura_c', mare: 'differenza_dal_mare_c', laguna: 'differenza_dalla_laguna_c' }[
       stato.misura
@@ -303,7 +310,7 @@ function csv() {
     ],
     a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([`${testo.join('\n')}\n`], { type: 'text/csv' }));
-  a.download = `open-stagnone_temperatura_${dove}.csv`;
+  a.download = `open-stagnone_temperatura_${dove}_${stato.mesi}.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }

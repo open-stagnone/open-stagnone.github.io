@@ -153,6 +153,7 @@
             <button role="tab" data-che="temperatura" aria-selected="true" aria-controls="a-temperatura">
               Temperatura
             </button>
+            <button role="tab" data-che="acqua" aria-selected="false" aria-controls="a-acqua">In acqua</button>
             <button role="tab" data-che="profondita" aria-selected="false" aria-controls="a-profondita">
               Profondità
             </button>
@@ -233,8 +234,9 @@
                 </li>
                 <li>
                   Si misura la pelle dell'acqua, non il fondo. L'incertezza dichiarata per ogni pixel è di circa 3 °C:
-                  le differenze nello stesso passaggio sono più sicure dei valori assoluti. Manca ancora un confronto
-                  con sonde in acqua.
+                  le differenze nello stesso passaggio sono più sicure dei valori assoluti. Contro le sonde calate da
+                  ARPA nel 2024 in sei punti il satellite legge in media mezzo grado in meno; mese per mese la
+                  differenza tipica è di un grado e mezzo. I dettagli sono nella linguetta "In acqua".
                 </li>
                 <li>
                   Il valore tipico di ogni giorno è una curva con due armoniche. La tendenza è una retta sugli scarti da
@@ -261,6 +263,112 @@
                   href="https://github.com/open-stagnone/open-stagnone.github.io/blob/main/strumenti/prepara_temperatura.py"
                   >prepara_temperatura.py</a
                 >. Dati: Landsat, U.S. Geological Survey.
+              </p>
+            </details>
+          </div>
+
+          <div id="a-acqua" role="tabpanel" hidden>
+            <p class="intro">
+              Quello che il satellite non può dire: sale, temperatura e ossigeno misurati con le sonde. ARPA Sicilia è
+              scesa in acqua ogni mese del 2024 in sei punti. Sceglili qui o sulla mappa.
+            </p>
+            <div class="scelta" id="q-che" role="group" aria-label="Che cosa guardare"></div>
+            <div class="filtri" id="q-punti" role="group" aria-label="Punto di misura"></div>
+            <p class="nota" id="q-dove"></p>
+            <div class="ultimo" id="q-valore" role="status"></div>
+
+            <div class="testa-grafico">
+              <h2>Mese per mese</h2>
+              <label class="ordina"
+                >Sulla mappa
+                <select id="q-mese"></select
+              ></label>
+            </div>
+            <p class="nota" id="q-spiega"></p>
+            <figure class="grafico" id="q-grafico"></figure>
+            <ul class="chiave" id="q-chiave"></ul>
+            <dl class="fatti" id="q-numeri"></dl>
+
+            <h2>Il giudizio di ARPA per il 2024</h2>
+            <dl class="giudizi">
+              <div>
+                <dt>Stato ecologico</dt>
+                <dd class="medio">Sufficiente</dd>
+                <dd>
+                  Nutrienti e fauna del fondo sono in classe buona. Abbassa il giudizio l'arsenico, sopra il limite nel
+                  sedimento di un punto.
+                </dd>
+              </div>
+              <div>
+                <dt>Stato chimico</dt>
+                <dd class="cauto">Non buono</dd>
+                <dd>
+                  Per il mercurio nell'acqua, sopra il limite in due punti ad aprile. Nel 2023 i superamenti erano di
+                  due pesticidi, DDT e un idrocarburo.
+                </dd>
+              </div>
+            </dl>
+            <p class="nota">
+              Sono le classi della direttiva europea sulle acque. Il giudizio è provvisorio: quello definitivo riguarda
+              il triennio 2023-2025.
+            </p>
+            <div class="azioni">
+              <a class="pulsante piccolo" href="dati/acqua/arpa_2024.csv" download>
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>ARPA 2024, CSV
+              </a>
+              <a class="pulsante piccolo" href="dati/acqua/regione_2005_2006.csv" download>
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>2005–2006, CSV
+              </a>
+            </div>
+            <details>
+              <summary>
+                Tabella dei valori
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chevron-down" /></svg>
+              </summary>
+              <div class="scorri" tabindex="0"><table id="q-tabella"></table></div>
+            </details>
+            <details>
+              <summary>
+                Metodo e limiti
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chevron-down" /></svg>
+              </summary>
+              <ul class="punti">
+                <li>
+                  I valori del 2024 sono trascritti dalle tabelle sotto i grafici della
+                  <a
+                    href="https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/"
+                    >relazione ARPA sulle acque di transizione</a
+                  >, figura 10.4.1. La media del sale torna con quella scritta da ARPA: 41,54.
+                </li>
+                <li>
+                  È una misura al mese per punto. La relazione non dice il giorno, l'ora e la profondità: un valore
+                  racconta quel momento, non tutto il mese.
+                </li>
+                <li>
+                  Il 18,6% di ossigeno di aprile alla Barriera è così nella relazione. È l'unico valore basso su 72 ed è
+                  probabilmente un errore: resta nel file, segnalato, ed è fuori da massimi, minimi e intervalli.
+                </li>
+                <li>
+                  Le misure del 2005–2006 vengono dalla
+                  <a href="https://www.regione.sicilia.it/system/files/2021-07/allegato%20ii_transizioni.pdf"
+                    >caratterizzazione della Regione Siciliana</a
+                  >, tre punti con data e profondità. Due cadono vicino a quelli di oggi. Il terzo, a sud, ha coordinate
+                  sbagliate nella relazione: è nel file, non sulla mappa. Lì l'ossigeno è in milligrammi per litro, quindi
+                  non si confronta con quello del 2024.
+                </li>
+                <li>
+                  Per il confronto con il satellite si prende la mediana delle celle Landsat entro 160 metri dal punto e
+                  si fa la media dei passaggi di ogni mese. Sono 24 passaggi nel 2024.
+                </li>
+                <li>
+                  I valori mensili del 2023 sono pubblicati soltanto come grafico, senza numeri: per questo non ci sono.
+                </li>
+              </ul>
+              <p class="nota">
+                Codice:
+                <a href="https://github.com/open-stagnone/open-stagnone.github.io/blob/main/strumenti/prepara_acqua.py"
+                  >prepara_acqua.py</a
+                >. Dati: ARPA Sicilia, Regione Siciliana; Landsat, U.S. Geological Survey.
               </p>
             </details>
           </div>
@@ -486,7 +594,7 @@
           </p>
           <h2>Come citare</h2>
           <blockquote id="citazione">
-            Open Stagnone, piattaforma aperta sullo Stagnone di Marsala, versione <span id="versione">0.9.1</span>, 2026.
+            Open Stagnone, piattaforma aperta sullo Stagnone di Marsala, versione <span id="versione">0.10</span>, 2026.
             https://open-stagnone.github.io
           </blockquote>
           <button class="pulsante" id="copia-citazione">

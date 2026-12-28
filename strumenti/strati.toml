@@ -16,7 +16,7 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.9.1"
+versione = "0.10"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -24,9 +24,9 @@ accesi = ["calore_mattina", "ingressi"]      # strati visibili all'apertura
 
 # Pagina "Partecipa": che cosa manca di piu'
 mancano = [
-    ["thermometer", "Temperatura sul fondo", "Sonde fisse, anche per una sola estate: il satellite vede solo la superficie."],
+    ["thermometer", "Temperatura sul fondo", "Sonde fisse che registrano giorno e notte, anche per una sola estate: ARPA scende in acqua una volta al mese."],
     ["waves", "Correnti e livelli", "Misure alle due bocche nello stesso periodo, anche per pochi giorni."],
-    ["droplets", "Salinità, ossigeno, nutrienti", "Con data, ora, profondità e strumento."],
+    ["droplets", "Sale e ossigeno in continuo", "Soprattutto l'ossigeno di notte e nei giorni più caldi: le misure ufficiali sono dodici all'anno."],
     ["ruler", "Profondità misurate in acqua", "Per controllare la mappa ricavata dal satellite: oltre i due metri, nei bassifondi e alle due bocche."],
     ["sprout", "Mappe della Posidonia dopo il 2017", "Con anno, metodo e verifica sul campo."],
     ["fish", "Campionamenti sott'acqua", "In <<vuoti>> quadrati su <<quadrati>> non risulta nessuna specie sommersa; in <<deserti>> nessuna specie d'acqua, nemmeno uccelli."],
@@ -215,6 +215,38 @@ titolo = "Scarto dal valore mediano della laguna"
 tacche = [[-2, "−2"], [-1, "−1"], [0, "0"], [1, "+1"], [2, "+2 °C"]]
 unita = "°C"
 segno = true
+
+
+[[strato]]
+id = "acqua_misurata"
+credito = "ARPA Sicilia"
+titolo = "Misure in acqua"
+breve = "ARPA Sicilia, <<sonde_punti>> punti nel <<sonde_anno>>"
+testo = "Dove ARPA Sicilia ha calato le sonde ogni mese del <<sonde_anno>>. Il sale parte ovunque da circa 37 a gennaio; d'estate resta attorno a 42 vicino alla Bocca Nord e arriva a <<sale_luglio>> fra gli atolli, a ovest di Mozia. Mese per mese, con temperatura e ossigeno, è nella sezione Analisi."
+gruppo = "acqua"
+tipo = "geojson"
+ordine = 72
+file = "dati/acqua/punti_di_misura.geojson"
+scarica = "dati/acqua/arpa_2024.csv"
+popup = "{nome}<b>{misura}</b>{altro}"
+stato = "solido"
+fonte = "ARPA Sicilia, Monitoraggio delle acque di transizione del distretto idrografico della Sicilia, 2024"
+periodo = "Da gennaio a dicembre <<sonde_anno>>, una misura al mese"
+licenza = "Dati pubblici, citando ARPA Sicilia"
+metodo = "Valori delle sonde trascritti dalle tabelle della figura 10.4.1 della relazione. La media annua del sale torna con quella scritta da ARPA. Le coordinate sono quelle della tabella 5.1.1.3."
+risoluzione = "Sei punti, dodici misure per punto"
+limite = "Una misura al mese; la relazione non dice il giorno, l'ora e la profondità. Un valore di ossigeno, 18,6% ad aprile alla Barriera, è probabilmente un errore ed è segnalato nel file."
+riferimenti = [["Relazione ARPA Sicilia, dati 2024", "https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/"]]
+codice = "prepara_acqua.py"
+
+[strato.stile]
+tipo = "circle"
+colore = "#2b5fc0"
+etichette = 11.8
+lato = ["right", "left"]
+
+[strato.legenda]
+voci = [["#2b5fc0", "Punti di misura in acqua"]]
 
 
 [[strato]]
@@ -657,7 +689,7 @@ fonte = "Landsat 8 e 9, Collection 2 livello 2, U.S. Geological Survey. Elaboraz
 periodo = "Dal <<primo>> al <<ultimo>>, <<passaggi>> passaggi"
 licenza = "CC BY 4.0"
 metodo = "Senza nubi, ombre e cirri. Mediana delle celle da 90 metri ad almeno 200 metri dalla riva. Un passaggio entra se si vede almeno il 70% della laguna. Le soglie contro le nubi sono ferme: aggiungere un passaggio non cambia i valori già pubblicati."
-limite = "Temperatura della pelle dell'acqua verso le 9:50 UTC. L'incertezza dichiarata per ogni pixel, circa 3 gradi, è nella colonna incertezza_k. Un velo sottile di cirri può sfuggire ai controlli e abbassare la misura di un paio di gradi, soprattutto sul mare. Manca ancora un confronto con sonde in acqua."
+limite = "Temperatura della pelle dell'acqua verso le 9:50 UTC. L'incertezza dichiarata per ogni pixel, circa 3 gradi, è nella colonna incertezza_k. Un velo sottile di cirri può sfuggire ai controlli e abbassare la misura di un paio di gradi, soprattutto sul mare. Contro le sonde di ARPA, in sei punti nel <<sonde_anno>>, il satellite legge in media <<sonde_medio>> °C; mese per mese la differenza tipica è di <<sonde_tipico>>, anche perché di quelle misure non si conosce il giorno."
 codice = "prepara_temperatura.py"
 
 [[tabella]]
@@ -673,6 +705,21 @@ licenza = "CC BY 4.0"
 metodo = "Media dei pixel buoni da 30 metri in celle da 90, ad almeno 100 metri dalla riva. UTM 33N, EPSG:32633."
 limite = "Fra 100 e 200 metri dalla riva, di giorno, la terra calda può alzare la misura di qualche decimo di grado."
 codice = "prepara_temperatura.py"
+
+[[tabella]]
+id = "acqua_2005"
+titolo = "Misure in acqua del 2005-2006"
+testo = "Temperatura, sale, ossigeno, pH, trasparenza, clorofilla e nutrienti in tre punti della laguna, una volta al mese da luglio 2005 a giugno 2006, a una, due o tre profondità."
+gruppo = "acqua"
+scarica = "dati/acqua/regione_2005_2006.csv"
+stato = "esplorativo"
+fonte = "Regione Siciliana, prima caratterizzazione delle acque di transizione, allegato II"
+periodo = "Dal 29 luglio 2005 al 20 giugno 2006, dodici date"
+licenza = "Riuso non commerciale, citando la Regione Siciliana"
+metodo = "Valori trascritti dalle tabelle della relazione e ricontrollati uno per uno. Coordinate portate da ED50 a WGS84. Clorofilla e nutrienti sono scritti una volta per data, sulla riga meno profonda."
+limite = "La relazione ha qualche refuso: due date, una temperatura e le coordinate del punto Sud, che per questo non è sulla mappa. Le correzioni sono nella colonna nota."
+riferimenti = [["Relazione della Regione Siciliana, pagine 69-76", "https://www.regione.sicilia.it/system/files/2021-07/allegato%20ii_transizioni.pdf"]]
+codice = "prepara_acqua.py"
 
 [[tabella]]
 id = "passaggi"

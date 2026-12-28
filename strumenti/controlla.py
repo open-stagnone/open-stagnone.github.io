@@ -19,6 +19,7 @@ import numpy as np
 import rasterio
 from netCDF4 import Dataset, num2date
 
+import prepara_acqua
 import prepara_temperatura
 
 SITO = Path(__file__).resolve().parents[1]
@@ -47,6 +48,7 @@ CATALOGHI = {
     "dati/LICENZE.md",
     "dati/temperatura/serie.json",
     "dati/temperatura/celle.bin.gz",
+    "dati/acqua/acqua.json",
     "dati/profondita/profili.json",
     "dati/profondita/mappa.json",
     "dati/riva/riva.json",
@@ -189,6 +191,27 @@ def controlla_temperatura():
     domani = date.today() + timedelta(days=1)  # il computer di GitHub e' un'ora o due indietro
     verifica(ultimo <= controllo <= domani, "temperatura: data di controllo sbagliata")
     return passaggi
+
+
+def controlla_acqua():
+    """Le misure in acqua sono trascritte a mano: devono essere complete, plausibili e tornare con la media scritta da ARPA."""
+    arpa, regione = prepara_acqua.tabelle()
+    verifica(len(arpa) == 72 and not arpa.duplicated(["punto", "mese"]).any(), "acqua: mancano misure di ARPA")
+    verifica(abs(arpa.salinita_psu.mean() - 41.54) < 0.005, "acqua: la media del sale non è quella di ARPA")
+    for tabella in (arpa, regione):
+        verifica(tabella.temperatura_c.between(5, 35).all(), "acqua: temperature impossibili")
+        verifica(tabella.salinita_psu.between(30, 60).all(), "acqua: salinità impossibili")
+        verifica(tabella.ph.dropna().between(7, 9.5).all(), "acqua: pH impossibile")
+    fuori = arpa.ossigeno_perc < 50
+    verifica(arpa[fuori].nota.notna().all(), "acqua: ossigeno molto basso senza una nota che lo spieghi")
+    contenuto = prepara_acqua.calcola()
+    verifica(contenuto == leggi(DATI / "acqua" / "acqua.json"), "acqua: scheda da rifare, lancia prepara_acqua.py")
+    c = contenuto["confronti"]
+    verifica((c["medio"], c["tipico"], c["passaggi"]) == (-0.5, 1.5, 24), "acqua: index.html cita un altro confronto")
+    verifica(
+        prepara_acqua.mappa(contenuto) == leggi(DATI / "acqua" / "punti_di_misura.geojson"),
+        "acqua: punti sulla mappa da rifare, lancia prepara_acqua.py",
+    )
 
 
 def controlla_profondita():
@@ -380,6 +403,7 @@ def main():
     controlla_percorsi(percorsi, {s["id"] for s in catalogo["strati"]})
     foto = controlla_foto()
     passaggi = controlla_temperatura()
+    controlla_acqua()
     controlla_profondita()
     controlla_batimetria()
     controlla_riva()

@@ -4,7 +4,7 @@
 #   sfondo   satellite (se manca), fondale oppure mappa
 #   strati   che cosa si vede sulla mappa (gli altri si spengono)
 #   segno    longitudine, latitudine e nome del punto da evidenziare (facoltativo)
-#   figura   un disegno di js/figure.js (facoltativo); i valori di "giornata", "annata" e "barre" li calcola costruisci.py
+#   figura   un disegno di js/figure.js (facoltativo); i valori di "giornata", "annata", "sale", "salepunti" e di altri li calcola costruisci.py
 #   azione   sezione del sito da aprire e testo del pulsante (facoltativo)
 #   fonte    coppie [testo, indirizzo]: ogni fatto ha la sua
 #
@@ -51,11 +51,11 @@ fonte = [["ISPRA, attraverso EMODnet Seabed Habitats", "https://emodnet.ec.europ
 
 [[percorso.tappa]]
 titolo = "Vivere al limite"
-testo = "Dentro la laguna la salinità varia da 38 a oltre 51, mentre in mare resta vicina a 38. A luglio le foglie degli atolli sono tre volte più corte di quelle che crescono fuori: la pianta resiste, ma al limite."
+testo = "In mare la salinità resta vicina a 38. In mezzo agli atolli le sonde di ARPA nel <<sonde_anno>> hanno trovato <<sale_gennaio>> a gennaio e <<sale_luglio>> a luglio, quasi come vent'anni prima. In quel mese le foglie degli atolli sono tre volte più corte di quelle che crescono fuori: la pianta resiste, ma al limite."
 vista = [12.4590, 37.8655, 12.9]
-strati = ["calore_mattina"]
-figura = { tipo = "salinita" }
-fonte = [["Mancuso et al., 2023", "https://doi.org/10.1016/j.envexpbot.2023.105320"], ["Spinelli, 2018", "https://iris.unipa.it/retrieve/e3ad891c-020e-da0e-e053-3705fe0a2b96/PhD%20Thesis%20Marco_Spinelli.pdf"]]
+strati = ["acqua_misurata"]
+figura = { tipo = "sale" }
+fonte = [["ARPA Sicilia, acque di transizione, dati 2024", "https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/"], ["Regione Siciliana, misure del 2005-2006", "https://www.regione.sicilia.it/system/files/2021-07/allegato%20ii_transizioni.pdf"], ["La pianta: Mancuso et al., 2023", "https://doi.org/10.1016/j.envexpbot.2023.105320"], ["Spinelli, 2018", "https://iris.unipa.it/retrieve/e3ad891c-020e-da0e-e053-3705fe0a2b96/PhD%20Thesis%20Marco_Spinelli.pdf"]]
 
 
 [[percorso]]
@@ -101,10 +101,11 @@ azione = ["analisi", "Apri le serie"]
 
 [[percorso.tappa]]
 titolo = "Quello che il satellite non vede"
-testo = "Dallo spazio si misura solo la pelle dell'acqua, a metà mattina o quando passa ECOSTRESS. Per sapere quanto caldo sentono le piante servono sonde sul fondo. Se hai misure, anche vecchie o brevi, qui trovano posto."
+testo = "Dallo spazio si misura solo la pelle dell'acqua, a metà mattina o quando passa ECOSTRESS. Nel <<sonde_anno>> ARPA Sicilia ha calato le sonde in sei punti, una volta al mese: in media il satellite legge mezzo grado in meno. Quello che manca ancora sono sonde sul fondo, che registrino giorno e notte: è lì che vivono le piante."
 vista = "laguna"
-strati = ["calore_mattina", "ingressi"]
-azione = ["partecipa", "Come contribuire"]
+strati = ["acqua_misurata"]
+azione = ["analisi", "Apri le misure in acqua", "acqua"]
+fonte = [["ARPA Sicilia, acque di transizione, dati 2024", "https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/"], ["Confronto con Landsat: elaborazione Open Stagnone", ""]]
 
 
 [[percorso]]
@@ -155,8 +156,17 @@ fonte = [["Landsat e ECOSTRESS. Elaborazione Open Stagnone", ""]]
 azione = ["analisi", "Confronta i settori"]
 
 [[percorso.tappa]]
+titolo = "Le tracce nel sale"
+testo = "D'estate l'acqua evapora più in fretta di quanto il mare la ricambi, e il sale si concentra. A gennaio nel <<sonde_anno>> i sei punti misurati da ARPA erano tutti attorno a <<sale_gennaio>> grammi per chilo, come il mare. A luglio i tre più vicini alle bocche erano saliti a <<sale_bocca>>; quello fra gli atolli, lontano dalle due aperture, a <<sale_luglio>>."
+vista = "laguna"
+strati = ["acqua_misurata", "ingressi"]
+figura = { tipo = "salepunti" }
+azione = ["analisi", "Mese per mese", "acqua"]
+fonte = [["ARPA Sicilia, acque di transizione, dati 2024", "https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/"]]
+
+[[percorso.tappa]]
 titolo = "Che cosa serve per misurarlo"
-testo = "Correnti e livelli alle due bocche, salinità e temperatura sul fondo, tutti nello stesso periodo, e misure di profondità per controllare la mappa del satellite. Le campagne usate finora per tarare i modelli duravano una settimana: anche poche settimane di misure cambierebbero molto."
+testo = "Correnti e livelli alle due bocche, sale e temperatura registrati di continuo, tutti nello stesso periodo, e misure di profondità per controllare la mappa del satellite. ARPA scende in acqua una volta al mese e le campagne usate finora per tarare i modelli duravano una settimana: anche poche settimane di misure continue cambierebbero molto."
 vista = "laguna"
 strati = ["ingressi"]
 azione = ["partecipa", "Che cosa manca"]

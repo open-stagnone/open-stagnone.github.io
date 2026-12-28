@@ -1,7 +1,8 @@
-/* Analisi. Temperatura superficiale nel tempo, per settore o per singola cella, con la mappa dei mesi scelti. Le
-   profondita' sono in profili.js, la riva di Punta d'Alga in riva.js. */
+/* Analisi. Temperatura superficiale nel tempo, per settore o per singola cella, con la mappa dei mesi scelti. Le misure
+   fatte in acqua sono in acqua.js, le profondita' in profili.js, la riva di Punta d'Alga in riva.js. */
 
 import { $, $$, annuncia, ascolta, avviso, esc, leggi, num } from './comuni.js';
+import { avviaAcqua, entraAcqua, esciAcqua, statoAcqua, toccoAcqua } from './acqua.js';
 import { ciclo, fascia, mappaDeiMesi, mediana, ordina, quantile, tendenza } from './calcoli.js';
 import { annoPerAnno, cicloDellAnno } from './grafici.js';
 import { inquadra, mappa } from './mappa.js';
@@ -48,19 +49,18 @@ let serie, // passaggi, settori e mediane
   cubo, // ogni cella, in decimi di grado
   prima = null, // strati accesi quando si e' entrati, da ritrovare all'uscita
   ferma = false, // con un indirizzo condiviso la mappa resta dove dice l'indirizzo
-  tema = 'temperatura'; // oppure profondita, oppure riva
+  tema = 'temperatura';
 
-const TEMI = ['temperatura', 'profondita', 'riva'];
+const TEMI = ['temperatura', 'acqua', 'profondita', 'riva'];
 
 /* Il luogo com'e' scritto nell'indirizzo: un settore oppure longitudine e latitudine, anche prima di trovare la cella. */
 const luogo = (d) =>
   typeof d === 'string' ? d : Array.isArray(d) ? d.join(',') : `${d.lng.toFixed(5)},${d.lat.toFixed(5)}`;
+const ALTRI = { acqua: statoAcqua, profondita: statoProfili, riva: statoRiva };
 export const statoAnalisi = () =>
-  tema === 'profondita'
-    ? { che: tema, ...statoProfili() }
-    : tema === 'riva'
-      ? { che: tema, ...statoRiva() }
-      : { dove: luogo(stato.dove), misura: stato.misura, mesi: stato.mesi, anno: stato.anno };
+  ALTRI[tema]
+    ? { che: tema, ...ALTRI[tema]() }
+    : { dove: luogo(stato.dove), misura: stato.misura, mesi: stato.mesi, anno: stato.anno };
 
 /* ---------- dati ---------- */
 
@@ -539,11 +539,11 @@ async function entra() {
     deviaClic(toccoRiva);
     return entraRiva(sposta);
   }
-  if (tema === 'profondita') {
+  if (tema === 'acqua' || tema === 'profondita') {
     if (!ferma) inquadra(catalogo.vista);
     ferma = false;
-    deviaClic(toccoProfili);
-    return entraProfili();
+    deviaClic(tema === 'acqua' ? toccoAcqua : toccoProfili);
+    return tema === 'acqua' ? entraAcqua() : entraProfili();
   }
   try {
     if (!serie) await carica();
@@ -574,16 +574,18 @@ function esci() {
   deviaClic(null);
   mappa.getContainer().classList.remove('mirino');
   vedi(false);
+  esciAcqua();
   esciProfili();
   esciRiva();
   if (prima) soltanto(prima);
   prima = null;
 }
 
-/* Fra temperatura e profondita' la vista sulla mappa resta dov'e'; la riva invece riguarda un posto solo. */
+/* Fra una linguetta e l'altra la vista sulla mappa resta dov'e'; la riva invece riguarda un posto solo. */
 function passaA(nuovo) {
   if (nuovo === tema) return;
   vedi(false);
+  esciAcqua();
   esciProfili();
   esciRiva();
   giro++; // una mappa dei mesi ancora in preparazione non deve comparire
@@ -628,6 +630,7 @@ export function avviaAnalisi(q, vistaDecisa) {
     if (b) passaA(b.dataset.che);
   };
   ricorda(q);
+  avviaAcqua(q);
   avviaProfili(q?.profilo);
   avviaRiva(q?.estate);
   ascolta('tema', (t) => TEMI.includes(t) && (tema = t)); // chi manda qui puo' dire quale linguetta aprire

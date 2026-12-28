@@ -34,15 +34,6 @@ const FIGURE = {
       <text x="338" y="76" text-anchor="middle">10 m</text><text x="359" y="144" text-anchor="end">Sentinel-2</text>
     </svg>${didascalia('Un atollo grande e uno piccolo accanto ai pixel dei due satelliti, nella stessa scala.')}`,
 
-  salinita:
-    () => `<svg viewBox="0 0 360 96" role="img" aria-label="Il mare ha una salinità di circa 38. La laguna varia da 38 a oltre 51">
-      <defs><linearGradient id="sale"><stop offset="0" stop-color="#4fd0c0" /><stop offset="1" stop-color="#f08aa4" /></linearGradient></defs>
-      <path class="asse" d="M4 58H356" /><rect x="48" y="50" width="296" height="16" rx="8" fill="url(#sale)" />
-      <circle class="segno" cx="48" cy="58" r="10" />
-      <text x="48" y="32" text-anchor="middle">Mare</text><text x="344" y="32" text-anchor="end">Laguna, fino a</text>
-      <text class="forte" x="48" y="88" text-anchor="middle">38</text><text class="forte" x="344" y="88" text-anchor="end">51</text>
-    </svg>${didascalia('Salinità misurata nello Stagnone (scala pratica, PSU).')}`,
-
   /* Un punto vale 8,3 metri in larghezza e un centimetro in profondita': 830 volte piu' alta che larga. */
   bocche:
     () => `<svg viewBox="0 0 360 212" role="img" aria-label="La Bocca Nord è larga 400 metri e profonda 30 centimetri. La Bocca Sud è larga 2,9 chilometri e profonda fino a un metro e mezzo">
@@ -87,6 +78,49 @@ const FIGURE = {
       <text class="di-laguna" x="${x(4) + 2}" y="${y(laguna[4]) - 8}" text-anchor="end">Laguna</text><text class="di-mare" x="${x(6) + 6}" y="${y(mare[6]) + 24}">Mare</text>
       ${mesi.map((m, i) => `<text class="piccolo" x="${x(i)}" y="170" text-anchor="middle">${m}</text>`).join('')}
     </svg>${didascalia('Temperatura superficiale mediana di ogni mese, in gradi, a metà mattina.')}`;
+  },
+
+  /* Il sale in mezzo agli atolli, mese per mese: linea piena oggi, tratteggiata vent'anni prima, azzurra il mare aperto. */
+  sale: ({ valori: { oggi, prima, mare, anni } }) => {
+    const x = (i) => 34 + i * 27.6,
+      y = (v) => 16 + (52 - v) * 9,
+      linea = (v) => v.map((t, i) => `${x(i).toFixed(1)} ${y(t).toFixed(1)}`).join('L'),
+      mesi = ['G', 'F', 'M', 'A', 'M', 'G', 'L', 'A', 'S', 'O', 'N', 'D'],
+      detti = (v) => v.map((t) => num(t, 1)).join(', ');
+    return `<svg viewBox="0 0 360 182" role="img" aria-label="Salinità fra gli atolli mese per mese. Nel ${anni[1]}: ${detti(oggi)}. Nel ${anni[0]}: ${detti(prima)}. Il mare aperto resta attorno a ${mare}">
+      ${[40, 45, 50].map((v) => `<path class="asse" d="M30 ${y(v)}H352" /><text class="piccolo" x="22" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('')}
+      <path class="linea mare" d="M30 ${y(mare)}H352" /><text class="di-mare" x="352" y="${y(mare) + 17}" text-anchor="end">Mare aperto</text>
+      <path class="linea prima" d="M${linea(prima)}" /><path class="linea laguna" d="M${linea(oggi)}" />
+      ${mesi.map((m, i) => `<text class="piccolo" x="${x(i)}" y="180" text-anchor="middle">${m}</text>`).join('')}
+    </svg>${didascalia(`Salinità in mezzo agli atolli, circa grammi di sale per chilo d’acqua. Linea piena ${anni[1]}, tratteggiata ${anni[0]}.`)}`;
+  },
+
+  /* Il sale nei sei punti di ARPA, da nord a sud: d'inverno e' uguale dappertutto, d'estate no. */
+  salepunti: ({ valori }) => {
+    const colori = [
+        [253, 240, 213],
+        [246, 207, 142],
+        [227, 154, 75],
+        [181, 96, 42],
+        [107, 45, 19],
+      ],
+      tinge = (v) => {
+        const x = Math.max(0, Math.min(1, (v - 37) / 14)) * 4,
+          i = Math.min(3, Math.floor(x));
+        return colori[i].map((n, k) => Math.round(n + (colori[i + 1][k] - n) * (x - i)));
+      };
+    return `<table class="giornata"><thead><tr><td></td>${['Gennaio', 'Luglio', 'Ottobre'].map((m) => `<th scope="col">${m}</th>`).join('')}</tr></thead><tbody>${valori
+      .map(
+        ([luogo, ...v]) =>
+          `<tr><th scope="row">${esc(luogo)}</th>${v
+            .map((x) => {
+              const c = tinge(x),
+                scuro = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 < 140;
+              return `<td><span style="background:rgb(${c});color:${scuro ? '#fff' : '#0a2c33'}">${num(x, 1)}</span></td>`;
+            })
+            .join('')}</tr>`,
+      )
+      .join('')}</tbody></table>${didascalia('Salinità misurata nel 2024, da nord a sud: circa grammi di sale per chilo d’acqua.')}`;
   },
 
   /* Il fondo attraverso la barriera: la linea e' la mediana di tutte le date, la fascia tiene otto misure su dieci. */

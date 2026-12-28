@@ -3,6 +3,9 @@
 | File | Licenza | Come citare |
 |---|---|---|
 | `temperatura_landsat*_scarto.*`, `temperatura/serie.json`, `temperatura/temperatura_settori.csv`, `temperatura/passaggi.csv`, `temperatura/temperatura_celle.nc`, `temperatura/celle.bin.gz` | CC BY 4.0 | Open Stagnone, da dati Landsat 8 e 9 per gentile concessione di U.S. Geological Survey |
+| `acqua/arpa_2024.csv`, `acqua/punti_di_misura.geojson` | Dati pubblici, pubblicati da ARPA Sicilia senza una licenza espressa: per l'[articolo 52 del Codice dell'amministrazione digitale](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2005-03-07;82~art52) sono dati di tipo aperto | ARPA Sicilia, Monitoraggio e valutazione dello stato ecologico e chimico delle acque di transizione del distretto idrografico della Sicilia, 2024 |
+| `acqua/regione_2005_2006.csv` | Riuso non commerciale citando la fonte ([note legali](https://www.regione.sicilia.it/note-legali)) | Regione Siciliana, caratterizzazione delle acque di transizione, allegato II, misure 2005-2006 |
+| `acqua/acqua.json` | Le due qui sopra; i confronti sono CC BY 4.0 | Open Stagnone, da dati di ARPA Sicilia, Regione Siciliana e Landsat, U.S. Geological Survey |
 | `profondita/profondita_laser.*`, `profondita/profili.json` | CC BY 4.0 | Open Stagnone, da dati ICESat-2 ATL24 versione 3, NASA NSIDC DAAC, https://doi.org/10.5067/ATLAS/ATL24.003 |
 | `profondita_laguna.*`, `geotiff/profondita_laguna.tif`, `profondita/mappa.json`, `profondita/bacini.csv` | CC BY 4.0 | Open Stagnone. Contiene dati Copernicus Sentinel modificati, 2019-2026. Taratura su ICESat-2 ATL24 versione 3, NASA NSIDC DAAC, https://doi.org/10.5067/ATLAS/ATL24.003 |
 | `riva/*` | CC BY 4.0 | Open Stagnone, da dati Landsat 5, 7 e 8 per gentile concessione di U.S. Geological Survey. Contiene dati Copernicus Sentinel modificati, 2016-2026 |

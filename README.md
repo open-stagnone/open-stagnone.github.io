@@ -10,7 +10,7 @@ Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsal
 
 ## Che cosa ci trovi
 
-- **Analisi.** La temperatura superficiale dell'acqua dal 2013, da oltre duecento passaggi Landsat 8 e 9 in tutte le stagioni, aggiornata ogni settimana: per settore, per singola cella da 90 metri o come mappa dei mesi scelti. Ogni serie dice che cosa è normale in quel periodo dell'anno, quanto gli anni si scostano e se c'è una tendenza, con il suo intervallo. Si scarica in CSV e in NetCDF. Accanto c'è la profondità di tutta la laguna, stimata dal satellite: quanta acqua contiene ogni settore e quanto la stima si avvicina alle misure del laser, passaggio per passaggio. Infine la riva: Punta d'Alga, la lingua di sabbia che chiude la laguna a sud, estate per estate dal 1984.
+- **Analisi.** La temperatura superficiale dell'acqua dal 2013, da oltre duecento passaggi Landsat 8 e 9 in tutte le stagioni, aggiornata ogni settimana: per settore, per singola cella da 90 metri o come mappa dei mesi scelti. Ogni serie dice che cosa è normale in quel periodo dell'anno, quanto gli anni si scostano e se c'è una tendenza, con il suo intervallo. Si scarica in CSV e in NetCDF. Accanto ci sono le misure fatte in acqua: sale, temperatura e ossigeno in sei punti, mese per mese nel 2024, con il confronto con il satellite e con il 2005–2006. Poi la profondità di tutta la laguna, stimata dal satellite: quanta acqua contiene ogni settore e quanto la stima si avvicina alle misure del laser, passaggio per passaggio. Infine la riva: Punta d'Alga, la lingua di sabbia che chiude la laguna a sud, estate per estate dal 1984.
 - **Strati** da accendere e interrogare, elencati qui sotto. Ognuno ha una scheda tecnica con metodo, risoluzione, limiti, riferimenti e codice.
 - **Specie d'acqua.** Pesci, invertebrati, alghe, piante sommerse e uccelli acquatici nelle banche dati aperte, e i quadrati della laguna dove mancano osservazioni.
 - **Quattro percorsi** a tappe su quello che è noto: Posidonia, temperatura, ricambio d'acqua, habitat e specie. Ogni fatto ha la sua fonte.
@@ -22,6 +22,7 @@ Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsal
 | Temperatura superficiale, mattina d'estate | Landsat 8 e 9, dal 2013 | Solido |
 | Temperatura superficiale, mattina d'inverno | Landsat 8 e 9, dal 2013 | Esplorativo |
 | Temperatura superficiale, pomeriggio e notte d'estate | ECOSTRESS, 2023–2026 | Esplorativo |
+| Misure in acqua: sale, temperatura, ossigeno | ARPA Sicilia, 2024, sei punti ogni mese | Solido, una misura al mese |
 | Profondità della laguna | Sentinel-2 tarato su ICESat-2, 2019–2026 | Esplorativo, errore medio 13 cm |
 | Profondità lungo le tracce del laser | ICESat-2, NASA, dal 2019 | Solido |
 | Bocche di scambio con il mare | Ingrassia et al., 2024 | Posizioni indicative |
@@ -44,7 +45,7 @@ Basta anche una sola misura, se è documentata.
 
 La paternità del dato resta tua ed è sempre visibile accanto allo strato. Le segnalazioni su GitHub si leggono da tutti, allegati compresi. Se i dati si possono pubblicare solo più avanti, o solo aggregati, descrivili e basta: il file lo aggiungi quando è pronto, o già aggregato.
 
-Mancano soprattutto: temperatura sul fondo, correnti e livelli alle bocche, salinità, ossigeno e nutrienti, misure di profondità in acqua per controllare la mappa, mappe recenti della Posidonia, campionamenti sott'acqua.
+Mancano soprattutto: sonde fisse sul fondo che registrino temperatura, sale e ossigeno giorno e notte, correnti e livelli alle bocche, misure di profondità in acqua per controllare la mappa, mappe recenti della Posidonia, campionamenti sott'acqua.
 
 ## Usarlo sul proprio computer
 
@@ -58,8 +59,8 @@ Senza connessione restano visibili il satellite, il fondale, i nomi, tutti gli s
 
 | Cartella | Contenuto |
 |---|---|
-| `js/` | Il codice, in moduli piccoli: mappa, strati, analisi, profili, riva, calcoli, grafici, percorsi, specie, dati |
-| `dati/` | Strati, serie di temperatura, profondità, riva, foto, tessere del satellite e del fondale, cataloghi |
+| `js/` | Il codice, in moduli piccoli: mappa, strati, analisi, acqua, profili, riva, calcoli, grafici, percorsi, specie, dati |
+| `dati/` | Strati, serie di temperatura, misure in acqua, profondità, riva, foto, tessere del satellite e del fondale, cataloghi |
 | `grafica/` | Carattere, icone, immagini |
 | `strumenti/` | Gli script che scaricano, preparano e controllano i dati |
 
@@ -67,9 +68,11 @@ Senza connessione restano visibili il satellite, il fondale, i nomi, tutti gli s
 
 Le soglie contro le nubi sono state calcolate una volta sui passaggi dal 2013 al 2026 e stanno ferme in [soglie_temperatura.json](strumenti/soglie_temperatura.json): così ogni passaggio si giudica da solo, e aggiungerne uno non cambia quelli già pubblicati. Un velo sottile può sfuggire e abbassare la misura di un paio di gradi. I casi accertati, con confronti nell'infrarosso e con Sentinel-3, sono in [esclusioni_temperatura.csv](strumenti/esclusioni_temperatura.csv); il [registro dei passaggi](dati/temperatura/passaggi.csv) li elenca tutti, usati e scartati, con il motivo.
 
-Il valore tipico di ogni giorno dell'anno è una curva con due armoniche; gli anni si confrontano sugli scarti da quella curva, così non conta in che giorni è passato il satellite. La tendenza è una retta sugli scarti, con un intervallo al 95% ottenuto ricampionando gli anni interi. Il satellite misura la pelle dell'acqua, con un'incertezza dichiarata di circa 3 °C per pixel: le differenze nello stesso passaggio sono più sicure dei valori assoluti. Il codice è in [prepara_temperatura.py](strumenti/prepara_temperatura.py) e in [calcoli.js](js/calcoli.js).
+Il valore tipico di ogni giorno dell'anno è una curva con due armoniche; gli anni si confrontano sugli scarti da quella curva, così non conta in che giorni è passato il satellite. La tendenza è una retta sugli scarti, con un intervallo al 95% ottenuto ricampionando gli anni interi. Il satellite misura la pelle dell'acqua, con un'incertezza dichiarata di circa 3 °C per pixel: le differenze nello stesso passaggio sono più sicure dei valori assoluti. Contro le sonde calate in acqua da ARPA nel 2024, in sei punti, Landsat legge in media 0,5 °C in meno. Mese per mese la differenza tipica è di 1,5 °C: di quelle misure si conosce il mese e non il giorno. Il codice è in [prepara_temperatura.py](strumenti/prepara_temperatura.py) e in [calcoli.js](js/calcoli.js).
 
 **Le mappe di temperatura.** In ogni passaggio si toglie il valore mediano della laguna, così giorni diversi diventano confrontabili; poi, per ogni punto, si prende la mediana di tutti i passaggi. Il risultato dice dove l'acqua è *di solito* più calda o più fresca, non quanti gradi ci sono in un giorno preciso. Il codice è in [mappe_termiche.py](strumenti/mappe_termiche.py).
+
+**Le misure in acqua.** ARPA Sicilia pubblica le misure delle sonde nella [relazione sulle acque di transizione](https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/), dentro le figure: qui sono trascritte in [arpa_2024.csv](dati/acqua/arpa_2024.csv), 72 righe, e la media del sale torna con quella scritta da ARPA, 41,54. I valori del 2023 sono solo in un grafico senza numeri e non ci sono. Le misure del 2005–2006 vengono dalla [caratterizzazione della Regione Siciliana](https://www.regione.sicilia.it/system/files/2021-07/allegato%20ii_transizioni.pdf) e sono in [regione_2005_2006.csv](dati/acqua/regione_2005_2006.csv), con i nutrienti; i refusi corretti sono scritti nella colonna nota. Una delle vecchie stazioni cade a 29 metri da una di oggi, in mezzo agli atolli: lì le due serie si confrontano. Il codice è in [prepara_acqua.py](strumenti/prepara_acqua.py).
 
 **Le profondità.** Il laser verde di ICESat-2 misura superficie e fondo lungo linee sottili. Dal prodotto ATL24 della NASA, versione 3, si tengono gli echi del fondo con fiducia di almeno 0,6 e codice di qualità normale. Gli altri codici vanno tolti: con l'acqua a specchio lo strumento vede due falsi fondi, sempre a 0,70 e 1,10 metri. Ogni punto è la mediana di almeno tre echi in 10 metri. Le profondità sono riferite al livello mediano dell'acqua in tutte le date, così giorni diversi si possono confrontare: dove le tracce si incrociano, la differenza tipica è di 8 centimetri. Dentro le praterie il laser può misurare la cima delle foglie. Il codice è in [scarica_icesat.py](strumenti/scarica_icesat.py), che chiede un account gratuito NASA Earthdata, e in [prepara_profondita.py](strumenti/prepara_profondita.py).
 
@@ -109,7 +112,7 @@ Prima di modificare i file sul proprio computer conviene un `git pull`: nel frat
 Gli script stanno in `strumenti/` e si lanciano in quest'ordine:
 
 1. `scarica_landsat.py`, `scarica_icesat.py`, `scarica_osm.py`, `scarica_biodiversita.py`, `scarica_posidonia.py`, `scarica_regione.py`, `scarica_sentinel.py`, `scarica_sentinel_laguna.py` e `scarica_riva.py` prendono i dati aperti più recenti.
-2. `prepara_vettori.py`, `prepara_temperatura.py`, `mappe_termiche.py`, `prepara_profondita.py`, `prepara_batimetria.py`, `prepara_regione.py`, `prepara_posidonia.py`, `prepara_tutele.py`, `prepara_foto.py`, `prepara_specie.py`, `prepara_sfondo.py`, `crea_velo.py`, `prepara_fondale.py` e `prepara_riva.py` li elaborano.
+2. `prepara_vettori.py`, `prepara_temperatura.py`, `mappe_termiche.py`, `prepara_acqua.py`, `prepara_profondita.py`, `prepara_batimetria.py`, `prepara_regione.py`, `prepara_posidonia.py`, `prepara_tutele.py`, `prepara_foto.py`, `prepara_specie.py`, `prepara_sfondo.py`, `crea_velo.py`, `prepara_fondale.py` e `prepara_riva.py` li elaborano.
 3. `costruisci.py` rigenera le mappe e i cataloghi, `miniature.py` le anteprime.
 4. `controlla.py` verifica che ogni strato, foto e tappa abbia fonte, licenza e file. Va lanciato sempre prima di pubblicare.
 

@@ -164,7 +164,17 @@ def numeri():
     laguna = mappa["bacini"][0]
     riva = leggi(DATI / "riva" / "riva.json")
     foto = {f["anno"]: round(f["differenza_m"]) for f in riva["controlli"]["foto"]}
+    acqua = leggi(DATI / "acqua" / "acqua.json")
+    sale = {p["codice"]: p["sale"] for p in acqua["punti"]}
+    virgola = lambda v: f"{v:.1f}".replace(".", ",").replace("-", "−")
     return {
+        "sonde_punti": len(sale),
+        "sonde_anno": acqua["anno"],
+        "sonde_medio": virgola(acqua["confronti"]["medio"]),
+        "sonde_tipico": virgola(acqua["confronti"]["tipico"]),
+        "sale_gennaio": round(sale["SM05"][0]),
+        "sale_luglio": round(sale["SM05"][6]),
+        "sale_bocca": round(sale["SM01"][6]),
         "punta_estati": len(riva["estati"]),
         "punta_metri": riva["fasi"]["ora"]["metri"],
         "punta_dal": riva["fasi"]["ora"]["da"],
@@ -255,6 +265,25 @@ def valori_lingua():
     }
 
 
+def valori_sale():
+    """La salinita' in mezzo agli atolli, mese per mese: oggi e vent'anni prima, nello stesso punto."""
+    acqua = leggi(DATI / "acqua" / "acqua.json")
+    atolli = next(p for p in acqua["punti"] if p["codice"] == "SM05")
+    dal, al = acqua["prima"]["dal"][:4], acqua["prima"]["al"][:4]
+    return {
+        "oggi": atolli["sale"],
+        "prima": acqua["prima"]["punti"][atolli["prima"]]["sale"],
+        "mare": acqua["mare"],
+        "anni": [f"{dal}–{al}", str(acqua["anno"])],
+    }
+
+
+def valori_sale_punti():
+    """La salinita' nei sei punti, da nord a sud, a gennaio, luglio e ottobre."""
+    punti = leggi(DATI / "acqua" / "acqua.json")["punti"]
+    return [[p["nome"], *(p["sale"][mese - 1] for mese in (1, 7, 10))] for p in punti]
+
+
 def valori_gruppi():
     """Quante specie d'acqua per gruppo, dal piu' numeroso."""
     gruppi = pd.Series([s["gruppo"] for s in leggi(DATI / "specie.json")]).value_counts()
@@ -280,6 +309,10 @@ def percorsi(strati):
                 figura["valori"] = valori_scalino()
             if figura.get("tipo") == "lingua":
                 figura["valori"] = valori_lingua()
+            if figura.get("tipo") == "sale":
+                figura["valori"] = valori_sale()
+            if figura.get("tipo") == "salepunti":
+                figura["valori"] = valori_sale_punti()
             if figura.get("tipo") == "gruppi":
                 figura["valori"] = valori_gruppi()
         percorso["tappe"] = percorso.pop("tappa")

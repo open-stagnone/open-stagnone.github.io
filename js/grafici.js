@@ -8,7 +8,7 @@ const MARGINI = { sinistra: 34, destra: 6, alto: 10, basso: 24 };
 
 /* Tacche tonde, al massimo sette fra il minimo e il massimo. */
 function tacche(basso, alto) {
-  const passo = [0.2, 0.5, 1, 2, 5, 10].find((p) => (alto - basso) / p <= 5.5) || 20,
+  const passo = [0.2, 0.5, 1, 2, 5, 10, 20, 50].find((p) => (alto - basso) / p <= 5.5) || 100,
     da = Math.floor(basso / passo),
     a = Math.ceil(alto / passo);
   return Array.from({ length: a - da + 1 }, (_, i) => +((da + i) * passo).toFixed(1));
@@ -107,6 +107,34 @@ export function cicloDellAnno(dove, { punti, fascia, mesi, anno, segno, etichett
     ${suoi.map((p) => `<circle class="passaggio" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5"/>`).join('')}
   </svg>`;
   leggibile(dove, suoi);
+}
+
+/* Le misure fatte in acqua, una al mese: la linea e' il punto scelto, i puntini gli altri, il tratteggio lo stesso posto
+   vent'anni prima, i rombi i passaggi del satellite. Un valore dubbio resta vuoto e la linea lo salta. Toccando un mese lo
+   si porta sulla mappa. */
+export function mesePerMese(
+  dove,
+  { valori, tutti, prima, satellite, riferimento, dubbio, mese, testo, etichetta },
+  scegli,
+) {
+  const altri = [...tutti.flat(), ...(prima || []), ...(satellite || []).map(([, v]) => v)],
+    c = cornice(dove, 226, [...valori, ...altri, ...(riferimento ? [riferimento] : [])], false),
+    x = (g) => MARGINI.sinistra + (g / 365) * c.dentro,
+    centro = (i) => (x(INIZI[i]) + x(INIZI[i + 1])) / 2,
+    linea = (v) => `M${v.flatMap((n, i) => (dubbio(n) ? [] : [`${centro(i).toFixed(1)} ${c.y(n).toFixed(1)}`])).join('L')}`,
+    suoi = valori.map((v, i) => ({ v, mese: i + 1, x: centro(i), y: c.y(v), testo: testo(v, i + 1) }));
+  dove.innerHTML = `<svg viewBox="0 0 ${c.larghezza} 226" height="226" role="img" tabindex="0" aria-label="${etichetta}">
+    <rect class="mesi-scelti" x="${x(INIZI[mese - 1]).toFixed(1)}" y="${MARGINI.alto}" width="${(x(INIZI[mese]) - x(INIZI[mese - 1])).toFixed(1)}" height="${c.fondo - MARGINI.alto}"/>
+    ${c.righe}
+    ${MESI.map((m, i) => `<text x="${centro(i).toFixed(1)}" y="218" text-anchor="middle"${i + 1 === mese ? ' class="forte"' : ''}>${m}</text>`).join('')}
+    ${riferimento ? `<path class="riferimento" d="M${MARGINI.sinistra} ${c.y(riferimento).toFixed(1)}H${c.larghezza - MARGINI.destra}"/>` : ''}
+    ${tutti.map((v) => v.map((n, i) => `<circle class="singolo" cx="${centro(i).toFixed(1)}" cy="${c.y(n).toFixed(1)}" r="2.8"/>`).join('')).join('')}
+    ${prima ? `<path class="prima" d="${linea(prima)}"/>` : ''}
+    <path class="serie" d="${linea(valori)}"/>
+    ${(satellite || []).map(([g, v]) => `<path class="foto" d="M${x(g).toFixed(1)} ${(c.y(v) - 4.5).toFixed(1)}l4.5 4.5-4.5 4.5-4.5-4.5z"/>`).join('')}
+    ${suoi.map((p) => `<circle class="${dubbio(p.v) ? 'dubbio' : 'passaggio'}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.mese === mese ? 6.5 : 4.5}"/>`).join('')}
+  </svg>`;
+  leggibile(dove, suoi, (p) => scegli(p.mese));
 }
 
 /* Uno scarto per passaggio e, per ogni anno, la mediana. Toccando un anno lo si porta nel primo grafico. */

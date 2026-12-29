@@ -22,7 +22,7 @@
 | `foto/*.webp` | Diversa per ogni foto | Autore, licenza e pagina di origine sono in `foto/crediti.json`. Le foto sono ridotte e ritagliate; quelle CC BY-SA restano sotto la loro licenza |
 | `natura2000.geojson` | CC BY 4.0 | Agenzia europea dell'ambiente (EEA), attraverso EMODnet Human Activities |
 | `saline`, `isole`, `canali`, `toponimi`, `../strumenti/costa.geojson` | ODbL 1.0 | © OpenStreetMap contributors |
-| `ingressi.geojson` | CC BY 4.0 | Open Stagnone. Misure delle bocche da Ingrassia, Nasello e Ciraolo, 2024 |
+| `burrasche/*` | CC BY 4.0 | Open Stagnone. Contiene dati Copernicus Sentinel modificati, 2019 e 2020 |
 | `miniature/*` | Quella dello strato | La fonte dello strato |
 | `contributi/*` | Quella scelta da chi offre i dati | La fonte scritta accanto allo strato |
 

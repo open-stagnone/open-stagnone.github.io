@@ -127,7 +127,8 @@ breve = "Due bocche, marea, vento"
 titolo = "Due bocche molto diverse"
 testo = "La Bocca Nord è larga 400 metri e profonda in media 30 centimetri. La Bocca Sud è larga circa 2,9 chilometri e profonda da 1 a 1,5 metri. In sezione, il passaggio a sud è circa trenta volte più grande."
 vista = "laguna"
-strati = ["batimetria", "ingressi"]
+strati = ["batimetria"]
+segno = [[12.4585, 37.9088, "Bocca Nord"], [12.4530, 37.8318, "Bocca Sud"]]
 figura = { tipo = "bocche" }
 fonte = [["Ingrassia, Nasello e Ciraolo, 2024", "https://doi.org/10.3390/w16182602"]]
 
@@ -139,10 +140,19 @@ strati = ["correnti"]
 fonte = [["Modello Open Stagnone, su misure dell'Università di Palermo, NOAA ed ECMWF", "https://doi.org/10.5281/zenodo.25524111"], ["Marea e vento: Ingrassia, Nasello e Ciraolo, 2024", "https://doi.org/10.3390/w16182602"]]
 
 [[percorso.tappa]]
+titolo = "Quando soffia forte"
+testo = "Il fondo è vicino, e dopo ore di vento forte le onde lo smuovono. Il 22 dicembre 2019, con il ponente a 11 metri al secondo, è rimasta limpida solo una striscia al riparo di Isola Lunga; più a est l'acqua era piena di sedimento. Anche con gli altri venti di solito resta limpida la riva da cui soffia."
+vista = "laguna"
+strati = ["burrasca_ponente"]
+figura = { tipo = "confronto", prima = { file = "dati/burrasche/limpida.webp", testo = "16 gennaio 2020" }, dopo = { file = "dati/burrasche/ponente.webp", testo = "22 dicembre 2019" } }
+azione = ["strati", "Guarda gli altri venti"]
+fonte = [["Contiene dati Copernicus Sentinel modificati, 2019 e 2020", ""], ["Vento misurato all'aeroporto di Birgi: NOAA", "https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database"]]
+
+[[percorso.tappa]]
 titolo = "Una bocca che si chiude"
 testo = "Alla Bocca Nord si accumulano sedimenti e foglie morte di piante marine. Il ricambio si riduce, l'acqua resta più a lungo e d'estate diventa più calda e più salata. Vista dal satellite la bocca è larga come nel 1984: se si chiude, lo fa dal fondo."
 vista = [12.4590, 37.9060, 14.6]
-strati = ["ingressi"]
+segno = [12.4585, 37.9088, "Bocca Nord"]
 fonte = [["Ingrassia, Nasello e Ciraolo, 2024", "https://doi.org/10.3390/w16182602"], ["Larghezza: Landsat, estati dal 1984. Elaborazione Open Stagnone", ""]]
 
 [[percorso.tappa]]
@@ -158,7 +168,7 @@ fonte = [["Landsat e Sentinel-2, estati dal 1984. Elaborazione Open Stagnone", "
 titolo = "Le tracce nella temperatura"
 testo = "Davanti alla Bocca Sud l'acqua è più fresca del resto della laguna d'estate e un poco più calda d'inverno, come il mare. Dietro la Bocca Nord, nei pomeriggi d'estate, è due gradi sopra."
 vista = "laguna"
-strati = ["calore_pomeriggio", "ingressi"]
+strati = ["calore_pomeriggio"]
 figura = { tipo = "giornata", colonna = 1 }
 fonte = [["Landsat e ECOSTRESS. Elaborazione Open Stagnone", ""]]
 azione = ["analisi", "Confronta i settori"]
@@ -167,7 +177,7 @@ azione = ["analisi", "Confronta i settori"]
 titolo = "Le tracce nel sale"
 testo = "D'estate l'acqua evapora più in fretta di quanto il mare la ricambi, e il sale si concentra. A gennaio nel <<sonde_anno>> i sei punti misurati da ARPA erano tutti attorno a <<sale_gennaio>> grammi per chilo, come il mare. A luglio i tre più vicini alle bocche erano saliti a <<sale_bocca>>; quello fra gli atolli, lontano dalle due aperture, a <<sale_luglio>>."
 vista = "laguna"
-strati = ["acqua_misurata", "ingressi"]
+strati = ["acqua_misurata"]
 figura = { tipo = "salepunti" }
 azione = ["analisi", "Mese per mese", "acqua"]
 fonte = [["ARPA Sicilia, acque di transizione, dati 2024", "https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/"]]
@@ -176,15 +186,15 @@ fonte = [["ARPA Sicilia, acque di transizione, dati 2024", "https://www.arpa.sic
 titolo = "Da quanti giorni è qui"
 testo = "Nessuno strumento misura da quanto tempo l'acqua è in laguna: si calcola. Fra gli atolli, nell'estate del 2024, erano in media <<ricambio_giorni>> giorni, da <<ricambio_basso>> a <<ricambio_alto>> secondo le ipotesi. Lo stesso calcolo rifà il sale misurato da ARPA con un errore di <<sale_errore>> grammi per chilo."
 vista = "laguna"
-strati = ["ricambio", "ingressi"]
+strati = ["ricambio"]
 azione = ["analisi", "Mese per mese", "ricambio:giorni"]
 fonte = [["Modello Open Stagnone", ""], ["Fondale e livelli misurati: Università di Palermo, 2026", "https://doi.org/10.5281/zenodo.25524111"]]
 
 [[percorso.tappa]]
 titolo = "Se si apre un passaggio"
-testo = "Con il calcolo si può provare. Fra gli atolli un canale di 30 metri al centro di Isola Lunga toglierebbe <<meno_centro_30>> giorni, la riapertura del canale di Altavilla <<meno_altavilla_30>>, uno scavo largo 150 metri alla Bocca Nord <<meno_nord_150>>. Il sale scenderebbe; la temperatura quasi per niente, perché l'acqua bassa si scalda in un giorno. Sono prove con misure tonde, non progetti."
+testo = "Con il calcolo si può provare. Fra gli atolli un canale di 30 metri al centro di Isola Lunga toglierebbe <<meno_centro_30>> giorni, la riapertura del vecchio canale di Altavilla, oggi chiuso dalla sabbia, <<meno_altavilla_30>>, uno scavo largo 150 metri alla Bocca Nord <<meno_nord_150>>. Il sale scenderebbe; la temperatura quasi per niente, perché l'acqua bassa si scalda in un giorno. Sono prove con misure tonde, non progetti."
 vista = "laguna"
-strati = ["ricambio", "ingressi"]
+strati = ["ricambio"]
 azione = ["analisi", "Confronta le prove", "ricambio:aperture"]
 fonte = [["Modello Open Stagnone", ""]]
 
@@ -192,7 +202,7 @@ fonte = [["Modello Open Stagnone", ""]]
 titolo = "Che cosa serve per misurarlo"
 testo = "Correnti e livelli alle due bocche, sale e temperatura registrati di continuo, tutti nello stesso periodo, e misure di profondità per controllare la mappa del satellite. ARPA scende in acqua una volta al mese e le campagne usate finora per tarare i modelli duravano una settimana: anche poche settimane di misure continue cambierebbero molto."
 vista = "laguna"
-strati = ["ingressi"]
+strati = ["acqua_misurata"]
 azione = ["partecipa", "Che cosa manca"]
 fonte = [["Campagne del 2006 e 2007: Ingrassia, Nasello e Ciraolo, 2024", "https://doi.org/10.3390/w16182602"]]
 

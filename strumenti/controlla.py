@@ -19,7 +19,10 @@ import numpy as np
 import rasterio
 from netCDF4 import Dataset, num2date
 
+from PIL import Image
+
 import prepara_acqua
+import prepara_burrasche
 import prepara_temperatura
 
 SITO = Path(__file__).resolve().parents[1]
@@ -387,6 +390,24 @@ def controlla_riva():
         verifica(abs(passo["velocita"][0] - contro[0]) <= 3, f"riva: velocità diversa dal {passo['da']}")
 
 
+def controlla_burrasche(catalogo):
+    """Un'immagine e uno strato per ogni giorno di burrasche.csv, e nei testi il vento scritto nella tabella."""
+    strati = {s["id"]: s for s in catalogo["strati"] if s.get("famiglia") == "burrasche"}
+    giorni = prepara_burrasche.giorni()
+    verifica(list(strati) == [f"burrasca_{g['id']}" for g in giorni], "burrasche: strati diversi dalla tabella")
+    ovest, sud, est, nord = prepara_burrasche.AREA
+    attesa = ((est - ovest) // prepara_burrasche.PASSO, (nord - sud) // prepara_burrasche.PASSO)
+    for g in giorni:
+        s = strati.get(f"burrasca_{g['id']}")
+        if not s or not (SITO / s["file"]).is_file():
+            continue
+        with Image.open(SITO / s["file"]) as immagine:
+            verifica((immagine.size, immagine.mode) == (attesa, "RGBA"), f"burrasche: {g['id']}, immagine sbagliata")
+        forza = f"{float(g['vento_ms']):.0f} metri al secondo"
+        verifica(g["id"] == "limpida" or forza in s["breve"], f"burrasche: {g['id']}, vento diverso dalla tabella")
+        verifica(g["scena"] in s["fonte"] and g["giorno"][:4] in s["credito"], f"burrasche: {g['id']}, fonte sbagliata")
+
+
 def controlla_versione(catalogo):
     """La stessa versione in catalogo, citazione e pagina."""
     attesa = catalogo["versione"]
@@ -501,6 +522,7 @@ def main():
     for strato in catalogo["strati"]:
         if strato.get("griglia") and strato.get("scarica", "").endswith(".tif"):
             controlla_valori(strato)
+    controlla_burrasche(catalogo)
     controlla_versione(catalogo)
     controlla_fondale()
     controlla_pagina()

@@ -16,11 +16,11 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.12"
+versione = "0.13"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
-accesi = ["calore_mattina", "ingressi"]      # strati visibili all'apertura
+accesi = ["calore_mattina"]      # strati visibili all'apertura
 
 # Pagina "Partecipa": che cosa manca di piu'
 mancano = [
@@ -72,6 +72,11 @@ testo = ""
 id = "calore"
 titolo = "Temperatura superficiale"
 breve = "Scarto dal valore mediano della laguna"
+
+[[famiglia]]
+id = "burrasche"
+titolo = "Dopo una burrasca"
+breve = "Un giorno per ogni vento, più uno limpido"
 
 [[famiglia]]
 id = "specie"
@@ -315,7 +320,7 @@ fonte = "Contiene dati Copernicus Sentinel modificati, <<mappa_dal>>-<<mappa_al>
 periodo = "<<mappa_giorni>> giorni limpidi fra maggio e ottobre, dal <<mappa_dal>> al <<mappa_al>>. Manca il 2022, assente dal catalogo usato"
 licenza = "CC BY 4.0, da dati pubblici"
 metodo = "Di ogni giorno si toglie la luce riflessa dalla superficie, poi si prende la mediana. Una regressione su cinque bande di Sentinel-2 traduce i colori in metri: i suoi pesi li decide il laser di ICESat-2. L'errore è misurato su zone di 2 chilometri che la taratura non ha mai visto."
-risoluzione = "Griglia di 10 metri; il rosso profondo, la banda che conta di più, ne vede 20"
+risoluzione = "Griglia di 10 metri. La banda che conta di più, al confine fra il rosso e l'infrarosso, vede però quadrati di 20 metri"
 limite = "Sotto il mezzo metro il laser non misura, quindi lì manca un controllo. Oltre i due metri l'errore medio sale a <<mappa_fonda_cm>> centimetri. Nelle praterie si stima l'acqua sopra le foglie. I primi 20 metri dalla riva sono esclusi. Manca un confronto con misure in acqua. Non usare per la navigazione."
 riferimenti = [["ICESat-2 L3A Along Track Coastal and Nearshore Bathymetry, versione 3", "https://doi.org/10.5067/ATLAS/ATL24.003"], ["Sentinel-2 livello 2A, Collection 1", "https://doi.org/10.5270/S2_-znk9xsj"], ["Il metodo: Lyzenga, Malinas e Tanis, 2006", "https://doi.org/10.1109/TGRS.2006.872909"]]
 codice = "prepara_batimetria.py"
@@ -364,36 +369,6 @@ titolo = "Metri sotto il livello tipico dell'acqua"
 colori = ["#f3b56b", "#fff4c2", "#8fe0cf", "#3fb2e8", "#4789e7", "#5c65e0", "#7a45d6"]
 intervallo = [0, 3]
 tacche = [[0, "0"], [0.5, "0,5"], [1, "1"], [1.5, "1,5"], [2, "2"], [3, "3 m"]]
-
-
-[[strato]]
-id = "ingressi"
-credito = "Ingrassia et al., 2024"
-titolo = "Bocche di scambio con il mare"
-breve = "Bocca Nord e Bocca Sud"
-testo = "Il mare entra dalla Bocca Sud, larga circa 2,9 chilometri e profonda da 1 a 1,5 metri, e dalla Bocca Nord, larga 400 metri e profonda in media 30 centimetri. Il vecchio canale della salina di Altavilla, nel nord di Isola Lunga, non è un terzo ingresso: nella foto aerea del 2013 il suo imbocco sul mare è chiuso dalla sabbia."
-gruppo = "acqua"
-tipo = "geojson"
-ordine = 70
-file = "dati/ingressi.geojson"
-scarica = "dati/ingressi.geojson"
-popup = "{nome}<b>{misura}</b>{nota}"
-stato = "esplorativo"
-fonte = "Open Stagnone. Misure delle bocche da Ingrassia, Nasello e Ciraolo, 2024"
-periodo = "2026"
-licenza = "CC BY 4.0"
-limite = "Posizioni indicative."
-riferimenti = [["Ingrassia, Nasello e Ciraolo, 2024. Water 16, 2602", "https://doi.org/10.3390/w16182602"], ["Ortofoto ATA 2012-2013, Regione Siciliana", "https://www.sitr.regione.sicilia.it/geoportale/it/metadata/details/608"]]
-codice = "prepara_vettori.py"
-
-[strato.stile]
-tipo = "circle"
-colore = "#0e6e78"
-etichette = 11.4
-lato = ["right", "top"]
-
-[strato.legenda]
-voci = [["#0e6e78", "Bocche"]]
 
 
 [[strato]]
@@ -671,6 +646,24 @@ voci = [["#f5804a", "Confini Natura 2000"]]
 
 
 # -------------------- SALINE E CANALI --------------------
+
+# Un modello per sei strati: costruisci.py ne fa uno per ogni riga di burrasche.csv, con il suo titolo, il vento e il testo.
+[[strato]]
+id = "burrasca"
+modello = "burrasche"
+famiglia = "burrasche"
+gruppo = "acqua"
+tipo = "raster"
+ordine = 8
+opacita = 1
+stato = "solido"
+licenza = "CC BY 4.0, da dati pubblici"
+metodo = "Colori reali di Sentinel-2, con la stessa scala per tutti i giorni: quello che cambia da un'immagine all'altra è l'acqua. Il vento è la media più alta di sei ore nei tre giorni prima, misurata all'aeroporto di Birgi (NOAA)."
+risoluzione = "10 metri"
+limite = "È un'immagine da guardare, non una misura di torbidità. Il satellite vede solo i giorni con il cielo aperto, quindi molte burrasche mancano. Le macchie bianche sono nuvole o schiuma."
+riferimenti = [["Sentinel-2 livello 2A", "https://doi.org/10.5270/S2_-znk9xsj"], ["Vento: NOAA, Integrated Surface Database", "https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database"]]
+codice = "prepara_burrasche.py"
+
 
 [[strato]]
 id = "saline"

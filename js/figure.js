@@ -80,6 +80,13 @@ const FIGURE = {
     </svg>${didascalia('Temperatura superficiale mediana di ogni mese, in gradi, a metà mattina.')}`;
   },
 
+  /* Due immagini dello stesso posto, una sull'altra: il cursore sposta il confine. Lo muove percorsi.js. */
+  confronto: ({ prima, dopo }) => `<div class="confronto">
+      <img src="${esc(prima.file)}" alt="${esc(prima.testo)}" /><img src="${esc(dopo.file)}" alt="${esc(dopo.testo)}" />
+      <span>${esc(prima.testo)}</span><span>${esc(dopo.testo)}</span><i aria-hidden="true"></i>
+      <input type="range" min="0" max="100" value="50" aria-label="Sposta il confine: a sinistra ${esc(prima.testo)}, a destra ${esc(dopo.testo)}" />
+    </div>${didascalia('Trascina per confrontare la stessa acqua nei due giorni. Stessi colori, stesso satellite.')}`,
+
   /* Una barra per anno, sopra o sotto il valore tipico, con i colori delle mappe del calore. La linea e' la tendenza. */
   decenni: ({ valori: { anni, retta } }) => {
     const passo = 322 / anni.length,

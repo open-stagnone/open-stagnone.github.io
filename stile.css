@@ -740,6 +740,79 @@ h3 {
 .figura .barretta {
   fill: var(--primario);
 }
+/* Due giorni a confronto: la seconda immagine si vede solo a destra del confine. */
+.confronto {
+  --taglio: 50%;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 10 / 8.4;
+  border-radius: 14px;
+  background: var(--velato);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+}
+.confronto > * {
+  pointer-events: none;
+}
+.confronto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 29%;
+  transform: scale(1.14);
+}
+.confronto img + img {
+  clip-path: inset(0 0 0 calc((var(--taglio) - 50%) / 1.14 + 50%));
+}
+.confronto span {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 9px;
+  border-radius: 9px;
+  background: rgb(4 22 27 / 0.78);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 640;
+}
+.confronto span + span {
+  right: 10px;
+  left: auto;
+}
+.confronto i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--taglio);
+  width: 3px;
+  margin-left: -1.5px;
+  background: #ffffff;
+  box-shadow: 0 0 6px rgb(0 0 0 / 0.5);
+}
+.confronto i::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.45);
+  content: '';
+  transform: translate(-50%, -50%);
+}
+.confronto input[type='range'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.confronto:has(input:focus-visible) i::after {
+  outline: 3px solid var(--accento);
+  outline-offset: 2px;
+}
 .figura > img {
   border-radius: 14px;
 }
@@ -952,6 +1025,12 @@ h3 {
 .scelta [aria-pressed='true'] {
   background: var(--primario);
   color: var(--su-primario);
+}
+.scelta.molte {
+  flex-wrap: wrap;
+}
+.scelta.molte button {
+  flex: 1 0 31%;
 }
 .scelta button:disabled {
   opacity: 0.38;

@@ -4,12 +4,12 @@ Metodo:
 1. di ogni giorno limpido si toglie la luce riflessa dalla superficie: e' quella che resta nell'infrarosso a 1.600 nm, che
    l'acqua assorbe del tutto. I giorni in cui la superficie brilla troppo si scartano;
 2. per ogni punto e per ogni banda si prende la mediana dei giorni rimasti, poi la mediana dei nove punti attorno;
-3. la profondita' e' una somma pesata dei logaritmi di blu, verde, rosso, rosso profondo (705 nm) e infrarosso vicino. I pesi
+3. la profondita' e' una somma pesata dei logaritmi di blu, verde, rosso, confine rosso-infrarosso (705 nm) e infrarosso vicino. I pesi
    li decide il laser, con una regressione robusta in cui ogni fascia di profondita' conta allo stesso modo;
 4. l'errore si misura dove la taratura non ha guardato: si escludono a turno zone di 2 chilometri, poi un bacino intero.
 
 Il rapporto fra blu e verde, che si usa in mare, qui non basta: in laguna blu e verde dicono piu' il tipo di fondo che la
-profondita'. Il rosso profondo invece perde piu' di meta' della luce a ogni metro d'acqua.
+profondita'. Quella a 705 nm invece si spegne per piu' di meta' a ogni metro d'acqua.
 
 Prima servono scarica_sentinel_laguna.py e prepara_profondita.py. Scrive:
     dati/geotiff/profondita_laguna.tif     la mappa, in metri sotto il livello tipico dell'acqua

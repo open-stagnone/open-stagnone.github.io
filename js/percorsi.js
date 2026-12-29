@@ -122,6 +122,16 @@ function vai(percorso, tappa) {
       if (b.dataset.specieAperta) apri(b.dataset.specieAperta);
     }
   };
+  /* Il confine fra le due immagini della figura "confronto": si trascina da qualsiasi punto, con le dita o con il mouse. Il
+     cursore nascosto serve alla tastiera e ai lettori di schermo. */
+  s.oninput = (e) => e.target.closest('.confronto')?.style.setProperty('--taglio', `${e.target.value}%`);
+  s.onpointerdown = s.onpointermove = (e) => {
+    const c = e.target.closest('.confronto');
+    if (!c || !e.buttons) return;
+    const { left, width } = c.getBoundingClientRect();
+    $('input', c).value = Math.max(0, Math.min(100, ((e.clientX - left) / width) * 100));
+    c.style.setProperty('--taglio', `${$('input', c).value}%`);
+  };
   soltanto(t.strati || []);
   segnala(t.segno);
   /* Il pannello puo' cambiare altezza: la mappa si muove dopo, cosi' centra lo spazio che resta. */

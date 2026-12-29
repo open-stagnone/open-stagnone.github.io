@@ -26,7 +26,6 @@ CENTRO, AMPIEZZA = (12.4610, 37.8680), 7000  # riquadro comune, in metri veri
 RIQUADRI = {
     "praterie": ((12.4600, 37.8690), 2600),
     "saline": ((12.4850, 37.8640), 2600),
-    "ingressi": ((12.4560, 37.8700), 10000),
     "batimetria": ((12.4610, 37.8560), 6400),
     "profondita": ((12.4590, 37.8480), 5200),
     "punta": ((12.4437, 37.8182), 1650),

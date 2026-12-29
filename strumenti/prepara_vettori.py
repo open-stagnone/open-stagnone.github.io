@@ -1,4 +1,4 @@
-"""Vettori della mappa da OpenStreetMap (ODbL): saline, isole e canali. In piu' le bocche della laguna.
+"""Vettori della mappa da OpenStreetMap (ODbL): saline, isole e canali.
 
 Il confine della riserva e gli habitat vengono invece dalla Regione: vedi prepara_regione.py.
 """
@@ -7,16 +7,12 @@ import json
 from pathlib import Path
 
 import geopandas as gpd
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Polygon
 from shapely.ops import polygonize, unary_union
 
 QUI = Path(__file__).resolve().parent
 DATI = QUI.parent / "dati"
 ISOLE = {"Isola Grande": "Isola Lunga (Isola Grande)", "Isola San Pantaleo": "Mozia (San Pantaleo)"}
-BOCCHE = {  # posizioni indicative, in UTM 33N; misure da Ingrassia, Nasello e Ciraolo, 2024
-    "N": (276490, 4198420, "Bocca Nord", "400 m × 0,30 m", "larghezza e profondità media"),
-    "S": (274700, 4190300, "Bocca Sud", "2.900 m × 1–1,5 m", "larghezza e profondità"),
-}
 
 
 def geometria(elemento):
@@ -60,13 +56,6 @@ def main():
     scrivi("isole", [dict(nome=ISOLE.get(nome(e), nome(e)), geometry=geometria(e)) for e in isole])
     canali = con("waterway", "canal", "ditch", "drain")
     scrivi("canali", [dict(nome=nome(e), tipo=e["tags"]["waterway"], geometry=geometria(e)) for e in canali])
-    bocche = [
-        dict(id=k, nome=n, misura=m, nota=t, geometry=Point(x, y)) for k, (x, y, n, m, t) in BOCCHE.items()
-    ]
-    bocche = gpd.GeoDataFrame(bocche, crs=32633).to_crs(4326)
-    bocche.geometry = bocche.geometry.set_precision(1e-6)
-    (DATI / "ingressi.geojson").unlink(missing_ok=True)
-    bocche.to_file(DATI / "ingressi.geojson", driver="GeoJSON")
 
 
 if __name__ == "__main__":

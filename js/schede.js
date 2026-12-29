@@ -95,7 +95,7 @@ function scheda(v) {
       }${primo.pubblico ? '' : '<em>Solo su questo computer</em>'}</span>
       <i class="interruttore" aria-hidden="true"></i>
     </button>
-    ${v.scelta ? `<div class="scelta" role="group" aria-label="${esc(v.titolo)}" hidden>${v.strati.map((s) => `<button data-scelta="${s.id}" aria-pressed="false">${esc(s.voce)}</button>`).join('')}</div>` : ''}
+    ${v.scelta ? `<div class="scelta${v.strati.length > 4 ? ' molte' : ''}" role="group" aria-label="${esc(v.titolo)}" hidden>${v.strati.map((s) => `<button data-scelta="${s.id}" aria-pressed="false">${esc(s.voce)}</button>`).join('')}</div>` : ''}
     <div class="corpo" hidden></div>
   </article>`;
 }
@@ -136,17 +136,20 @@ export function altraLegenda(id, testo, immagine) {
 /* Sulla mappa: prima che immagine c'e' sotto e da dove viene, poi gli strati accesi, dal piu' in alto. */
 function sullaMappa() {
   const { id, titolo, credito, testo } = cosaSiVede(),
-    immagine = [...altre.values()].find((a) => a.immagine)?.immagine;
+    foto = [...accesi].map(strato).find((s) => s.immagine),
+    immagine = foto?.immagine || [...altre.values()].find((a) => a.immagine)?.immagine;
   $('#legenda').dataset.sotto = id;
   $('#sotto-nome').textContent = immagine || titolo;
   $('#sotto-credito').textContent = immagine ? `Attorno: ${titolo[0].toLowerCase()}${titolo.slice(1)}` : credito;
   $('#sotto-testo').textContent = testo;
   $('#accese').innerHTML = [...accesi]
     .map(strato)
-    .filter((s) => s.legenda)
+    .filter((s) => s.legenda || s.immagine)
     .sort((a, b) => b.ordine - a.ordine)
     .map((s) =>
-      s.legenda.voci?.length === 1
+      s.immagine
+        ? `<section><h2>${esc(s.titolo.split(',')[0])}</h2><p>${esc(s.breve)}</p></section>`
+        : s.legenda.voci?.length === 1
         ? `<section>${legenda({ ...s, legenda: { voci: [[s.legenda.voci[0][0], s.titolo]] } })}</section>`
         : `<section><h2>${esc(s.titolo)}</h2>${legenda(s)}</section>`,
     )

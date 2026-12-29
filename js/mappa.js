@@ -50,23 +50,25 @@ export function vola([lon, lat, zoom]) {
   });
 }
 
-/* Un anello che pulsa attorno al punto raccontato dalla tappa. */
-let segno;
+/* Un anello che pulsa attorno al punto raccontato dalla tappa, o ai punti se sono piu' d'uno. */
+let segni = [];
 export function segnala(dove) {
-  segno?.remove();
-  segno = null;
-  /* Il nome sul segno sostituisce quello della mappa, se e' lo stesso. */
-  const visibile = dove?.[2] ? ['case', ['==', ['get', 'nome'], dove[2]], 0, 1] : 1;
+  segni.forEach((s) => s.remove());
+  const luoghi = !dove ? [] : Array.isArray(dove[0]) ? dove : [dove],
+    nomi = luoghi.map((l) => l[2]).filter(Boolean),
+    /* Il nome sul segno sostituisce quello della mappa, se e' lo stesso. */
+    visibile = nomi.length ? ['case', ['in', ['get', 'nome'], ['literal', nomi]], 0, 1] : 1;
   for (const { id, type } of mappa.getStyle().layers)
     if (/^(nomi|punti)-luogo/.test(id))
       for (const p of type === 'symbol' ? ['text-opacity'] : ['circle-opacity', 'circle-stroke-opacity'])
         mappa.setPaintProperty(id, p, visibile);
-  if (!dove) return;
-  const e = document.createElement('div');
-  e.className = 'anello';
-  e.innerHTML = '<i></i><span></span>';
-  $('span', e).textContent = dove[2];
-  segno = new maplibregl.Marker({ element: e, anchor: 'center' }).setLngLat([dove[0], dove[1]]).addTo(mappa);
+  segni = luoghi.map(([lon, lat, nome]) => {
+    const e = document.createElement('div');
+    e.className = 'anello';
+    e.innerHTML = '<i></i><span></span>';
+    $('span', e).textContent = nome;
+    return new maplibregl.Marker({ element: e, anchor: 'center' }).setLngLat([lon, lat]).addTo(mappa);
+  });
 }
 
 /* Quando uno strato scrive gia' un nome, quello della mappa si toglie per non leggerlo due volte. */

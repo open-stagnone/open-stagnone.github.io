@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 import rasterio as rio
 
+import prepara_burrasche
 import raster_web
 from prepara_temperatura import onde
 
@@ -62,6 +63,33 @@ def disegna(strato):
     strato["legenda"]["colori"] = fatto.pop("colori")
     strato["legenda"]["intervallo"] = [mappa["minimo"], mappa["massimo"]]
     strato.update(fatto)
+
+
+def giorno(testo):
+    """2019-12-22 diventa 22 dicembre 2019."""
+    anno, mese, numero = testo.split("-")
+    return f"{int(numero)} {MESI[int(mese) - 1]} {anno}"
+
+
+def burrasche(modello):
+    """Uno strato per ogni giorno di burrasche.csv: quello che hanno in comune e' scritto una volta sola in strati.toml."""
+    del modello["modello"]
+    for g in prepara_burrasche.giorni():
+        quando = giorno(g["giorno"])
+        yield modello | {
+            "id": f"burrasca_{g['id']}",
+            "voce": g["voce"],
+            "titolo": f"{g['titolo']}, {quando}",
+            "breve": g["breve"],
+            "testo": g["testo"],
+            "immagine": quando,
+            "credito": f"Copernicus Sentinel-2, {quando[-4:]}",
+            "fonte": f"Contiene dati Copernicus Sentinel modificati, {quando[-4:]}. Immagine {g['scena']}. "
+            "Elaborazione Open Stagnone",
+            "periodo": f"{quando[0].upper()}{quando[1:]}, verso le 11 del mattino",
+            "file": f"dati/burrasche/{g['id']}.webp",
+            "angoli": prepara_burrasche.angoli(),
+        }
 
 
 def descrivi_file(strato):
@@ -150,10 +178,6 @@ def numeri():
         with rio.open(DATI / "geotiff" / f"temperatura_{nome}_scarto.tif") as d:
             return d.tags()["passaggi"]
 
-    def data(testo):
-        anno, mese, giorno = testo.split("-")
-        return f"{int(giorno)} {MESI[int(mese) - 1]} {anno}"
-
     def ultimo_anno(*mesi):
         return max(int(g[:4]) for g in serie["quando"] if int(g[5:7]) in mesi)
 
@@ -178,8 +202,8 @@ def numeri():
         **opere,
         "storici": len(storica["quando"]),
         "storici_registrati": righe("temperatura/passaggi_storici.csv"),
-        "storici_primo": data(storica["quando"][0]),
-        "storici_ultimo": data(storica["quando"][-1]),
+        "storici_primo": giorno(storica["quando"][0]),
+        "storici_ultimo": giorno(storica["quando"][-1]),
         "lunga": len(lunga),
         "caldo_anno": caldo(lunga),
         "caldo_estate": caldo(lunga[lunga.quando.dt.month.isin([7, 8])]),
@@ -220,13 +244,13 @@ def numeri():
         "mappa_volume": f"{laguna['volume']:.1f}".replace(".", ","),
         "laser_tratti": f"{laser['tratti']:,}".replace(",", "."),
         "laser_date": laser["date"],
-        "laser_primo": data(laser["primo"]),
-        "laser_ultimo": data(laser["ultimo"]),
+        "laser_primo": giorno(laser["primo"]),
+        "laser_ultimo": giorno(laser["ultimo"]),
         "laser_cm": laser["ripetute"]["mediana_cm"],
         "registrati": righe("temperatura/passaggi.csv"),
         "passaggi": len(serie["quando"]),
-        "primo": data(serie["quando"][0]),
-        "ultimo": data(serie["quando"][-1]),
+        "primo": giorno(serie["quando"][0]),
+        "ultimo": giorno(serie["quando"][-1]),
         "anno": serie["quando"][-1][:4],
         "anno_estate": ultimo_anno(7, 8),
         "anno_inverno": ultimo_anno(12, 1, 2),
@@ -375,7 +399,9 @@ def main():
     catalogo["tabelle"] = catalogo.pop("tabella", [])
     for tabella in catalogo["tabelle"]:
         descrivi_file(tabella)
-    strati = catalogo.pop("strato")
+    strati = [
+        x for s in catalogo.pop("strato") for x in (burrasche(s) if s.get("modello") == "burrasche" else [s])
+    ]
     for strato in strati:
         if "mappa" in strato:
             disegna(strato)

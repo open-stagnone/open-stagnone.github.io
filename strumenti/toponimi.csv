@@ -1,8 +1,8 @@
 nome,tipo,lon,lat,da,a,strato
 Stagnone di Marsala,acqua,12.4592,37.8757,11.4,14.4,calore
 Mare Mediterraneo,acqua,12.4275,37.8545,10.8,14,
-Bocca Nord,acqua,12.4585,37.9088,12.4,17,ingressi
-Bocca Sud,acqua,12.4530,37.8318,12.4,16,ingressi
+Bocca Nord,acqua,12.4585,37.9088,11.9,17,
+Bocca Sud,acqua,12.4530,37.8318,11.9,16,
 Isola Lunga,isola,12.4420,37.8730,11.8,17,
 Mozia,isola,12.4687,37.8681,11.4,14.8,
 Santa Maria,isola,12.4588,37.8838,12.6,17,

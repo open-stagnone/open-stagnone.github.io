@@ -1,7 +1,9 @@
-/* La riva a Punta d'Alga, estate per estate dal 1984. Scorrendo gli anni la mappa mostra l'immagine di quell'estate e la scia
-   delle rive precedenti. Le immagini stanno tutte in un file solo e si disegnano su una tela posata sulla mappa. */
+/* La riva dal satellite, estate per estate dal 1984, in due posti: Punta d'Alga, qui, e la costa esterna, in costa.js. Scorrendo
+   gli anni la mappa mostra l'immagine di quell'estate; a Punta d'Alga anche la scia delle rive precedenti. */
 
-import { $, avviso, annuncia, calmo, esc, icona, leggi, num } from './comuni.js';
+import { $, $$, avviso, annuncia, calmo, esc, icona, leggi, num } from './comuni.js';
+import * as costa from './costa.js';
+import { creaFilm, leggiFoglio } from './film.js';
 import { rivaNelTempo } from './grafici.js';
 import { inquadra, mappa } from './mappa.js';
 import { sezione } from './pannello.js';
@@ -9,92 +11,37 @@ import { altraLegenda, legenda } from './schede.js';
 import { primoNome, strato } from './strati.js';
 
 const LIVELLI = ['riva-estate', 'riva-scia', 'riva-bordo', 'riva-scelta'];
-const BORDO = 26; // punti da 10 metri: sul bordo l'immagine si scioglie nello sfondo
 const PASSO = calmo ? 900 : 420; // millesimi di secondo per ogni estate, quando scorrono da sole
-const FUSIONE = 240; // passaggio da un'immagine alla successiva
 
 let dati, // estati, controlli e posto delle immagini
   estati, // le stesse, per anno
   foglio, // tutte le immagini, una accanto all'altra
-  tela, // quella che si vede sulla mappa
-  maschera,
+  film, // la funzione che ne mostra una sulla mappa
+  posto = 'punta', // oppure "costa"
   anno = null,
   attiva = false,
-  orologio = null, // quando gli anni scorrono da soli
-  disegno = 0;
+  orologio = null; // quando gli anni scorrono da soli
 
-export const statoRiva = () => ({ estate: anno });
+export const statoRiva = () => ({ estate: anno, ...(posto === 'costa' && { riva: 'costa', ...costa.statoCosta() }) });
 
 async function carica() {
   if (dati) return;
   const d = await leggi('dati/riva/riva.json');
-  estati = d.estati.map(([a, satelliti, immagini, spostamento, larghezza], i) => ({
+  estati = d.estati.map(([a, satelliti, immagini, spostamento, larghezza]) => ({
     anno: a,
     satelliti,
     immagini,
     spostamento,
     larghezza,
-    posto: [(i % d.fotogrammi.colonne) * d.fotogrammi.largo, Math.floor(i / d.fotogrammi.colonne) * d.fotogrammi.alto],
   }));
-  foglio = new Image();
-  foglio.src = d.fotogrammi.file;
-  await foglio.decode();
+  foglio = await leggiFoglio(d.fotogrammi);
   dati = d;
 }
 
 const quella = (a) => estati.find((e) => e.anno === a);
+const anni = () => (posto === 'costa' ? costa.estatiCosta() : estati.map((e) => e.anno));
 
 /* ---------- la mappa ---------- */
-
-/* Una cornice trasparente verso l'esterno: toglie il taglio netto fra l'immagine dell'estate e lo sfondo. */
-function creaTela() {
-  const { largo, alto } = dati.fotogrammi,
-    nuova = () => Object.assign(document.createElement('canvas'), { width: largo, height: alto });
-  tela = nuova();
-  maschera = nuova();
-  const c = maschera.getContext('2d'),
-    dati_ = c.createImageData(largo, alto);
-  for (let y = 0; y < alto; y++)
-    for (let x = 0; x < largo; x++) {
-      const t = Math.min(1, Math.min(x, y, largo - 1 - x, alto - 1 - y) / BORDO);
-      dati_.data[(y * largo + x) * 4 + 3] = 255 * t * t * (3 - 2 * t);
-    }
-  c.putImageData(dati_, 0, 0);
-}
-
-function posa(da, a, quanto) {
-  const { largo, alto } = dati.fotogrammi,
-    c = tela.getContext('2d'),
-    metti = (e, opaca) => {
-      c.globalAlpha = opaca;
-      c.drawImage(foglio, ...e.posto, largo, alto, 0, 0, largo, alto);
-    };
-  c.globalCompositeOperation = 'source-over';
-  metti(da, 1);
-  if (quanto > 0) metti(a, quanto);
-  c.globalAlpha = 1;
-  c.globalCompositeOperation = 'destination-in';
-  c.drawImage(maschera, 0, 0);
-  const sorgente = mappa.getSource('riva-estate');
-  sorgente?.play();
-  sorgente?.pause();
-}
-
-let mostrata = null;
-function mostra(a) {
-  const nuova = quella(a),
-    vecchia = mostrata || nuova,
-    mio = ++disegno,
-    inizio = performance.now();
-  mostrata = nuova;
-  const avanti = (ora) => {
-    if (mio !== disegno) return;
-    const t = calmo || vecchia === nuova ? 1 : Math.min(1, (ora - inizio) / FUSIONE);
-    posa(vecchia, nuova, t);
-    if (t < 1) requestAnimationFrame(avanti);
-  };
-  requestAnimationFrame(avanti);
-}
 
 function creaLivelli() {
   if (mappa.getSource('riva-estate')) return;
@@ -102,23 +49,8 @@ function creaLivelli() {
     sotto = primoNome(),
     colore = ['interpolate', ['linear'], ['get', 'anno'], ...stile.gradi.flat()],
     tondo = { 'line-join': 'round', 'line-cap': 'round' };
-  creaTela();
-  mappa.addSource('riva-estate', {
-    type: 'canvas',
-    canvas: tela,
-    coordinates: dati.fotogrammi.angoli,
-    animate: false,
-  });
+  film = creaFilm('riva-estate', dati.fotogrammi, foglio, sotto);
   mappa.addSource('riva', { type: 'geojson', data: file, attribution: credito });
-  mappa.addLayer(
-    {
-      id: 'riva-estate',
-      type: 'raster',
-      source: 'riva-estate',
-      paint: { 'raster-fade-duration': 0, 'raster-resampling': 'linear' },
-    },
-    sotto,
-  );
   for (const [id, larga, tinta, opaca] of [
     ['riva-scia', 1.3, colore, 0.75],
     ['riva-bordo', 5.5, '#06202a', 0.75],
@@ -157,7 +89,6 @@ function racconta(e) {
     prima = estati.findLast((x) => x.anno < interrotta[0]),
     [prima_, poi] = passi.map((p) => p.velocita),
     libere = controlli.foto.filter((f) => !f.taratura); // quelle che non hanno deciso le soglie
-  $('#r-estate').textContent = e.anno;
   altraLegenda(
     'analisi',
     `<section><h2>La riva di ogni estate</h2>${legenda({ legenda: strato('punta').legenda })}<p class="nota">In bianco la riva dell'estate ${e.anno}.</p></section>`,
@@ -198,14 +129,27 @@ function racconta(e) {
     );
 }
 
-function disegna() {
-  if (!dati || !attiva) return;
-  const e = quella(anno),
-    ultima = estati.at(-1);
+function cursore() {
+  const [primo, ultimo] = [anni()[0], anni().at(-1)];
+  $('#r-estate').textContent = anno;
+  $('#r-anno').min = primo;
+  $('#r-anno').max = ultimo;
   $('#r-anno').value = anno;
-  $('#r-anno').style.setProperty('--fatto', (anno - estati[0].anno) / (ultima.anno - estati[0].anno));
+  $('#r-anno').style.setProperty('--fatto', (anno - primo) / (ultimo - primo));
   $('#r-anno').setAttribute('aria-valuetext', `Estate ${anno}`);
-  racconta(e);
+}
+
+const daGrafico = (a) => {
+  ferma();
+  scegli(a);
+};
+
+function disegna() {
+  if (!attiva || !pronto) return;
+  cursore();
+  if (posto === 'costa') return costa.disegnaCosta(anno, daGrafico);
+  const ultima = estati.at(-1);
+  racconta(quella(anno));
   rivaNelTempo(
     $('#r-grafico'),
     {
@@ -218,19 +162,19 @@ function disegna() {
         `Spostamento di Punta d'Alga verso il mare aperto, dal ${estati[0].anno} al ${ultima.anno}. Nel ${ultima.anno}: ${ultima.spostamento} metri rispetto al ${estati[0].anno}. Interrotta dal ${dati.interrotta.join(' al ')}.`,
       ),
     },
-    (a) => {
-      ferma();
-      scegli(a);
-    },
+    daGrafico,
   );
 }
 
 function scegli(a) {
-  if (!dati) return;
+  if (!pronto) return;
   anno = a;
-  mostra(a);
-  mappa.setFilter('riva-scia', ['<', ['get', 'anno'], a]);
-  for (const id of ['riva-bordo', 'riva-scelta']) mappa.setFilter(id, ['==', ['get', 'anno'], a]);
+  if (posto === 'costa') costa.mostraEstate(a);
+  else {
+    film(estati.indexOf(quella(a)));
+    mappa.setFilter('riva-scia', ['<', ['get', 'anno'], a]);
+    for (const id of ['riva-bordo', 'riva-scelta']) mappa.setFilter(id, ['==', ['get', 'anno'], a]);
+  }
   disegna();
   if (!orologio) annuncia('stato');
 }
@@ -251,21 +195,23 @@ function ferma() {
 }
 
 function gioca() {
-  if (!dati) return;
+  if (!pronto) return;
   if (orologio) return ferma();
-  const ultimo = estati.at(-1).anno;
-  if (anno === ultimo) scegli(estati[0].anno);
+  const tutti = anni(),
+    ultimo = tutti.at(-1);
+  if (anno === ultimo) scegli(tutti[0]);
   orologio = setInterval(() => {
     if (anno >= ultimo) return ferma();
-    scegli(estati[estati.indexOf(quella(anno)) + 1].anno);
+    scegli(tutti[tutti.indexOf(anno) + 1]);
   }, PASSO);
   pulsante();
 }
 
 /* ---------- entrare e uscire ---------- */
 
-/* Un tocco sulla mappa sceglie l'estate della riva piu' vicina sotto il dito. */
+/* Un tocco sulla mappa sceglie l'estate della riva piu' vicina sotto il dito; sulla costa esterna sceglie il punto. */
 export function toccoRiva(dove) {
+  if (posto === 'costa') return pronto && vaiAlPunto(costa.puntoToccato(dove), false);
   const { x, y } = mappa.project(dove),
     trovate = mappa.queryRenderedFeatures(
       [
@@ -279,56 +225,103 @@ export function toccoRiva(dove) {
   scegli(trovate.at(-1).properties.anno);
 }
 
+function vaiAlPunto(taglio, sposta) {
+  if (taglio === null || !costa.scegliPunto(taglio)) return;
+  disegna();
+  if (sposta) costa.guardaCosta();
+  annuncia('stato');
+}
+
+let pronto = false; // i dati del posto scelto sono arrivati
+
 /* Il cursore degli anni e il pulsante nascono fermi, in index.html: si accendono quando arrivano i dati. */
 function pronti(si, testo) {
+  pronto = si;
   $('#r-anno').disabled = $('#r-gioca').disabled = !si;
   if (!si) $('#r-scena').textContent = testo;
 }
 
 export async function entraRiva(sposta) {
   attiva = true;
+  const qui = posto;
+  $$('#r-dove button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.riva === posto));
+  $$('#a-riva [data-posto]').forEach((e) => (e.hidden = e.dataset.posto !== posto));
   try {
-    await carica();
+    await (posto === 'costa' ? costa.caricaCosta() : carica());
   } catch (errore) {
     console.error(errore);
+    if (qui !== posto) return;
     pronti(false, 'Le estati non sono arrivate: ricarica la pagina.');
     return avviso('Le rive non sono disponibili.');
   }
+  if (qui !== posto) return; // nel frattempo e' stato scelto l'altro
   pronti(true);
   if (!attiva || sezione !== 'analisi') return;
+  if (!anni().includes(anno)) anno = anni().at(-1);
+  pulsante();
+  if (posto === 'costa') {
+    costa.preparaCosta();
+    costa.creaCosta();
+    costa.vediCosta(true);
+    if (sposta) costa.guardaCosta(false);
+    return scegli(anno);
+  }
   const { fasi, passi } = dati,
-    [prima, poi] = passi.map((p) => p.velocita[0]),
-    ultima = estati.at(-1);
+    [prima, poi] = passi.map((p) => p.velocita[0]);
   $('#r-insieme').innerHTML =
     `<p><b>${metri(fasi.ora.metri)}</b><span>verso il mare aperto fra il ${fasi.ora.da} e il ${fasi.ora.a}. Dal ${passi[1].da} circa va più ${poi < prima ? 'piano' : 'in fretta'}: ${num(poi, 1)} all'anno invece di ${num(prima, 1)}</span></p>`;
-  $('#r-anno').min = estati[0].anno;
-  $('#r-anno').max = ultima.anno;
-  if (!quella(anno)) anno = ultima.anno;
   creaLivelli();
   vedi(true);
   if (sposta) inquadra([dati.fotogrammi.angoli[3], dati.fotogrammi.angoli[1]]);
-  pulsante();
   scegli(anno);
 }
+
+/* Da un posto all'altro: gli anni si fermano e l'altro sparisce dalla mappa. */
+function passaA(nuovo) {
+  if (nuovo === posto) return;
+  ferma();
+  vedi(false);
+  costa.vediCosta(false);
+  pronti(false, 'Le estati stanno arrivando…');
+  posto = nuovo;
+  entraRiva(true);
+  annuncia('stato');
+}
+
+/* Chi manda qui da un percorso dice quale dei due posti aprire. */
+export const mostraRiva = (quale) => (posto = quale === 'costa' ? 'costa' : 'punta');
 
 export function esciRiva() {
   ferma();
   attiva = false;
   vedi(false);
+  costa.vediCosta(false);
   altraLegenda('analisi', '');
 }
 
-export function avviaRiva(estate) {
-  if (estate) anno = +estate;
+export function avviaRiva(q) {
+  if (q?.estate) anno = +q.estate;
+  mostraRiva(q?.riva);
+  costa.ricordaTaglio(q?.taglio);
+  $('#r-dove').onclick = (e) => {
+    const b = e.target.closest('button');
+    if (b) passaA(b.dataset.riva);
+  };
+  $('#c-dove').onclick = (e) => {
+    const b = e.target.closest('button');
+    if (b) vaiAlPunto(b.dataset.taglio, true);
+  };
   $('#r-gioca').onclick = gioca;
   $('#r-anno').oninput = (e) => {
     ferma();
     scegli(+e.target.value);
   };
-  let larga = 0;
-  new ResizeObserver(([{ contentRect }]) => {
-    const nuova = Math.round(contentRect.width);
-    if (nuova && nuova !== larga) requestAnimationFrame(disegna);
-    larga = nuova;
-  }).observe($('#r-grafico'));
+  for (const id of ['#r-grafico', '#c-grafico']) {
+    let larga = 0;
+    new ResizeObserver(([{ contentRect }]) => {
+      const nuova = Math.round(contentRect.width);
+      if (nuova && nuova !== larga) requestAnimationFrame(disegna);
+      larga = nuova;
+    }).observe($(id));
+  }
 }

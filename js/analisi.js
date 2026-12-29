@@ -1,6 +1,6 @@
 /* Analisi. Temperatura superficiale nel tempo, per settore o per singola cella, con la mappa dei mesi scelti. Le misure
    fatte in acqua sono in acqua.js, il ricambio calcolato dal modello in ricambio.js, le profondita' in profili.js, la riva
-   di Punta d'Alga in riva.js. */
+   in riva.js e costa.js. */
 
 import { $, $$, annuncia, ascolta, avviso, esc, leggi, leggiCompresso, num } from './comuni.js';
 import { avviaAcqua, entraAcqua, esciAcqua, statoAcqua, toccoAcqua } from './acqua.js';
@@ -18,7 +18,7 @@ import {
   statoRicambio,
   toccoRicambio,
 } from './ricambio.js';
-import { avviaRiva, entraRiva, esciRiva, statoRiva, toccoRiva } from './riva.js';
+import { avviaRiva, entraRiva, esciRiva, mostraRiva, statoRiva, toccoRiva } from './riva.js';
 import { altraLegenda, legenda } from './schede.js';
 import { accesi, catalogo, deviaClic, primoNome, soltanto } from './strati.js';
 
@@ -743,8 +743,8 @@ export function avviaAnalisi(q, vistaDecisa) {
   avviaAcqua(q);
   avviaRicambio(q);
   avviaProfili(q?.profilo);
-  avviaRiva(q?.estate);
-  /* Chi manda qui puo' dire quale linguetta aprire e che cosa mostrare: "ricambio:aperture", "temperatura:1984:mare_nord". */
+  avviaRiva(q);
+  /* Chi manda qui puo' dire quale linguetta aprire e che cosa mostrare: "ricambio:aperture", "riva:costa", "temperatura:1984:mare_nord". */
   ascolta('tema', (t) => {
     const [quale, vista, dove] = t.split(':');
     if (!TEMI.includes(quale)) return;
@@ -752,7 +752,8 @@ export function avviaAnalisi(q, vistaDecisa) {
     if (quale === 'temperatura') {
       if (INIZI[vista]) stato.dal = vista;
       if (dove) stato.dove = dove;
-    } else if (vista) mostraRicambio(vista);
+    } else if (quale === 'riva') mostraRiva(vista);
+    else if (vista) mostraRicambio(vista);
   });
   ascolta('cambio', ({ da, a }) => {
     if (a === 'analisi' && da !== 'analisi') entra();

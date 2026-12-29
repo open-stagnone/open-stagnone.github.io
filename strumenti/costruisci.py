@@ -189,6 +189,7 @@ def numeri():
     laguna = mappa["bacini"][0]
     riva = leggi(DATI / "riva" / "riva.json")
     foto = {f["anno"]: round(f["differenza_m"]) for f in riva["controlli"]["foto"]}
+    costa = leggi(DATI / "riva" / "costa.json")["riassunto"]
     acqua = leggi(DATI / "acqua" / "acqua.json")
     sale = {p["codice"]: p["sale"] for p in acqua["punti"]}
     virgola = lambda v: f"{v:.1f}".replace(".", ",").replace("-", "−")
@@ -241,6 +242,13 @@ def numeri():
         "punta_fini_m": riva["controlli"]["due_metri"]["tipica"],
         "punta_foto_2005": foto[2005],
         "punta_foto_2008": foto[2008],
+        "costa_ettari": costa["ettari"][0],
+        "costa_fino": costa["avanza_fino_a_m"],
+        "costa_foto_m": costa["controlli"]["foto_m"],
+        "costa_roccia_m": costa["controlli"]["roccia_m"],
+        "cordone_anni": costa["cordone"]["massimo"] - 1984,
+        "cordone_sparito": costa["cordone"]["sparito"],
+        "cordone_tornato": costa["cordone"]["tornato"],
         "mappa_giorni": mappa["giorni"],
         "mappa_dal": mappa["primo"][:4],
         "mappa_al": mappa["ultimo"][:4],
@@ -400,6 +408,9 @@ def percorsi(strati):
                 figura["valori"] = valori_scalino()
             if figura.get("tipo") == "lingua":
                 figura["valori"] = valori_lingua()
+            if figura.get("tipo") == "cordone":
+                costa = leggi(DATI / "riva" / "costa.json")
+                figura["valori"] = {"dal": costa["estati"][0][0], **costa["riassunto"]["ettari_per_anno"]}
             if figura.get("tipo") == "sale":
                 figura["valori"] = valori_sale()
             if figura.get("tipo") == "salepunti":

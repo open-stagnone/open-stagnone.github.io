@@ -195,6 +195,21 @@ const FIGURE = {
     </svg>${didascalia('La posizione e la larghezza della sabbia asciutta, estate per estate.')}`;
   },
 
+  /* Quanta spiaggia in piu' o in meno sul lato mare di Isola Lunga: il cordone a nord-ovest e tutto il resto piu' a sud. */
+  cordone: ({ valori: { dal, cordone, a_sud: sud } }) => {
+    const x = (i) => 34 + (i / (cordone.length - 1)) * 318,
+      y = (v) => 100 - v * 5,
+      linea = (v) => v.map((ha, i) => `${x(i).toFixed(1)} ${y(ha).toFixed(1)}`).join('L'),
+      alto = cordone.indexOf(Math.max(...cordone)),
+      basso = cordone.indexOf(Math.min(...cordone));
+    return `<svg viewBox="0 0 360 158" role="img" aria-label="Ettari di spiaggia in più o in meno del 1984–1988. Il cordone arriva a +${num(cordone[alto], 1)} nel ${dal + alto} e scende a −${num(Math.abs(cordone[basso]), 1)} nel ${dal + basso}; oggi è a ${num(cordone.at(-1), 1)}. Più a sud la spiaggia cresce fino a +${num(sud.at(-1), 1)}">
+      ${[15, 10, 5, 0].map((v) => `<path class="asse" d="M30 ${y(v)}H352" /><text class="piccolo" x="24" y="${y(v) + 4.5}" text-anchor="end">${v ? '+' : ''}${v}</text>`).join('')}
+      <path class="linea mare" d="M${linea(sud)}" /><path class="linea laguna" d="M${linea(cordone)}" />
+      <text class="di-laguna" x="${x(15)}" y="${y(7.6)}" text-anchor="middle">Cordone</text><text class="di-mare" x="${x(33)}" y="${y(12.6)}" text-anchor="end">Più a sud</text>
+      ${[1984, 1995, 2010, 2026].map((a, i) => `<text class="piccolo" x="${x(a - dal)}" y="153" text-anchor="${['start', 'middle', 'middle', 'end'][i]}">${a}</text>`).join('')}
+    </svg>${didascalia('Ettari di spiaggia in più o in meno rispetto al 1984–1988, estate per estate.')}`;
+  },
+
   ettari: ({ valori }) => {
     const alto = Math.max(...valori.map((v) => v[1]));
     return `<ul class="ettari">${valori

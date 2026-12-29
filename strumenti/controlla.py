@@ -65,6 +65,8 @@ CATALOGHI = {
     "dati/profondita/mappa.json",
     "dati/riva/riva.json",
     "dati/riva/estati.webp",
+    "dati/riva/costa.json",
+    "dati/riva/estati_isola.webp",
 }
 SCRIPT = SITO / "strumenti"
 ESITI = {
@@ -368,6 +370,36 @@ def controlla_batimetria():
     verifica(righe == attese, "batimetria: tabella e sito diversi")
 
 
+def controlla_costa():
+    """La riva esterna: tabella, mappa e scheda dicono le stesse cose, e i giudizi seguono la regola scritta nel sito."""
+    cartella = DATI / "riva"
+    costa = leggi(cartella / "costa.json")
+    anni, r = [e[0] for e in costa["estati"]], costa["riassunto"]
+    verifica(anni == list(range(anni[0], anni[-1] + 1)), "costa: manca qualche estate")
+    with open(cartella / "costa_esterna.csv", encoding="utf-8") as f:
+        righe = {int(x["taglio"]): x for x in csv.DictReader(f)}
+    disegnati = {f["properties"]["taglio"]: f["properties"] for f in leggi(cartella / "costa_esterna.geojson")["features"]}
+    verifica(set(disegnati) <= set(righe) and len(disegnati) >= len(righe) - 6, "costa: la mappa ha altri punti")
+    quanti = dict.fromkeys(r["km"], 0)
+    for taglio, luogo, _, _, stato, metri, (_, basso, alto), serie, _, foto in costa["tagli"]:
+        x = righe.get(taglio, {})
+        testo = ["" if v is None else str(v) for v in serie]
+        verifica([x.get(f"m_{a}") for a in anni] == testo, f"costa: il taglio {taglio} è diverso nella tabella")
+        verifica((x.get("stato"), x.get("luogo")) == (stato, luogo), f"costa: taglio {taglio}, giudizio o luogo diverso")
+        verifica(taglio not in disegnati or disegnati[taglio]["stato"] == stato, f"costa: taglio {taglio}, colore sbagliato")
+        prime, ultime = ([v for v in parte if v is not None] for parte in (serie[:5], serie[-5:]))
+        verifica(abs(np.median(ultime) - np.median(prime) - metri) <= 1.5, f"costa: taglio {taglio}, spostamento sbagliato")
+        if stato in ("avanza", "arretra"):
+            verso = 1 if stato == "avanza" else -1
+            regge = metri * verso >= 10 and basso * verso >= 0 and alto * verso >= 0 and (foto[2] - foto[0]) * verso >= -1
+            verifica(regge, f"costa: taglio {taglio}, il giudizio non rispetta la regola")
+        quanti[stato] += 1
+    verifica(all(abs(n * 0.05 - r["km"][s]) < 0.06 for s, n in quanti.items()), "costa: i chilometri non tornano")
+    verifica(set(costa["scelti"].values()) <= set(righe), "costa: un pulsante porta a un punto che non c'è")
+    controlli = r["controlli"]
+    verifica(controlli["roccia_m"] <= 6 and controlli["foto_m"] <= 8 and controlli["satelliti_m"] <= 5, "costa: controlli non superati")
+
+
 def controlla_riva():
     """Tabella, mappa, numeri e immagini di Punta d'Alga vengono dallo stesso calcolo."""
     cartella = DATI / "riva"
@@ -526,6 +558,7 @@ def main():
     controlla_profondita()
     controlla_batimetria()
     controlla_riva()
+    controlla_costa()
     for strato in catalogo["strati"]:
         if strato.get("griglia") and strato.get("scarica", "").endswith(".tif"):
             controlla_valori(strato)

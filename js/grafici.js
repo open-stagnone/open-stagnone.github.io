@@ -249,6 +249,53 @@ export function profiloDelFondo(dove, { punti, altri, etichetta }, guarda) {
   leggibile(dove, suoi, null, guarda);
 }
 
+/* La riva in un punto della costa: in alto il mare, in basso la terra; lo zero sono le prime cinque estati. La linea e'
+   Landsat, i punti Sentinel-2, i rombi le rive tracciate sulle foto aeree. */
+export function costaNelTempo(dove, { primo, serie, sentinel, dal, foto, anno, etichetta }, scegli) {
+  const larghezza = dove.clientWidth || 360,
+    alto = 26,
+    fondo = 196,
+    valori = [...serie, ...sentinel, ...foto.map((f) => f[1]), -24, 24].filter((v) => v !== null),
+    [basso, cima] = [Math.min(...valori) - 6, Math.max(...valori) + 8],
+    ultimo = primo + serie.length - 1,
+    x = (a) => 44 + ((a - primo) / (ultimo - primo)) * (larghezza - 58),
+    y = (v) => alto + ((cima - v) / (cima - basso)) * (fondo - alto),
+    posto = (a, v) => `${x(a).toFixed(1)} ${y(v).toFixed(1)}`,
+    passo = [10, 20, 50, 100].find((p) => (cima - basso) / p < 6.5),
+    segni = Array.from({ length: 13 }, (_, i) => (i - 6) * passo).filter((v) => v > basso && v < cima),
+    decenni = [1990, 2000, 2010, 2020].filter((a) => a > primo && a < ultimo),
+    punti = serie.map((v, i) => ({ anno: primo + i, v })),
+    tratti = punti.reduce((t, p) => {
+      if (p.v === null) t.push([]);
+      else t.at(-1).push(p);
+      return t;
+    }, [[]]),
+    scelta = serie[anno - primo] ?? null;
+  dove.innerHTML = `<svg viewBox="0 0 ${larghezza} 226" height="226" role="img" tabindex="0" aria-label="${etichetta}">
+    ${segni.map((v) => `<path class="griglia${v ? '' : ' zero'}" d="M44 ${y(v).toFixed(1)}H${larghezza - 14}"/><text x="37" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${conSegno(v, true, 0)}</text>`).join('')}
+    <text x="44" y="14">Verso il mare</text><text class="sopra" x="48" y="${fondo - 5}">Verso terra</text>
+    <path class="ora" d="M${x(anno).toFixed(1)} ${alto}V${fondo}"/>
+    ${tratti
+      .filter((t) => t.length)
+      .map((t) => `<path class="riva" d="M${(t.length > 1 ? t : [t[0], t[0]]).map((p) => posto(p.anno, p.v)).join('L')}"/>`)
+      .join('')}
+    ${sentinel.map((v, i) => (v === null ? '' : `<circle class="fine" cx="${x(dal + i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3"/>`)).join('')}
+    ${foto.map(([a, v]) => `<path class="foto" d="M${x(a).toFixed(1)} ${(y(v) - 5.5).toFixed(1)}l5.5 5.5-5.5 5.5-5.5-5.5z"/>`).join('')}
+    ${scelta === null ? '' : `<circle class="passaggio" cx="${x(anno).toFixed(1)}" cy="${y(scelta).toFixed(1)}" r="5.5"/>`}
+    ${decenni.map((a) => `<text x="${x(a).toFixed(1)}" y="${fondo + 18}" text-anchor="middle">${a}</text>`).join('')}
+  </svg>`;
+  leggibile(
+    dove,
+    punti.map(({ anno: a, v }) => ({
+      anno: a,
+      x: x(a),
+      y: v === null ? (alto + fondo) / 2 : y(v),
+      testo: v === null ? `${a}: non si vede` : `${a}: ${conSegno(v, true, 0)} m`,
+    })),
+    (p) => scegli(p.anno),
+  );
+}
+
 /* La lingua di sabbia vista di lato nel tempo: in alto il mare aperto, in basso la laguna. La fascia va da una riva
    all'altra; dove manca, la lingua era interrotta. I rombi sono le rive tracciate sulle foto aeree, i punti le misure a 2 metri. */
 export function rivaNelTempo(dove, { estati, foto, fini, interrotta, anno, etichetta }, scegli) {

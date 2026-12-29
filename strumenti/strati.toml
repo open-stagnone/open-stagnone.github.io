@@ -16,7 +16,7 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.14"
+versione = "0.15"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -480,6 +480,43 @@ colori = ["#8877ff", "#d970d6", "#ff9270", "#ffe680"]
 intervallo = [1984, 2026]
 tacche = [[1984, "1984"], [1998, "1998"], [2012, "2012"], [2026, "2026"]]
 
+[[strato]]
+id = "costa"
+credito = "Landsat e Copernicus Sentinel-2"
+titolo = "Riva esterna dal 1984"
+breve = "Dove avanza e dove arretra, da Birgi a Capo Lilibeo"
+testo = "La riva di oggi, colorata secondo quanto si è spostata dal 1984. Quasi tutta la costa è ferma. Si muove il lato mare di Isola Lunga: a nord-ovest un cordone di sabbia è sparito nel <<cordone_sparito>> e poi si è riformato, più a sud la spiaggia avanza. In tutto circa <<costa_ettari>> ettari in più."
+gruppo = "acqua"
+tipo = "geojson"
+ordine = 67
+file = "dati/riva/costa_esterna.geojson"
+scarica = "dati/riva/costa_esterna.geojson"
+popup = "{luogo}<b>{detto}</b>Dal 1984–1988 a oggi"
+stato = "esplorativo"
+fonte = "Landsat 5, 7, 8 e 9, U.S. Geological Survey. Contiene dati Copernicus Sentinel modificati, 2016-<<punta_al>>. Elaborazione Open Stagnone"
+periodo = "Estati dal 1984 al <<punta_al>>, da giugno a settembre"
+licenza = "CC BY 4.0, da dati pubblici"
+metodo = "Un taglio attraverso la riva ogni 50 metri. Di ogni estate si prende la mediana dei giorni limpidi; la riva è dove l'infrarosso vicino arriva a metà fra l'acqua e la spiaggia di quel punto. Lo scarto comune di ogni estate si misura sulla costa rocciosa e si toglie. Lo spostamento è la mediana di sette tagli, fra le prime cinque estati e le ultime cinque."
+risoluzione = "Pezzi di 50 metri. Landsat ha punti da 30 metri, Sentinel-2 da 10; fra un punto e l'altro la riva si interpola"
+limite = "Sulla costa rocciosa, che non può muoversi, nove punti su dieci restano entro <<costa_roccia_m>> metri. Contro le rive tracciate a mano sulle foto aeree lo spostamento fra il 1999 e il 2019 differisce di solito di <<costa_foto_m>> metri. Sotto i 10 metri non si può dire niente. Il satellite non distingue la sabbia dalle foglie morte di Posidonia. Moli e porti sono esclusi."
+riferimenti = [["Foto aeree del 1999, 2005 e 2019: ISPRA, Assetto costiero", "https://sinacloud.isprambiente.it/arcgisadv/rest/services/coste"], ["Quanto è incerta la riva a Marsala: Manno, Lo Re e Ciraolo, 2017", "https://doi.org/10.5194/os-13-661-2017"]]
+codice = "prepara_costa.py"
+
+[strato.stile]
+tipo = "line"
+campo = "stato"
+spessore = 4
+
+[strato.stile.classi]
+avanza = "#4a9bff"
+arretra = "#e8633a"
+rotta = "#e0b030"
+ferma = "#e9ece8"
+incerta = "#8b9aa0"
+
+[strato.legenda]
+voci = [["#4a9bff", "Avanza verso il mare"], ["#e8633a", "Arretra"], ["#e0b030", "Rotta e riformata"], ["#e9ece8", "Ferma"], ["#8b9aa0", "Non si può dire"]]
+
 
 # -------------------- HABITAT E SPECIE --------------------
 
@@ -939,6 +976,21 @@ licenza = "CC BY 4.0"
 metodo = "Lo spostamento si misura sulla riva verso il mare, in sette tagli da ovest a est, ogni 50 metri: il valore è la mediana, rispetto al 1984. Dove la sabbia emerge in meno di quattro tagli la lingua è interrotta e i valori mancano."
 limite = "Contro <<punta_fini>> immagini satellitari a 2 metri, misurate a parte, la riva differisce di solito di <<punta_fini_m>> metri; contro le rive tracciate a mano sulle foto aeree di <<punta_foto_2005>> nel 2005 e di <<punta_foto_2008>> nel 2008. Verso la laguna il limite è meno netto, per la sabbia bagnata e le foglie morte. Il livello dell'acqua cambia da un giorno all'altro: la mediana dell'estate attenua l'effetto, non lo toglie."
 codice = "prepara_riva.py"
+
+
+[[tabella]]
+id = "costa_misure"
+titolo = "Riva esterna, punto per punto"
+testo = "Una riga ogni 50 metri di costa, da Birgi a Capo Lilibeo: dove, giudizio, spostamento, velocità, posizione sulle foto aeree e in ogni estate dal 1984."
+gruppo = "acqua"
+scarica = "dati/riva/costa_esterna.csv"
+stato = "esplorativo"
+fonte = "Landsat 5, 7, 8 e 9, U.S. Geological Survey. Elaborazione Open Stagnone"
+periodo = "Estati dal 1984 al <<punta_al>>, da giugno a settembre"
+licenza = "CC BY 4.0"
+metodo = "Metri verso il mare rispetto alle estati 1984-1988, mediana di sette tagli. Avanza o arretra solo se lo spostamento è di almeno 10 metri, la tendenza si distingue da zero e le foto aeree vanno nello stesso verso."
+limite = "Contro le rive tracciate a mano sulle foto aeree lo spostamento fra il 1999 e il 2019 differisce di solito di <<costa_foto_m>> metri. Dove un valore manca, quell'estate la riva non si vedeva bene."
+codice = "prepara_costa.py"
 
 
 [[tabella]]

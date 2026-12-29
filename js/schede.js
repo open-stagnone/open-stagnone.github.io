@@ -1,15 +1,31 @@
 /* Le schede degli strati nel pannello e la legenda sulla mappa. */
 
-import { $, $$, ascolta, avviso, esc, icona, telefono } from './comuni.js';
+import { $, $$, annuncia, ascolta, avviso, copia, esc, icona, peso, telefono } from './comuni.js';
 import { cosaSiVede, inquadra } from './mappa.js';
 import { alza } from './pannello.js';
 import { accendi, accesi, cartella, catalogo, soltanto, strato, trasparenza } from './strati.js';
 
+/* Quanto fidarsi, in una parola. La spiegazione si legge nella descrizione completa. */
 export const STATI = {
-  solido: ['badge-check', 'Solido', 'Verificato con dati indipendenti'],
-  esplorativo: ['compass', 'Esplorativo', 'Utile per capire e confrontare, non per progettare'],
-  da_confermare: ['circle-help', 'Da confermare', 'Origine o permesso ancora da chiarire'],
+  validato: ['badge-check', 'Validato', 'Confrontato con misure indipendenti.'],
+  esplorativo: ['compass', 'Esplorativo', 'Utile per capire e confrontare, non per progettare.'],
+  ufficiale: ['landmark', 'Ufficiale', 'Dato di un ente pubblico, riportato com’è.'],
+  collaborativo: ['users', 'Collaborativo', 'Raccolto da molte persone, senza un piano di rilievo.'],
+  immagine: ['image', 'Immagine', 'Da guardare: non è una misura.'],
+  riferimento: ['map-pin', 'Riferimento', 'Serve a orientarsi e a confrontare le zone.'],
+  da_confermare: ['circle-help', 'Da confermare', 'Origine o permesso ancora da chiarire.'],
 };
+
+/* Quello che serve subito a chi deve decidere se il dato va bene per il suo lavoro. */
+const RIGHE = [
+  ['variabile', 'Variabile'],
+  ['dato', 'Dato'],
+  ['periodo', 'Periodo'],
+  ['campione', 'Campione'],
+  ['risoluzione', 'Risoluzione'],
+  ['incertezza', 'Incertezza'],
+  ['verifica', 'Verifica'],
+];
 
 const sfumatura = (colori) => `linear-gradient(90deg, ${colori.join(', ')})`;
 
@@ -35,20 +51,34 @@ export function legenda(s) {
 
 const SCRIPT = 'https://github.com/open-stagnone/open-stagnone.github.io/blob/main/strumenti/';
 
-/* La scheda tecnica di uno strato: metodo e riferimenti compaiono solo se ci sono. */
-export function provenienza(s) {
-  const riga = (che, valore) => (valore ? `<div><dt>${che}</dt><dd>${valore}</dd></div>` : ''),
-    [simbolo, stato, spiegazione] = STATI[s.stato];
-  return `<dl class="provenienza">
-    ${riga('Affidabilità', `<b class="stato ${s.stato}">${icona(simbolo)}${stato}</b> ${esc(s.limite || spiegazione)}`)}
-    ${riga('Metodo', esc(s.metodo))}
-    ${riga('Risoluzione', esc(s.risoluzione))}
-    ${riga('Periodo', esc(s.periodo))}
-    ${riga('Fonte', esc(s.fonte))}
-    ${riga('Riferimenti', s.riferimenti?.map(([testo, url]) => `<a href="${esc(url)}">${esc(testo)}</a>`).join('<br />'))}
-    ${riga('Codice', s.codice && `<a href="${SCRIPT}${esc(s.codice)}">${esc(s.codice)}</a>`)}
-    ${riga('Licenza', esc(s.licenza))}
-  </dl>`;
+export function etichetta(s) {
+  const [simbolo, stato, spiegazione] = STATI[s.stato];
+  return `<span class="stato ${s.stato}" title="${esc(spiegazione)}">${icona(simbolo)}${stato}</span>`;
+}
+
+/* Un numero non va a capo lontano dalla sua unita' o dal suo simbolo. */
+const uniti = (testo) =>
+  esc(testo)
+    .replace(/(\d) (?=(?:m|cm|km²?|°C|psu|UTC|date|giorni|passaggi)(?![\wà]))/g, '$1&nbsp;')
+    .replace(/\b(r|L) (?=\d)/g, '$1&nbsp;');
+
+export const inBreve = (s) =>
+  `<dl class="in-breve">${RIGHE.filter(([campo]) => s[campo])
+    .map(([campo, nome]) => `<div><dt>${nome}</dt><dd>${uniti(s[campo])}</dd></div>`)
+    .join('')}<div><dt>Affidabilità</dt><dd>${etichetta(s)}</dd></div></dl>`;
+
+/* La stessa cosa spiegata per esteso, con parole semplici. */
+export function perEsteso(s) {
+  const parte = (titolo, testo) => (testo ? `<h3>${titolo}</h3><p>${testo}</p>` : ''),
+    voci = (s.riferimenti || []).map(([testo, url]) => `<li><a href="${esc(url)}">${esc(testo)}</a></li>`);
+  if (s.codice) voci.push(`<li>Codice: <a href="${SCRIPT}${esc(s.codice)}">${esc(s.codice)}</a></li>`);
+  return `<div class="per-esteso">
+    ${parte('Che cosa mostra', esc(s.testo))}
+    ${parte('Come si ottiene', esc(s.metodo))}
+    ${parte('Limiti', `<b>${STATI[s.stato][1]}.</b> ${STATI[s.stato][2]} ${esc(s.limite)}`)}
+    ${parte('Fonte e licenza', `${esc(s.fonte).replace(/\.$/, '')}. ${esc(s.licenza)}.`)}
+    ${voci.length ? `<ul>${voci.join('')}</ul>` : ''}
+  </div>`;
 }
 
 const prova = (s) =>
@@ -56,16 +86,28 @@ const prova = (s) =>
     ? `<figure class="prova"><img src="${esc(s.figura.file)}" alt="" loading="lazy" /><figcaption>${esc(s.figura.testo)}</figcaption></figure>`
     : '';
 
+/* Come citare uno strato: titolo, versione, indirizzo che lo riapre, fonte e giorno. */
+export function citazione(s) {
+  const oggi = new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }),
+    dove = catalogo.strati.includes(s) ? `#sezione=strati&strati=${s.id}` : '#sezione=dati';
+  return `Open Stagnone (${new Date().getFullYear()}). ${s.titolo}. Versione ${catalogo.versione}. https://open-stagnone.github.io/${dove}. ${s.fonte.replace(/\.$/, '')}. Consultato il ${oggi}.`;
+}
+
 /* ---------- dettagli, una volta acceso ---------- */
+
+/* Se una descrizione completa e' aperta resta aperta anche cambiando scelta: chi confronta non deve riaprirla ogni volta. */
+let estesa = false;
 
 function dettagli(s) {
   return `${legenda(s)}
-    <p>${esc(s.testo)}</p>
+    ${inBreve(s)}
     ${s.tipo === 'raster' ? `<label class="cursore">Trasparenza<input type="range" min="0" max="1" step="0.05" value="${(1 - (s.opacita ?? 0.86)).toFixed(2)}" data-trasparenza="${s.id}" /></label>` : ''}
-    <details><summary>Scheda tecnica${icona('chevron-down')}</summary>${provenienza(s)}${prova(s)}</details>
+    <details${estesa ? ' open' : ''}><summary>Descrizione completa${icona('chevron-down')}</summary>${perEsteso(s)}${prova(s)}</details>
     <div class="azioni">
-      ${s.scarica ? `<a class="pulsante piccolo" href="${esc(s.scarica)}" download>${icona('download')}Scarica</a>` : ''}
+      ${s.scarica ? `<a class="pulsante piccolo" href="${esc(s.scarica)}" download aria-label="Scarica ${esc(s.formato)}, ${peso(s.peso)}">${icona('download')}${esc(s.formato)}</a>` : ''}
+      ${s.analisi ? `<button class="pulsante piccolo" data-analisi="${esc(s.analisi)}">${icona('chart-line')}Grafici</button>` : ''}
       <button class="pulsante piccolo" data-inquadra="${s.id}">${icona('scan')}Inquadra</button>
+      <button class="pulsante piccolo" data-cita="${s.id}">${icona('quote')}Cita</button>
     </div>`;
 }
 
@@ -90,7 +132,7 @@ function scheda(v) {
   return `<article class="strato" data-voce="${v.id}">
     <button class="testa" role="switch" aria-checked="false" aria-describedby="b-${v.id}">
       <img src="${cartella(primo)}/miniature/${primo.id}.webp" width="56" height="56" alt="" loading="lazy" />
-      <span class="nome"><b>${esc(v.titolo)}</b><small id="b-${v.id}">${esc(v.breve)}</small>${
+      <span class="nome"><b lang="en">${esc(v.titolo)}</b><small id="b-${v.id}">${uniti(v.breve)}</small>${
         primo.barra ? `<span class="barra"><i style="width:${primo.barra * 100}%"></i></span>` : ''
       }${primo.pubblico ? '' : '<em>Solo su questo computer</em>'}</span>
       <i class="interruttore" aria-hidden="true"></i>
@@ -207,9 +249,15 @@ export function creaSchede() {
   $('#strati').onclick = async (e) => {
     const scelta = e.target.closest('[data-scelta]'),
       vista = e.target.closest('[data-inquadra]'),
+      grafici = e.target.closest('[data-analisi]'),
+      cita = e.target.closest('[data-cita]'),
       testa = e.target.closest('.testa');
     if (scelta) accendi(scelta.dataset.scelta);
-    else if (vista) {
+    else if (cita) copia(citazione(strato(cita.dataset.cita)), 'Citazione copiata.');
+    else if (grafici) {
+      annuncia('tema', grafici.dataset.analisi);
+      annuncia('sezione', 'analisi');
+    } else if (vista) {
       const riquadro = await riquadroDi(strato(vista.dataset.inquadra));
       if (telefono.matches) alza('mezzo');
       inquadra(riquadro);
@@ -224,6 +272,8 @@ export function creaSchede() {
     const id = e.target.dataset.trasparenza;
     if (id) trasparenza(strato(id), 1 - e.target.value);
   };
+  /* "toggle" non risale da solo: si ascolta mentre scende. */
+  $('#strati').addEventListener('toggle', (e) => (estesa = e.target.open), true);
   $('#spegni').onclick = () => soltanto([]);
   $('#legenda .testata').onclick = () => ripiega(!$('#righe').hidden);
   telefono.addEventListener('change', () => ripiega(telefono.matches));

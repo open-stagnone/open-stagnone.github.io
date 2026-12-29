@@ -2,19 +2,19 @@
 
 | File | Licenza | Come citare |
 |---|---|---|
-| `temperatura_landsat*_scarto.*`, `temperatura_mare_*_scarto.*`, `temperatura/serie.json`, `temperatura/temperatura_settori.csv`, `temperatura/passaggi.csv`, `temperatura/temperatura_celle.nc`, `temperatura/celle.bin.gz` | CC BY 4.0 | Open Stagnone, da dati Landsat 8 e 9 per gentile concessione di U.S. Geological Survey |
+| `temperatura_estate_mattina*`, `temperatura_inverno_mattina*`, `temperatura/serie.json`, `temperatura/temperatura_settori.csv`, `temperatura/passaggi.csv`, `temperatura/temperatura_celle.nc`, `temperatura/celle.bin.gz` | CC BY 4.0 | Open Stagnone, da dati Landsat 8 e 9 per gentile concessione di U.S. Geological Survey |
 | `temperatura/storica.json`, `temperatura/temperatura_storica.csv`, `temperatura/temperatura_storica_celle.nc`, `temperatura/celle_storiche.bin.gz`, `temperatura/passaggi_storici.csv` | CC BY 4.0 | Open Stagnone, da dati Landsat 5 e 7 per gentile concessione di U.S. Geological Survey. Taratura sulla serie ESA SST CCI, https://doi.org/10.1038/s41597-024-03147-w (CC BY 4.0) |
 | `acqua/arpa_2024.csv`, `acqua/punti_di_misura.geojson` | Dati pubblici, pubblicati da ARPA Sicilia senza una licenza espressa: per l'[articolo 52 del Codice dell'amministrazione digitale](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2005-03-07;82~art52) sono dati di tipo aperto | ARPA Sicilia, Monitoraggio e valutazione dello stato ecologico e chimico delle acque di transizione del distretto idrografico della Sicilia, 2024 |
 | `acqua/regione_2005_2006.csv` | Riuso non commerciale citando la fonte ([note legali](https://www.regione.sicilia.it/note-legali)) | Regione Siciliana, caratterizzazione delle acque di transizione, allegato II, misure 2005-2006 |
 | `acqua/acqua.json` | Le due qui sopra; i confronti sono CC BY 4.0 | Open Stagnone, da dati di ARPA Sicilia, Regione Siciliana e Landsat, U.S. Geological Survey |
 | `correnti/*`, `giorni_in_laguna_estate.*`, `geotiff/giorni_in_laguna_*.tif`, `geotiff/sale_calcolato_mesi.tif` | CC BY 4.0 | Open Stagnone. Risultati di un modello su dati dell'Università di Palermo (https://doi.org/10.5281/zenodo.25524111, CC BY 4.0), ECMWF attraverso Open-Meteo (CC BY 4.0), NOAA, mareografo di Marettimo (IOC Sea Level Monitoring, https://doi.org/10.14284/482), Argo (https://doi.org/10.17882/42182) e Copernicus Sentinel |
 | `profondita/profondita_laser.*`, `profondita/profili.json` | CC BY 4.0 | Open Stagnone, da dati ICESat-2 ATL24 versione 3, NASA NSIDC DAAC, https://doi.org/10.5067/ATLAS/ATL24.003 |
-| `profondita_laguna.*`, `geotiff/profondita_laguna.tif`, `profondita/mappa.json`, `profondita/bacini.csv` | CC BY 4.0 | Open Stagnone. Contiene dati Copernicus Sentinel modificati, 2019-2026. Taratura su ICESat-2 ATL24 versione 3, NASA NSIDC DAAC, https://doi.org/10.5067/ATLAS/ATL24.003 |
+| `profondita_laguna*`, `profondita_mare*`, `geotiff/profondita_laguna.tif`, `geotiff/profondita_mare.tif`, `profondita/mappa.json`, `profondita/bacini.csv`, `profondita/mare.json`, `profondita/laser_mare.csv` | CC BY 4.0 | Open Stagnone. Contiene dati Copernicus Sentinel modificati, 2019-2026. Taratura su ICESat-2 ATL24 versione 3, NASA NSIDC DAAC, https://doi.org/10.5067/ATLAS/ATL24.003 |
 | `riva/costa*`, `riva/estati_isola.webp` | CC BY 4.0 | Open Stagnone, da dati Landsat 5, 7, 8 e 9 per gentile concessione di U.S. Geological Survey. Contiene dati Copernicus Sentinel modificati, 2016-2026. Le colonne `foto_*` vengono dalle linee di costa di ISPRA, Assetto costiero, CC BY 4.0; il confronto con il 1950 in `costa.json` dalla linea di costa IGM pubblicata da ISPRA, CC BY 4.0 |
 | `riva/*` | CC BY 4.0 | Open Stagnone, da dati Landsat 5, 7 e 8 per gentile concessione di U.S. Geological Survey. Contiene dati Copernicus Sentinel modificati, 2016-2026 |
 | `riva/controllo_2m.csv` | CC BY 4.0, solo le misure | Open Stagnone, misure su immagini QuickBird, GeoEye-1, WorldView e WorldView Legion (Vantor, già Maxar), SPOT 6 e Pléiades (CNES, Airbus DS). Le immagini hanno licenza commerciale e non sono distribuite |
-| `temperatura/settori.geojson` | ODbL 1.0 | Open Stagnone, dalla linea di costa di © OpenStreetMap contributors |
-| `temperatura_ecostress_*_scarto.*` | CC BY 4.0 | Open Stagnone, da dati ECOSTRESS, NASA LP DAAC |
+| `temperatura/settori.geojson`, `temperatura/settori_mappa.geojson` | ODbL 1.0 | Open Stagnone, dalla linea di costa di © OpenStreetMap contributors |
+| `temperatura_estate_pomeriggio*`, `temperatura_estate_notte*` | CC BY 4.0 | Open Stagnone, da dati ECOSTRESS, NASA LP DAAC |
 | `geotiff/satellite_estate_2026.tif`, `sfondo/9` … `sfondo/13` | CC BY 4.0 | Open Stagnone. Contiene dati Copernicus Sentinel modificati, 2026 |
 | `fondale/*`, `geotiff/fondale_2013.tif` | CC BY 4.0 | Open Stagnone, dall'ortofoto ATA 2012-2013 della Regione Siciliana (CC BY 4.0), con gli scatti ricuciti, la luce pareggiata e il contrasto aumentato. A Bocca Sud, dove la foto pubblicata ha un vuoto, contiene dati Copernicus Sentinel modificati, 2026 |
 | `habitat.geojson`, `riserva.geojson` | CC BY 4.0 | Regione Siciliana, Osservatorio regionale biodiversità ([licenza d'uso](https://www.sitr.regione.sicilia.it/licenza-duso/)). Geometrie semplificate, voci riunite in classi |
@@ -23,7 +23,8 @@
 | `foto/*.webp` | Diversa per ogni foto | Autore, licenza e pagina di origine sono in `foto/crediti.json`. Le foto sono ridotte e ritagliate; quelle CC BY-SA restano sotto la loro licenza |
 | `natura2000.geojson` | CC BY 4.0 | Agenzia europea dell'ambiente (EEA), attraverso EMODnet Human Activities |
 | `saline`, `isole`, `canali`, `toponimi`, `../strumenti/costa.geojson`, `../strumenti/costa_larga.geojson` | ODbL 1.0 | © OpenStreetMap contributors |
-| `burrasche/*` | CC BY 4.0 | Open Stagnone. Contiene dati Copernicus Sentinel modificati, 2019 e 2020 |
+| `burrasche/*` | CC BY 4.0 | Open Stagnone. Contiene dati Copernicus Sentinel modificati, 2019, 2020 e 2023 |
+| `catalogo.csv` | CC0 | Elenco dei file: la licenza di ciascuno è nella sua riga |
 | `miniature/*` | Quella dello strato | La fonte dello strato |
 | `contributi/*` | Quella scelta da chi offre i dati | La fonte scritta accanto allo strato |
 

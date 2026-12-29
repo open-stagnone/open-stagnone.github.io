@@ -1,6 +1,6 @@
 /* La mappa: sfondi, comandi, inquadrature e segni. */
 
-import { $, $$, annuncia, avviso, calmo, copia, leggi, telefono } from './comuni.js';
+import { $, $$, annuncia, avviso, calmo, copia, leggi, num, telefono } from './comuni.js';
 import { SFONDI, VICINO, coloriNomi, creaStile, descrivi, tesseraFondale, tesseraFoto } from './stile-mappa.js';
 
 export let mappa;
@@ -171,6 +171,20 @@ function trovami() {
   );
 }
 
+/* Latitudine e longitudine sotto il puntatore, accanto alla scala: solo dove c'e' un mouse. */
+function coordinate() {
+  if (matchMedia('(hover: none)').matches) return;
+  const e = document.createElement('div');
+  e.className = 'maplibregl-ctrl coordinate';
+  e.hidden = true;
+  mappa.on('mousemove', ({ lngLat: { lng, lat } }) => {
+    e.hidden = false;
+    e.textContent = `${num(lat, 4)}° N  ${num(lng, 4)}° E`;
+  });
+  mappa.on('mouseout', () => (e.hidden = true));
+  mappa.addControl({ onAdd: () => e, onRemove: () => e.remove() }, 'bottom-right');
+}
+
 export async function creaMappa(catalogo, vista) {
   const toponimi = await leggi('dati/toponimi.geojson').catch(() => ({ type: 'FeatureCollection', features: [] }));
   maplibregl.addProtocol('foto', tesseraFoto);
@@ -199,6 +213,7 @@ export async function creaMappa(catalogo, vista) {
     new maplibregl.AttributionControl({ compact: true, customAttribution: 'Open Stagnone' }),
     'bottom-right',
   );
+  coordinate();
   mappa.addControl(new maplibregl.ScaleControl({ maxWidth: 110 }), 'bottom-right');
   /* Le fonti aperte spingono su la legenda, che altrimenti ne coprirebbe un pezzo. */
   const fonti = $('.maplibregl-ctrl-attrib');

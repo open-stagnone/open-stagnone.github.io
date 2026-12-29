@@ -156,7 +156,7 @@ def settore_delle_celle(g):
     r, c = np.nonzero(g.piene)
     p = shapely.points(P.X0 + P.CELLA * (c + 0.5), P.Y1 - P.CELLA * (r + 0.5))
     d = np.array([shapely.distance(p, g.forme[z]) for z in SETTORI])
-    return np.where(g.laguna, d.argmin(0), -1)
+    return np.where(g.in_laguna, d.argmin(0), -1)
 
 
 def celle(U, g):

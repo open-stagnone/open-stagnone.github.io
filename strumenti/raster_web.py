@@ -1,5 +1,6 @@
 """Da griglia UTM 33N a immagine per la mappa, valori interrogabili e GeoTIFF scaricabile."""
 
+import gzip
 import hashlib
 from pathlib import Path
 
@@ -10,10 +11,13 @@ from matplotlib import colormaps
 from matplotlib.colors import LinearSegmentedColormap, to_hex
 from PIL import Image
 from pyproj import Transformer
-from scipy.ndimage import zoom
+from rasterio.windows import from_bounds
+from scipy.ndimage import distance_transform_edt, zoom
 
 DATI = Path(__file__).resolve().parents[1] / "dati"
 CENTRO = (12.455, 37.86)
+SCALA_INCERTEZZA = 0.02
+OPACITA = 0.86  # quella con cui il sito mostra le mappe (js/strati.js)
 AV, IND = Transformer.from_crs(32633, 4326, always_xy=True), Transformer.from_crs(4326, 32633, always_xy=True)
 
 
@@ -49,7 +53,29 @@ def mappa(colori):
     return LinearSegmentedColormap.from_list("t", colori) if isinstance(colori, list) else colormaps[colori]
 
 
-def _colora(z, ok, colori, vmin, vmax, k, sfuma):
+def accosta(z, griglia, altra, sopra, passi=12):
+    """Quanto si deve vedere ogni cella di una mappa che in parte si sovrappone a un'altra, da 0 a 1.
+
+    Dove ci sono tutte e due, quella di sopra sfuma nelle ultime celle prima che l'altra resti sola, e l'altra compare nella
+    stessa misura. Cosi' l'opacita' e' la stessa dappertutto e la striscia in comune non si riconosce.
+    """
+    ny, nx = z.shape
+    bordi = griglia.c, griglia.f - ny * griglia.a, griglia.c + nx * griglia.a, griglia.f
+    with rio.open(altra) as d:
+        w = d.read(
+            1, window=from_bounds(*bordi, d.transform), boundless=True, fill_value=d.nodata, masked=True
+        )
+    qui, la = np.isfinite(z), ~np.ma.getmaskarray(w)
+    sotto, alto = (la & ~qui, qui & ~la) if sopra else (qui & ~la, la & ~qui)  # dove c'e' una mappa soltanto
+    da_sotto, da_alto = distance_transform_edt(~sotto), distance_transform_edt(~alto)
+    t = np.clip(
+        da_sotto / np.clip(da_sotto + da_alto - 1, 1, passi), 0, 1
+    )  # striscia stretta: sfuma in meno celle
+    alta = t * t * (3 - 2 * t)
+    return np.where(qui & la, alta if sopra else (1 - alta) / (1 - OPACITA * alta), 1.0)
+
+
+def _colora(z, ok, colori, vmin, vmax, k, sfuma, velo):
     """Immagine ingrandita k volte, con media pesata sulle sole celle valide: i bordi restano puliti e morbidi."""
     w = zoom(ok.astype(float), k, order=1, grid_mode=True, mode="nearest")
     v = zoom(np.where(ok, z, 0.0), k, order=1, grid_mode=True, mode="nearest") / np.maximum(w, 1e-6)
@@ -61,8 +87,15 @@ def _colora(z, ok, colori, vmin, vmax, k, sfuma):
         bordo = np.minimum(np.minimum(colonne - prima, righe), ok.shape[0] - 1 - righe)
         t = np.clip(bordo / sfuma, 0, 1)
         alfa = alfa * np.clip(zoom(t * t * (3 - 2 * t), k, order=1, grid_mode=True, mode="nearest"), 0, 1)
+    if velo is not None:
+        alfa = alfa * np.clip(zoom(velo, k, order=1, grid_mode=True, mode="nearest"), 0, 1)
     im[..., 3] = (alfa * 255).round().astype("u1")
     return im
+
+
+def _comprimi(file, valori):
+    """Un file di valori compresso; senza data dentro, cosi' gli stessi valori danno sempre lo stesso file."""
+    file.write_bytes(gzip.compress(valori.tobytes(), 9, mtime=0))
 
 
 def _impronta(geotiff):
@@ -89,30 +122,53 @@ def esporta(
     cartella=DATI,
     sfuma=0,
     etichette=None,
+    incertezza=None,
+    descr_incertezza="",
+    velo=None,
 ):
     """Scrive immagine, griglia di valori e GeoTIFF, ma solo se valori, colori o testi sono cambiati.
 
-    Con sfuma il bordo in mare aperto, a ovest, a nord e a sud, si dissolve in quel numero di celle.
+    Con sfuma il bordo in mare aperto, a ovest, a nord e a sud, si dissolve in quel numero di celle. Con velo ogni cella
+    dell'immagine ha la sua trasparenza (vedi accosta); valori e GeoTIFF restano interi. L'incertezza di ogni
+    cella, se c'e', diventa la seconda banda del GeoTIFF e un secondo file di valori, un byte per cella (255: manca).
     """
     ny, nx = z.shape
     ok = np.isfinite(z)
     pieni = np.where(ok, z, -9999).astype("f4")
+    bande = [(pieni, descr)]
+    if incertezza is not None:
+        bande.append(
+            (np.where(ok & np.isfinite(incertezza), incertezza, -9999).astype("f4"), descr_incertezza)
+        )
     scelte = (pieni.shape, x0, y1, p, colori, vmin, vmax, scala, ingrandisci, sfuma, descr, etichette)
-    impronta = hashlib.sha1(pieni.tobytes() + repr(scelte).encode()).hexdigest()
-    immagine, valori = cartella / f"{nome}.webp", cartella / f"{nome}.bin"
+    scelte += (descr_incertezza,) if incertezza is not None else ()
+    scelte += (hashlib.sha1(velo.astype("f4").tobytes()).hexdigest(),) if velo is not None else ()
+    impronta = hashlib.sha1(b"".join(b.tobytes() for b, _ in bande) + repr(scelte).encode()).hexdigest()
+    immagine, valori = cartella / f"{nome}.webp", cartella / f"{nome}.bin.gz"
     (DATI / "geotiff").mkdir(exist_ok=True)
     g = (DATI / "geotiff" if cartella == DATI else cartella) / f"{nome}.tif"
-    if not (immagine.exists() and valori.exists() and _impronta(g) == impronta):
-        im = _colora(z, ok, mappa(colori), vmin, vmax, ingrandisci, sfuma)
+    dubbio = cartella / f"{nome}_incertezza.bin.gz"
+    if not (
+        immagine.exists()
+        and valori.exists()
+        and _impronta(g) == impronta
+        and dubbio.exists() == (len(bande) > 1)
+    ):
+        im = _colora(z, ok, mappa(colori), vmin, vmax, ingrandisci, sfuma, velo)
         Image.fromarray(im).save(immagine, quality=92, method=6)
-        np.where(ok, np.round(np.where(ok, z, 0) / scala), -32768).astype("<i2").tofile(valori)
+        _comprimi(valori, np.where(ok, np.round(np.where(ok, z, 0) / scala), -32768).astype("<i2"))
+        dubbio.unlink(missing_ok=True)
+        if len(bande) > 1:
+            b = bande[1][0]
+            quanti = np.clip(np.round(b / SCALA_INCERTEZZA), 0, 254)
+            _comprimi(dubbio, np.where(b == -9999, 255, quanti).astype("u1"))
         with rio.open(
             g,
             "w",
             driver="GTiff",
             height=ny,
             width=nx,
-            count=1,
+            count=len(bande),
             dtype="float32",
             crs="EPSG:32633",
             transform=Affine(p, 0, x0, 0, -p, y1),
@@ -120,8 +176,9 @@ def esporta(
             compress="deflate",
             predictor=3,
         ) as d:
-            d.write(pieni, 1)
-            d.set_band_description(1, descr)
+            for k, (banda, testo) in enumerate(bande, 1):
+                d.write(banda, k)
+                d.set_band_description(k, testo)
             d.update_tags(**(etichette or {}), impronta=impronta)
     rel = "dati" if cartella == DATI else f"dati/{cartella.name}"
     q = polinomi(x0, y1, p, nx, ny)
@@ -130,13 +187,18 @@ def esporta(
         angoli=angoli(x0, y1, nx * p, ny * p),
         scarica=f"{rel}/geotiff/{nome}.tif" if cartella == DATI else None,
         griglia=dict(
-            file=f"{rel}/{nome}.bin",
+            file=f"{rel}/{nome}.bin.gz",
             nx=nx,
             ny=ny,
             scala=scala,
             decimali=decimali,
             col=q["col"],
             riga=q["riga"],
+            **(
+                {"incertezza": [f"{rel}/{nome}_incertezza.bin.gz", SCALA_INCERTEZZA]}
+                if len(bande) > 1
+                else {}
+            ),
         ),
         colori=[to_hex(mappa(colori)(t)) for t in np.linspace(0, 1, 9)],
     )

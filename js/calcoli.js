@@ -130,3 +130,24 @@ export function mappaDeiMesi(cubo, celle, scelti, laguna, vuoto = -32768) {
   }
   return uscita;
 }
+
+/* Da longitudine e latitudine WGS 84 a est e nord in UTM 33N (EPSG:32633): serie di Krueger, errore sotto il millimetro. */
+export function utm(lng, lat) {
+  const f = 1 / 298.257223563,
+    n = f / (2 - f),
+    raggio = (0.9996 * 6378137 * (1 + n ** 2 / 4 + n ** 4 / 64)) / (1 + n),
+    serie = [
+      n / 2 - (2 / 3) * n ** 2 + (5 / 16) * n ** 3,
+      (13 / 48) * n ** 2 - (3 / 5) * n ** 3,
+      (61 / 240) * n ** 3,
+    ],
+    e = (2 * Math.sqrt(n)) / (1 + n),
+    seno = Math.sin((lat * Math.PI) / 180),
+    l = ((lng - 15) * Math.PI) / 180,
+    t = Math.sinh(Math.atanh(seno) - e * Math.atanh(e * seno)),
+    x = Math.atan2(t, Math.cos(l)),
+    y = Math.atanh(Math.sin(l) / Math.hypot(1, t));
+  const somma = (a, b, inizio) =>
+    serie.reduce((s, k, i) => s + k * a(2 * (i + 1) * x) * b(2 * (i + 1) * y), inizio);
+  return [500000 + raggio * somma(Math.cos, Math.sinh, y), raggio * somma(Math.sin, Math.cosh, x)];
+}

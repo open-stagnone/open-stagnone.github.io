@@ -173,6 +173,22 @@ function caricaCelle() {
   return s.attesa;
 }
 
+/* Con la rete lenta le celle tardano parecchi secondi: dopo un momento lo si dice. */
+async function celleConAvviso() {
+  if (serie.cubo) return;
+  let detto = false;
+  const tra = setTimeout(() => {
+    detto = true;
+    avviso('Sto scaricando i dati delle celle, un momento.');
+  }, 700);
+  try {
+    await caricaCelle();
+    if (detto) avviso('');
+  } finally {
+    clearTimeout(tra);
+  }
+}
+
 const eSettore = (dove) => typeof dove === 'string';
 const settore = (id) => serie.settori.find((s) => s.id === id);
 
@@ -400,7 +416,15 @@ async function daQuando(dal) {
 async function cambia(nuovo) {
   Object.assign(stato, nuovo);
   if (stato.misura === stato.dove) stato.misura = 'valore';
-  if (!eSettore(stato.dove)) await caricaCelle();
+  if (!eSettore(stato.dove)) {
+    try {
+      await celleConAvviso();
+    } catch (errore) {
+      console.error(errore);
+      avviso('I dati delle celle non sono arrivati. Intanto resta tutta la laguna.');
+      Object.assign(stato, { dove: 'laguna', misura: 'valore' });
+    }
+  }
   disegna();
   sullaMappa();
 }
@@ -587,13 +611,23 @@ async function sullaMappa() {
   mappa.getSource('analisi-cella').setData(eSettore(stato.dove) ? VUOTA : segnoDi(serie.griglia, stato.dove));
   mappa.setLayoutProperty('analisi-mappa', 'visibility', stato.colora ? 'visible' : 'none');
   if (!stato.colora) return altraLegenda('analisi', '');
-  await caricaCelle();
-  if (mio !== giro || sezione !== 'analisi' || tema !== 'temperatura') return;
+  const titolo = `<h2>Temperatura, ${esc(PERIODI[stato.mesi][0].toLowerCase())}</h2>`,
+    spiega = (testo) => altraLegenda('analisi', `<section>${titolo}${testo}</section>`),
+    superata = () => mio !== giro || sezione !== 'analisi' || tema !== 'temperatura';
+  if (!serie.cubo) spiega('<p>Sto scaricando la mappa…</p>');
+  try {
+    await caricaCelle();
+  } catch (errore) {
+    console.error(errore);
+    if (superata()) return;
+    mappa.setLayoutProperty('analisi-mappa', 'visibility', 'none');
+    return spiega('<p>La mappa non è arrivata. Controlla la connessione e riprova.</p>');
+  }
+  if (superata()) return;
   const { url, quanti } = immagine();
   mappa.getSource('analisi-mappa').updateImage({ url });
-  altraLegenda(
-    'analisi',
-    `<section><h2>Temperatura, ${esc(PERIODI[stato.mesi][0].toLowerCase())}</h2>${legenda({
+  spiega(
+    legenda({
       legenda: {
         colori: COLORI,
         intervallo: [-ESTREMO, ESTREMO],
@@ -606,7 +640,7 @@ async function sullaMappa() {
           [2, '+2 °C'],
         ],
       },
-    })}</section>`,
+    }),
   );
 }
 

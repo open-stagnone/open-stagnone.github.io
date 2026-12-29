@@ -16,6 +16,7 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 import rasterio as rio
+from rasterio.features import geometry_mask
 
 import prepara_burrasche
 import raster_web
@@ -27,6 +28,7 @@ DATI = SITO / "dati"
 CONTRIBUTI = SITO / "contributi"
 LOCALI = DATI / "da_autorizzare"  # strati in preparazione: si vedono solo in locale e sono esclusi da git
 MESI = "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split()
+CASA = "https://open-stagnone.github.io/"
 FORMATI = {".geojson": "GeoJSON", ".tif": "GeoTIFF", ".csv": "CSV", ".json": "JSON", ".nc": "NetCDF"}
 
 
@@ -43,25 +45,42 @@ def disegna(strato):
     """Trasforma un GeoTIFF nell'immagine colorata e nella griglia di valori che il sito sa leggere."""
     mappa = strato.pop("mappa")
     with rio.open(DATI / "geotiff" / f"{mappa['sorgente']}.tif") as d:
-        valori = d.read(1).astype(float)
-        valori[valori == d.nodata] = np.nan
-        griglia, etichette = d.transform, {"passaggi": d.tags().get("passaggi", "")}
+        bande = [np.where(b == d.nodata, np.nan, b).astype(float) for b in d.read()]
+        etichette = {k: v for k, v in d.tags().items() if k in ("passaggi", "zone", "riferimento")}
+        griglia = d.transform
+        dubbio = {"incertezza": bande[1], "descr_incertezza": d.descriptions[1]} if len(bande) > 1 else {}
+    for lato in (
+        "sopra",
+        "sotto",
+    ):  # sopra o sotto a quale altra mappa: dove si sovrappongono una sfuma nell'altra
+        if lato in mappa:
+            altra = DATI / "geotiff" / f"{mappa[lato]}.tif"
+            dubbio["velo"] = raster_web.accosta(bande[0], griglia, altra, lato == "sopra")
+    legenda, estremi = strato["legenda"], [mappa["minimo"], mappa["massimo"]]
+    if mappa.get(
+        "attorno"
+    ):  # i colori si contano dalla temperatura tipica della laguna, i numeri della scala sono gradi
+        centro = float(etichette["riferimento"])
+        estremi = [round(centro + v, 2) for v in estremi]
+        interi = range(int(np.ceil(estremi[0])), int(np.floor(estremi[1])) + 1)
+        gradi = [g for g in interi if g % 2 == interi[-1] % 2]
+        legenda["tacche"] = [[g, f"{g} °C" if g == gradi[-1] else str(g)] for g in gradi]
+        legenda["riferimento"] = centro
     fatto = raster_web.esporta(
         mappa["sorgente"],
-        valori,
+        bande[0],
         griglia.c,
         griglia.f,
         griglia.a,
         mappa["colori"],
-        mappa["minimo"],
-        mappa["massimo"],
+        *estremi,
         ingrandisci=3,
-        descr=strato["testo"],
+        descr=f"{strato['titolo']}. {strato['variabile']}",
         sfuma=mappa.get("sfuma", 0),
         etichette=etichette,
+        **dubbio,
     )
-    strato["legenda"]["colori"] = fatto.pop("colori")
-    strato["legenda"]["intervallo"] = [mappa["minimo"], mappa["massimo"]]
+    legenda["colori"], legenda["intervallo"] = fatto.pop("colori"), estremi
     strato.update(fatto)
 
 
@@ -79,12 +98,12 @@ def burrasche(modello):
         yield modello | {
             "id": f"burrasca_{g['id']}",
             "voce": g["voce"],
-            "titolo": f"{g['titolo']}, {quando}",
+            "titolo": g["titolo"],
             "breve": g["breve"],
             "testo": g["testo"],
             "immagine": quando,
             "credito": f"Copernicus Sentinel-2, {quando[-4:]}",
-            "fonte": f"Contiene dati Copernicus Sentinel modificati, {quando[-4:]}. Immagine {g['scena']}. "
+            "fonte": f"Contiene dati Copernicus Sentinel modificati, {quando[-4:]}. Immagine {g['scena']} e la tessera 33STC dello stesso passaggio. "
             "Elaborazione Open Stagnone",
             "periodo": f"{quando[0].upper()}{quando[1:]}, verso le 11 del mattino",
             "file": f"dati/burrasche/{g['id']}.webp",
@@ -98,6 +117,19 @@ def descrivi_file(strato):
         f = SITO / strato["scarica"]
         strato["formato"] = FORMATI.get(f.suffix, f.suffix[1:].upper())
         strato["peso"] = f.stat().st_size
+
+
+def catalogo_csv(catalogo):
+    """Una riga per ogni file da scaricare, con la scheda breve: per chi vuole scegliere senza aprire il sito."""
+    campi = "titolo gruppo variabile dato periodo campione risoluzione incertezza verifica stato formato peso".split()
+    gruppi = {g["id"]: g["titolo"] for g in catalogo["gruppi"]}
+    with open(DATI / "catalogo.csv", "w", encoding="utf-8", newline="") as f:
+        scrittore = csv.writer(f, lineterminator="\n")
+        scrittore.writerow(["id", *campi[:-1], "byte", "indirizzo", "fonte", "licenza"])
+        for s in [*catalogo["strati"], *catalogo["tabelle"]]:
+            if s.get("scarica"):
+                valori = [gruppi[s["gruppo"]] if c == "gruppo" else s.get(c, "") for c in campi]
+                scrittore.writerow([s["id"], *valori, CASA + s["scarica"], s["fonte"], s["licenza"]])
 
 
 def aggiorna_locali():
@@ -138,24 +170,17 @@ def toponimi():
     return len(elementi)
 
 
+def zone(momento):
+    """Quanto ogni zona si scosta dalla mediana della laguna, con l'intervallo al 95%: lo calcola mappe_termiche.py."""
+    with rio.open(DATI / "geotiff" / f"temperatura_{momento}.tif") as d:
+        return json.loads(d.tags()["zone"])
+
+
 def valori_giornata():
-    """Quanto tre luoghi si scostano dal resto della laguna, mattina, pomeriggio e notte: mediana entro il raggio."""
-    luoghi = (
-        ("Dietro la Bocca Nord", 277200, 4197900, 250),
-        ("Atolli", 276500, 4194150, 350),
-        ("Bocca Sud", 276300, 4190500, 600),
-    )
-    momenti = ("landsat", "ecostress_pomeriggio", "ecostress_notte")
-    righe = [[nome] for nome, *_ in luoghi]
-    for momento in momenti:
-        with rio.open(DATI / "geotiff" / f"temperatura_{momento}_scarto.tif") as d:
-            valori = d.read(1).astype(float)
-            valori[valori == d.nodata] = np.nan
-            y, x = np.indices(valori.shape)
-            est, nord = d.transform.c + d.transform.a * (x + 0.5), d.transform.f + d.transform.e * (y + 0.5)
-        for riga, (_, e, n, raggio) in zip(righe, luoghi):
-            riga.append(round(float(np.nanmedian(valori[np.hypot(est - e, nord - n) < raggio])), 2))
-    return righe
+    """Tre luoghi della laguna, mattina, pomeriggio e notte: scarto dalla mediana, minimo e massimo dell'intervallo."""
+    momenti = [zone(m) for m in ("estate_mattina", "estate_pomeriggio", "estate_notte")]
+    luoghi = {"Dietro la Bocca Nord": "bocca_nord", "Atolli": "atolli", "Bocca Sud": "bocca_sud"}
+    return [[nome, *(m[chiave] for m in momenti)] for nome, chiave in luoghi.items()]
 
 
 def valori_ettari(strati):
@@ -167,16 +192,134 @@ def valori_ettari(strati):
     return [[nome, round(float(v)), colori[nome]] for nome, v in ettari.items()]
 
 
+def dubbio(nome):
+    """L'incertezza tipica di una mappa di temperatura in laguna: la mediana della seconda banda."""
+    laguna = (
+        gpd.read_file(DATI / "temperatura" / "settori.geojson")
+        .to_crs(32633)
+        .set_index("id")
+        .geometry["laguna"]
+    )
+    with rio.open(DATI / "geotiff" / f"temperatura_{nome}.tif") as d:
+        valori = d.read(2, masked=True).filled(np.nan)
+        dentro = geometry_mask([laguna], d.shape, d.transform, invert=True)
+    return float(np.nanmedian(valori[dentro]))
+
+
+def etichetta(nome, quale):
+    with rio.open(DATI / "geotiff" / f"temperatura_{nome}.tif") as d:
+        return d.tags()[quale]
+
+
+def posidonia_in_laguna():
+    """Chilometri quadrati di Posidonia nella laguna secondo le due carte pubbliche."""
+    laguna = (
+        gpd.read_file(DATI / "temperatura" / "settori.geojson")
+        .to_crs(32633)
+        .set_index("id")
+        .geometry["laguna"]
+    )
+    regione, ispra = (
+        gpd.read_file(DATI / f"{nome}.geojson").to_crs(32633) for nome in ("habitat", "praterie")
+    )
+    return [
+        g.geometry.intersection(laguna).area.sum() / 1e6
+        for g in (regione[regione.classe == "posidonia"], ispra)
+    ]
+
+
+def numeri_schede():
+    """Incertezze e verifiche delle schede: ogni valore viene dai file, nessuno e' scritto a mano."""
+    segno = lambda v, k=1: f"{v:+.{k}f}".replace(".", ",").replace("-", "−")
+    virgola = lambda v, k=1: f"{abs(v):.{k}f}".replace(".", ",")
+    giorno_, sera, notte, inverno = (
+        zone(m) for m in ("estate_mattina", "estate_pomeriggio", "estate_notte", "inverno_mattina")
+    )
+    mappa, laser = (leggi(DATI / "profondita" / f"{nome}.json") for nome in ("mappa", "profili"))
+    misure = pd.read_csv(DATI / "profondita" / "profondita_laser.csv").profondita_m
+    scarti = (pd.Series(mappa["stime"], dtype=float) - misure).dropna()
+    modello = leggi(DATI / "correnti" / "ricambio.json")["verifica"]
+    costa, fini = (
+        leggi(DATI / "riva" / "costa.json"),
+        leggi(DATI / "riva" / "riva.json")["controlli"]["due_metri"],
+    )
+    regione, ispra = posidonia_in_laguna()
+    fuori = leggi(DATI / "profondita" / "mare.json")
+    migliaia = lambda v: f"{v:,}".replace(",", ".")
+    return {
+        "fuori_giorni": fuori["giorni"],
+        "fuori_dal": fuori["primo"][:4],
+        "fuori_al": fuori["ultimo"][:4],
+        "fuori_massima": round(fuori["massima"]),
+        "fuori_km2": virgola(fuori["km2"]),
+        "fuori_cm": fuori["errore"]["medio_cm"],
+        "fuori_rmse": fuori["errore"]["rmse_cm"],
+        "fuori_r": virgola(fuori["errore"]["r"], 2),
+        "fuori_scarto": f"{fuori['errore']['scarto_cm']:+d}".replace("-", "−").replace("+0", "0"),
+        "fuori_tratti": migliaia(fuori["errore"]["tratti"]),
+        "fuori_passaggi_cm": fuori["passaggio_escluso"]["medio_cm"],
+        "fuori_laser_cm": fuori["laser"]["ripetute_cm"],
+        "fuori_laser_primo": giorno(fuori["laser"]["primo"]),
+        "fuori_laser_ultimo": giorno(fuori["laser"]["ultimo"]),
+        "fuori_date": fuori["laser"]["date"],
+        "estate_pm": virgola(dubbio("estate_mattina")),
+        "pomeriggio_pm": virgola(dubbio("estate_pomeriggio")),
+        "notte_pm": virgola(dubbio("estate_notte")),
+        "inverno_pm": virgola(dubbio("inverno_mattina")),
+        **{
+            f"calore_{ora}_rif": virgola(float(etichetta(nome, "riferimento"))) + " °C"
+            for ora, nome in (
+                ("mattina", "estate_mattina"),
+                ("pomeriggio", "estate_pomeriggio"),
+                ("notte", "estate_notte"),
+                ("inverno", "inverno_mattina"),
+            )
+        },
+        "mare_mattina": virgola(giorno_["mare"][0]),
+        "mare_notte": virgola(notte["mare"][0]),
+        "nord_mattina": virgola(giorno_["bocca_nord"][0]),
+        "est_mattina": virgola(giorno_["settore_est"][0]),
+        "sud_mattina": virgola(giorno_["settore_sud"][0]),
+        "nord_pomeriggio": virgola(sera["bocca_nord"][0]),
+        "nord_pomeriggio_dal": virgola(sera["bocca_nord"][1]),
+        "nord_pomeriggio_al": virgola(sera["bocca_nord"][2]),
+        "sud_pomeriggio": virgola(sera["settore_sud"][0]),
+        "nord_notte": segno(notte["bocca_nord"][0]),
+        "nord_notte_dal": segno(notte["bocca_nord"][1]),
+        "nord_notte_al": segno(notte["bocca_nord"][2]),
+        "sud_inverno": virgola(inverno["settore_sud"][0]),
+        "atolli_inverno": virgola(inverno["settore_atolli"][0]),
+        "mare_inverno_caldo": virgola(inverno["mare"][0]),
+        "sonde_coppie": leggi(DATI / "acqua" / "acqua.json")["confronti"]["coppie"],
+        "modello_misure": modello["sale"]["misure"],
+        "sale_scarto": segno(modello["sale"]["scarto"]),
+        "sale_r": virgola(modello["sale"]["correlazione"], 2),
+        "sale_cieco": virgola(modello["sale"]["mai_visti"]),
+        "calore_scarto": virgola(modello["temperatura"]["scarto"]),
+        "calore_errore": virgola(modello["temperatura"]["errore"]),
+        "galleggianti": modello["galleggianti"]["quanti"],
+        "galleggianti_m": modello["galleggianti"]["mediana"],
+        "galleggianti_vento_m": modello["galleggianti"]["solo_vento"],
+        "mappa_tratti": migliaia(len(scarti)),
+        "mappa_scarto": segno(scarti.mean() * 100, 0),
+        "mappa_rmse": round(float(np.sqrt((scarti**2).mean())) * 100),
+        "mappa_r": virgola(mappa["errore"]["r"], 2),
+        "laser_confronti": migliaia(laser["ripetute"]["confronti"]),
+        "laser_p90": laser["ripetute"]["p90_cm"],
+        "punta_fini_max": fini["massima"],
+        "costa_foto_n": sum(t[-1] is not None and None not in t[-1] for t in costa["tagli"]),
+        "costa_foto_r": virgola(costa["riassunto"]["controlli"]["foto_r"], 2),
+        "posidonia_regione": virgola(regione),
+        "posidonia_ispra": virgola(ispra),
+    }
+
+
 def numeri():
     """I numeri che i testi citano fra doppie parentesi angolari, contati sui dati: cosi' non invecchiano."""
     serie = leggi(DATI / "temperatura" / "serie.json")
     specie = [s["gruppo"] for s in leggi(DATI / "specie.json")]
     celle = [c["properties"] for c in leggi(DATI / "specie_celle.geojson")["features"]]
     uccelli = specie.count("Uccelli acquatici")
-
-    def passaggi(nome):
-        with rio.open(DATI / "geotiff" / f"temperatura_{nome}_scarto.tif") as d:
-            return d.tags()["passaggi"]
 
     def ultimo_anno(*mesi):
         return max(int(g[:4]) for g in serie["quando"] if int(g[5:7]) in mesi)
@@ -203,6 +346,7 @@ def numeri():
     mare, fuori = [salita(serie_lunga(s)) for s in ("mare_nord", "mare", "mare_sud", "largo")], valori_fuori()
     return {
         **opere,
+        **numeri_schede(),
         "storici": len(storica["quando"]),
         "storici_registrati": righe("temperatura/passaggi_storici.csv"),
         "storici_primo": giorno(storica["quando"][0]),
@@ -268,12 +412,10 @@ def numeri():
         "anno": serie["quando"][-1][:4],
         "anno_estate": ultimo_anno(7, 8),
         "anno_inverno": ultimo_anno(12, 1, 2),
-        "estate": passaggi("landsat"),
-        "inverno": passaggi("landsat_inverno"),
-        "mare_estate_n": passaggi("mare_estate"),
-        "mare_inverno_n": passaggi("mare_inverno"),
-        "pomeriggio": passaggi("ecostress_pomeriggio"),
-        "notte": passaggi("ecostress_notte"),
+        "estate": etichetta("estate_mattina", "passaggi"),
+        "inverno": etichetta("inverno_mattina", "passaggi"),
+        "pomeriggio": etichetta("estate_pomeriggio", "passaggi"),
+        "notte": etichetta("estate_notte", "passaggi"),
         "specie": len(specie),
         "sommerse": len(specie) - uccelli,
         "uccelli": uccelli,
@@ -320,9 +462,13 @@ def serie_lunga(settore="laguna"):
 def valori_fuori():
     """Il mare a nord e quello a sud rispetto al largo, mese per mese dal 1984: mediana delle differenze nello stesso
     passaggio."""
-    tabelle = [DATI / "temperatura" / f"{nome}.csv" for nome in ("temperatura_storica", "temperatura_settori")]
+    tabelle = [
+        DATI / "temperatura" / f"{nome}.csv" for nome in ("temperatura_storica", "temperatura_settori")
+    ]
     t = pd.concat([pd.read_csv(f, parse_dates=["data_utc"]) for f in tabelle])
-    mesi = t[["mare_nord_c", "mare_sud_c"]].sub(t.largo_c, axis=0).groupby(t.data_utc.dt.month).median().round(1)
+    mesi = (
+        t[["mare_nord_c", "mare_sud_c"]].sub(t.largo_c, axis=0).groupby(t.data_utc.dt.month).median().round(1)
+    )
     return {"nord": mesi.mare_nord_c.tolist(), "sud": mesi.mare_sud_c.tolist()}
 
 
@@ -385,6 +531,17 @@ def valori_gruppi():
     return [[nome, int(quante)] for nome, quante in gruppi.items()]
 
 
+def settori():
+    """I settori da vedere sulla mappa: quelli di settori.geojson senza la laguna intera, che li coprirebbe tutti."""
+    tutti = leggi(DATI / "temperatura" / "settori.geojson")
+    mostra = [s for s in tutti["features"] if s["properties"]["id"] != "laguna"]
+    for s in mostra:
+        s["properties"]["dove"] = (
+            "mare" if s["properties"]["id"] in ("mare", "mare_nord", "mare_sud", "largo") else "laguna"
+        )
+    scrivi(DATI / "temperatura" / "settori_mappa.geojson", tutti | {"features": mostra})
+
+
 def percorsi(strati):
     voci = leggi_testi("percorsi.toml")["percorso"]
     noti = {s["id"] for s in strati}
@@ -423,10 +580,12 @@ def percorsi(strati):
 
 
 def main():
+    settori()
     catalogo = leggi_testi("strati.toml")
     catalogo["centro"] = list(raster_web.CENTRO)
     catalogo["famiglie"] = catalogo.pop("famiglia", [])
     catalogo["tabelle"] = catalogo.pop("tabella", [])
+    catalogo["verifiche"] = catalogo.pop("verifica", [])
     for tabella in catalogo["tabelle"]:
         descrivi_file(tabella)
     strati = [
@@ -446,6 +605,7 @@ def main():
     catalogo["strati"] = strati
     catalogo["correnti"] = leggi(DATI / "correnti" / "giorni.json")
     scrivi(DATI / "strati.json", catalogo)
+    catalogo_csv(catalogo)
     aggiorna_locali()
 
     peso = sum(f.stat().st_size for f in DATI.rglob("*") if f.is_file() and LOCALI not in f.parents)

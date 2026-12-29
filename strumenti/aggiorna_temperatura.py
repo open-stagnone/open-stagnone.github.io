@@ -67,14 +67,14 @@ def aggiungi(nuovi, registro, celle, g):
 
 def rifai_mappe(trovati, toccate):
     """Le mappe delle stagioni in cui e' cambiato qualcosa. Servono i ritagli di tutti i passaggi della stagione."""
-    laguna, acqua = mappe_termiche.zone()
+    dove = mappe_termiche.zone()
     for stagione, (_, mesi, _) in mappe_termiche.STAGIONI.items():
         if any(int(scena[21:23]) in mesi for scena in toccate):
             if prendi([trovati[scena] for scena in mappe_termiche.passaggi(stagione).scena]):
                 raise SystemExit(
                     f"Per la mappa di {stagione} mancano dei passaggi: si riprova la prossima volta"
                 )
-            mappe_termiche.landsat(stagione, laguna, acqua)
+            mappe_termiche.landsat(stagione, dove)
 
 
 def racconta(aggiunte):

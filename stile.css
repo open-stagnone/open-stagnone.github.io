@@ -740,7 +740,8 @@ h3 {
 .figura .barretta {
   fill: var(--primario);
 }
-/* Due giorni a confronto: la seconda immagine si vede solo a destra del confine. */
+/* Due giorni a confronto: la seconda immagine si vede solo a destra del confine. Le immagini arrivano da Birgi a Capo Lilibeo:
+   qui si inquadra il bacino nord, 579 pixel su 1.116 a partire dal pixel 390 da sinistra e 744 dall'alto. */
 .confronto {
   --taglio: 50%;
   position: relative;
@@ -757,15 +758,13 @@ h3 {
 }
 .confronto img {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 29%;
-  transform: scale(1.14);
+  top: -152.9%;
+  left: -67.4%;
+  width: 192.7%;
+  max-width: none;
 }
 .confronto img + img {
-  clip-path: inset(0 0 0 calc((var(--taglio) - 50%) / 1.14 + 50%));
+  clip-path: inset(0 0 0 calc(35% + var(--taglio) * 0.519));
 }
 .confronto span {
   position: absolute;
@@ -853,6 +852,21 @@ h3 {
   border-radius: 10px;
   font-weight: 680;
 }
+.giornata td small {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.giornata td:has(small) span {
+  align-content: center;
+  height: 48px;
+  line-height: 1.25;
+}
+.giornata .incerto {
+  background: var(--carta-viva);
+  color: var(--tenue);
+}
 .giornata .ora span {
   box-shadow:
     0 0 0 2px var(--fondo),
@@ -923,16 +937,16 @@ h3 {
 }
 .strato .testa {
   display: grid;
-  grid-template-columns: 60px 1fr 48px;
+  grid-template-columns: 52px 1fr 48px;
   align-items: center;
   gap: 14px;
   width: 100%;
-  padding: 10px 0;
+  padding: 8px 0;
   text-align: left;
 }
 .strato img {
-  width: 60px;
-  height: 60px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   object-fit: cover;
   box-shadow:
@@ -1039,9 +1053,57 @@ h3 {
 .corpo {
   padding: 2px 0 14px;
 }
-.corpo > p {
+/* La scheda breve: etichetta a sinistra, dato a destra, una riga per cosa. */
+.in-breve {
+  font-size: 0.9063rem;
+  line-height: 1.38;
+}
+.in-breve div {
+  display: grid;
+  grid-template-columns: 5.9rem 1fr;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--riga);
+}
+.corpo .in-breve div:first-child {
+  border-top: 0;
+}
+.in-breve dt {
+  color: var(--tenue);
+}
+/* La stessa cosa per esteso. */
+.per-esteso {
+  padding-bottom: 12px;
+  font-size: 0.9375rem;
+}
+.per-esteso h3 {
   margin-top: 12px;
-  font-size: 0.9688rem;
+  color: var(--tenue);
+  font-size: 0.875rem;
+  font-weight: 560;
+}
+.per-esteso h3:first-child {
+  margin-top: 2px;
+}
+.per-esteso b {
+  font-weight: 640;
+}
+.per-esteso ul {
+  margin-top: 6px;
+}
+.per-esteso li {
+  padding: 2px 0;
+}
+.corpo details {
+  border-top: 1px solid var(--riga);
+}
+/* Due per riga; se sono dispari l'ultimo prende tutta la riga. */
+.corpo .azioni {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.corpo .azioni .pulsante:last-child:nth-child(odd) {
+  grid-column: span 2;
 }
 .cursore {
   display: flex;
@@ -1113,15 +1175,6 @@ summary::-webkit-details-marker {
 .corpo summary {
   font-size: 0.9375rem;
 }
-.provenienza div {
-  padding: 8px 0;
-  border-top: 1px solid var(--riga);
-  font-size: 0.9375rem;
-}
-.provenienza dt {
-  color: var(--tenue);
-  font-size: 0.875rem;
-}
 .stato {
   display: inline-flex;
   align-items: center;
@@ -1142,8 +1195,8 @@ summary::-webkit-details-marker {
 .stato.da_confermare {
   color: var(--cauto);
 }
-.provenienza .stato {
-  margin-right: 6px;
+.stato:is(.ufficiale, .collaborativo, .immagine, .riferimento) {
+  color: var(--mare);
 }
 .prova {
   margin: 8px 0 14px;
@@ -2069,6 +2122,16 @@ summary::-webkit-details-marker {
 #a-tabella :is(th, td):nth-child(n + 2) {
   text-align: right;
 }
+/* I titoli dentro "Metodo e limiti". */
+#s-analisi details h3 {
+  margin: 14px 0 2px;
+  color: var(--tenue);
+  font-size: 0.875rem;
+  font-weight: 560;
+}
+#s-analisi summary + h3 {
+  margin-top: 2px;
+}
 .punti li {
   position: relative;
   padding: 5px 0 5px 18px;
@@ -2115,7 +2178,66 @@ summary::-webkit-details-marker {
   font-weight: 400;
 }
 .dato > p {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
+  font-size: 0.9375rem;
+}
+.dato > h3 {
+  margin: 6px 0 4px;
+  font-size: 0.9688rem;
+  font-weight: 640;
+}
+#contenuto .dato details summary {
+  padding: 0;
+  font-size: 0.9375rem;
+}
+.dato details {
+  border-top: 1px solid var(--riga);
+}
+.catalogo .gruppo {
+  margin: 22px 0 2px;
+  color: var(--tenue);
+  font-size: 0.9375rem;
+  font-weight: 560;
+}
+.catalogo + .pulsante {
+  margin-top: 18px;
+}
+.verifiche table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.verifiche :is(th, td) {
+  padding: 7px 0 7px 10px;
+  border-bottom: 1px solid var(--riga);
+  text-align: right;
+  vertical-align: top;
+}
+.verifiche :is(th, td):first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.verifiche td {
+  white-space: nowrap;
+}
+.verifiche td:last-child {
+  font-weight: 640;
+}
+.verifiche thead th {
+  color: var(--tenue);
+  font-weight: 560;
+  vertical-align: bottom;
+}
+.verifiche tbody th {
+  font-weight: 600;
+}
+.verifiche small {
+  display: block;
+  color: var(--tenue);
+  font-size: 0.8438rem;
+  font-weight: 400;
 }
 .dato .azioni {
   margin: 10px 0 18px;
@@ -2598,6 +2720,18 @@ canvas.correnti {
 .voce > b {
   font-size: 1.375rem;
 }
+.voce > b span {
+  color: var(--tenue);
+  font-size: 1.0625rem;
+  font-weight: 560;
+}
+.posizione {
+  margin-top: 11px;
+  padding-top: 9px;
+  border-top: 1px solid var(--riga);
+  color: var(--tenue);
+  font-size: 0.8125rem;
+}
 .voce p > i {
   display: inline-block;
   width: 11px;
@@ -2610,7 +2744,7 @@ canvas.correnti {
   margin: 10px 0 5px;
 }
 #mappa .maplibregl-ctrl-attrib {
-  max-width: calc(100vw - var(--guida) - var(--colonna) - 190px);
+  max-width: calc(100vw - var(--guida) - var(--colonna) - 360px);
   color: #0a2c33;
   font-family: 'Schibsted Grotesk', system-ui, sans-serif;
   font-size: 0.8125rem;
@@ -2619,6 +2753,18 @@ canvas.correnti {
   display: flex;
   flex-direction: row-reverse;
   align-items: flex-end;
+}
+#mappa .coordinate {
+  margin-bottom: 12px;
+  padding: 1px 8px;
+  border-radius: 5px;
+  background: rgb(6 30 38 / 0.62);
+  color: #ffffff;
+  font:
+    400 0.8125rem/1.5 'Schibsted Grotesk',
+    system-ui,
+    sans-serif;
+  white-space: pre;
 }
 #mappa .maplibregl-ctrl-scale {
   margin-bottom: 12px;

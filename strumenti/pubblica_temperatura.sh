@@ -10,7 +10,7 @@ sito=${SITO:-https://open-stagnone.github.io}
 attesa=${ATTESA:-20} # secondi fra una prova e l'altra
 
 # Il lavoro automatico può toccare soltanto questi file.
-permessi='^dati/(temperatura/[a-z_]+\.(csv|json|geojson|nc|bin\.gz)|temperatura_[a-z_]+\.(bin|webp)|geotiff/temperatura_[a-z_]+\.tif|strati\.json|percorsi\.json|toponimi\.geojson)$'
+permessi='^dati/(temperatura/[a-z_]+\.(csv|json|geojson|nc|bin\.gz)|temperatura_[a-z_]+\.(bin\.gz|webp)|geotiff/temperatura_[a-z_]+\.tif|catalogo\.csv|strati\.json|percorsi\.json|toponimi\.geojson)$'
 estranei=$(cd "$novita" && find . -type f -o -type l | sed 's|^\./||' | grep -Ev "$permessi" || true)
 if [ -n "$estranei" ]; then
   echo "::error::File che il lavoro automatico non deve toccare: $estranei"

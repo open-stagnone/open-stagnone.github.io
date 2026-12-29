@@ -16,7 +16,7 @@ Fra il 1984 e il 2026, su 610 passaggi, la laguna si è scaldata di **0,28 °C p
 | Laguna, da dicembre a febbraio | +0,15 | da −0,18 a 0,53 |
 | Laguna, da marzo a maggio | +0,06 | da −0,20 a 0,31 |
 | Mare a ovest, tutto l'anno | +0,14 | da 0,03 a 0,25 |
-| Laguna meno mare | +0,14 | da 0,05 a 0,23 |
+| Laguna meno mare (vedi sotto: non regge alla prova più severa) | +0,14 | da 0,05 a 0,23 |
 | Bilancio di calore senza satelliti, stessi giorni | +0,33 | da 0,19 a 0,47 |
 
 Il bilancio di calore è un testimone indipendente: calcola quanto si sarebbe scaldata una colonna d'acqua profonda come la laguna, solo con aria, sole, vento e umidità di ERA5. Non entra in nessuna correzione.
@@ -62,6 +62,19 @@ Ogni riga cambia una scelta sola.
 
 Il metodo conta poco, gli anni scelti contano di più: gli ultimi sono stati molto caldi.
 
+### La prova più severa
+
+La taratura toglie a ogni satellite lo stesso scarto in laguna e in mare. Ma se un satellite vede fra laguna e mare un contrasto un po' diverso dagli altri, per l'ora di passaggio o per il sensore, quel salto diventa una tendenza finta. Lasciando a ogni satellite uno scarto suo anche fra laguna e mare, la tendenza si legge solo dentro la vita di ciascuno e negli anni in cui due passano insieme:
+
+| | Come sopra | Con lo scarto libero |
+|---|---|---|
+| Laguna meno mare a ovest | +0,14 (da 0,05 a 0,23) | −0,01 (da −0,13 a 0,14) |
+| Laguna meno mare a nord | +0,12 (da 0,04 a 0,20) | +0,09 (da −0,03 a 0,23) |
+| Laguna meno mare a sud | +0,10 (da 0,00 a 0,19) | −0,03 (da −0,18 a 0,13) |
+| Laguna: mare tarato più differenza libera | +0,28 (da 0,14 a 0,43) | +0,14 (da −0,03 a 0,31) |
+
+Quindi non si può dire che il mare si scaldi meno della laguna, e la tendenza della laguna letta solo dai satelliti è meno sicura di quanto dica il primo intervallo. A sostenere il valore più alto resta il bilancio di calore, che dai satelliti non dipende. Il codice è in `scarto_libero.py` e usa soltanto le tabelle pubblicate.
+
 ## Come si fa
 
 1. Di ogni passaggio di qualità migliore sulla traccia 190/034 si prendono le stesse celle da 90 metri, con le stesse distanze dalla riva e le stesse soglie contro le nubi della serie dal 2013: 418 buoni su 751.
@@ -87,6 +100,7 @@ python altri_mari.py 5 && python altri_mari.py 789
 python serie.py            # taratura, serie corretta e tendenze
 python radianza.py && python ricalcolo.py   # solo per la prova con l'altro metodo
 python tenuta.py           # le prove della tabella
+python scarto_libero.py    # la prova più severa, dalle tabelle pubblicate
 python esporta.py          # scrive dati/temperatura
 ```
 

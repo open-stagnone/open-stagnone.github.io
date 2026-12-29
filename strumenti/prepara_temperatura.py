@@ -19,11 +19,16 @@ Le soglie dei punti 3 e 5 si calcolano una volta e restano ferme in soglie_tempe
 giudica da solo, e quelli gia' pubblicati non cambiano quando ne arriva uno nuovo. Gli errori trovati a mano si tolgono
 scrivendoli in esclusioni_temperatura.csv.
 
+Con la 0.16 si e' chiuso il buco alle due bocche. La linea che divide la laguna dal mare l'abbiamo tirata noi, ma i 100 metri dalla
+riva si toglievano anche li'. Le celle che mancavano hanno una soglia loro contro le nubi e non entrano in nessun altro conto:
+quelle di prima e le mediane dei settori non sono cambiate.
+
 La costa e' quella di OpenStreetMap; le saline e le isole sono escluse. Prima serve scarica_landsat.py.
 
     python prepara_temperatura.py             rifa' tutta la serie
     python prepara_temperatura.py --soglie    ricalcola prima le soglie: e' una serie diversa, da dichiarare
     python prepara_temperatura.py --fuori     ricalcola solo quelle del mare aggiunto: la laguna non cambia
+    python prepara_temperatura.py --bocche    ricalcola solo quelle delle celle alle due bocche
 
 Per aggiungere solo i passaggi nuovi c'e' aggiorna_temperatura.py.
 
@@ -50,10 +55,10 @@ import shapely
 from affine import Affine
 from netCDF4 import Dataset
 from rasterio.features import geometry_mask
-from shapely.geometry import Polygon, box
+from shapely.geometry import LineString, Polygon, box
 
 import raster_web
-from costa import costa_larga, coste
+from costa import BOCCHE, costa_larga, coste
 from scarica_landsat import COLONNE, ELENCO, LAVORO, PASSO, RIGHE, X0, Y1
 
 QUI = Path(__file__).resolve().parent
@@ -137,11 +142,15 @@ def confini_fuori(mare):
     ovest, sud, est, nord = tutto.bounds
     costa = box(ovest + 3000, sud + 600, est, nord - 600).difference(tutto)
     vicino = tutto.buffer(-300).intersection(costa.buffer(2000))
-    return {
-        "mare_nord": vicino.intersection(box(0, 4198700, 1e6, Y1 - SFUMA)),
-        "mare_sud": vicino.intersection(box(0, Y1 - RIGHE * PASSO + SFUMA, 1e6, 4187700)),
-        "largo": mare.intersection(box(270000, 4190500, 272000, 4198000)),
-    }, tutto, tutto.intersection(costa.buffer(FASCIA))
+    return (
+        {
+            "mare_nord": vicino.intersection(box(0, 4198700, 1e6, Y1 - SFUMA)),
+            "mare_sud": vicino.intersection(box(0, Y1 - RIGHE * PASSO + SFUMA, 1e6, 4187700)),
+            "largo": mare.intersection(box(270000, 4190500, 272000, 4198000)),
+        },
+        tutto,
+        tutto.intersection(costa.buffer(FASCIA)),
+    )
 
 
 def a_blocchi(valori, buoni):
@@ -166,6 +175,18 @@ def griglia():
     vicine = np.zeros(acqua.shape, bool)  # l'incertezza di un passaggio si calcola dove si calcolava prima
     vicine[vecchia] = True
     piene = np.isfinite(a_blocchi(np.zeros(acqua.shape), acqua))
+    # Alle due bocche: le celle vuote che diventano d'acqua se laguna e mare si uniscono prima di togliere la riva.
+    insieme = forme["laguna"].buffer(5).union(tutto.buffer(5)).buffer(-5 - RIVA)
+    intera = geometry_mask([insieme], (RIGHE, COLONNE), fine, invert=True)
+    linee = gpd.GeoSeries([LineString(b) for b in BOCCHE], crs=4326).to_crs(UTM).union_all()
+    r, c = np.indices(piene.shape)
+    vicino = (
+        shapely.distance(shapely.points(X0 + CELLA * (c + 0.5), Y1 - CELLA * (r + 0.5)), linee) < 3 * CELLA
+    )
+    nuove = np.isfinite(a_blocchi(np.zeros(acqua.shape), intera)) & ~piene & vicino
+    larghe = np.repeat(np.repeat(nuove, K, 0), K, 1)
+    acqua, vicine, piene = np.where(larghe, intera, acqua), vicine & acqua, piene | nuove
+    bocche = nuove[piene]
     aggiunte = np.ones(piene.shape, bool)
     aggiunte[riga : riga + righe, :colonne] = False
 
@@ -176,6 +197,7 @@ def griglia():
     zone = {nome: dentro(forma.intersection(lontane)) for nome, forma in forme.items()}
     zone["laguna"] = np.any([zone[n] for n in ("nord", "atolli", "est", "centro", "sud")], axis=0)
     zone |= {nome: dentro(forma) for nome, forma in fuori.items()}
+    zone = {nome: dove & ~bocche for nome, dove in zone.items()}
     laguna = dentro(forme["laguna"])
     # Il mare lontano dalla costa resta nel NetCDF ma nel sito non si disegna: sfuma verso il bordo della fascia.
     r, c = np.nonzero(piene)
@@ -188,8 +210,10 @@ def griglia():
         acqua=acqua,
         vicine=vicine,
         piene=piene,
-        laguna=laguna,
-        aggiunte=aggiunte[piene],
+        laguna=laguna & ~bocche,  # le celle che giudicano un passaggio
+        in_laguna=laguna,  # tutte, anche quelle delle bocche
+        bocche=bocche,
+        aggiunte=aggiunte[piene] & ~bocche,
         zone=zone,
         sfuma=sfuma,
         mostra=laguna | (sfuma > 0),
@@ -233,6 +257,9 @@ def giudica(riga, valori, g, soglie):
     if "fuori" in soglie:
         aggiunte = valori[g.aggiunte]
         valori[g.aggiunte] = np.where(aggiunte - mediana(mare) < soglie["fuori"], np.nan, aggiunte)
+    if "bocche" in soglie:
+        nuove = valori[g.bocche]
+        valori[g.bocche] = np.where(nuove - mediana(laguna) < soglie["bocche"], np.nan, nuove)
     riga["quota_laguna_visibile"] = np.isfinite(laguna).mean()
     riga["quota_mare_visibile"] = np.isfinite(mare).mean()
 
@@ -320,7 +347,23 @@ def calcola_soglie_fuori(letti, g):
     print("soglie del mare aggiunto da", len(puliti), "passaggi")
 
 
-def leggi_soglie(g):
+def calcola_soglie_bocche(letti, g):
+    """Lo stesso per le celle alle due bocche, rispetto al resto della laguna."""
+    soglie = leggi_soglie(g, controlla_bocche=False)
+    soglie.pop("bocche", None)
+    puliti = [giudica(dict(riga), valori.copy(), g, soglie) for riga, valori in letti]
+    puliti = [valori for riga, valori in puliti if riga["esito"] == "usato"]
+    scarto = np.stack([valori[g.bocche] - mediana(valori[g.zone["laguna"]]) for valori in puliti])
+    solito = np.array([mediana(c) for c in scarto.T])
+    ampiezza = np.array([1.4826 * mediana(np.abs(c)) for c in (scarto - solito).T])
+    contenuto = json.loads(SOGLIE.read_text(encoding="utf-8"))
+    contenuto["bocche_posti"] = np.flatnonzero(g.piene)[g.bocche].tolist()
+    contenuto["bocche"] = np.round(solito - np.maximum(180, 5 * ampiezza)).astype(int).tolist()
+    SOGLIE.write_text(json.dumps(contenuto, separators=(",", ":")), encoding="utf-8")
+    print("soglie di", int(g.bocche.sum()), "celle alle bocche da", len(puliti), "passaggi")
+
+
+def leggi_soglie(g, controlla_bocche=True):
     soglie = json.loads(SOGLIE.read_text(encoding="utf-8"))
     if soglie["posti"] != np.flatnonzero(g.piene)[g.laguna].tolist():
         raise SystemExit("La costa o le saline sono cambiate: le soglie vanno ricalcolate con --soglie")
@@ -328,6 +371,12 @@ def leggi_soglie(g):
         if soglie["fuori_posti"] != np.flatnonzero(g.piene)[g.aggiunte].tolist():
             raise SystemExit("Il mare aggiunto e' cambiato: le sue soglie vanno ricalcolate con --fuori")
         soglie["fuori"] = np.array(soglie["fuori"])
+    if "bocche" in soglie:
+        if controlla_bocche and soglie["bocche_posti"] != np.flatnonzero(g.piene)[g.bocche].tolist():
+            raise SystemExit(
+                "Le celle alle bocche sono cambiate: le loro soglie vanno ricalcolate con --bocche"
+            )
+        soglie["bocche"] = np.array(soglie["bocche"])
     return soglie | {"celle": np.array(soglie["celle"])}
 
 
@@ -358,7 +407,7 @@ def escludi(registro, celle, g):
                 celle.pop(riga["scena"], None)
             elif riga["che_cosa"] == "mare":
                 if riga["scena"] in celle:
-                    celle[riga["scena"]] = np.where(g.laguna, celle[riga["scena"]], np.nan)
+                    celle[riga["scena"]] = np.where(g.in_laguna, celle[riga["scena"]], np.nan)
             else:
                 raise SystemExit(f"{ESCLUSIONI.name}: si puo' togliere solo 'passaggio' o 'mare'")
 
@@ -488,7 +537,7 @@ def pubblica(registro, celle, g):
             # L per le celle di laguna. Per il mare quanto si vede, da 0 a 9: verso il largo e ai due capi la mappa sfuma.
             "forza": "".join(
                 "L" if dentro else str(v)
-                for dentro, v in zip(g.laguna[g.mostra], np.round(g.sfuma[g.mostra] * 9).astype(int))
+                for dentro, v in zip(g.in_laguna[g.mostra], np.round(g.sfuma[g.mostra] * 9).astype(int))
             ),
         },
         "settori": [
@@ -537,6 +586,8 @@ def main():
         calcola_soglie(letti, g)
     if "--soglie" in sys.argv or "--fuori" in sys.argv:
         calcola_soglie_fuori(letti, g)
+    if "--soglie" in sys.argv or "--bocche" in sys.argv:
+        calcola_soglie_bocche(letti, g)
     soglie = leggi_soglie(g)
     letti = [giudica(riga, valori, g, soglie) for riga, valori in letti]
     presenti = {f.stem for f in file}

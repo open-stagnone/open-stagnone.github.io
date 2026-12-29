@@ -42,23 +42,26 @@ const FIGURE = {
     </svg>${didascalia('Sezione delle due aperture verso il mare, nella stessa scala. L’altezza è esagerata.')}`,
 
   giornata: ({ valori, colonna }) => {
-    const momenti = ['Mattina', 'Pomeriggio', 'Notte'];
+    const momenti = ['Mattina', 'Pomeriggio', 'Notte'],
+      segno = (x) => `${num(x, 1) === '0,0' || num(x, 1) === '−0,0' ? '' : x > 0 ? '+' : ''}${num(x, 1).replace('−0,0', '0,0')}`;
     return `<table class="giornata"><thead><tr><td></td>${momenti
       .map((m, i) => `<th scope="col"${i === colonna ? ' class="ora"' : ''}>${m}</th>`)
       .join('')}</tr></thead><tbody>${valori
       .map(
         ([luogo, ...v]) =>
           `<tr><th scope="row">${esc(luogo)}</th>${v
-            .map((x, i) => {
+            .map(([x, basso, alto], i) => {
               const c = tinta(x, 2),
-                scuro = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 < 140;
-              return `<td${i === colonna ? ' class="ora"' : ''}><span style="background:rgb(${c});color:${scuro ? '#fff' : '#0a2c33'}">${x > 0 ? '+' : ''}${num(x, 1)}</span></td>`;
+                scuro = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 < 140,
+                incerto = basso <= 0 && alto >= 0,
+                colori = incerto ? '' : ` style="background:rgb(${c});color:${scuro ? '#fff' : '#0a2c33'}"`;
+              return `<td${i === colonna ? ' class="ora"' : ''}><span${incerto ? ' class="incerto"' : ''}${colori}>${segno(x)}<small>${segno(basso)} … ${segno(alto)}</small></span></td>`;
             })
             .join('')}</tr>`,
       )
       .join(
         '',
-      )}</tbody></table>${didascalia('Gradi in più o in meno rispetto al valore mediano della laguna, in luglio e agosto.')}`;
+      )}</tbody></table>${didascalia('Gradi in più o in meno rispetto al valore mediano della laguna, in luglio e agosto. Sotto, l’intervallo al 95%. In grigio i valori che non si distinguono da zero.')}`;
   },
 
   /* La temperatura tipica di ogni mese, laguna e mare: si vede quanto la laguna amplifica le stagioni. */

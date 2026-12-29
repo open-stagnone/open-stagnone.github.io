@@ -24,10 +24,13 @@ LATO = 480
 MISURA = 144
 CENTRO, AMPIEZZA = (12.4610, 37.8680), 7000  # riquadro comune, in metri veri
 RIQUADRI = {
+    **{f"calore_{ora}": ((12.4520, 37.8720), 9000) for ora in ("mattina", "pomeriggio", "notte", "inverno")},
     "praterie": ((12.4600, 37.8690), 2600),
     "saline": ((12.4850, 37.8640), 2600),
     "batimetria": ((12.4610, 37.8560), 6400),
+    "batimetria_mare": ((12.4370, 37.8850), 4600),
     "profondita": ((12.4590, 37.8480), 5200),
+    "settori": ((12.4590, 37.8660), 12500),
     "punta": ((12.4437, 37.8182), 1650),
     "costa": ((12.4330, 37.8920), 2600),
     "riserva": ((12.4590, 37.8660), 12500),

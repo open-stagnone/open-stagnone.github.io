@@ -1,6 +1,7 @@
 /* Gli strati: catalogo, disegno sulla mappa, lettura dei valori. */
 
-import { BOZZA, annuncia, ascolta, esc, leggi, num } from './comuni.js';
+import { utm } from './calcoli.js';
+import { BOZZA, annuncia, ascolta, esc, leggi, leggiCompresso, num } from './comuni.js';
 import { correnti } from './correnti.js';
 import { mappa, nascondiDoppi, sfondo } from './mappa.js';
 import { coloriNomi } from './stile-mappa.js';
@@ -8,7 +9,9 @@ import { coloriNomi } from './stile-mappa.js';
 export let catalogo;
 export const accesi = new Set(); // in ordine di accensione
 const perId = new Map();
-export const strato = (id) => perId.get(id);
+/* Fino alla 0.15 il mare aveva due strati suoi: chi ha salvato quegli indirizzi trova la mappa che li ha uniti alla laguna. */
+const DI_PRIMA = { mare_estate: 'calore_mattina', mare_inverno: 'calore_inverno' };
+export const strato = (id) => perId.get(DI_PRIMA[id] || id);
 export const cartella = (s) => (s.pubblico ? 'dati' : 'dati/da_autorizzare');
 
 export async function leggiCatalogo() {
@@ -138,32 +141,46 @@ function crea(s) {
   }
 }
 
+/* Le mappe di una famiglia "insieme" non si sovrappongono e si disegnano sempre tutte: la scelta cambia solo la scheda. */
+const compagni = (s) =>
+  catalogo.famiglie.find((f) => f.id === s.famiglia)?.insieme
+    ? catalogo.strati.filter((x) => x.famiglia === s.famiglia)
+    : [s];
+
 export function trasparenza(s, valore) {
-  s.opacita = valore;
-  if (mappa.getLayer(s.id)) mappa.setPaintProperty(s.id, 'raster-opacity', valore);
+  for (const x of compagni(s)) {
+    x.opacita = valore;
+    if (mappa.getLayer(x.id)) mappa.setPaintProperty(x.id, 'raster-opacity', valore);
+  }
 }
 
 function mostra(s, si) {
-  if (si) crea(s);
   if (s.tipo === 'correnti') correnti.mostra(si);
   else
-    for (const id of livelli(s))
-      if (mappa.getLayer(id)) mappa.setLayoutProperty(id, 'visibility', si ? 'visible' : 'none');
+    for (const x of compagni(s)) {
+      if (si) crea(x);
+      for (const id of livelli(x))
+        if (mappa.getLayer(id)) mappa.setLayoutProperty(id, 'visibility', si ? 'visible' : 'none');
+    }
   si ? accesi.add(s.id) : accesi.delete(s.id);
 }
 
 export function accendi(id, si = true) {
   const s = strato(id);
-  if (!s || accesi.has(id) === si) return;
-  const lascia = si && colorata(s) ? [...accesi].map(strato).filter(colorata) : [];
+  if (!s || accesi.has(s.id) === si) return;
+  /* Una mappa a colori prende il posto dell'altra, e di una famiglia si vede una scelta per volta. */
+  const lascia = si
+    ? [...accesi].map(strato).filter((x) => (colorata(s) && colorata(x)) || (s.famiglia && x.famiglia === s.famiglia))
+    : [];
   lascia.forEach((x) => mostra(x, false));
   mostra(s, si);
   annuncia('strati', { alPosto: lascia.some((x) => !s.famiglia || x.famiglia !== s.famiglia) });
 }
 
 /* Per i percorsi e per gli indirizzi condivisi: accende esattamente questi strati e spegne gli altri. */
-export function soltanto(ids) {
-  const colorate = ids.filter((id) => strato(id) && colorata(strato(id))),
+export function soltanto(chiesti) {
+  const ids = [...new Set(chiesti.map((id) => strato(id)?.id).filter(Boolean))],
+    colorate = ids.filter((id) => strato(id) && colorata(strato(id))),
     voluti = ids.filter((id) => strato(id) && (!colorate.includes(id) || id === colorate[0]));
   for (const id of [...accesi]) if (!voluti.includes(id)) mostra(strato(id), false);
   for (const id of voluti) if (!accesi.has(id)) mostra(strato(id), true);
@@ -175,32 +192,53 @@ export function soltanto(ids) {
 const griglie = {};
 export const polinomio = (c, a, b) => c[0] + c[1] * a + c[2] * b + c[3] * a * b + c[4] * a * a + c[5] * b * b;
 
+/* Il valore della mappa in un punto e la sua incertezza, se c'e'. I due file si scaricano al primo tocco. */
 export async function valore(s, { lng, lat }) {
   const g = s.griglia;
   if (!g) return null;
-  griglie[s.id] ||= leggi(g.file, 'arrayBuffer').then((b) => new Int16Array(b));
-  const numeri = await griglie[s.id],
+  griglie[s.id] ||= Promise.all([
+    leggiCompresso(g.file).then((b) => new Int16Array(b)),
+    g.incertezza ? leggiCompresso(g.incertezza[0]).then((b) => new Uint8Array(b)) : null,
+  ]);
+  const [numeri, dubbi] = await griglie[s.id],
     [lon0, lat0] = catalogo.centro,
     colonna = Math.floor(polinomio(g.col, lng - lon0, lat - lat0)),
     riga = Math.floor(polinomio(g.riga, lng - lon0, lat - lat0));
   if (colonna < 0 || riga < 0 || colonna >= g.nx || riga >= g.ny) return null;
-  const v = numeri[riga * g.nx + colonna];
-  return v === -32768 ? null : v * g.scala;
+  const dove = riga * g.nx + colonna,
+    v = numeri[dove];
+  if (v === -32768) return null;
+  return { valore: v * g.scala, dubbio: dubbi && dubbi[dove] !== 255 ? dubbi[dove] * g.incertezza[1] : null };
 }
 
 const sfumatura = (colori) => `linear-gradient(90deg, ${colori.join(', ')})`;
 
-/* Il numero letto sulla mappa, con il segno della sua posizione sulla scala dei colori. */
-function righello(s, v) {
-  const { colori, intervallo, segno, unita } = s.legenda,
+/* Il numero letto sulla mappa, con l'incertezza e con il segno della sua posizione sulla scala dei colori. Le temperature si
+   leggono in gradi, ma quello che si sa bene e' la differenza dalla laguna: l'incertezza sta accanto a lei. */
+function righello(s, { valore: v, dubbio }) {
+  const { colori, intervallo, riferimento, unita, titolo } = s.legenda,
     [basso, alto] = intervallo || [s.minimo, s.massimo],
     dove = Math.max(0, Math.min(1, (v - basso) / (alto - basso))) * 100,
-    scritto = `${v > 0 && segno ? '+' : ''}${num(v, s.griglia.decimali)} ${esc(unita)}`;
-  return `<div class="voce"><p>${esc(s.titolo)}</p><b>${scritto}</b>${s.legenda.titolo ? `<small>${esc(s.legenda.titolo)}</small>` : ''}${
+    cifre = s.griglia.decimali,
+    quanto = dubbio === null ? 0 : Math.max(dubbio, 10 ** -cifre);
+  let piu = dubbio === null ? '' : ` <span>± ${num(quanto, cifre)}</span>`,
+    nota = [titolo, dubbio !== null && '± è l’intervallo al 95%'].filter(Boolean).join('; ');
+  if (riferimento) {
+    const d = v - riferimento;
+    piu = '';
+    nota = `${d > 0 ? '+' : ''}${num(d, cifre)} ± ${num(quanto, cifre)} °C dalla mediana della laguna${Math.abs(d) <= dubbio ? ': non si distingue' : ''}`;
+  }
+  return `<div class="voce"><p>${esc(s.titolo)}</p><b>${num(v, cifre)}${piu} ${esc(unita)}</b><small>${esc(nota)}</small>${
     Number.isFinite(dove)
       ? `<div class="riga-colori" style="background:${sfumatura(colori)}"><i style="left:${dove}%"></i></div>`
       : ''
   }</div>`;
+}
+
+/* Dove si e' toccato, nei due sistemi che servono a chi riporta il punto altrove. */
+function posizione({ lng, lat }) {
+  const [est, nord] = utm(lng, lat);
+  return `<p class="posizione">${num(lat, 5)}° N, ${num(lng, 5)}° E<br />UTM 33N ${num(est)} E, ${num(nord)} N</p>`;
 }
 
 function coloreDi(s, proprieta) {
@@ -241,16 +279,19 @@ async function interroga(e) {
       testo = s.popup.replace(/\{(\w+)\}/g, (_, k) => leggibile(k)).trim();
     if (testo) voci.push(`<div class="voce"><p><i style="background:${esc(coloreDi(s, p))}"></i>${testo}</p></div>`);
   }
-  for (const id of accesi) {
-    const s = strato(id);
-    if (s.tipo !== 'raster') continue;
-    const v = await valore(s, e.lngLat);
-    if (v !== null) voci.unshift(righello(s, v));
-  }
+  /* Fra due mappe della stessa famiglia vale quella che si vede, cioe' la piu' in alto. */
+  for (const s of [...accesi].map(strato).filter((x) => x.tipo === 'raster'))
+    for (const x of compagni(s).sort((a, b) => b.ordine - a.ordine)) {
+      const v = await valore(x, e.lngLat);
+      if (v !== null) {
+        voci.unshift(righello(x, v));
+        break;
+      }
+    }
   if (voci.length)
     new maplibregl.Popup({ maxWidth: '290px', offset: 10, className: 'risposta' })
       .setLngLat(e.lngLat)
-      .setHTML(voci.join(''))
+      .setHTML(voci.join('') + posizione(e.lngLat))
       .addTo(mappa);
 }
 

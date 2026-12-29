@@ -12,13 +12,17 @@ Il rapporto fra blu e verde, che si usa in mare, qui non basta: in laguna blu e 
 profondita'. La luce del red edge (B05, 705 nm) invece si spegne per piu' di meta' a ogni metro d'acqua.
 
 Prima servono scarica_sentinel_laguna.py e prepara_profondita.py. Scrive:
-    dati/geotiff/profondita_laguna.tif     la mappa, in metri sotto il livello tipico dell'acqua
+    dati/geotiff/profondita_laguna.tif     la mappa, in metri sotto il livello tipico dell'acqua, e la sua incertezza
     dati/profondita/bacini.csv             superficie, profondita' media e volume di ogni settore
     dati/profondita/mappa.json             errori, bacini e stime lungo le tracce del laser, per la sezione Analisi
+
+    python prepara_batimetria.py                  tutto
+    python prepara_batimetria.py --incertezza     ricalcola solo la seconda banda, senza le immagini
 """
 
 import csv
 import json
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -46,6 +50,7 @@ RIVA = 20  # metri: piu' vicino, un punto da 20 metri mescola acqua e terra
 FASCE = (0.75, 1, 1.5, 2)  # metri: ogni fascia pesa uguale nella taratura
 ZONA = 2000  # metri
 CLASSI = (0, 0.5, 1, 1.5, 2, 9)  # metri, per la tabella dei bacini
+DUBBIO = "Incertezza, metri: 95 stime su 100 sbagliano meno di cosi'"
 NOMI = {
     "laguna": "Tutta la laguna",
     "nord": "Nord",
@@ -133,6 +138,15 @@ def errori(stima, vera):
     }
 
 
+def incertezza(stima, vera, dove):
+    """Di quanto puo' sbagliare la mappa in ogni punto: l'errore che 95 stime alla cieca su 100 non superano, fra quelle con una
+    profondita' simile. Cresce con la profondita', e non scende mai."""
+    gradini = np.arange(0.25, np.percentile(stima, 99.5), 0.25)
+    vicine = [np.argsort(np.abs(stima - g))[: min(300, len(stima) // 6)] for g in gradini]
+    curva = np.maximum.accumulate([np.percentile(np.abs(stima - vera)[v], 95) for v in vicine])
+    return np.where(np.isfinite(dove), np.interp(np.nan_to_num(dove), gradini, curva), np.nan)
+
+
 def bacini(mappa, forme):
     """Superficie, profondita' e volume di ogni settore, e quanta parte sta in ogni classe di profondita'.
 
@@ -156,27 +170,44 @@ def bacini(mappa, forme):
     return righe
 
 
-def scrivi_mappa(mappa, giorni):
-    """Il GeoTIFF, ritagliato attorno ai punti che hanno un valore."""
+def scrivi_mappa(mappa, dubbio, giorni):
+    """Il GeoTIFF, ritagliato attorno ai punti che hanno un valore: profondita' e incertezza."""
     righe, colonne = (np.flatnonzero(np.isfinite(mappa).any(k)) for k in (1, 0))
     alto, lato = righe[0], colonne[0]
-    pezzo = mappa[alto : righe[-1] + 1, lato : colonne[-1] + 1]
+    taglio = np.s_[alto : righe[-1] + 1, lato : colonne[-1] + 1]
+    salva(mappa[taglio], dubbio[taglio], GRIGLIA * Affine.translation(lato, alto), len(giorni))
+
+
+def salva(mappa, dubbio, griglia, giorni):
+    bande = ((mappa, "Profondita', metri sotto il livello tipico dell'acqua"), (dubbio, DUBBIO))
     profilo = dict(
         driver="GTiff",
-        height=pezzo.shape[0],
-        width=pezzo.shape[1],
-        count=1,
+        height=mappa.shape[0],
+        width=mappa.shape[1],
+        count=2,
         dtype="float32",
         crs=f"EPSG:{UTM}",
-        transform=GRIGLIA * Affine.translation(lato, alto),
+        transform=griglia,
         nodata=-9999,
         compress="deflate",
         predictor=3,
     )
     with rio.open(DATI / "geotiff" / "profondita_laguna.tif", "w", **profilo) as d:
-        d.write(np.where(np.isfinite(pezzo), pezzo, -9999).astype("f4"), 1)
-        d.set_band_description(1, "Profondita', metri sotto il livello tipico dell'acqua")
-        d.update_tags(passaggi=len(giorni))
+        for k, (valori, testo) in enumerate(bande, 1):
+            d.write(np.where(np.isfinite(valori), valori, -9999).astype("f4"), k)
+            d.set_band_description(k, testo)
+        d.update_tags(passaggi=giorni)
+
+
+def solo_incertezza():
+    """La seconda banda dalle stime gia' pubblicate: la profondita' resta quella che e'."""
+    contenuto = json.loads((DATI / "profondita" / "mappa.json").read_text(encoding="utf-8"))
+    vera = pd.read_csv(DATI / "profondita" / "profondita_laser.csv").profondita_m.to_numpy()
+    stima = np.array(contenuto["stime"], float)
+    ci_sono = np.isfinite(stima)
+    with rio.open(DATI / "geotiff" / "profondita_laguna.tif") as d:
+        mappa, griglia = d.read(1, masked=True).astype(float).filled(np.nan), d.transform
+    salva(mappa, incertezza(stima[ci_sono], vera[ci_sono], mappa), griglia, contenuto["giorni"])
 
 
 def main():
@@ -211,7 +242,7 @@ def main():
     mappa[acqua] = np.maximum(calcola(tara(xl, y), x), 0.05)
     tabella = bacini(mappa, forme)
     mappa[~maschera(forme["laguna"].buffer(-RIVA))] = np.nan
-    scrivi_mappa(mappa, giorni)
+    scrivi_mappa(mappa, incertezza(stima, y, mappa), giorni)
 
     limiti = ["0-0,5", "0,5-1", "1-1,5", "1,5-2", "oltre 2"]
     with open(DATI / "profondita" / "bacini.csv", "w", encoding="utf-8", newline="") as f:
@@ -253,4 +284,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    solo_incertezza() if "--incertezza" in sys.argv else main()

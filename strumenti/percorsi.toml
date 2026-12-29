@@ -66,7 +66,7 @@ breve = "Dal giorno alla notte, dal 1984 a oggi"
 
 [[percorso.tappa]]
 titolo = "Al mattino"
-testo = "Questa mappa riassume <<estate>> passaggi di Landsat 8 e 9, in luglio e agosto dal 2013 al <<anno_estate>>. I colori caldi segnano i punti che di solito superano il valore mediano della laguna, quelli freddi i punti che restano sotto."
+testo = "Questa mappa riassume <<estate>> passaggi di Landsat 8 e 9, in luglio e agosto dal 2013 al <<anno_estate>>. Il bianco è la mediana della laguna, <<calore_mattina_rif>>: i colori caldi segnano i punti che di solito la superano, i blu quelli che restano sotto. Il mare è circa <<mare_mattina>> °C più fresco."
 vista = "laguna"
 strati = ["calore_mattina"]
 figura = { tipo = "giornata", colonna = 0 }
@@ -83,10 +83,9 @@ fonte = [["ECOSTRESS, NASA. Elaborazione Open Stagnone", ""]]
 
 [[percorso.tappa]]
 titolo = "Di notte"
-testo = "Dopo il tramonto si rovescia: i bassi fondali a nord scendono quasi un grado sotto, mentre la zona degli atolli resta un poco sopra. Per le piante significa poca tregua."
+testo = "Dopo il tramonto le differenze quasi spariscono. I bassi fondali a nord tendono a raffreddarsi di più, ma con <<notte>> passaggi nessuna zona si distingue con certezza dalle altre. Si vede bene invece il mare, circa due gradi più fresco: la laguna resta calda anche di notte, e per le piante la tregua è poca."
 vista = "laguna"
 strati = ["calore_notte"]
-segno = [12.4605, 37.8700, "Zona degli atolli"]
 figura = { tipo = "giornata", colonna = 2 }
 fonte = [["ECOSTRESS, NASA. Elaborazione Open Stagnone", ""]]
 
@@ -101,7 +100,7 @@ azione = ["analisi", "Apri le serie"]
 
 [[percorso.tappa]]
 titolo = "Di anno in anno"
-testo = "Con quattro satelliti si torna fino al 1984. Da allora la laguna si è scaldata di circa <<caldo_anno>> °C ogni dieci anni, e in luglio e agosto di <<caldo_estate>>. Nelle altre stagioni, prese una per una, l'aumento non si distingue. I satelliti più vecchi leggevano troppo freddo: prima di unirli agli altri sono stati corretti."
+testo = "Con quattro satelliti si torna fino al 1984. Da allora la laguna si è scaldata di circa <<caldo_anno>> °C ogni dieci anni, e in luglio e agosto di <<caldo_estate>>. Nelle altre stagioni, prese una per una, l'aumento non si distingue. I satelliti più vecchi leggevano troppo freddo: prima di unirli agli altri sono stati corretti. Un calcolo che non usa satelliti, solo aria, sole e vento, dà un valore simile."
 vista = "laguna"
 strati = ["calore_mattina"]
 figura = { tipo = "decenni" }
@@ -110,9 +109,9 @@ azione = ["analisi", "Apri la serie dal 1984", "temperatura:1984"]
 
 [[percorso.tappa]]
 titolo = "Subito fuori"
-testo = "Le due bocche si aprono su due mari diversi. A nord, lungo la costa bassa fino a Birgi, d'estate l'acqua è più calda del largo, fino a <<nord_estate>> °C. Attorno a Capo Lilibeo ad agosto è più fredda di <<sud_agosto>>; succede di più dopo il maestrale, forse perché risale acqua profonda. Dal 1984 il mare si è scaldato meno della laguna: da <<caldo_mare_dal>> a <<caldo_mare_al>> °C ogni dieci anni, contro <<caldo_anno>>."
+testo = "Le due bocche si aprono su due mari diversi. A nord, lungo la costa bassa fino a Birgi, d'estate l'acqua è più calda del largo, fino a <<nord_estate>> °C. Attorno a Capo Lilibeo ad agosto è più fredda di <<sud_agosto>>; succede di più dopo il maestrale, forse perché risale acqua profonda. Dal 1984 si è scaldato anche il mare, da <<caldo_mare_dal>> a <<caldo_mare_al>> °C ogni dieci anni. Se meno della laguna non si può dire: la differenza cambia secondo come si uniscono i satelliti."
 vista = [[12.3900, 37.7820], [12.5000, 37.9580]]
-strati = ["mare_estate"]
+strati = ["calore_mattina"]
 figura = { tipo = "fuori" }
 azione = ["analisi", "Confronta i mari", "temperatura:1984:mare_nord"]
 fonte = [["Landsat 5, 7, 8 e 9, USGS, <<lunga>> passaggi. Elaborazione Open Stagnone", ""], ["Vento misurato all'aeroporto di Birgi: NOAA", "https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database"]]
@@ -153,9 +152,9 @@ titolo = "Quando soffia forte"
 testo = "Il fondo è vicino, e dopo ore di vento forte le onde lo smuovono. Il 22 dicembre 2019, con il ponente a 11 metri al secondo, è rimasta limpida solo una striscia al riparo di Isola Lunga; più a est l'acqua era piena di sedimento. Anche con gli altri venti di solito resta limpida la riva da cui soffia."
 vista = "laguna"
 strati = ["burrasca_ponente"]
-figura = { tipo = "confronto", prima = { file = "dati/burrasche/limpida.webp", testo = "16 gennaio 2020" }, dopo = { file = "dati/burrasche/ponente.webp", testo = "22 dicembre 2019" } }
+figura = { tipo = "confronto", prima = { file = "dati/burrasche/limpida.webp", testo = "26 marzo 2023" }, dopo = { file = "dati/burrasche/ponente.webp", testo = "22 dicembre 2019" } }
 azione = ["strati", "Guarda gli altri venti"]
-fonte = [["Contiene dati Copernicus Sentinel modificati, 2019 e 2020", ""], ["Vento misurato all'aeroporto di Birgi: NOAA", "https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database"]]
+fonte = [["Contiene dati Copernicus Sentinel modificati, 2019 e 2023", ""], ["Vento misurato all'aeroporto di Birgi: NOAA", "https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database"]]
 
 [[percorso.tappa]]
 titolo = "Una bocca che si chiude"

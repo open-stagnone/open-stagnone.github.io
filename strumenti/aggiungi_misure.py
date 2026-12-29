@@ -1,6 +1,6 @@
 """Trasforma un file di misure ricevuto (contributi/modello_misure.csv) in strati della mappa, uno per grandezza e unita'.
 Uso:  python aggiungi_misure.py misure.csv --fonte "Nome dell'ente, anno" --licenza "CC BY 4.0" [--pubblico]
-Nasce "da confermare": con --stato si alza a esplorativo o solido, dopo averlo controllato con altri dati.
+Nasce "da confermare": con --stato si alza a esplorativo o validato, dopo averlo controllato con altri dati.
 Se un punto ha misure a profondita' diverse, i valori restano separati. Se lo stesso nome sta in due posti, si ferma.
 Senza --pubblico lo strato si vede solo in locale. Dopo, lanciare costruisci.py, miniature.py e controlla.py.
 """
@@ -105,7 +105,7 @@ def main():
     a.add_argument("file")
     a.add_argument("--fonte", required=True)
     a.add_argument("--licenza", required=True)
-    a.add_argument("--stato", default="da_confermare", choices=("da_confermare", "esplorativo", "solido"))
+    a.add_argument("--stato", default="da_confermare", choices=("da_confermare", "esplorativo", "validato"))
     a.add_argument("--pubblico", action="store_true")
     a = a.parse_args()
     d = controlla(leggi(a.file))
@@ -151,6 +151,9 @@ def main():
                 pubblico=a.pubblico,
                 titolo=t,
                 breve=f"{quanti(len(s), 'punto', 'punti')}, {quanti(len(q), 'misura', 'misure')}",
+                variabile=f"{g[0].upper()}{g[1:]}, {u}"[:92],
+                dato=f"Misure sul posto, {a.fonte}"[:92],
+                campione=f"{quanti(len(q), 'misura', 'misure')} in {quanti(len(s), 'punto', 'punti')}",
                 testo=f"Misure fatte sul posto da {a.fonte}. Tocca un punto per leggere il valore.",
                 file=rel,
                 scarica=rel,

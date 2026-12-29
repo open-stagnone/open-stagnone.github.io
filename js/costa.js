@@ -125,7 +125,8 @@ function numeri() {
     lunga = Object.values(km).reduce((a, b) => a + b, 0),
     [primo, ultimo] = [dati.estati[0][0], dati.estati.at(-1)[0]],
     [prima_, birgi_] = ['Isola Lunga, il cordone', 'Birgi'].map((l) => Math.round(carte.metri[l] / 10) * 10), // l'errore e' di 20 metri
-    lunghe = dati.estati.map(([anno]) => anno).filter((_, i) => punta[i] >= PUNTA_LUNGA);
+    lunghe = dati.estati.map(([anno]) => anno).filter((_, i) => punta[i] >= PUNTA_LUNGA),
+    fianco = [...punti.values()].filter((p) => p.luogo === 'Isola Lunga, punta sud' && p.stato === 'arretra'); // un taglio ogni 50 metri
   return (
     voce(
       'Tutta la costa',
@@ -145,7 +146,9 @@ function numeri() {
     voce(
       'Bocca Sud',
       'La punta dell’isola è ferma',
-      `La spiaggia che avanza arriva a circa ${metri(fino)} dalla punta. Fra il ${lunghe[0]} e il ${lunghe.at(-1)} la punta si era allungata fino a ${metri(Math.max(...punta))}, poi è tornata indietro.`,
+      `La spiaggia che avanza arriva a circa ${metri(fino)} dalla punta. Fra il ${lunghe[0]} e il ${lunghe.at(-1)} la punta si era allungata fino a ${metri(Math.max(...punta))}, poi è tornata indietro.${
+        fianco.length ? ` Sul suo lato verso il mare la riva è arretrata di circa ${metri(Math.min(...fianco.map((p) => p.metri)))} per ${num(fianco.length * 50)} metri.` : ''
+      }`,
     ) +
     voce(
       'Birgi',

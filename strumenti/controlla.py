@@ -29,7 +29,16 @@ SITO = Path(__file__).resolve().parents[1]
 DATI = SITO / "dati"
 LOCALI = "da_autorizzare"  # cartella degli strati in preparazione, esclusa da git
 OBBLIGATORI = ("titolo", "breve", "testo", "fonte", "credito", "periodo", "licenza", "stato", "limite")
-IGNORATI = {LOCALI, "_lavoro", "__pycache__", ".git", "ingressi", "risultati"}  # le ultime due: modello e serie storica
+SCHEDA = ("variabile", "dato", "periodo", "campione", "risoluzione", "incertezza", "verifica")
+LUNGA = 92  # lettere: oltre, una riga della scheda breve non e' piu' breve
+IGNORATI = {
+    LOCALI,
+    "_lavoro",
+    "__pycache__",
+    ".git",
+    "ingressi",
+    "risultati",
+}  # le ultime due: modello e serie storica
 PRIVATO = re.compile(
     r"[A-Za-z]:[\\/](Users|_)|[/]Users/|[/]home/\w|[\w.+-]+@(?!users\.noreply)[\w-]+\.[a-z]{2,}\b"
 )
@@ -45,6 +54,7 @@ CARTELLE = (
 )  # si controllano a parte, non strato per strato
 CATALOGHI = {
     "dati/strati.json",
+    "dati/catalogo.csv",
     "dati/percorsi.json",
     "dati/toponimi.geojson",
     "dati/specie.json",
@@ -63,6 +73,7 @@ CATALOGHI = {
     "dati/correnti/scirocco.bin.gz",
     "dati/profondita/profili.json",
     "dati/profondita/mappa.json",
+    "dati/profondita/mare.json",
     "dati/riva/riva.json",
     "dati/riva/estati.webp",
     "dati/riva/costa.json",
@@ -90,9 +101,15 @@ def leggi(percorso):
     return json.loads(percorso.read_text(encoding="utf-8"))
 
 
+def valori_di(file, tipo):
+    """I numeri di una griglia compressa."""
+    return np.frombuffer(gzip.decompress((SITO / file).read_bytes()), tipo)
+
+
 def file_di(strato):
     griglia, figura = strato.get("griglia") or {}, strato.get("figura") or {}
-    voci = (strato.get("file"), strato.get("scarica"), griglia.get("file"), figura.get("file"))
+    dubbio = (griglia.get("incertezza") or [None])[0]
+    voci = (strato.get("file"), strato.get("scarica"), griglia.get("file"), dubbio, figura.get("file"))
     return [f for f in voci if f]
 
 
@@ -104,9 +121,32 @@ def controlla_scheda(voce):
         verifica(testo and indirizzo.startswith("https://"), f"{nome}: riferimento sbagliato ({indirizzo})")
 
 
+def stati():
+    """I giudizi che il sito sa scrivere: gli stessi di js/schede.js."""
+    codice = (SITO / "js" / "schede.js").read_text("utf-8")
+    return set(re.findall(r"^  (\w+): \['", codice[codice.index("STATI = {") :].split("};")[0], re.M))
+
+
+def controlla_scheda_breve(strato):
+    """Ogni strato pubblico dice subito che cosa misura e con che cosa, in poche parole."""
+    nome = strato["id"]
+    for campo in ("variabile", "dato"):
+        verifica(strato.get(campo), f"{nome}: manca {campo}")
+    for campo in SCHEDA:
+        lungo = len(strato.get(campo, ""))
+        verifica(lungo <= LUNGA, f"{nome}: {campo} troppo lungo per la scheda breve ({lungo} lettere)")
+    verifica(
+        ("incertezza" in strato) or strato["stato"] != "esplorativo" or "verifica" in strato,
+        f"{nome}: esplorativo senza un numero che dica quanto",
+    )
+
+
 def controlla_strato(strato, locale):
     nome = strato["id"]
     controlla_scheda(strato)
+    verifica(strato.get("stato") in stati(), f"{nome}: affidabilita' sconosciuta ({strato.get('stato')})")
+    if not locale:
+        controlla_scheda_breve(strato)
     for campo in OBBLIGATORI:
         verifica(strato.get(campo), f"{nome}: manca {campo}")
     for f in file_di(strato):
@@ -121,10 +161,8 @@ def controlla_strato(strato, locale):
         )
     griglia = strato.get("griglia")
     if griglia:
-        attesa = griglia["nx"] * griglia["ny"] * 2
-        verifica(
-            (SITO / griglia["file"]).stat().st_size == attesa, f"{nome}: griglia di dimensione sbagliata"
-        )
+        celle = griglia["nx"] * griglia["ny"]
+        verifica(len(valori_di(griglia["file"], "<i2")) == celle, f"{nome}: griglia di dimensione sbagliata")
     if strato["tipo"] == "geojson":
         elementi = leggi(SITO / strato["file"])["features"]
         verifica(elementi, f"{nome}: nessun elemento")
@@ -166,14 +204,26 @@ def controlla_valori(strato):
     """I numeri che si leggono toccando la mappa devono essere quelli del GeoTIFF da scaricare."""
     nome, griglia = strato["id"], strato["griglia"]
     with rasterio.open(SITO / strato["scarica"]) as d:
-        vero = d.read(1, masked=True).astype(float).filled(np.nan)
-    letti = np.fromfile(SITO / griglia["file"], "<i2").astype(float)
+        vero, *resto = d.read(masked=True).astype(float).filled(np.nan)
+    letti = valori_di(griglia["file"], "<i2").astype(float)
     if letti.size != vero.size or vero.shape != (griglia["ny"], griglia["nx"]):
         return verifica(False, f"{nome}: griglia dei valori e GeoTIFF di dimensioni diverse")
     letti[letti == -32768] = np.nan
     letti = letti.reshape(vero.shape) * griglia["scala"]
     verifica((np.isnan(letti) == np.isnan(vero)).all(), f"{nome}: vuoti diversi fra mappa e GeoTIFF")
-    verifica(np.nanmax(np.abs(letti - vero)) <= griglia["scala"], f"{nome}: valori diversi fra mappa e GeoTIFF")
+    verifica(
+        np.nanmax(np.abs(letti - vero)) <= griglia["scala"], f"{nome}: valori diversi fra mappa e GeoTIFF"
+    )
+    verifica(
+        bool(resto) == ("incertezza" in griglia), f"{nome}: incertezza solo nella mappa o solo nel GeoTIFF"
+    )
+    if resto and "incertezza" in griglia:
+        file, scala = griglia["incertezza"]
+        letta = valori_di(file, "u1").astype(float).reshape(vero.shape)
+        letta[letta == 255] = np.nan
+        verifica((np.isnan(letta) == np.isnan(vero)).all(), f"{nome}: punti senza incertezza")
+        diversa = np.abs(letta * scala - np.minimum(resto[0], 254 * scala))
+        verifica(np.nanmax(diversa) <= scala, f"{nome}: incertezza diversa fra mappa e GeoTIFF")
 
 
 def controlla_temperatura():
@@ -221,22 +271,31 @@ def controlla_storica():
         date_ = num2date(tempo[:], tempo.units)
         satelliti = d["satellite"][:].tolist()
         del_satellite, dell_ora = d["correzione_satellite"][:], d["correzione_ora"][:]
-    verifica([f"{q:%Y-%m-%d}" for q in date_] == storica["quando"], "storica: date diverse fra NetCDF e scheda")
+    verifica(
+        [f"{q:%Y-%m-%d}" for q in date_] == storica["quando"], "storica: date diverse fra NetCDF e scheda"
+    )
     verifica(satelliti == storica["satellite"] and set(satelliti) == {5, 7}, "storica: satelliti sbagliati")
     gradi = np.where(cubo == prepara_temperatura.VUOTO, np.nan, cubo)
     with gzip.open(cartella / "celle_storiche.bin.gz") as f:
         attese = prepara_temperatura.decimi(gradi[:, g.mostra]).tobytes()
         verifica(f.read() == attese, "storica: celle diverse dal NetCDF")
-    verifica(prepara_temperatura.mediane(gradi, g) == storica["valori"], "storica: le mediane non tornano con le celle")
+    verifica(
+        prepara_temperatura.mediane(gradi, g) == storica["valori"],
+        "storica: le mediane non tornano con le celle",
+    )
 
     with open(cartella / "temperatura_storica.csv", encoding="utf-8") as f:
         righe = list(csv.DictReader(f))
-    verifica([r["data_utc"][:10] for r in righe] == storica["quando"], "storica: la tabella ha altri passaggi")
+    verifica(
+        [r["data_utc"][:10] for r in righe] == storica["quando"], "storica: la tabella ha altri passaggi"
+    )
     for nome, valori in storica["valori"].items():
         letti = [float(r[f"{nome}_c"]) if r[f"{nome}_c"] else None for r in righe]
         verifica(letti == valori, f"storica: {nome} diverso fra tabella e scheda")
     scritte = np.array([float(r["correzione_satellite_c"]) for r in righe])
-    verifica(np.abs(scritte - del_satellite).max() < 0.006, "storica: correzioni diverse fra tabella e NetCDF")
+    verifica(
+        np.abs(scritte - del_satellite).max() < 0.006, "storica: correzioni diverse fra tabella e NetCDF"
+    )
     verifica(-0.05 < dell_ora.min() and dell_ora.max() < 0.6, "storica: correzione dell'ora impossibile")
 
     # La correzione di ogni passaggio e' quella dichiarata per il suo periodo, piu' l'onda dell'anno.
@@ -252,7 +311,10 @@ def controlla_storica():
         registro = list(csv.DictReader(f))
     usati = [r["scena"] for r in registro if r["esito"] == "usato"]
     verifica(usati == [r["scena"] for r in righe], "storica: il registro dice altri passaggi usati")
-    verifica({r["esito"] for r in registro} <= ESITI | {"troppo presto", "velo di nubi"}, "storica: esito sconosciuto")
+    verifica(
+        {r["esito"] for r in registro} <= ESITI | {"troppo presto", "velo di nubi"},
+        "storica: esito sconosciuto",
+    )
     pagina = " ".join((SITO / "index.html").read_text("utf-8").split())
     freddo = f"{-min(p['scarto'] for p in taratura['gruppi']):.1f}".replace(".", ",")
     for frase in (f"anche {len(usati)} passaggi di Landsat 5 e 7", f"Landsat 5 legge {freddo} °C in meno"):
@@ -263,7 +325,9 @@ def controlla_storica():
 def controlla_acqua():
     """Le misure in acqua sono trascritte a mano: devono essere complete, plausibili e tornare con la media scritta da ARPA."""
     arpa, regione = prepara_acqua.tabelle()
-    verifica(len(arpa) == 72 and not arpa.duplicated(["punto", "mese"]).any(), "acqua: mancano misure di ARPA")
+    verifica(
+        len(arpa) == 72 and not arpa.duplicated(["punto", "mese"]).any(), "acqua: mancano misure di ARPA"
+    )
     verifica(abs(arpa.salinita_psu.mean() - 41.54) < 0.005, "acqua: la media del sale non è quella di ARPA")
     for tabella in (arpa, regione):
         verifica(tabella.temperatura_c.between(5, 35).all(), "acqua: temperature impossibili")
@@ -272,9 +336,14 @@ def controlla_acqua():
     fuori = arpa.ossigeno_perc < 50
     verifica(arpa[fuori].nota.notna().all(), "acqua: ossigeno molto basso senza una nota che lo spieghi")
     contenuto = prepara_acqua.calcola()
-    verifica(contenuto == leggi(DATI / "acqua" / "acqua.json"), "acqua: scheda da rifare, lancia prepara_acqua.py")
+    verifica(
+        contenuto == leggi(DATI / "acqua" / "acqua.json"), "acqua: scheda da rifare, lancia prepara_acqua.py"
+    )
     c = contenuto["confronti"]
-    verifica((c["medio"], c["tipico"], c["passaggi"]) == (-0.5, 1.5, 24), "acqua: index.html cita un altro confronto")
+    verifica(
+        (c["medio"], c["tipico"], c["passaggi"]) == (-0.5, 1.5, 24),
+        "acqua: index.html cita un altro confronto",
+    )
     verifica(
         prepara_acqua.mappa(contenuto) == leggi(DATI / "acqua" / "punti_di_misura.geojson"),
         "acqua: punti sulla mappa da rifare, lancia prepara_acqua.py",
@@ -287,8 +356,13 @@ def controlla_correnti():
     byte = lambda nome, tipo: np.frombuffer(gzip.decompress((SITO / nome).read_bytes()), dtype=tipo)
     for g in giorni["giorni"]:
         campo = byte(g["file"], "i1")
-        verifica(campo.size == 48 * giorni["nx"] * giorni["ny"], f"correnti: {g['id']} ha una misura sbagliata")
-        verifica(all(len(g[k]) == 24 for k in ("vento", "livello", "nord", "sud")), f"correnti: {g['id']} incompleto")
+        verifica(
+            campo.size == 48 * giorni["nx"] * giorni["ny"], f"correnti: {g['id']} ha una misura sbagliata"
+        )
+        verifica(
+            all(len(g[k]) == 24 for k in ("vento", "livello", "nord", "sud")),
+            f"correnti: {g['id']} incompleto",
+        )
     nx, ny = scheda["griglia"]["nx"], scheda["griglia"]["ny"]
     mesi = byte(scheda["mappe"]["file"], "u1").reshape(-1, 12, ny, nx)
     acqua = mesi[0, 0] != 255
@@ -298,16 +372,24 @@ def controlla_correnti():
         valori = np.where(acqua, c["zero"] + mesi[c["posto"]] * c["scala"], np.nan)
         with rasterio.open(DATI / "geotiff" / f"{sorgente}_mesi.tif") as d:
             esatti = np.where(acqua, d.read(), np.nan)
-        verifica(np.nanmax(np.abs(valori - esatti)) <= c["scala"], f"ricambio: {nome}, mappe diverse dal file")
+        verifica(
+            np.nanmax(np.abs(valori - esatti)) <= c["scala"], f"ricambio: {nome}, mappe diverse dal file"
+        )
         if nome == "giorni":
             with rasterio.open(DATI / "geotiff" / f"{sorgente}_estate.tif") as d:
                 estate = np.where(acqua, d.read(1), np.nan)
-            verifica(np.nanmax(np.abs(esatti[6:8].mean(0) - estate)) < 0.05, "ricambio: mappa d'estate diversa")
+            verifica(
+                np.nanmax(np.abs(esatti[6:8].mean(0) - estate)) < 0.05, "ricambio: mappa d'estate diversa"
+            )
         media = np.nanmean(valori, axis=(1, 2))
-        verifica(np.abs(media - zone["laguna"][nome]).max() < 0.5, f"ricambio: {nome}, media della laguna diversa")
+        verifica(
+            np.abs(media - zone["laguna"][nome]).max() < 0.5, f"ricambio: {nome}, media della laguna diversa"
+        )
         for z in scheda["zone"]:
             basso, mezzo, alto = (np.array(z[k]) for k in (f"{nome}_basso", nome, f"{nome}_alto"))
-            verifica(((basso <= mezzo) & (mezzo <= alto)).all(), f"ricambio: {z['id']}, {nome} fuori dalla fascia")
+            verifica(
+                ((basso <= mezzo) & (mezzo <= alto)).all(), f"ricambio: {z['id']}, {nome} fuori dalla fascia"
+            )
     opere = byte(scheda["mappe"]["opere"]["file"], "i1")
     verifica(opere.size == len(scheda["opere"]) * nx * ny, "ricambio: mappe delle opere di misura sbagliata")
     for o in scheda["opere"]:
@@ -355,9 +437,14 @@ def controlla_batimetria():
     # Le stime sono scritte al centimetro, l'errore viene da quelle intere: puo' cambiare di un'unita'.
     rifatto = {"medio_cm": scarti.mean() * 100, "p90_cm": np.percentile(scarti, 90) * 100}
     for chiave, valore in rifatto.items():
-        verifica(abs(valore - scritto[chiave]) <= 1, f"batimetria: {chiave} rifatto {valore:.1f}, scritto {scritto[chiave]}")
+        verifica(
+            abs(valore - scritto[chiave]) <= 1,
+            f"batimetria: {chiave} rifatto {valore:.1f}, scritto {scritto[chiave]}",
+        )
     r = np.corrcoef(stima, vera)[0, 1] if stima.std() else 0
-    verifica(abs(r - scritto["r"]) <= 0.01, f"batimetria: correlazione rifatta {r:.2f}, scritta {scritto['r']}")
+    verifica(
+        abs(r - scritto["r"]) <= 0.01, f"batimetria: correlazione rifatta {r:.2f}, scritta {scritto['r']}"
+    )
     tutta, *settori = mappa["bacini"]
     verifica(all(98 <= sum(b["quote"]) <= 102 for b in mappa["bacini"]), "batimetria: le quote non fanno 100")
     for che in ("km2", "volume"):
@@ -370,6 +457,66 @@ def controlla_batimetria():
     verifica(righe == attese, "batimetria: tabella e sito diversi")
 
 
+def controlla_batimetria_mare():
+    """La profondita' in mare: l'errore scritto si rifa' dalla tabella del laser, e la mappa resta dove si vede il fondo."""
+    scheda = leggi(DATI / "profondita" / "mare.json")
+    with open(DATI / "profondita" / "laser_mare.csv", encoding="utf-8") as f:
+        righe = [(float(r["stima_m"]), float(r["profondita_m"])) for r in csv.DictReader(f)]
+    stima, vera = np.array(righe).T
+    e, scritto = stima - vera, scheda["errore"]
+    rifatto = {
+        "medio_cm": np.abs(e).mean() * 100,
+        "rmse_cm": np.sqrt((e**2).mean()) * 100,
+        "scarto_cm": e.mean() * 100,
+    }
+    verifica(len(righe) == scritto["tratti"], "batimetria in mare: numero di misure diverso")
+    for chiave, valore in rifatto.items():
+        verifica(
+            abs(valore - scritto[chiave]) <= 1,
+            f"batimetria in mare: {chiave} rifatto {valore:.1f}, scritto {scritto[chiave]}",
+        )
+    verifica(
+        abs(np.corrcoef(stima, vera)[0, 1] - scritto["r"]) <= 0.01, "batimetria in mare: correlazione diversa"
+    )
+    verifica(
+        scritto["medio_cm"] <= 25 and abs(scritto["scarto_cm"]) <= 5,
+        "batimetria in mare: errore troppo alto per pubblicarla",
+    )
+    with rasterio.open(DATI / "geotiff" / "profondita_mare.tif") as d:
+        mappa = d.read(1, masked=True).compressed()
+        km2 = mappa.size * d.res[0] ** 2 / 1e6
+    dichiarati = scheda["km2"] + scheda["raccordo_km2"]
+    verifica(abs(km2 - dichiarati) < 0.15, "batimetria in mare: superficie diversa da quella dichiarata")
+    verifica(np.percentile(mappa, 99.9) < 7, "batimetria in mare: profondità che il laser non ha mai visto")
+
+
+def controlla_catalogo(catalogo):
+    """Il catalogo da scaricare ha una riga per ogni file, con gli stessi testi del sito."""
+    voci = {s["id"]: s for s in [*catalogo["strati"], *catalogo["tabelle"]] if s.get("scarica")}
+    with open(DATI / "catalogo.csv", encoding="utf-8") as f:
+        righe = {r["id"]: r for r in csv.DictReader(f)}
+    verifica(list(righe) == list(voci), "catalogo.csv: voci diverse dal sito, lancia costruisci.py")
+    for nome, riga in righe.items():
+        verifica(
+            riga["indirizzo"].endswith("/" + voci[nome]["scarica"]),
+            f"catalogo.csv: {nome}, indirizzo sbagliato",
+        )
+        verifica(
+            riga["byte"] == str((SITO / voci[nome]["scarica"]).stat().st_size),
+            f"catalogo.csv: {nome}, peso diverso",
+        )
+    famiglie = {f["id"] for f in catalogo["famiglie"]}
+    for s in catalogo["strati"]:
+        verifica(s.get("famiglia") is None or s["famiglia"] in famiglie, f"{s['id']}: famiglia sconosciuta")
+        verifica(not s.get("famiglia") or s.get("voce"), f"{s['id']}: manca il nome breve della scelta")
+        verifica(s["gruppo"] in {g["id"] for g in catalogo["gruppi"]}, f"{s['id']}: gruppo sconosciuto")
+    for v in catalogo["verifiche"]:
+        verifica(
+            v.get("che") and v.get("contro") and v.get("errore"),
+            f"verifiche: riga incompleta ({v.get('che')})",
+        )
+
+
 def controlla_costa():
     """La riva esterna: tabella, mappa e scheda dicono le stesse cose, e i giudizi seguono la regola scritta nel sito."""
     cartella = DATI / "riva"
@@ -378,26 +525,52 @@ def controlla_costa():
     verifica(anni == list(range(anni[0], anni[-1] + 1)), "costa: manca qualche estate")
     with open(cartella / "costa_esterna.csv", encoding="utf-8") as f:
         righe = {int(x["taglio"]): x for x in csv.DictReader(f)}
-    disegnati = {f["properties"]["taglio"]: f["properties"] for f in leggi(cartella / "costa_esterna.geojson")["features"]}
-    verifica(set(disegnati) <= set(righe) and len(disegnati) >= len(righe) - 6, "costa: la mappa ha altri punti")
+    disegnati = {
+        f["properties"]["taglio"]: f["properties"]
+        for f in leggi(cartella / "costa_esterna.geojson")["features"]
+    }
+    verifica(
+        set(disegnati) <= set(righe) and len(disegnati) >= len(righe) - 6, "costa: la mappa ha altri punti"
+    )
     quanti = dict.fromkeys(r["km"], 0)
     for taglio, luogo, _, _, stato, metri, (_, basso, alto), serie, _, foto in costa["tagli"]:
         x = righe.get(taglio, {})
         testo = ["" if v is None else str(v) for v in serie]
-        verifica([x.get(f"m_{a}") for a in anni] == testo, f"costa: il taglio {taglio} è diverso nella tabella")
-        verifica((x.get("stato"), x.get("luogo")) == (stato, luogo), f"costa: taglio {taglio}, giudizio o luogo diverso")
-        verifica(taglio not in disegnati or disegnati[taglio]["stato"] == stato, f"costa: taglio {taglio}, colore sbagliato")
+        verifica(
+            [x.get(f"m_{a}") for a in anni] == testo, f"costa: il taglio {taglio} è diverso nella tabella"
+        )
+        verifica(
+            (x.get("stato"), x.get("luogo")) == (stato, luogo),
+            f"costa: taglio {taglio}, giudizio o luogo diverso",
+        )
+        verifica(
+            taglio not in disegnati or disegnati[taglio]["stato"] == stato,
+            f"costa: taglio {taglio}, colore sbagliato",
+        )
         prime, ultime = ([v for v in parte if v is not None] for parte in (serie[:5], serie[-5:]))
-        verifica(abs(np.median(ultime) - np.median(prime) - metri) <= 1.5, f"costa: taglio {taglio}, spostamento sbagliato")
+        verifica(
+            abs(np.median(ultime) - np.median(prime) - metri) <= 1.5,
+            f"costa: taglio {taglio}, spostamento sbagliato",
+        )
         if stato in ("avanza", "arretra"):
             verso = 1 if stato == "avanza" else -1
-            regge = metri * verso >= 10 and basso * verso >= 0 and alto * verso >= 0 and (foto[2] - foto[0]) * verso >= -1
+            regge = (
+                metri * verso >= 10
+                and basso * verso >= 0
+                and alto * verso >= 0
+                and (foto[2] - foto[0]) * verso >= -1
+            )
             verifica(regge, f"costa: taglio {taglio}, il giudizio non rispetta la regola")
         quanti[stato] += 1
-    verifica(all(abs(n * 0.05 - r["km"][s]) < 0.06 for s, n in quanti.items()), "costa: i chilometri non tornano")
+    verifica(
+        all(abs(n * 0.05 - r["km"][s]) < 0.06 for s, n in quanti.items()), "costa: i chilometri non tornano"
+    )
     verifica(set(costa["scelti"].values()) <= set(righe), "costa: un pulsante porta a un punto che non c'è")
     controlli = r["controlli"]
-    verifica(controlli["roccia_m"] <= 6 and controlli["foto_m"] <= 8 and controlli["satelliti_m"] <= 5, "costa: controlli non superati")
+    verifica(
+        controlli["roccia_m"] <= 6 and controlli["foto_m"] <= 8 and controlli["satelliti_m"] <= 5,
+        "costa: controlli non superati",
+    )
 
 
 def controlla_riva():
@@ -421,7 +594,10 @@ def controlla_riva():
     fini = riva["controlli"]["due_metri"]
     with open(cartella / "controllo_2m.csv", encoding="utf-8") as f:
         misure = list(csv.DictReader(f))
-    verifica([int(m["spostamento_m"]) for m in misure] == [v for _, v in fini["punti"]], "riva: misure a 2 metri diverse")
+    verifica(
+        [int(m["spostamento_m"]) for m in misure] == [v for _, v in fini["punti"]],
+        "riva: misure a 2 metri diverse",
+    )
     verifica(fini["tipica"] <= 6, "riva: le immagini a 2 metri non confermano la serie")
     for passo, contro in zip(riva["passi"], fini["velocita"]):
         verifica(abs(passo["velocita"][0] - contro[0]) <= 3, f"riva: velocità diversa dal {passo['da']}")
@@ -431,7 +607,9 @@ def controlla_burrasche(catalogo):
     """Un'immagine e uno strato per ogni giorno di burrasche.csv, e nei testi il vento scritto nella tabella."""
     strati = {s["id"]: s for s in catalogo["strati"] if s.get("famiglia") == "burrasche"}
     giorni = prepara_burrasche.giorni()
-    verifica(list(strati) == [f"burrasca_{g['id']}" for g in giorni], "burrasche: strati diversi dalla tabella")
+    verifica(
+        list(strati) == [f"burrasca_{g['id']}" for g in giorni], "burrasche: strati diversi dalla tabella"
+    )
     ovest, sud, est, nord = prepara_burrasche.AREA
     attesa = ((est - ovest) // prepara_burrasche.PASSO, (nord - sud) // prepara_burrasche.PASSO)
     for g in giorni:
@@ -439,10 +617,18 @@ def controlla_burrasche(catalogo):
         if not s or not (SITO / s["file"]).is_file():
             continue
         with Image.open(SITO / s["file"]) as immagine:
-            verifica((immagine.size, immagine.mode) == (attesa, "RGBA"), f"burrasche: {g['id']}, immagine sbagliata")
+            verifica(
+                (immagine.size, immagine.mode) == (attesa, "RGBA"),
+                f"burrasche: {g['id']}, immagine sbagliata",
+            )
         forza = f"{float(g['vento_ms']):.0f} metri al secondo"
-        verifica(g["id"] == "limpida" or forza in s["breve"], f"burrasche: {g['id']}, vento diverso dalla tabella")
-        verifica(g["scena"] in s["fonte"] and g["giorno"][:4] in s["credito"], f"burrasche: {g['id']}, fonte sbagliata")
+        verifica(
+            g["id"] == "limpida" or forza in s["breve"], f"burrasche: {g['id']}, vento diverso dalla tabella"
+        )
+        verifica(
+            g["scena"] in s["fonte"] and g["giorno"][:4] in s["credito"],
+            f"burrasche: {g['id']}, fonte sbagliata",
+        )
 
 
 def controlla_versione(catalogo):
@@ -557,6 +743,8 @@ def main():
     controlla_correnti()
     controlla_profondita()
     controlla_batimetria()
+    controlla_batimetria_mare()
+    controlla_catalogo(catalogo)
     controlla_riva()
     controlla_costa()
     for strato in catalogo["strati"]:

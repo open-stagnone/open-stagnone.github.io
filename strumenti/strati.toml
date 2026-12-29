@@ -1,22 +1,39 @@
 # Catalogo di Open Stagnone.
 #
 # Ogni [[strato]] e' una voce della mappa. Per aggiungerne uno: copiare un blocco simile, cambiare i testi e lanciare costruisci.py.
-# Fonte, periodo, licenza e limite sono obbligatori: senza, controlla.py non lascia pubblicare.
 #
-#   stato        solido, esplorativo oppure da_confermare
+# La scheda ha due livelli. Quello che si vede subito e' per chi deve decidere in fretta se il dato gli serve:
+#
+#   titolo       il nome scientifico, in inglese: e' quello con cui la grandezza si trova negli articoli
+#   breve        il sottotitolo, in italiano: che cosa si vede, con parole di tutti i giorni
+#   variabile    che grandezza e', con l'unita' di misura
+#   dato         strumento o fonte, livello del prodotto
+#   periodo      mesi, anni, ora
+#   campione     quante osservazioni e come sono riassunte (facoltativo)
+#   risoluzione  griglia o scala, e il dettaglio vero dello strumento se e' diverso (facoltativo)
+#   incertezza   un numero, con il suo significato (facoltativo)
+#   verifica     con quali misure indipendenti e' stato confrontato, e con che esito (facoltativo)
+#   stato        validato, esplorativo, ufficiale, collaborativo, immagine, riferimento oppure da_confermare
+#
+# Sotto "Descrizione completa", con parole semplici e senza sigle non spiegate:
+#
+#   testo        che cosa mostra e che cosa si impara guardandola
+#   metodo       come si e' arrivati al dato
+#   limite       che cosa non puo' dire
+#   fonte, riferimenti (coppie [testo, indirizzo]), codice (lo script di strumenti/), licenza
+#
+# E poi:
+#
 #   ordine       chi ha il numero piu' alto sta sopra sulla mappa
 #   credito      la fonte in due parole, scritta in fondo alla mappa
-#   metodo       come si e' arrivati al dato, in due o tre frasi (facoltativo ma consigliato)
-#   risoluzione  quanto e' fine il dato (facoltativo)
-#   riferimenti  coppie [testo, indirizzo] con articoli e schede ufficiali (facoltativo)
-#   codice       lo script di strumenti/ che produce il dato (facoltativo)
 #   popup        testo che compare al clic; {nome} e' una proprieta' del GeoJSON
 #   famiglia     strati che si mostrano come una sola scheda con piu' scelte (vedi [[famiglia]])
+#   analisi      la linguetta della sezione Analisi che lo approfondisce
 #
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.15"
+versione = "0.16"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -33,16 +50,22 @@ mancano = [
 ]
 
 [[gruppi]]
-id = "acqua"
+id = "temperatura"
 pos = 10
-titolo = "Acqua"
+titolo = "Temperatura"
 testo = ""
 
 [[gruppi]]
-id = "contributi"
+id = "circolazione"
+pos = 20
+titolo = "Circolazione e qualità dell'acqua"
+testo = ""
+
+[[gruppi]]
+id = "fondale"
 pos = 30
-titolo = "Misure ricevute"
-testo = "Dati offerti da chi studia la laguna."
+titolo = "Fondale e linea di riva"
+testo = ""
 
 [[gruppi]]
 id = "natura"
@@ -51,300 +74,319 @@ titolo = "Habitat e specie"
 testo = ""
 
 [[gruppi]]
-id = "tutele"
+id = "contributi"
 pos = 50
-titolo = "Aree protette"
-testo = ""
+titolo = "Misure ricevute"
+testo = "Dati offerti da chi studia la laguna."
 
 [[gruppi]]
-id = "idrografia"
+id = "riferimenti"
 pos = 60
-titolo = "Saline e canali"
+titolo = "Riferimenti"
 testo = ""
 
 [[gruppi]]
 id = "immagini"
 pos = 70
-titolo = "Immagini e basi"
+titolo = "Immagini di base"
 testo = ""
 
 [[famiglia]]
 id = "calore"
-titolo = "Temperatura superficiale"
-breve = "Scarto dal valore mediano della laguna"
-
-[[famiglia]]
-id = "mare"
-titolo = "Temperatura del mare vicino"
-breve = "Scarto dal largo, da Birgi a Capo Lilibeo"
+titolo = "Sea Surface Temperature"
+breve = "Quanti gradi ha di solito l'acqua, in laguna e in mare"
 
 [[famiglia]]
 id = "burrasche"
-titolo = "Dopo una burrasca"
-breve = "Un giorno per ogni vento, più uno limpido"
+titolo = "Sediment Resuspension"
+breve = "L'acqua torbida dopo il vento forte, e un giorno limpido per confronto"
+
+[[famiglia]]
+id = "fondo"
+titolo = "Satellite-Derived Bathymetry"
+breve = "Quanto è profonda l'acqua, dai colori del satellite"
+insieme = true      # le due mappe non si sovrappongono: si vedono sempre tutte e due
+
+[[famiglia]]
+id = "riva"
+titolo = "Shoreline Change"
+breve = "Come si è spostata la riva dal 1984"
+
+[[famiglia]]
+id = "vegetazione"
+titolo = "Benthic and Coastal Habitats"
+breve = "Praterie di Posidonia e habitat protetti, da due carte pubbliche"
 
 [[famiglia]]
 id = "specie"
-titolo = "Specie d'acqua osservate"
-breve = "Conteggio per quadrati di 500 metri"
+titolo = "Species Occurrences"
+breve = "Quante specie d'acqua sono state osservate, e dove"
+
+[[famiglia]]
+id = "tutele"
+titolo = "Protected Areas"
+breve = "Riserva regionale e siti Natura 2000"
+
+[[famiglia]]
+id = "contesto"
+titolo = "Saltworks and Channels"
+breve = "Vasche delle saline, canali e fossi"
 
 
-# -------------------- ACQUA --------------------
+# Pagina "Dati": con che cosa sono stati confrontati i numeri del sito, e quanto tornano.
+[[verifica]]
+che = "Temperatura superficiale, Landsat 8 e 9"
+contro = "<<sonde_coppie>> misure delle sonde di ARPA, <<sonde_anno>>"
+scarto = "<<sonde_medio>> °C"
+errore = "<<sonde_tipico>> °C"
+nota = "Di quelle misure si conosce il mese, non il giorno: una parte dell'errore viene da qui."
+
+[[verifica]]
+che = "Salinità, modello"
+contro = "<<modello_misure>> misure delle sonde di ARPA, 2024"
+scarto = "<<sale_scarto>> psu"
+errore = "<<sale_errore>> psu"
+nota = "Correlazione <<sale_r>>. Scegliendo le ipotesi su metà dei mesi e provando sugli altri, <<sale_cieco>> psu."
+
+[[verifica]]
+che = "Temperatura, modello"
+contro = "<<modello_misure>> misure delle sonde di ARPA, 2024"
+scarto = "<<calore_scarto>> °C"
+errore = "<<calore_errore>> °C"
+
+[[verifica]]
+che = "Livello dell'acqua, modello"
+contro = "Tre stazioni dell'Università di Palermo, luglio 2025"
+scarto = ""
+errore = "<<livelli_cm>> cm"
+nota = "In giorni mai usati per la taratura."
+
+[[verifica]]
+che = "Correnti, modello"
+contro = "<<galleggianti>> galleggianti dell'Università di Palermo, luglio 2025"
+scarto = ""
+errore = "<<galleggianti_m>> m"
+nota = "Distanza a fine percorso. Con il solo vento, senza la corrente, è di <<galleggianti_vento_m>> m: la corrente aggiunge poco, quindi questa è la parte meno verificata."
+
+[[verifica]]
+che = "Profondità della laguna, satellite"
+contro = "<<mappa_tratti>> tratti del laser ICESat-2, in zone escluse dalla taratura"
+scarto = "<<mappa_scarto>> cm"
+errore = "<<mappa_cm>> cm"
+nota = "Errore quadratico medio <<mappa_rmse>> cm, correlazione <<mappa_r>>."
+
+[[verifica]]
+che = "Profondità del mare vicino a riva, satellite"
+contro = "<<fuori_tratti>> tratti del laser ICESat-2, in zone escluse dalla taratura"
+scarto = "<<fuori_scarto>> cm"
+errore = "<<fuori_cm>> cm"
+nota = "Errore quadratico medio <<fuori_rmse>> cm, correlazione <<fuori_r>>. Escludendo interi passaggi del laser, <<fuori_passaggi_cm>> cm."
+
+[[verifica]]
+che = "Profondità, laser"
+contro = "<<laser_confronti>> incroci con altre date dello stesso laser"
+scarto = ""
+errore = "<<laser_cm>> cm"
+nota = "Nove confronti su dieci restano entro <<laser_p90>> cm."
+
+[[verifica]]
+che = "Punta d'Alga, riva di ogni estate"
+contro = "<<punta_fini>> immagini satellitari a 2 m, <<punta_fini_dal>>–<<punta_fini_al>>"
+scarto = ""
+errore = "<<punta_fini_m>> m"
+nota = "Massimo <<punta_fini_max>> m. Contro le foto aeree del 2005 e del 2008, <<punta_foto_2005>> e <<punta_foto_2008>> m."
+
+[[verifica]]
+che = "Riva esterna, spostamento 1999–2019"
+contro = "<<costa_foto_n>> punti sulle rive tracciate da ISPRA"
+scarto = ""
+errore = "<<costa_foto_m>> m"
+nota = "Correlazione <<costa_foto_r>>. Sulla costa rocciosa, che non si muove, nove punti su dieci restano entro <<costa_roccia_m>> m."
+
+
+# -------------------- TEMPERATURA --------------------
 
 [[strato]]
 id = "calore_mattina"
 famiglia = "calore"
 voce = "Mattina"
-titolo = "Temperatura superficiale, mattina d'estate"
-breve = "Landsat 8 e 9, <<estate>> passaggi"
-testo = "Quanto ogni punto è di solito più caldo o più freddo del resto della laguna verso le 11:50, in luglio e agosto. Mostra dove l'acqua scalda di più in genere, non in un giorno preciso."
-gruppo = "acqua"
+titolo = "Sea Surface Temperature, summer morning"
+breve = "Quanti gradi ha di solito l'acqua in superficie, una mattina d'estate"
+variabile = "Temperatura superficiale tipica, °C"
+dato = "Landsat 8 e 9 TIRS, Collection 2 L2"
+periodo = "Luglio e agosto 2013–<<anno_estate>>, 9:50 UTC"
+campione = "<<estate>> passaggi, mediana"
+risoluzione = "30 m; il sensore termico ne vede 100"
+incertezza = "±<<estate_pm>> °C fra un punto e l'altro della laguna (95%)"
+verifica = "<<sonde_coppie>> misure ARPA del <<sonde_anno>>: scarto medio <<sonde_medio>> °C"
+stato = "validato"
+testo = "Quanti gradi ha di solito la superficie dell'acqua a metà mattina, in laguna e nel mare da Birgi a Capo Lilibeo. Il bianco è la mediana della laguna: rosso vuol dire più caldo, blu più freddo. Il mare è circa <<mare_mattina>> °C più fresco, e dalla Bocca Sud si vede entrare: il bacino sud è <<sud_mattina>> °C sotto la mediana. Dietro la Bocca Nord, dove l'acqua è molto bassa e si rinnova poco, si sta <<nord_mattina>> °C sopra; lungo la riva est <<est_mattina>>. È il quadro tipico di tutte le estati dal 2013, non di un giorno preciso: le singole date sono nei grafici."
+gruppo = "temperatura"
+analisi = "temperatura"
 tipo = "raster"
 ordine = 10
-stato = "solido"
 credito = "Landsat, USGS"
 fonte = "Landsat 8 e 9, Collection 2 livello 2, U.S. Geological Survey. Elaborazione Open Stagnone"
-periodo = "Luglio e agosto, dal 2013 al <<anno_estate>>"
 licenza = "CC BY 4.0, da dati pubblici"
-metodo = "In ogni passaggio si tolgono nubi, ombre e cirri, poi si sottrae a ogni punto il valore mediano della laguna, calcolato ad almeno 200 metri dalla riva. La mappa è la mediana di <<estate>> differenze."
-risoluzione = "Griglia di 30 metri; il sensore termico ne vede circa 100"
-limite = "Il satellite misura la pelle dell'acqua, non il fondo. I primi 100 metri dalla riva sono esclusi. Fra 100 e 300 metri una parte del caldo diurno può venire dalla terra."
+metodo = "Da ogni passaggio si tolgono nubi, ombre e cirri. A ogni punto si sottrae la mediana della laguna in quello stesso passaggio: così un giorno caldo e uno fresco si possono confrontare. Si prende la mediana di tutte le differenze e alla fine si rimette la temperatura tipica della laguna. Il riferimento è lo stesso per laguna e mare. L'incertezza è mezza ampiezza dell'intervallo al 95% della differenza: si legge toccando la mappa ed è la seconda banda del GeoTIFF."
+limite = "Il satellite misura la pelle dell'acqua, meno di un millimetro, non il fondo dove vivono le piante. Le differenze fra un punto e l'altro sono più sicure dei gradi. I primi 100 metri dalla riva sono esclusi; fra 100 e 300 una parte del caldo può venire dalla terra. In mare non ci sono misure in acqua con cui controllarla."
+riferimenti = [["Landsat Collection 2, temperatura superficiale, USGS", "https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature"]]
 codice = "mappe_termiche.py"
 
 [strato.mappa]
-sorgente = "temperatura_landsat_scarto"      # file in dati/geotiff, senza estensione
-minimo = -2
-massimo = 2
+sorgente = "temperatura_estate_mattina"      # file in dati/geotiff, senza estensione
+attorno = true      # minimo e massimo si contano dalla temperatura tipica della laguna: gli stessi colori, le stesse differenze
+minimo = -5
+massimo = 2.5
 sfuma = 16       # celle: il bordo in mare aperto si dissolve
-colori = ["#1c5a9c", "#7fb0d8", "#ecebe6", "#e39a6b", "#a93a17"]
+colori = ["#0a2a5e", "#1f5da0", "#5b9bcf", "#a9c9e0", "#f0eee8", "#e39a6b", "#a93a17"]
 
 [strato.legenda]
-titolo = "Scarto dal valore mediano della laguna"
-tacche = [[-2, "−2"], [-1, "−1"], [0, "0"], [1, "+1"], [2, "+2 °C"]]
+titolo = "°C; il bianco è la mediana della laguna, <<calore_mattina_rif>>"
 unita = "°C"
-segno = true
 
 
 [[strato]]
 id = "calore_pomeriggio"
 famiglia = "calore"
 voce = "Pomeriggio"
-titolo = "Temperatura superficiale, pomeriggio d'estate"
-breve = "ECOSTRESS, <<pomeriggio>> passaggi"
-testo = "Lo stesso confronto nelle ore più calde. È il momento in cui le differenze fra una zona e l'altra sono più grandi."
-gruppo = "acqua"
+titolo = "Sea Surface Temperature, summer afternoon"
+breve = "Quanti gradi ha di solito l'acqua in superficie, un pomeriggio d'estate"
+variabile = "Temperatura superficiale tipica, °C"
+dato = "ECOSTRESS L2T LSTE v2, NASA"
+periodo = "Luglio e agosto 2023–2026, ore 13–18"
+campione = "<<pomeriggio>> passaggi, mediana"
+risoluzione = "70 m, su griglia di 30"
+incertezza = "±<<pomeriggio_pm>> °C fra un punto e l'altro della laguna (95%)"
+stato = "esplorativo"
+testo = "Lo stesso confronto nelle ore più calde, quando le zone si distinguono di più. Dietro la Bocca Nord l'acqua, profonda pochi decimetri, sta circa <<nord_pomeriggio>> °C sopra la mediana della laguna (fra <<nord_pomeriggio_dal>> e <<nord_pomeriggio_al>>). Nel bacino sud, dove il mare entra largo, <<sud_pomeriggio>> °C sotto."
+gruppo = "temperatura"
+analisi = "temperatura"
 tipo = "raster"
 ordine = 10
-stato = "esplorativo"
 credito = "ECOSTRESS, NASA"
 fonte = "ECOSTRESS L2T LSTE versione 2, NASA LP DAAC. Elaborazione Open Stagnone"
-periodo = "Luglio e agosto, dal 2023 al 2026"
 licenza = "CC BY 4.0, da dati pubblici"
-metodo = "Come per Landsat, con <<pomeriggio>> passaggi fra le 13 e le 18. Si usano solo i pixel d'acqua con la qualità migliore."
-risoluzione = "70 metri, riportata su una griglia di 30"
-limite = "Pochi passaggi e un sensore meno preciso di Landsat. Vicino a riva una parte del caldo può venire dalla terra."
+metodo = "Lo stesso calcolo della mattina, con i passaggi fra le 13 e le 18. ECOSTRESS viaggia sulla Stazione spaziale e passa a ore sempre diverse: per questo vede anche il pomeriggio e la notte. Si usano solo i pixel d'acqua con la qualità migliore."
+limite = "Pochi passaggi, quindi un'incertezza molto più grande che la mattina. Vicino a riva una parte del caldo può venire dalla terra. Non è stato confrontato con misure in acqua."
+riferimenti = [["ECOSTRESS L2T LSTE, versione 2, NASA LP DAAC", "https://doi.org/10.5067/ECOSTRESS/ECO_L2T_LSTE.002"]]
 codice = "mappe_termiche.py"
 
 [strato.mappa]
-sorgente = "temperatura_ecostress_pomeriggio_scarto"
-minimo = -2
-massimo = 2
+sorgente = "temperatura_estate_pomeriggio"
+attorno = true
+minimo = -5
+massimo = 2.5
 sfuma = 16
-colori = ["#1c5a9c", "#7fb0d8", "#ecebe6", "#e39a6b", "#a93a17"]
+colori = ["#0a2a5e", "#1f5da0", "#5b9bcf", "#a9c9e0", "#f0eee8", "#e39a6b", "#a93a17"]
 
 [strato.legenda]
-titolo = "Scarto dal valore mediano della laguna"
-tacche = [[-2, "−2"], [-1, "−1"], [0, "0"], [1, "+1"], [2, "+2 °C"]]
+titolo = "°C; il bianco è la mediana della laguna, <<calore_pomeriggio_rif>>"
 unita = "°C"
-segno = true
 
 
 [[strato]]
 id = "calore_notte"
 famiglia = "calore"
 voce = "Notte"
-titolo = "Temperatura superficiale, notte d'estate"
-breve = "ECOSTRESS, <<notte>> passaggi"
-testo = "Di notte i fondali più bassi cedono calore in fretta. Le zone che restano calde sono quelle dove le piante hanno meno tregua."
-gruppo = "acqua"
+titolo = "Sea Surface Temperature, summer night"
+breve = "Quanti gradi ha di solito l'acqua in superficie, una notte d'estate"
+variabile = "Temperatura superficiale tipica, °C"
+dato = "ECOSTRESS L2T LSTE v2, NASA"
+periodo = "Luglio e agosto 2023–2026, notte"
+campione = "<<notte>> passaggi, mediana"
+risoluzione = "70 m, su griglia di 30"
+incertezza = "±<<notte_pm>> °C fra un punto e l'altro della laguna (95%)"
+stato = "esplorativo"
+testo = "Di notte la laguna è quasi uniforme. I bassi fondali dietro la Bocca Nord, che di giorno sono i più caldi, tendono a raffreddarsi di più (circa <<nord_notte>> °C), ma con <<notte>> passaggi l'intervallo va da <<nord_notte_dal>> a <<nord_notte_al>> °C. Nessuna zona della laguna si distingue con certezza dalle altre. Il mare resta circa <<mare_notte>> °C più fresco."
+gruppo = "temperatura"
+analisi = "temperatura"
 tipo = "raster"
 ordine = 10
-stato = "esplorativo"
 credito = "ECOSTRESS, NASA"
 fonte = "ECOSTRESS L2T LSTE versione 2, NASA LP DAAC. Elaborazione Open Stagnone"
-periodo = "Luglio e agosto, dal 2023 al 2026"
 licenza = "CC BY 4.0, da dati pubblici"
-metodo = "Come per Landsat, con <<notte>> passaggi notturni. Si usano solo i pixel d'acqua con la qualità migliore."
-risoluzione = "70 metri, riportata su una griglia di 30"
-limite = "Pochi passaggi e un sensore meno preciso di Landsat."
+metodo = "Lo stesso calcolo della mattina, con i passaggi notturni di ECOSTRESS. Si usano solo i pixel d'acqua con la qualità migliore."
+limite = "Le differenze dentro la laguna sono più piccole dell'incertezza: la mappa mostra una tendenza, non un fatto accertato. Non è stata confrontata con misure in acqua."
+riferimenti = [["ECOSTRESS L2T LSTE, versione 2, NASA LP DAAC", "https://doi.org/10.5067/ECOSTRESS/ECO_L2T_LSTE.002"]]
 codice = "mappe_termiche.py"
 
 [strato.mappa]
-sorgente = "temperatura_ecostress_notte_scarto"
-minimo = -2
-massimo = 2
+sorgente = "temperatura_estate_notte"
+attorno = true
+minimo = -5
+massimo = 2.5
 sfuma = 16
-colori = ["#1c5a9c", "#7fb0d8", "#ecebe6", "#e39a6b", "#a93a17"]
+colori = ["#0a2a5e", "#1f5da0", "#5b9bcf", "#a9c9e0", "#f0eee8", "#e39a6b", "#a93a17"]
 
 [strato.legenda]
-titolo = "Scarto dal valore mediano della laguna"
-tacche = [[-2, "−2"], [-1, "−1"], [0, "0"], [1, "+1"], [2, "+2 °C"]]
+titolo = "°C; il bianco è la mediana della laguna, <<calore_notte_rif>>"
 unita = "°C"
-segno = true
 
 
 [[strato]]
 id = "calore_inverno"
 famiglia = "calore"
 voce = "Inverno"
-titolo = "Temperatura superficiale, mattina d'inverno"
-breve = "Landsat 8 e 9, <<inverno>> passaggi"
-testo = "D'inverno la laguna, bassa, si raffredda più del mare. Vicino alle bocche l'acqua resta un poco più calda: il segno più probabile è l'acqua che entra da fuori."
-gruppo = "acqua"
+titolo = "Sea Surface Temperature, winter morning"
+breve = "Quanti gradi ha di solito l'acqua in superficie, una mattina d'inverno"
+variabile = "Temperatura superficiale tipica, °C"
+dato = "Landsat 8 e 9 TIRS, Collection 2 L2"
+periodo = "Dicembre–febbraio 2013–<<anno_inverno>>, 9:50 UTC"
+campione = "<<inverno>> passaggi, mediana"
+risoluzione = "30 m; il sensore termico ne vede 100"
+incertezza = "±<<inverno_pm>> °C fra un punto e l'altro della laguna (95%)"
+stato = "esplorativo"
+testo = "D'inverno si rovescia: la laguna, bassa, si raffredda più del mare, che resta circa <<mare_inverno_caldo>> °C più caldo. Anche in mare l'acqua vicino a riva è più fredda del largo. Dentro la laguna le differenze sono piccole ma si distinguono: il bacino sud è <<sud_inverno>> °C sopra la mediana, la zona degli atolli <<atolli_inverno>> sotto. Il segno più probabile è l'acqua di mare che entra dalla Bocca Sud."
+gruppo = "temperatura"
+analisi = "temperatura"
 tipo = "raster"
 ordine = 10
-stato = "esplorativo"
 credito = "Landsat, USGS"
 fonte = "Landsat 8 e 9, Collection 2 livello 2, U.S. Geological Survey. Elaborazione Open Stagnone"
-periodo = "Dicembre, gennaio e febbraio, dal 2013 al <<anno_inverno>>"
 licenza = "CC BY 4.0, da dati pubblici"
-metodo = "Lo stesso calcolo della mattina d'estate, con <<inverno>> passaggi verso le 10:50."
-risoluzione = "Griglia di 30 metri; il sensore termico ne vede circa 100"
-limite = "Differenze di pochi decimi di grado, vicine al limite di quello che il sensore distingue. Manca un confronto con misure in acqua."
-codice = "mappe_termiche.py"
-
-[strato.mappa]
-sorgente = "temperatura_landsat_inverno_scarto"
-minimo = -2
-massimo = 2
-sfuma = 16
-colori = ["#1c5a9c", "#7fb0d8", "#ecebe6", "#e39a6b", "#a93a17"]
-
-[strato.legenda]
-titolo = "Scarto dal valore mediano della laguna"
-tacche = [[-2, "−2"], [-1, "−1"], [0, "0"], [1, "+1"], [2, "+2 °C"]]
-unita = "°C"
-segno = true
-
-
-[[strato]]
-id = "mare_estate"
-famiglia = "mare"
-voce = "Estate"
-titolo = "Temperatura del mare vicino, estate"
-breve = "Landsat 8 e 9, <<mare_estate_n>> passaggi"
-testo = "Il mare subito fuori, rispetto al largo. Lungo la costa bassa l'acqua è più calda per circa un chilometro, e a nord, verso Birgi, la fascia è più larga. Attorno a Capo Lilibeo è invece un poco più fredda."
-gruppo = "acqua"
-tipo = "raster"
-ordine = 10
-stato = "esplorativo"
-credito = "Landsat, USGS"
-fonte = "Landsat 8 e 9, Collection 2 livello 2, U.S. Geological Survey. Elaborazione Open Stagnone"
-periodo = "Luglio e agosto, dal 2013 al <<anno_estate>>"
-licenza = "CC BY 4.0, da dati pubblici"
-metodo = "Come per la laguna, ma in ogni passaggio si toglie il valore mediano del mare fra 3 e 5 chilometri da Isola Lunga. La mappa è la mediana di <<mare_estate_n>> differenze."
-risoluzione = "Griglia di 30 metri; il sensore termico ne vede circa 100"
-limite = "I primi 100 metri dalla riva sono esclusi: lì il sensore mescola acqua e terra. Fuori dalla laguna non abbiamo misure in acqua con cui controllarla: le differenze fra un posto e l'altro sono più sicure dei gradi."
+metodo = "Lo stesso calcolo della mattina d'estate, con i passaggi di dicembre, gennaio e febbraio."
+limite = "In laguna le differenze sono di pochi decimi di grado, vicine a quello che il sensore distingue. Non è stata confrontata con misure in acqua."
 riferimenti = [["Landsat Collection 2, temperatura superficiale, USGS", "https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature"]]
 codice = "mappe_termiche.py"
 
 [strato.mappa]
-sorgente = "temperatura_mare_estate_scarto"
-minimo = -2
-massimo = 2
-colori = ["#1c5a9c", "#7fb0d8", "#ecebe6", "#e39a6b", "#a93a17"]
+sorgente = "temperatura_inverno_mattina"
+attorno = true
+minimo = -5
+massimo = 2.5
 sfuma = 16
+colori = ["#0a2a5e", "#1f5da0", "#5b9bcf", "#a9c9e0", "#f0eee8", "#e39a6b", "#a93a17"]
 
 [strato.legenda]
-titolo = "Scarto dal mare al largo"
-tacche = [[-2, "−2"], [-1, "−1"], [0, "0"], [1, "+1"], [2, "+2 °C"]]
+titolo = "°C; il bianco è la mediana della laguna, <<calore_inverno_rif>>"
 unita = "°C"
-segno = true
 
 
-[[strato]]
-id = "mare_inverno"
-famiglia = "mare"
-voce = "Inverno"
-titolo = "Temperatura del mare vicino, inverno"
-breve = "Landsat 8 e 9, <<mare_inverno_n>> passaggi"
-testo = "D'inverno si rovescia: vicino alla costa, dove il fondo è basso, l'acqua è più fredda del largo, come in laguna ma di meno."
-gruppo = "acqua"
-tipo = "raster"
-ordine = 10
-stato = "esplorativo"
-credito = "Landsat, USGS"
-fonte = "Landsat 8 e 9, Collection 2 livello 2, U.S. Geological Survey. Elaborazione Open Stagnone"
-periodo = "Dicembre, gennaio e febbraio, dal 2013 al <<anno_inverno>>"
-licenza = "CC BY 4.0, da dati pubblici"
-metodo = "Come per la laguna, ma in ogni passaggio si toglie il valore mediano del mare fra 3 e 5 chilometri da Isola Lunga. La mappa è la mediana di <<mare_inverno_n>> differenze."
-risoluzione = "Griglia di 30 metri; il sensore termico ne vede circa 100"
-limite = "I primi 100 metri dalla riva sono esclusi: lì il sensore mescola acqua e terra. Fuori dalla laguna non abbiamo misure in acqua con cui controllarla: le differenze fra un posto e l'altro sono più sicure dei gradi."
-riferimenti = [["Landsat Collection 2, temperatura superficiale, USGS", "https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature"]]
-codice = "mappe_termiche.py"
-
-[strato.mappa]
-sorgente = "temperatura_mare_inverno_scarto"
-minimo = -2
-massimo = 2
-colori = ["#1c5a9c", "#7fb0d8", "#ecebe6", "#e39a6b", "#a93a17"]
-sfuma = 16
-
-[strato.legenda]
-titolo = "Scarto dal mare al largo"
-tacche = [[-2, "−2"], [-1, "−1"], [0, "0"], [1, "+1"], [2, "+2 °C"]]
-unita = "°C"
-segno = true
-
-
-[[strato]]
-id = "acqua_misurata"
-credito = "ARPA Sicilia"
-titolo = "Misure in acqua"
-breve = "ARPA Sicilia, <<sonde_punti>> punti nel <<sonde_anno>>"
-testo = "Dove ARPA Sicilia ha calato le sonde ogni mese del <<sonde_anno>>. Il sale parte ovunque da circa 37 a gennaio; d'estate resta attorno a 42 vicino alla Bocca Nord e arriva a <<sale_luglio>> fra gli atolli, a ovest di Mozia. Mese per mese, con temperatura e ossigeno, è nella sezione Analisi."
-gruppo = "acqua"
-tipo = "geojson"
-ordine = 72
-file = "dati/acqua/punti_di_misura.geojson"
-scarica = "dati/acqua/arpa_2024.csv"
-popup = "{nome}<b>{misura}</b>{altro}"
-stato = "solido"
-fonte = "ARPA Sicilia, Monitoraggio delle acque di transizione del distretto idrografico della Sicilia, 2024"
-periodo = "Da gennaio a dicembre <<sonde_anno>>, una misura al mese"
-licenza = "Dati pubblici, citando ARPA Sicilia"
-metodo = "Valori delle sonde trascritti dalle tabelle della figura 10.4.1 della relazione. La media annua del sale torna con quella scritta da ARPA. Le coordinate sono quelle della tabella 5.1.1.3."
-risoluzione = "Sei punti, dodici misure per punto"
-limite = "Una misura al mese; la relazione non dice il giorno, l'ora e la profondità. Un valore di ossigeno, 18,6% ad aprile alla Barriera, è probabilmente un errore ed è segnalato nel file."
-riferimenti = [["Relazione ARPA Sicilia, dati 2024", "https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/"]]
-codice = "prepara_acqua.py"
-
-[strato.stile]
-tipo = "circle"
-colore = "#2b5fc0"
-etichette = 11.8
-lato = ["right", "left"]
-
-[strato.legenda]
-voci = [["#2b5fc0", "Punti di misura in acqua"]]
-
+# -------------------- CIRCOLAZIONE E QUALITA' DELL'ACQUA --------------------
 
 [[strato]]
 id = "ricambio"
 credito = "Modello Open Stagnone"
-titolo = "Da quanti giorni l'acqua è in laguna"
-breve = "Calcolato per luglio e agosto 2024"
-testo = "Quanti giorni sono passati, in media, dall'ultimo contatto con il mare aperto. Più l'acqua resta, più evapora e si concentra di sale. Fra gli atolli sono circa <<ricambio_giorni>> giorni, da <<ricambio_basso>> a <<ricambio_alto>> secondo le ipotesi."
-gruppo = "acqua"
+titolo = "Water Age"
+breve = "Da quanti giorni, in media, l'acqua non tocca il mare aperto"
+variabile = "Età dell'acqua: giorni dall'ultimo contatto con il mare aperto"
+dato = "Modello idrodinamico 2D Open Stagnone"
+periodo = "Media di luglio e agosto 2024"
+campione = "<<ricambio_ipotesi>> simulazioni, un'ipotesi ciascuna"
+risoluzione = "Celle di 50 m, passo di un minuto"
+incertezza = "Fra gli atolli <<ricambio_giorni>> giorni, da <<ricambio_basso>> a <<ricambio_alto>> secondo le ipotesi"
+verifica = "Sale contro <<modello_misure>> misure ARPA: errore <<sale_errore>> psu, r <<sale_r>>"
+stato = "esplorativo"
+testo = "Da quanti giorni, in media, l'acqua di ogni punto non tocca il mare aperto: in letteratura si chiama età dell'acqua, water age. La mappa si ferma alle due bocche perché è lì che il modello riceve il mare. Più a lungo resta, più evapora, si scalda e si concentra di sale. Vicino alle bocche sono pochi giorni; fra gli atolli, a est e al centro circa <<ricambio_giorni>>. La forma della mappa, con il massimo lontano dalle due aperture, è più sicura dei numeri."
+gruppo = "circolazione"
+analisi = "ricambio"
 tipo = "raster"
 ordine = 11
-stato = "esplorativo"
 fonte = "Modello Open Stagnone. Fondale: Open Stagnone e Università di Palermo. Vento e pioggia: NOAA ed ECMWF. Livello del mare: mareografo di Marettimo, IOC. Sale del mare: boe Argo"
-periodo = "Media di luglio e agosto 2024"
 licenza = "CC BY 4.0, da dati pubblici"
-metodo = "Un modello a celle di 50 metri calcola minuto per minuto livelli e correnti dalla marea, dal vento e dall'attrito del fondo. L'attrito è tarato sui livelli misurati nel luglio 2025, con un errore di <<livelli_cm>> centimetri. Il sale che ne esce, confrontato con 72 misure di ARPA, sbaglia di <<sale_errore>> grammi per chilo."
-risoluzione = "Celle di 50 metri"
-limite = "È un calcolo, non una misura. Il numero dipende da quanto frena il fondo e da quanto è bassa la Bocca Nord: la fascia fra le ipotesi dice quanto. La forma della mappa è più sicura del numero."
+metodo = "Un modello a celle di 50 metri calcola, minuto per minuto, livelli e correnti dalla marea, dal vento e dall'attrito del fondo. L'età parte da zero nel mare aperto e cresce di un giorno al giorno. L'attrito è tarato sui livelli misurati nel luglio 2025, con un errore di <<livelli_cm>> centimetri. Le misure di sale di ARPA sono servite a scartare le ipotesi che non reggono: la fascia va dalla più bassa alla più alta fra quelle rimaste."
+limite = "È un calcolo, non una misura. Il numero dipende da quanto frena il fondo e da quanto è bassa la Bocca Nord: un centimetro di differenza di livello fra le due bocche sposta l'età fra gli atolli di circa una settimana."
 riferimenti = [["Fondale, livelli e vento misurati: Università di Palermo, 2026", "https://doi.org/10.5281/zenodo.25524111"], ["Attrito e bocche: Ingrassia, Nasello e Ciraolo, 2024", "https://doi.org/10.3390/w16182602"]]
 codice = "modello/stagnone2d.py"
 
@@ -363,74 +405,190 @@ unita = "giorni"
 [[strato]]
 id = "correnti"
 credito = "Modello Open Stagnone"
-titolo = "Come si muove l'acqua"
-breve = "Correnti ora per ora, con tre venti"
-testo = "Le scie seguono la corrente calcolata in tre giorni veri di luglio 2024: brezza, maestrale e scirocco. Quasi ovunque l'acqua fa circa 2 centimetri al secondo. Con il maestrale attraversa la laguna da nord a sud, con lo scirocco torna indietro."
-gruppo = "acqua"
+titolo = "Depth-Averaged Currents"
+breve = "Come si muove l'acqua, ora per ora, con tre venti"
+variabile = "Velocità e direzione, media sulla colonna d'acqua"
+dato = "Modello idrodinamico 2D Open Stagnone"
+periodo = "2, 6 e 27 luglio 2024, ora per ora"
+risoluzione = "Celle di 50 m"
+verifica = "<<galleggianti>> galleggianti: <<galleggianti_m>> m di distanza finale, <<galleggianti_vento_m>> con il solo vento"
+stato = "esplorativo"
+testo = "Le scie seguono la corrente calcolata in tre giorni veri di luglio 2024. Quasi ovunque l'acqua si muove a circa 2 centimetri al secondo. Con la brezza va e viene; con il maestrale attraversa la laguna da nord a sud; con lo scirocco torna indietro. Giorno e ora si scelgono nella barra in basso."
+gruppo = "circolazione"
+analisi = "ricambio"
 tipo = "correnti"
 ordine = 90
 scarica = "dati/correnti/correnti.nc"
-stato = "esplorativo"
 fonte = "Modello Open Stagnone. Fondale: Open Stagnone e Università di Palermo. Vento: NOAA ed ECMWF. Livello del mare: mareografo di Marettimo, IOC"
-periodo = "2, 6 e 27 luglio 2024"
 licenza = "CC BY 4.0, da dati pubblici"
-metodo = "Lo stesso modello della mappa del ricambio. I tre giorni sono scelti fra quelli veri: la brezza è il giorno con vento e marea più vicini alla media dell'estate, gli altri due hanno vento costante di forza normale."
-risoluzione = "Celle di 50 metri, una mappa all'ora"
-limite = "Una sola velocità per colonna d'acqua: in superficie, sotto vento, l'acqua corre di più. È la parte meno verificata: 35 galleggianti veri la confermano solo in parte, perché li spinge soprattutto il vento. Serve a capire e a confrontare, non a navigare né a progettare opere."
+metodo = "Lo stesso modello di Water Age. I tre giorni sono scelti fra quelli veri: la brezza è il giorno con vento e marea più vicini alla media dell'estate, gli altri due hanno vento costante di forza normale."
+limite = "C'è una sola velocità per colonna d'acqua: in superficie, sotto vento, l'acqua corre di più. È la parte meno verificata del modello: i galleggianti seguono soprattutto il vento e la confermano solo in parte. Serve a capire e a confrontare, non a navigare né a progettare opere."
 riferimenti = [["Galleggianti, livelli e vento misurati: Università di Palermo, 2026", "https://doi.org/10.5281/zenodo.25524111"]]
 codice = "modello/stagnone2d.py"
 
 
 [[strato]]
+id = "acqua_misurata"
+credito = "ARPA Sicilia"
+titolo = "In Situ Water Quality"
+breve = "Sale, temperatura e ossigeno misurati da ARPA in sei punti"
+variabile = "Salinità (psu), temperatura (°C), ossigeno (% di saturazione), pH"
+dato = "Sonde calate dalla barca, ARPA Sicilia"
+periodo = "Gennaio–dicembre <<sonde_anno>>, una volta al mese"
+campione = "<<sonde_punti>> punti, <<modello_misure>> misure"
+stato = "ufficiale"
+testo = "Le misure ufficiali più recenti fatte dentro l'acqua. A gennaio il sale è circa 37 in tutti i punti, come in mare. D'estate resta attorno a 42 vicino alla Bocca Nord e arriva a <<sale_luglio>> fra gli atolli, a ovest di Mozia, dove l'acqua si rinnova meno. Toccando un punto si leggono i valori; mese per mese, con il confronto con il 2005, sono nella sezione Analisi."
+gruppo = "circolazione"
+analisi = "acqua"
+tipo = "geojson"
+ordine = 72
+file = "dati/acqua/punti_di_misura.geojson"
+scarica = "dati/acqua/arpa_2024.csv"
+popup = "{nome}<b>{misura}</b>{altro}"
+fonte = "ARPA Sicilia, Monitoraggio delle acque di transizione del distretto idrografico della Sicilia, 2024"
+licenza = "Dati pubblici, citando ARPA Sicilia"
+metodo = "Valori trascritti dalle tabelle della figura 10.4.1 della relazione. La media annua del sale torna con quella scritta da ARPA. Le coordinate sono quelle della tabella 5.1.1.3."
+limite = "Una misura al mese; la relazione non dice il giorno, l'ora e la profondità. Un valore di ossigeno, 18,6% ad aprile alla Barriera, è probabilmente un errore ed è segnalato nel file."
+riferimenti = [["Relazione ARPA Sicilia, dati 2024", "https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/"]]
+codice = "prepara_acqua.py"
+
+[strato.stile]
+tipo = "circle"
+colore = "#2b5fc0"
+etichette = 11.8
+lato = ["right", "left"]
+
+[strato.legenda]
+voci = [["#2b5fc0", "Punti di misura in acqua"]]
+
+
+# Un modello per sei strati: costruisci.py ne fa uno per ogni riga di burrasche.csv, con il suo titolo, il vento e il testo.
+[[strato]]
+id = "burrasca"
+modello = "burrasche"
+famiglia = "burrasche"
+gruppo = "circolazione"
+tipo = "raster"
+ordine = 8
+opacita = 1
+variabile = "Colori reali dell'acqua: beige è sedimento sollevato, scuro è acqua limpida"
+dato = "Sentinel-2 L2A, bande B04, B03 e B02"
+campione = "Un giorno per ogni vento, tutti con la stessa scala di colori"
+risoluzione = "10 m"
+stato = "immagine"
+licenza = "CC BY 4.0, da dati pubblici"
+metodo = "Il fondo della laguna è vicino, e dopo ore di vento forte le onde lo smuovono: è la risospensione. Si disegna solo l'acqua, con una scala di colori pensata per lei e uguale per tutti i giorni: quello che cambia da un'immagine all'altra è l'acqua. Il riflesso della superficie, letto nella B11, è stato tolto. Il vento è la media più alta di sei ore nei tre giorni prima, misurata all'aeroporto di Birgi (NOAA). Il giorno limpido è quello in cui il fondo si legge meglio fra 112 giorni sereni."
+limite = "È un'immagine da guardare, non una misura di torbidità. Il satellite vede solo i giorni con il cielo aperto, quindi molte burrasche mancano. Le macchie bianche sono nuvole o schiuma."
+riferimenti = [["Sentinel-2 livello 2A", "https://doi.org/10.5270/S2_-znk9xsj"], ["Vento: NOAA, Integrated Surface Database", "https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database"]]
+codice = "prepara_burrasche.py"
+
+
+# -------------------- FONDALE E LINEA DI RIVA --------------------
+
+[[strato]]
 id = "batimetria"
+famiglia = "fondo"
+voce = "Laguna"
 credito = "Copernicus Sentinel-2 e ICESat-2, NASA"
-titolo = "Profondità della laguna"
-breve = "Dal satellite, errore medio <<mappa_cm>> centimetri"
-testo = "Quanta acqua c'è in ogni punto quando il livello è quello tipico. Si leggono i due bacini, la barriera di Posidonia che li divide e la conca a nord-ovest. In media sono <<mappa_media>> metri, per un volume di circa <<mappa_volume>> milioni di metri cubi."
-gruppo = "acqua"
+titolo = "Satellite-Derived Bathymetry, lagoon"
+breve = "Quanto è profonda la laguna, dai colori del satellite"
+variabile = "Profondità sotto il livello tipico dell'acqua, m"
+dato = "Sentinel-2 L2A (B02, B03, B04, B05, B08), tarato su ICESat-2 ATL24"
+periodo = "Maggio–ottobre <<mappa_dal>>–<<mappa_al>>"
+campione = "<<mappa_giorni>> giorni limpidi, mediana"
+risoluzione = "10 m; la B05, che conta di più, ne vede 20"
+incertezza = "Errore medio <<mappa_cm>> cm, RMSE <<mappa_rmse>> cm, r <<mappa_r>>"
+verifica = "<<mappa_tratti>> tratti di laser, zone di 2 km escluse a turno"
+stato = "esplorativo"
+testo = "Quanta acqua c'è in ogni punto quando il livello è quello tipico. Si leggono i due bacini, il nord attorno a un metro e il sud attorno a due, la barriera di Posidonia che li divide e una conca a nord-ovest. In media sono <<mappa_media>> metri, per circa <<mappa_volume>> milioni di metri cubi d'acqua."
+gruppo = "fondale"
+analisi = "profondita"
 tipo = "raster"
 ordine = 12
-stato = "esplorativo"
 fonte = "Contiene dati Copernicus Sentinel modificati, <<mappa_dal>>-<<mappa_al>>. Taratura su ICESat-2 ATL24 versione 3, NASA NSIDC DAAC. Elaborazione Open Stagnone"
-periodo = "<<mappa_giorni>> giorni limpidi fra maggio e ottobre, dal <<mappa_dal>> al <<mappa_al>>. Manca il 2022, assente dal catalogo usato"
 licenza = "CC BY 4.0, da dati pubblici"
-metodo = "Di ogni giorno si toglie la luce riflessa dalla superficie, poi si prende la mediana. Una regressione su cinque bande di Sentinel-2 traduce i colori in metri: i suoi pesi li decide il laser di ICESat-2. L'errore è misurato su zone di 2 chilometri che la taratura non ha mai visto."
-risoluzione = "Griglia di 10 metri. La banda che conta di più, la B05 (red edge, 705 nm), vede però quadrati di 20 metri"
-limite = "Sotto il mezzo metro il laser non misura, quindi lì manca un controllo. Oltre i due metri l'errore medio sale a <<mappa_fonda_cm>> centimetri. Nelle praterie si stima l'acqua sopra le foglie. I primi 20 metri dalla riva sono esclusi. Manca un confronto con misure in acqua. Non usare per la navigazione."
+metodo = "Più acqua c'è, più il fondo appare scuro, e ogni colore si spegne a modo suo. Di ogni giorno si toglie la luce riflessa dalla superficie, poi si prende la mediana dei giorni. Una regressione su cinque bande traduce i colori in metri: i suoi pesi li decide il laser di ICESat-2, che il fondo lo misura davvero ma solo lungo linee sottili. La banda più utile è la B05 (red edge, 705 nm): ogni metro d'acqua ne spegne più della metà. L'errore si misura su zone di 2 chilometri che la taratura non ha mai visto; quello che si legge toccando la mappa comprende 95 casi su 100."
+limite = "Sotto il mezzo metro il laser non misura, quindi lì manca un controllo. Oltre i due metri l'errore medio sale a <<mappa_fonda_cm>> centimetri. Nelle praterie si stima l'acqua sopra le foglie. I primi 20 metri dalla riva sono esclusi. Manca il 2022, assente dal catalogo usato, e manca un confronto con misure in acqua. Non usare per la navigazione."
 riferimenti = [["ICESat-2 L3A Along Track Coastal and Nearshore Bathymetry, versione 3", "https://doi.org/10.5067/ATLAS/ATL24.003"], ["Sentinel-2 livello 2A, Collection 1", "https://doi.org/10.5270/S2_-znk9xsj"], ["Il metodo: Lyzenga, Malinas e Tanis, 2006", "https://doi.org/10.1109/TGRS.2006.872909"]]
 codice = "prepara_batimetria.py"
 
 [strato.mappa]
 sorgente = "profondita_laguna"
+sotto = "profondita_mare"      # alla Bocca Sud una sfuma nell'altra
 minimo = 0
-massimo = 3
-colori = ["#f3b56b", "#fff4c2", "#8fe0cf", "#3fb2e8", "#4789e7", "#5c65e0", "#7a45d6"]      # uno ogni mezzo metro, come i punti del laser
+massimo = 5
+colori = ["#f3b56b", "#fff4c2", "#8fe0cf", "#3fb2e8", "#4789e7", "#5c65e0", "#7a45d6", "#6a31b4", "#562390", "#43196f", "#321152"]      # uno ogni mezzo metro, come i punti del laser
 
 [strato.legenda]
 titolo = "Metri sotto il livello tipico dell'acqua"
-tacche = [[0, "0"], [0.5, "0,5"], [1, "1"], [1.5, "1,5"], [2, "2"], [3, "3 m"]]
+tacche = [[0, "0"], [1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "5 m"]]
+unita = "m"
+
+
+[[strato]]
+id = "batimetria_mare"
+famiglia = "fondo"
+voce = "Mare vicino a riva"
+credito = "Copernicus Sentinel-2 e ICESat-2, NASA"
+titolo = "Satellite-Derived Bathymetry, nearshore"
+breve = "Quanto è profondo il mare vicino a riva, dai colori del satellite"
+variabile = "Profondità sotto il livello tipico dell'acqua, m"
+dato = "Sentinel-2 L2A (B02, B03, B04, B05, B08), tarato su ICESat-2 ATL24"
+periodo = "Marzo–dicembre <<fuori_dal>>–<<fuori_al>>"
+campione = "<<fuori_giorni>> giorni limpidi, mediana"
+risoluzione = "10 m; la B05 ne vede 20"
+incertezza = "Errore medio <<fuori_cm>> cm, RMSE <<fuori_rmse>> cm, r <<fuori_r>>"
+verifica = "<<fuori_tratti>> tratti di laser, zone di 2 km escluse a turno"
+stato = "esplorativo"
+testo = "Il mare vicino a riva da Birgi a Capo Lilibeo, fin dove dal satellite si vede il fondo: <<fuori_km2>> chilometri quadrati, quasi tutti sotto i <<fuori_massima>> metri. Davanti a Isola Lunga c'è una piattaforma larga fino a quasi un chilometro, profonda uno o due metri; a nord dell'isola la sabbia scende più in fretta. Dove la mappa è vuota il fondo è troppo profondo o troppo scuro: venti metri d'acqua e tre metri di prateria hanno lo stesso colore."
+gruppo = "fondale"
+analisi = "profondita"
+tipo = "raster"
+ordine = 13      # sopra quella della laguna: alla Bocca Sud si raccordano
+fonte = "Contiene dati Copernicus Sentinel modificati, <<fuori_dal>>-<<fuori_al>>. Taratura su ICESat-2 ATL24 versione 3, NASA NSIDC DAAC. Elaborazione Open Stagnone"
+licenza = "CC BY 4.0, da dati pubblici"
+metodo = "Come in laguna, ma con un'altra orbita di Sentinel-2, che vede tutto il mare. Di ogni giorno si tolgono il riflesso del sole, letto nella B11 (infrarosso, 1.610 nm), e la foschia, letta sull'acqua del largo. Alla regressione sulle cinque bande si aggiunge una correzione che dipende dal colore, perché qui sabbia e prateria si alternano in pochi metri: l'errore scende da 23 a <<fuori_cm>> centimetri. Si tiene solo il mare da cui torna abbastanza luce rossa. Del laser si scartano gli echi sparsi, che vengono dall'acqua torbida e non dal fondo. Alla Bocca Sud la mappa entra in laguna per 400 metri e si raccorda poco a poco con l'altra."
+limite = "Il laser stesso, fra una data e l'altra, cambia di <<fuori_laser_cm>> centimetri. Quasi tutte le misure stanno fra mezzo metro e 3 metri, e a sud di Capo Lilibeo sono pochissime. Dove la sabbia si muove la mappa è una media di più anni. Il porto di Marsala e i primi 20 metri dalla riva sono esclusi. Non usare per la navigazione."
+riferimenti = [["ICESat-2 L3A Along Track Coastal and Nearshore Bathymetry, versione 3", "https://doi.org/10.5067/ATLAS/ATL24.003"], ["Sentinel-2 livello 2A, Collection 1", "https://doi.org/10.5270/S2_-znk9xsj"], ["Il metodo: Lyzenga, Malinas e Tanis, 2006", "https://doi.org/10.1109/TGRS.2006.872909"]]
+codice = "prepara_batimetria_mare.py"
+
+[strato.mappa]
+sorgente = "profondita_mare"
+sopra = "profondita_laguna"
+minimo = 0
+massimo = 5
+colori = ["#f3b56b", "#fff4c2", "#8fe0cf", "#3fb2e8", "#4789e7", "#5c65e0", "#7a45d6", "#6a31b4", "#562390", "#43196f", "#321152"]      # gli stessi della laguna
+
+[strato.legenda]
+titolo = "Metri sotto il livello tipico dell'acqua"
+tacche = [[0, "0"], [1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "5 m"]]
 unita = "m"
 
 
 [[strato]]
 id = "profondita"
 credito = "ICESat-2, NASA"
-titolo = "Profondità misurata dal laser"
-breve = "ICESat-2, <<laser_date>> date"
-testo = "Il laser di un satellite della NASA attraversa l'acqua e misura il fondo lungo linee sottili. Qui ci sono <<laser_tratti>> tratti da 10 metri. Si riconosce lo scalino fra il bacino sud, profondo più di due metri, e quello nord, attorno a un metro."
-gruppo = "acqua"
+titolo = "Lidar Bathymetry"
+breve = "La profondità misurata dal laser di un satellite"
+variabile = "Profondità sotto il livello tipico dell'acqua, m"
+dato = "ICESat-2 ATL24 v3, NASA"
+periodo = "Dal <<laser_primo>> al <<laser_ultimo>>"
+campione = "<<laser_tratti>> tratti in <<laser_date>> date"
+risoluzione = "10 m lungo la traccia; impronta di circa 11 m"
+incertezza = "<<laser_cm>> cm fra date diverse (mediana di <<laser_confronti>> confronti)"
+stato = "validato"
+testo = "Il laser verde di un satellite della NASA attraversa l'acqua e misura il fondo lungo linee sottili. È la misura con cui è tarata la mappa continua. Si riconosce lo scalino fra il bacino sud, profondo più di due metri, e quello nord, attorno a un metro: è la barriera di Posidonia."
+gruppo = "fondale"
+analisi = "profondita"
 tipo = "geojson"
 ordine = 64
 file = "dati/profondita/profondita_laser.geojson"
 scarica = "dati/profondita/profondita_laser.csv"
 popup = "Profondità<b>{metri}</b>{data}"
-stato = "solido"
 fonte = "ICESat-2 ATL24 versione 3, NASA NSIDC DAAC. Elaborazione Open Stagnone"
-periodo = "Dal <<laser_primo>> al <<laser_ultimo>>, <<laser_date>> date"
 licenza = "CC BY 4.0, da dati pubblici"
-metodo = "Mediana di almeno tre echi del fondo ogni 10 metri, ad almeno 20 metri dalla riva. Tolti i falsi fondi che lo strumento vede quando l'acqua è a specchio. Profondità riferite al livello mediano dell'acqua in tutte le date."
-risoluzione = "Un punto ogni 10 metri lungo le tracce; l'impronta del laser è larga circa 11 metri"
-limite = "Dove passaggi di giorni diversi si incrociano la differenza tipica è di <<laser_cm>> centimetri. Dentro le praterie può misurare la cima delle foglie. Mancano le zone più basse di mezzo metro e tutto quello che sta fra le tracce. Non usare per la navigazione."
+metodo = "Mediana di almeno tre echi del fondo ogni 10 metri, ad almeno 20 metri dalla riva. Con l'acqua a specchio lo strumento vede due falsi fondi, sempre a 0,70 e 1,10 metri: quegli echi sono stati tolti. Le profondità sono riferite al livello mediano dell'acqua in tutte le date, così giorni diversi si possono confrontare."
+limite = "Dentro le praterie può misurare la cima delle foglie. Mancano le zone più basse di mezzo metro e tutto quello che sta fra le tracce. Non usare per la navigazione."
 riferimenti = [["ICESat-2 L3A Along Track Coastal and Nearshore Bathymetry, versione 3", "https://doi.org/10.5067/ATLAS/ATL24.003"]]
 codice = "prepara_profondita.py"
 
@@ -448,23 +606,31 @@ tacche = [[0, "0"], [0.5, "0,5"], [1, "1"], [1.5, "1,5"], [2, "2"], [3, "3 m"]]
 
 [[strato]]
 id = "punta"
+famiglia = "riva"
+voce = "Punta d'Alga"
 credito = "Landsat e Copernicus Sentinel-2"
-titolo = "Punta d'Alga dal 1984"
-breve = "La riva di <<punta_estati>> estati"
-testo = "La lingua di sabbia che chiude la laguna a sud si sposta verso il mare aperto: <<punta_metri>> metri fra il <<punta_dal>> e il <<punta_al>>, <<punta_prima>> all'anno fino al <<punta_svolta>> circa e <<punta_poi>> dopo. Fra il <<punta_rotta_dal>> e il <<punta_rotta_al>> la sua metà nord non emergeva. Nella sezione Analisi si scorrono le immagini di ogni estate."
-gruppo = "acqua"
+titolo = "Shoreline Change, Punta d'Alga"
+breve = "La riva di Punta d'Alga, estate per estate dal 1984"
+variabile = "Linea fra acqua e sabbia, una per estate"
+dato = "Landsat 5, 7 e 8; Sentinel-2 dal 2016"
+periodo = "Giugno–settembre 1984–<<punta_al>>"
+campione = "<<punta_estati>> estati, mediana dei giorni limpidi"
+risoluzione = "30 m Landsat, 10 m Sentinel-2, interpolata fra i pixel"
+incertezza = "<<punta_fini_m>> m, differenza tipica"
+verifica = "<<punta_fini>> immagini a 2 m e tre foto aeree"
+stato = "validato"
+testo = "Punta d'Alga è la lingua di sabbia che chiude la laguna a sud, e si sposta verso il mare aperto: <<punta_metri>> metri fra il <<punta_dal>> e il <<punta_al>>, <<punta_prima>> all'anno fino al <<punta_svolta>> circa e <<punta_poi>> dopo. Fra il <<punta_rotta_dal>> e il <<punta_rotta_al>> la sua metà nord non emergeva. I colori vanno dal viola del 1984 al giallo di oggi; nella sezione Analisi si scorrono le immagini di ogni estate."
+gruppo = "fondale"
+analisi = "riva"
 tipo = "geojson"
 ordine = 66
 file = "dati/riva/punta_alga.geojson"
 scarica = "dati/riva/punta_alga.geojson"
 popup = "Riva dell'estate<b>{anno}</b>{satelliti}"
-stato = "solido"
 fonte = "Landsat 5, 7 e 8, U.S. Geological Survey. Contiene dati Copernicus Sentinel modificati, 2016-<<punta_al>>. Elaborazione Open Stagnone"
-periodo = "Estati dal 1984 al <<punta_al>>, da giugno a settembre"
 licenza = "CC BY 4.0, da dati pubblici"
-metodo = "Di ogni estate si prende la mediana dei giorni limpidi: da Landsat fino al 2015, da Sentinel-2 dal 2016. La riva è dove l'infrarosso vicino passa una soglia, perché l'acqua lo assorbe e la sabbia lo riflette. La soglia di Sentinel-2 ritrova la riva della foto aerea del 3 luglio 2019; quella di Landsat dà la stessa riva di Sentinel-2 nelle estati in comune."
-risoluzione = "Punti da 30 metri con Landsat, da 10 con Sentinel-2. Fra un punto e l'altro la riva si interpola"
-limite = "Contro <<punta_fini>> immagini satellitari a 2 metri, misurate a parte, la riva differisce di solito di <<punta_fini_m>> metri; contro le rive tracciate a mano sulle foto aeree di <<punta_foto_2005>> nel 2005 e di <<punta_foto_2008>> nel 2008. Verso la laguna il limite è meno netto, per la sabbia bagnata e le foglie morte. Il livello dell'acqua cambia da un giorno all'altro: la mediana dell'estate attenua l'effetto, non lo toglie."
+metodo = "Di ogni estate si prende la mediana dei giorni limpidi. La riva è dove l'infrarosso vicino passa una soglia, perché l'acqua lo assorbe e la sabbia lo riflette. La soglia di Sentinel-2 ritrova la riva della foto aerea del 3 luglio 2019; quella di Landsat dà la stessa riva di Sentinel-2 nelle estati in comune."
+limite = "Contro le rive tracciate a mano sulle foto aeree la differenza è di <<punta_foto_2005>> metri nel 2005 e di <<punta_foto_2008>> nel 2008. Verso la laguna il limite è meno netto, per la sabbia bagnata e le foglie morte. Il livello dell'acqua cambia da un giorno all'altro: la mediana dell'estate attenua l'effetto, non lo toglie."
 riferimenti = [["Foto aeree del 1999, 2005 e 2019: ISPRA, Assetto costiero", "https://sinacloud.isprambiente.it/arcgisadv/rest/services/coste"], ["Foto aeree del 2007-2008: Regione Siciliana, linea di costa", "https://map.sitr.regione.sicilia.it/gis/rest/services/tematismi/linea_di_costa_sicilia_2008/MapServer"]]
 codice = "prepara_riva.py"
 
@@ -480,25 +646,34 @@ colori = ["#8877ff", "#d970d6", "#ff9270", "#ffe680"]
 intervallo = [1984, 2026]
 tacche = [[1984, "1984"], [1998, "1998"], [2012, "2012"], [2026, "2026"]]
 
+
 [[strato]]
 id = "costa"
+famiglia = "riva"
+voce = "Costa esterna"
 credito = "Landsat e Copernicus Sentinel-2"
-titolo = "Riva esterna dal 1984"
-breve = "Dove avanza e dove arretra, da Birgi a Capo Lilibeo"
-testo = "La riva di oggi, colorata secondo quanto si è spostata dal 1984. Quasi tutta la costa è ferma. Si muove il lato mare di Isola Lunga: a nord-ovest un cordone di sabbia è sparito nel <<cordone_sparito>> e poi si è riformato, più a sud la spiaggia avanza. In tutto circa <<costa_ettari>> ettari in più."
-gruppo = "acqua"
+titolo = "Shoreline Change, outer coast"
+breve = "Dove la costa esterna avanza e dove arretra dal 1984"
+variabile = "Spostamento della riva, m, fra 1984–1988 e oggi"
+dato = "Landsat 5, 7, 8 e 9; Sentinel-2 come controllo"
+periodo = "Giugno–settembre 1984–<<punta_al>>"
+campione = "Mediana di sette tagli e di cinque estati"
+risoluzione = "Un taglio ogni 50 m"
+incertezza = "Sotto i 10 m non si distingue"
+verifica = "Foto aeree ISPRA: <<costa_foto_m>> m, r <<costa_foto_r>>"
+stato = "esplorativo"
+testo = "La riva di oggi, colorata secondo quanto si è spostata dal 1984. Quasi tutta la costa è ferma. Si muove il lato mare di Isola Lunga: a nord-ovest un cordone di sabbia è sparito nel <<cordone_sparito>> e poi si è riformato, più a sud la spiaggia avanza. In tutto sono circa <<costa_ettari>> ettari in più."
+gruppo = "fondale"
+analisi = "riva:costa"
 tipo = "geojson"
 ordine = 67
 file = "dati/riva/costa_esterna.geojson"
 scarica = "dati/riva/costa_esterna.geojson"
 popup = "{luogo}<b>{detto}</b>Dal 1984–1988 a oggi"
-stato = "esplorativo"
 fonte = "Landsat 5, 7, 8 e 9, U.S. Geological Survey. Contiene dati Copernicus Sentinel modificati, 2016-<<punta_al>>. Elaborazione Open Stagnone"
-periodo = "Estati dal 1984 al <<punta_al>>, da giugno a settembre"
 licenza = "CC BY 4.0, da dati pubblici"
-metodo = "Un taglio attraverso la riva ogni 50 metri. Di ogni estate si prende la mediana dei giorni limpidi; la riva è dove l'infrarosso vicino arriva a metà fra l'acqua e la spiaggia di quel punto. Lo scarto comune di ogni estate si misura sulla costa rocciosa e si toglie. Lo spostamento è la mediana di sette tagli, fra le prime cinque estati e le ultime cinque."
-risoluzione = "Pezzi di 50 metri. Landsat ha punti da 30 metri, Sentinel-2 da 10; fra un punto e l'altro la riva si interpola"
-limite = "Sulla costa rocciosa, che non può muoversi, nove punti su dieci restano entro <<costa_roccia_m>> metri. Contro le rive tracciate a mano sulle foto aeree lo spostamento fra il 1999 e il 2019 differisce di solito di <<costa_foto_m>> metri. Sotto i 10 metri non si può dire niente. Il satellite non distingue la sabbia dalle foglie morte di Posidonia. Moli e porti sono esclusi."
+metodo = "Un taglio attraverso la riva ogni 50 metri. Di ogni estate si prende la mediana dei giorni limpidi; la riva è dove l'infrarosso vicino arriva a metà fra l'acqua e la spiaggia di quel punto. Lo scarto comune di ogni estate si misura sulla costa rocciosa e si toglie. Lo spostamento è la mediana di sette tagli, fra le prime cinque estati e le ultime cinque. Si dice che avanza o arretra solo se sono almeno 10 metri, se la tendenza si distingue da zero e se le foto aeree vanno nello stesso verso."
+limite = "Sulla costa rocciosa, che non può muoversi, nove punti su dieci restano entro <<costa_roccia_m>> metri. Il satellite non distingue la sabbia dalle foglie morte di Posidonia. Moli e porti sono esclusi."
 riferimenti = [["Foto aeree del 1999, 2005 e 2019: ISPRA, Assetto costiero", "https://sinacloud.isprambiente.it/arcgisadv/rest/services/coste"], ["Quanto è incerta la riva a Marsala: Manno, Lo Re e Ciraolo, 2017", "https://doi.org/10.5194/os-13-661-2017"]]
 codice = "prepara_costa.py"
 
@@ -522,9 +697,17 @@ voci = [["#4a9bff", "Avanza verso il mare"], ["#e8633a", "Arretra"], ["#e0b030",
 
 [[strato]]
 id = "habitat"
-titolo = "Habitat della direttiva europea"
-breve = "Laguna, Posidonia, steppe salate"
-testo = "La carta del piano di gestione Natura 2000. Tre habitat sono prioritari: lagune costiere (1150), praterie di Posidonia (1120) e steppe salate (1510)."
+famiglia = "vegetazione"
+voce = "Habitat UE"
+titolo = "EU Habitats Directive Map"
+breve = "Gli habitat protetti dalla direttiva europea"
+variabile = "Tipo di habitat, codici della direttiva 92/43/CEE"
+dato = "Carta degli habitat, Regione Siciliana"
+periodo = "Carta del piano di gestione dei siti Natura 2000"
+campione = "Dodici voci riunite in sei classi"
+verifica = "Posidonia in laguna: <<posidonia_regione>> km² qui, <<posidonia_ispra>> nella carta ISPRA"
+stato = "ufficiale"
+testo = "La carta ufficiale degli habitat, quella su cui si basano i vincoli. Tre sono prioritari per l'Europa: le lagune costiere (codice 1150), le praterie di Posidonia (1120) e le steppe salate (1510)."
 gruppo = "natura"
 tipo = "geojson"
 ordine = 31
@@ -532,13 +715,11 @@ colorata = true
 file = "dati/habitat.geojson"
 scarica = "dati/habitat.geojson"
 popup = "{nome}<b>{voce}</b>codice europeo {codice}"
-stato = "solido"
 credito = "Regione Siciliana"
 fonte = "Regione Siciliana, Osservatorio regionale biodiversità: piano di gestione Saline di Trapani e Marsala"
-periodo = "Carta del piano di gestione dei siti Natura 2000"
 licenza = "CC BY 4.0"
 metodo = "Le dodici voci della carta regionale sono riunite in sei classi. Le geometrie sono semplificate di pochi metri."
-limite = "Le praterie sono disegnate come aree continue: in realtà sono un mosaico di ciuffi, cordoni e atolli."
+limite = "Le praterie sono disegnate come aree continue: in realtà sono un mosaico di ciuffi, cordoni e atolli. Le due carte pubbliche della Posidonia danno superfici molto diverse, perché disegnano cose diverse: l'area della prateria questa, i singoli ciuffi quella di ISPRA."
 riferimenti = [["Servizio della Regione Siciliana", "https://map.sitr.regione.sicilia.it/orbs/rest/services/natura2000/habitat_pianidigestione_natura2000/MapServer"], ["Direttiva Habitat 92/43/CEE", "https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:31992L0043"]]
 codice = "prepara_regione.py"
 
@@ -570,21 +751,28 @@ voci = [
 
 [[strato]]
 id = "praterie"
-titolo = "Posidonia oceanica, carta nazionale"
-breve = "Mosaico in laguna e praterie in mare"
-testo = "Dove la carta nazionale segnala la Posidonia. Nello Stagnone la descrive come un mosaico di ciuffi, cordoni e atolli, in parte vivi e in parte morti."
+famiglia = "vegetazione"
+voce = "Posidonia"
+titolo = "Posidonia oceanica Meadows"
+breve = "Dove la carta nazionale segnala la Posidonia"
+variabile = "Presenza di Posidonia oceanica, viva e morta"
+dato = "Carta nazionale ISPRA, da EMODnet Seabed Habitats"
+periodo = "Raccolta del 2017, da rilievi precedenti"
+risoluzione = "Scala nazionale"
+verifica = "Posidonia in laguna: <<posidonia_ispra>> km² qui, <<posidonia_regione>> nella carta della Regione"
+stato = "ufficiale"
+testo = "Dove la carta nazionale segnala la Posidonia. Nello Stagnone la descrive come un mosaico di ciuffi, cordoni e atolli, in parte vivi e in parte morti. Fuori, dopo una fascia vicino a riva, disegna una prateria quasi continua verso il largo."
 gruppo = "natura"
 tipo = "geojson"
 ordine = 32
 file = "dati/praterie.geojson"
 scarica = "dati/praterie.geojson"
 popup = "{nome}"
-stato = "solido"
 credito = "ISPRA, EMODnet"
 fonte = "ISPRA, distribuita da EMODnet Seabed Habitats (Seagrass cover, 2025)"
-periodo = "Raccolta nazionale del 2017, da rilievi precedenti"
 licenza = "CC BY 4.0"
-limite = "Carta a scala nazionale: nei dettagli non coincide con le immagini recenti e non dice quanto resta oggi."
+metodo = "Poligoni della raccolta nazionale, ritagliati sull'area e semplificati di pochi metri. ISPRA ha riunito rilievi di anni e metodi diversi."
+limite = "Nei dettagli non coincide con le immagini recenti e non dice quanta ne resta oggi. In laguna distinguere la Posidonia dalle altre piante sommerse con le sole immagini dal satellite non è affidabile: servono rilievi in acqua."
 riferimenti = [["EMODnet Seabed Habitats", "https://emodnet.ec.europa.eu/en/seabed-habitats"]]
 codice = "prepara_posidonia.py"
 
@@ -610,9 +798,15 @@ voci = [["#35d39a", "Mosaico in laguna, vivo e morto"], ["#2fc48e55", "Praterie 
 id = "specie_sommerse"
 famiglia = "specie"
 voce = "Sott'acqua"
-titolo = "Specie osservate sott'acqua"
-breve = "GBIF, <<sommerse>> specie"
-testo = "Quante specie di pesci, invertebrati, alghe e piante sommerse risultano in ogni quadrato. Un quadrato vuoto vuol dire che nessuno ha registrato osservazioni aperte, non che lì non viva niente."
+titolo = "Species Occurrences, underwater"
+breve = "Quante specie sommerse sono state osservate, per quadrati di 500 metri"
+variabile = "Numero di specie sommerse diverse per quadrato"
+dato = "GBIF, <<raccolte>> raccolte; ambienti da WoRMS"
+periodo = "Tutte le osservazioni fino al 2026"
+campione = "<<sommerse>> specie in <<quadrati>> quadrati, <<vuoti>> vuoti"
+risoluzione = "500 m"
+stato = "collaborativo"
+testo = "Quante specie di pesci, invertebrati, alghe e piante sommerse risultano in ogni quadrato. Un quadrato vuoto vuol dire che nessuno ha registrato osservazioni aperte, non che lì non viva niente: la mappa serve soprattutto a capire dove campionare."
 gruppo = "natura"
 tipo = "geojson"
 ordine = 30
@@ -620,14 +814,11 @@ colorata = true
 file = "dati/specie_celle.geojson"
 scarica = "dati/specie_celle.geojson"
 popup = "Specie sommerse in questo quadrato<b>{sommerse}</b>{osservazioni} osservazioni in tutto, uccelli compresi"
-stato = "solido"
 credito = "GBIF"
 fonte = "GBIF, <<raccolte>> raccolte (elenco scaricabile fra i dati)"
-periodo = "Fino al 2026"
 licenza = "CC BY 4.0"
 metodo = "Osservazioni con licenza CC0 o CC BY, di specie che il registro WoRMS indica come marine o salmastre, contate su una griglia di 500 metri (UTM 33N) ritagliata sulla laguna e sulle saline. La griglia serve anche a non mostrare le posizioni esatte."
-risoluzione = "500 metri"
-limite = "Conta chi ha guardato oltre a chi vive: serve a capire dove campionare, non a misurare la biodiversità."
+limite = "Conta chi ha guardato oltre a chi vive: non misura la biodiversità e non è corretta per lo sforzo di campionamento."
 riferimenti = [["GBIF", "https://www.gbif.org"], ["WoRMS, registro mondiale delle specie marine", "https://www.marinespecies.org"]]
 codice = "prepara_specie.py"
 
@@ -650,9 +841,15 @@ tacche = [[0, "1"], [0.33, "5"], [0.67, "20"], [1, "50"]]
 id = "specie_uccelli"
 famiglia = "specie"
 voce = "Uccelli acquatici"
-titolo = "Uccelli acquatici osservati"
-breve = "GBIF, <<uccelli>> specie"
-testo = "Quante specie di uccelli acquatici risultano in ogni quadrato. Quasi tutte le osservazioni vengono da riva e dalle saline."
+titolo = "Species Occurrences, waterbirds"
+breve = "Quante specie di uccelli acquatici, per quadrati di 500 metri"
+variabile = "Numero di specie di uccelli acquatici per quadrato"
+dato = "GBIF, <<raccolte>> raccolte"
+periodo = "Tutte le osservazioni fino al 2026"
+campione = "<<uccelli>> specie in <<quadrati>> quadrati"
+risoluzione = "500 m"
+stato = "collaborativo"
+testo = "Quante specie di uccelli acquatici risultano in ogni quadrato. Quasi tutte le osservazioni vengono da riva e dalle saline, dove è più facile guardare."
 gruppo = "natura"
 tipo = "geojson"
 ordine = 30
@@ -660,13 +857,10 @@ colorata = true
 file = "dati/specie_celle.geojson"
 scarica = "dati/specie_celle.geojson"
 popup = "Uccelli acquatici in questo quadrato<b>{uccelli} specie</b>{osservazioni} osservazioni in tutto"
-stato = "solido"
 credito = "GBIF"
 fonte = "GBIF, <<raccolte>> raccolte (elenco scaricabile fra i dati)"
-periodo = "Fino al 2026"
 licenza = "CC BY 4.0"
 metodo = "Osservazioni con licenza CC0 o CC BY delle famiglie che Wetlands International considera acquatiche nel censimento mondiale, contate sulla stessa griglia di 500 metri."
-risoluzione = "500 metri"
 limite = "I luoghi più visitati risultano più ricchi: non è un censimento."
 riferimenti = [["GBIF", "https://www.gbif.org"], ["Wetlands International, protocollo del censimento", "https://europe.wetlands.org/wp-content/uploads/sites/6/2016/08/Protocol_for_waterbird_counting_En_.pdf"]]
 codice = "prepara_specie.py"
@@ -686,23 +880,69 @@ colori = ["#d9f2c4", "#7fcf9b", "#2b8f7a", "#0c4f4a"]
 tacche = [[0, "1"], [0.33, "5"], [0.67, "20"], [1, "50"]]
 
 
-# -------------------- AREE PROTETTE --------------------
+# -------------------- RIFERIMENTI --------------------
+
+[[strato]]
+id = "settori"
+titolo = "Analysis Sectors"
+breve = "Le zone in cui sono divisi i conti: cinque in laguna, quattro in mare"
+variabile = "Confini di cinque settori in laguna e quattro in mare"
+dato = "Open Stagnone, dalla costa di OpenStreetMap"
+periodo = "2026"
+stato = "riferimento"
+testo = "Le zone in cui sono divisi i conti del sito: nella laguna nord, atolli, est, centro e bacino sud; in mare la fascia a ovest di Isola Lunga, quella a nord, quella a sud e il largo. Servono a sapere a quale acqua si riferisce una media."
+gruppo = "riferimenti"
+analisi = "temperatura"
+tipo = "geojson"
+ordine = 41
+file = "dati/temperatura/settori_mappa.geojson"
+scarica = "dati/temperatura/settori.geojson"
+popup = "Settore di analisi<b>{nome}</b>{ettari} ettari"
+credito = "© OpenStreetMap"
+fonte = "Open Stagnone, dalla linea di costa di © OpenStreetMap contributors"
+licenza = "ODbL 1.0"
+metodo = "I due bacini sono divisi dalla linea fra Punta dello Stagnone e Punta Palermo, dove cresce la barriera di Posidonia. Le altre divisioni sono linee dritte, facili da rifare."
+limite = "Divisione di comodo per confrontare le zone, senza valore amministrativo."
+codice = "prepara_temperatura.py"
+
+[strato.stile]
+tipo = "fill"
+campo = "dove"
+riempi = 0.1
+spessore = 1.8
+
+[strato.stile.classi]
+laguna = "#7ee6d8"
+mare = "#8fb7ff"
+
+[strato.stile.contorni]
+laguna = "#7ee6d8"
+mare = "#8fb7ff"
+
+[strato.legenda]
+voci = [["#7ee6d8", "Settori della laguna"], ["#8fb7ff", "Settori di mare"]]
+
 
 [[strato]]
 id = "riserva"
-titolo = "Riserva naturale"
-breve = "Isole dello Stagnone, zone A e B"
-testo = "Il confine ufficiale della riserva regionale, istituita nel 1984. La zona A è la riserva vera e propria, la zona B è la fascia di preriserva attorno."
-gruppo = "tutele"
+famiglia = "tutele"
+voce = "Riserva"
+titolo = "Nature Reserve"
+breve = "Il confine della riserva regionale, zone A e B"
+variabile = "Perimetro ufficiale della riserva, zone A e B"
+dato = "Osservatorio regionale biodiversità, Regione Siciliana"
+periodo = "Riserva istituita nel 1984"
+risoluzione = "Carta tecnica 1:10.000"
+stato = "ufficiale"
+testo = "Il confine ufficiale della riserva regionale. La zona A è la riserva vera e propria, la zona B è la fascia di preriserva attorno."
+gruppo = "riferimenti"
 tipo = "geojson"
 ordine = 40
 file = "dati/riserva.geojson"
 scarica = "dati/riserva.geojson"
 popup = "{nome}<b>{ettari} ettari</b>Isole dello Stagnone di Marsala"
-stato = "solido"
 credito = "Regione Siciliana"
 fonte = "Regione Siciliana, Osservatorio regionale biodiversità"
-periodo = "Perimetro su carta tecnica 1:10.000"
 licenza = "CC BY 4.0"
 limite = "Per gli atti amministrativi fa fede il decreto regionale."
 riferimenti = [["Servizio della Regione Siciliana", "https://map.sitr.regione.sicilia.it/orbs/rest/services/aree_protette/riserve_naturali/MapServer"]]
@@ -728,19 +968,23 @@ voci = [["#f7bd0a", "Zona A, riserva"], ["#f3d684", "Zona B, preriserva"]]
 
 [[strato]]
 id = "natura2000"
-titolo = "Siti Natura 2000"
-breve = "Quattro aree protette europee"
+famiglia = "tutele"
+voce = "Natura 2000"
+titolo = "Natura 2000 Sites"
+breve = "Le quattro aree tutelate dall'Unione europea"
+variabile = "Perimetro dei siti protetti dalle direttive Habitat e Uccelli"
+dato = "Agenzia europea dell'ambiente, da EMODnet Human Activities"
+periodo = "Edizioni 2019 e 2023"
+stato = "ufficiale"
 testo = "Le quattro aree che l'Europa tutela qui: tre per gli habitat, una per gli uccelli. Si sovrappongono, perché proteggono cose diverse."
-gruppo = "tutele"
+gruppo = "riferimenti"
 tipo = "geojson"
 ordine = 39
 file = "dati/natura2000.geojson"
 scarica = "dati/natura2000.geojson"
 popup = "{nome}<b>{codice}</b>{tipo}, {ettari} ettari"
-stato = "solido"
 credito = "EEA, EMODnet"
 fonte = "Agenzia europea dell'ambiente, attraverso EMODnet Human Activities"
-periodo = "Edizioni 2019 e 2023"
 licenza = "CC BY 4.0"
 limite = "Confini semplificati di pochi metri per alleggerire la mappa."
 riferimenti = [["EMODnet Human Activities", "https://emodnet.ec.europa.eu/en/human-activities"]]
@@ -757,40 +1001,25 @@ spessore = 1.8
 voci = [["#f5804a", "Confini Natura 2000"]]
 
 
-# -------------------- SALINE E CANALI --------------------
-
-# Un modello per sei strati: costruisci.py ne fa uno per ogni riga di burrasche.csv, con il suo titolo, il vento e il testo.
-[[strato]]
-id = "burrasca"
-modello = "burrasche"
-famiglia = "burrasche"
-gruppo = "acqua"
-tipo = "raster"
-ordine = 8
-opacita = 1
-stato = "solido"
-licenza = "CC BY 4.0, da dati pubblici"
-metodo = "Colori reali di Sentinel-2, con la stessa scala per tutti i giorni: quello che cambia da un'immagine all'altra è l'acqua. Il vento è la media più alta di sei ore nei tre giorni prima, misurata all'aeroporto di Birgi (NOAA)."
-risoluzione = "10 metri"
-limite = "È un'immagine da guardare, non una misura di torbidità. Il satellite vede solo i giorni con il cielo aperto, quindi molte burrasche mancano. Le macchie bianche sono nuvole o schiuma."
-riferimenti = [["Sentinel-2 livello 2A", "https://doi.org/10.5270/S2_-znk9xsj"], ["Vento: NOAA, Integrated Surface Database", "https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database"]]
-codice = "prepara_burrasche.py"
-
-
 [[strato]]
 id = "saline"
-titolo = "Saline"
-breve = "216 vasche, in uso o abbandonate"
+famiglia = "contesto"
+voce = "Saline"
+titolo = "Saltworks"
+breve = "Le vasche delle saline, in uso o abbandonate"
+variabile = "Perimetro delle vasche, in uso o abbandonate"
+dato = "OpenStreetMap"
+periodo = "Dicembre 2026"
+campione = "216 vasche"
+stato = "collaborativo"
 testo = "Le vasche delle saline attorno alla laguna. L'acqua passa da una all'altra, si concentra al sole e lascia il sale."
-gruppo = "idrografia"
+gruppo = "riferimenti"
 tipo = "geojson"
 ordine = 36
 file = "dati/saline.geojson"
 scarica = "dati/saline.geojson"
-stato = "solido"
 credito = "© OpenStreetMap"
 fonte = "© OpenStreetMap contributors"
-periodo = "Dicembre 2026"
 licenza = "ODbL 1.0"
 limite = "Cartografia collaborativa, da controllare per usi tecnici."
 codice = "prepara_vettori.py"
@@ -808,18 +1037,22 @@ voci = [["#f08aa4", "Vasche di salina"]]
 
 [[strato]]
 id = "canali"
-titolo = "Canali e fossi"
-breve = "Collegamenti d'acqua mappati"
-testo = "Canali, fossi e scoli già disegnati in OpenStreetMap. Quelli che mancano si possono aggiungere: contano per capire da dove arriva l'acqua dolce."
-gruppo = "idrografia"
+famiglia = "contesto"
+voce = "Canali"
+titolo = "Channels and Ditches"
+breve = "Canali, fossi e scoli che portano acqua alla laguna"
+variabile = "Tracciato di canali, fossi e scoli"
+dato = "OpenStreetMap"
+periodo = "Dicembre 2026"
+stato = "collaborativo"
+testo = "Canali, fossi e scoli già disegnati in OpenStreetMap: contano per capire da dove arriva l'acqua dolce. Quelli che mancano si possono aggiungere lì."
+gruppo = "riferimenti"
 tipo = "geojson"
 ordine = 42
 file = "dati/canali.geojson"
 scarica = "dati/canali.geojson"
-stato = "solido"
 credito = "© OpenStreetMap"
 fonte = "© OpenStreetMap contributors"
-periodo = "Dicembre 2026"
 licenza = "ODbL 1.0"
 limite = "Cartografia collaborativa e incompleta, da controllare per usi tecnici."
 codice = "prepara_vettori.py"
@@ -839,9 +1072,9 @@ voci = [["#2f9be0", "Canali e fossi"]]
 id = "temperatura_settori"
 titolo = "Serie di temperatura per settore"
 testo = "Una riga per ogni passaggio Landsat 8 o 9 dal 2013, con la temperatura mediana di tutta la laguna, di cinque settori e di quattro zone di mare. È la serie della sezione Analisi e si aggiorna ogni settimana. Gli anni prima sono nella serie storica."
-gruppo = "acqua"
+gruppo = "temperatura"
 scarica = "dati/temperatura/temperatura_settori.csv"
-stato = "solido"
+stato = "validato"
 fonte = "Landsat 8 e 9, Collection 2 livello 2, U.S. Geological Survey. Elaborazione Open Stagnone"
 periodo = "Dal <<primo>> al <<ultimo>>, <<passaggi>> passaggi"
 licenza = "CC BY 4.0"
@@ -853,9 +1086,9 @@ codice = "prepara_temperatura.py"
 id = "temperatura_celle"
 titolo = "Temperatura cella per cella"
 testo = "Gli stessi passaggi su una griglia di 90 metri, per la laguna e il mare vicino. File NetCDF secondo le convenzioni CF: si apre con QGIS, Python, R, MATLAB o Panoply."
-gruppo = "acqua"
+gruppo = "temperatura"
 scarica = "dati/temperatura/temperatura_celle.nc"
-stato = "solido"
+stato = "validato"
 fonte = "Landsat 8 e 9, Collection 2 livello 2, U.S. Geological Survey. Elaborazione Open Stagnone"
 periodo = "Dal <<primo>> al <<ultimo>>, <<passaggi>> passaggi"
 licenza = "CC BY 4.0"
@@ -867,7 +1100,7 @@ codice = "prepara_temperatura.py"
 id = "temperatura_storica"
 titolo = "Serie storica di temperatura, 1984–2021"
 testo = "I passaggi di Landsat 5 e 7 portati alla scala e all'ora di Landsat 8 e 9: insieme alla serie per settore fanno più di quarant'anni. Le correzioni stanno in colonne a parte: sottraendole si torna ai gradi dell'archivio."
-gruppo = "acqua"
+gruppo = "temperatura"
 scarica = "dati/temperatura/temperatura_storica.csv"
 stato = "esplorativo"
 fonte = "Landsat 5 e 7, Collection 2 livello 2, U.S. Geological Survey. Taratura sulla serie europea del mare ESA SST CCI. Elaborazione Open Stagnone"
@@ -882,7 +1115,7 @@ codice = "storica/serie.py"
 id = "temperatura_storica_celle"
 titolo = "Serie storica, cella per cella"
 testo = "Gli stessi passaggi di Landsat 5 e 7 sulla griglia di 90 metri della serie dal 2013, già corretti, con le due correzioni in variabili a parte. File NetCDF secondo le convenzioni CF."
-gruppo = "acqua"
+gruppo = "temperatura"
 scarica = "dati/temperatura/temperatura_storica_celle.nc"
 stato = "esplorativo"
 fonte = "Landsat 5 e 7, Collection 2 livello 2, U.S. Geological Survey. Taratura sulla serie europea del mare ESA SST CCI. Elaborazione Open Stagnone"
@@ -901,10 +1134,9 @@ fonte = "Modello Open Stagnone. Fondale: Open Stagnone e Università di Palermo.
 periodo = "Medie mensili del 2024"
 licenza = "CC BY 4.0, da dati pubblici"
 limite = "È un calcolo con le ipotesi di riferimento. La fascia fra le ipotesi, settore per settore, è nella pagina Analisi, linguetta Ricambio."
-gruppo = "acqua"
+gruppo = "circolazione"
 scarica = "dati/geotiff/giorni_in_laguna_mesi.tif"
 codice = "modello/stagnone2d.py"
-
 
 [[tabella]]
 id = "sale_mesi"
@@ -915,18 +1147,17 @@ fonte = "Modello Open Stagnone, controllato con le misure di ARPA Sicilia del 20
 periodo = "Medie mensili del 2024"
 licenza = "CC BY 4.0, da dati pubblici"
 limite = "Confrontato con 72 misure di ARPA sbaglia di <<sale_errore>> psu. Contano le differenze fra un posto e l'altro, più del numero esatto."
-gruppo = "acqua"
+gruppo = "circolazione"
 scarica = "dati/geotiff/sale_calcolato_mesi.tif"
 codice = "modello/stagnone2d.py"
-
 
 [[tabella]]
 id = "acqua_2005"
 titolo = "Misure in acqua del 2005-2006"
 testo = "Temperatura, sale, ossigeno, pH, trasparenza, clorofilla e nutrienti in tre punti della laguna, una volta al mese da luglio 2005 a giugno 2006, a una, due o tre profondità."
-gruppo = "acqua"
+gruppo = "circolazione"
 scarica = "dati/acqua/regione_2005_2006.csv"
-stato = "esplorativo"
+stato = "ufficiale"
 fonte = "Regione Siciliana, prima caratterizzazione delle acque di transizione, allegato II"
 periodo = "Dal 29 luglio 2005 al 20 giugno 2006, dodici date"
 licenza = "Riuso non commerciale, citando la Regione Siciliana"
@@ -939,9 +1170,9 @@ codice = "prepara_acqua.py"
 id = "passaggi"
 titolo = "Registro dei passaggi"
 testo = "Tutti i passaggi di Landsat 8 e 9 dal 2013, anche quelli scartati, con la quota di laguna e di mare visibile e il motivo dello scarto."
-gruppo = "acqua"
+gruppo = "temperatura"
 scarica = "dati/temperatura/passaggi.csv"
-stato = "solido"
+stato = "riferimento"
 fonte = "Landsat 8 e 9, Collection 2 livello 2, U.S. Geological Survey. Elaborazione Open Stagnone"
 periodo = "Dal 2013, <<registrati>> passaggi di cui <<passaggi>> usati"
 licenza = "CC BY 4.0"
@@ -953,9 +1184,9 @@ codice = "prepara_temperatura.py"
 id = "passaggi_storici"
 titolo = "Registro dei passaggi storici"
 testo = "Tutti i passaggi di Landsat 5 e 7 sulla laguna dal 1984, anche quelli scartati, con la quota di laguna e di mare visibile e il motivo dello scarto."
-gruppo = "acqua"
+gruppo = "temperatura"
 scarica = "dati/temperatura/passaggi_storici.csv"
-stato = "solido"
+stato = "riferimento"
 fonte = "Landsat 5 e 7, Collection 2 livello 2, U.S. Geological Survey. Elaborazione Open Stagnone"
 periodo = "Dal 1984, <<storici_registrati>> passaggi di cui <<storici>> usati"
 licenza = "CC BY 4.0"
@@ -967,9 +1198,9 @@ codice = "storica/leggi.py"
 id = "punta_misure"
 titolo = "Punta d'Alga, estate per estate"
 testo = "Una riga per ogni estate dal 1984: di quanti metri la riva si è spostata verso il mare aperto, quanto è larga la sabbia asciutta, fin dove arriva a nord, con quali satelliti e quante immagini."
-gruppo = "acqua"
+gruppo = "fondale"
 scarica = "dati/riva/punta_alga.csv"
-stato = "solido"
+stato = "validato"
 fonte = "Landsat 5, 7 e 8, U.S. Geological Survey. Contiene dati Copernicus Sentinel modificati, 2016-<<punta_al>>. Elaborazione Open Stagnone"
 periodo = "Estati dal 1984 al <<punta_al>>, da giugno a settembre"
 licenza = "CC BY 4.0"
@@ -977,12 +1208,11 @@ metodo = "Lo spostamento si misura sulla riva verso il mare, in sette tagli da o
 limite = "Contro <<punta_fini>> immagini satellitari a 2 metri, misurate a parte, la riva differisce di solito di <<punta_fini_m>> metri; contro le rive tracciate a mano sulle foto aeree di <<punta_foto_2005>> nel 2005 e di <<punta_foto_2008>> nel 2008. Verso la laguna il limite è meno netto, per la sabbia bagnata e le foglie morte. Il livello dell'acqua cambia da un giorno all'altro: la mediana dell'estate attenua l'effetto, non lo toglie."
 codice = "prepara_riva.py"
 
-
 [[tabella]]
 id = "costa_misure"
 titolo = "Riva esterna, punto per punto"
 testo = "Una riga ogni 50 metri di costa, da Birgi a Capo Lilibeo: dove, giudizio, spostamento, velocità, posizione sulle foto aeree e in ogni estate dal 1984."
-gruppo = "acqua"
+gruppo = "fondale"
 scarica = "dati/riva/costa_esterna.csv"
 stato = "esplorativo"
 fonte = "Landsat 5, 7, 8 e 9, U.S. Geological Survey. Elaborazione Open Stagnone"
@@ -992,14 +1222,13 @@ metodo = "Metri verso il mare rispetto alle estati 1984-1988, mediana di sette t
 limite = "Contro le rive tracciate a mano sulle foto aeree lo spostamento fra il 1999 e il 2019 differisce di solito di <<costa_foto_m>> metri. Dove un valore manca, quell'estate la riva non si vedeva bene."
 codice = "prepara_costa.py"
 
-
 [[tabella]]
 id = "punta_controllo"
 titolo = "Punta d'Alga, le misure di controllo a 2 metri"
 testo = "Le stesse misure su <<punta_fini>> immagini satellitari molto più dettagliate, fra il <<punta_fini_dal>> e il <<punta_fini_al>>: giorno, spostamento della riva dal 1984, larghezza della sabbia e fin dove arriva a nord. Servono a controllare la serie delle estati. Le immagini hanno licenza commerciale: qui ci sono solo i numeri."
-gruppo = "acqua"
+gruppo = "fondale"
 scarica = "dati/riva/controllo_2m.csv"
-stato = "solido"
+stato = "validato"
 fonte = "Misure su immagini QuickBird, GeoEye-1, WorldView e WorldView Legion (Vantor, già Maxar), SPOT 6 e Pléiades (CNES, Airbus DS). Elaborazione Open Stagnone"
 periodo = "<<punta_fini>> giorni fra il <<punta_fini_dal>> e il <<punta_fini_al>>, in tutte le stagioni"
 licenza = "CC BY 4.0, solo le misure"
@@ -1008,10 +1237,24 @@ limite = "Sono giorni singoli: il livello dell'acqua sposta la riva di qualche m
 codice = "prepara_riva.py"
 
 [[tabella]]
+id = "laser_mare"
+titolo = "Profondità misurata dal laser in mare"
+testo = "I tratti di laser usati per la mappa del mare vicino a riva, da Birgi a Capo Lilibeo: data, posizione, profondità, quota del fondo e la stima dal satellite fatta senza conoscere quel punto."
+gruppo = "fondale"
+scarica = "dati/profondita/laser_mare.csv"
+stato = "validato"
+fonte = "ICESat-2 ATL24 versione 3, NASA NSIDC DAAC. Elaborazione Open Stagnone"
+periodo = "Dal <<fuori_laser_primo>> al <<fuori_laser_ultimo>>, <<fuori_date>> date"
+licenza = "CC BY 4.0"
+metodo = "Come in laguna, con due regole in più: si scartano i tratti con gli echi sparsi su più di un metro e quelli che non somigliano ai vicini lungo la traccia. Ci sono solo i punti in cui il satellite vede il fondo."
+limite = "Fra date diverse, negli stessi punti, la differenza tipica è di <<fuori_laser_cm>> centimetri. Dentro le praterie il laser può misurare la cima delle foglie."
+codice = "prepara_batimetria_mare.py"
+
+[[tabella]]
 id = "bacini"
 titolo = "Quanta acqua c'è, settore per settore"
 testo = "Superficie, profondità media e volume della laguna e dei suoi cinque settori, e quanta parte sta in ogni classe di profondità."
-gruppo = "acqua"
+gruppo = "fondale"
 scarica = "dati/profondita/bacini.csv"
 stato = "esplorativo"
 fonte = "Contiene dati Copernicus Sentinel modificati, <<mappa_dal>>-<<mappa_al>>. Taratura su ICESat-2 ATL24 versione 3, NASA NSIDC DAAC. Elaborazione Open Stagnone"
@@ -1022,26 +1265,12 @@ limite = "Vale per il livello tipico dell'acqua: dieci centimetri in più o in m
 codice = "prepara_batimetria.py"
 
 [[tabella]]
-id = "settori"
-titolo = "Settori di analisi"
-testo = "I confini usati per le serie: bacino nord diviso in quattro parti, bacino sud e mare a ovest di Isola Lunga."
-gruppo = "acqua"
-scarica = "dati/temperatura/settori.geojson"
-stato = "solido"
-fonte = "Open Stagnone, dalla linea di costa di © OpenStreetMap contributors"
-periodo = "2026"
-licenza = "ODbL 1.0"
-metodo = "I due bacini sono divisi dalla linea fra Punta dello Stagnone e Punta Palermo, dove cresce la barriera di Posidonia. Le altre divisioni sono linee dritte, facili da rifare."
-limite = "Divisione di comodo per confrontare le zone, senza valore amministrativo."
-codice = "prepara_temperatura.py"
-
-[[tabella]]
 id = "specie"
 titolo = "Elenco delle specie d'acqua"
 testo = "Le <<specie>> specie d'acqua segnalate nello Stagnone, con nome italiano e scientifico, gruppo, numero di osservazioni, ultimo anno, categoria della lista rossa mondiale e codici GBIF e WoRMS."
 gruppo = "natura"
 scarica = "dati/specie.csv"
-stato = "solido"
+stato = "collaborativo"
 fonte = "GBIF, <<raccolte>> raccolte; WoRMS per ambienti e codici"
 periodo = "Fino al 2026"
 licenza = "CC BY 4.0"
@@ -1054,7 +1283,7 @@ titolo = "Raccolte da citare per le specie"
 testo = "Le raccolte GBIF da cui vengono le osservazioni, con licenza, DOI e citazione."
 gruppo = "natura"
 scarica = "dati/fonti_specie.csv"
-stato = "solido"
+stato = "riferimento"
 fonte = "GBIF"
 periodo = "Lette il 25 dicembre 2026"
 licenza = "CC0"
@@ -1067,7 +1296,7 @@ titolo = "Satellite dell'estate 2026"
 testo = "L'immagine che fa da sfondo alla mappa: 10 metri per punto, senza nuvole e senza riflessi del sole. È la mediana di quindici passaggi di Sentinel-2, con i colori dell'acqua schiariti per leggere i fondali."
 gruppo = "immagini"
 scarica = "dati/geotiff/satellite_estate_2026.tif"
-stato = "solido"
+stato = "immagine"
 fonte = "Contiene dati Copernicus Sentinel modificati. Elaborazione Open Stagnone"
 periodo = "Dal 1 agosto all'8 settembre 2026"
 licenza = "CC BY 4.0"
@@ -1081,7 +1310,7 @@ titolo = "Il fondale visto dall'alto"
 testo = "La foto aerea dell'autunno 2013 a due metri per punto, con gli scatti ricuciti, la luce pareggiata e il contrasto aumentato. Si leggono atolli, cordoni, canali e secche."
 gruppo = "immagini"
 scarica = "dati/geotiff/fondale_2013.tif"
-stato = "esplorativo"
+stato = "immagine"
 fonte = "Ortofoto ATA 2012-2013, Regione Siciliana. A Bocca Sud contiene dati Copernicus Sentinel modificati, 2026. Elaborazione Open Stagnone"
 periodo = "13 ottobre, 21 ottobre e 5 dicembre 2013"
 licenza = "CC BY 4.0"
@@ -1094,9 +1323,9 @@ codice = "prepara_fondale.py"
 id = "isole"
 titolo = "Isole"
 testo = "Isola Lunga, Mozia, Santa Maria e La Scuola: servono a togliere la terra dai calcoli sull'acqua."
-gruppo = "immagini"
+gruppo = "riferimenti"
 scarica = "dati/isole.geojson"
-stato = "solido"
+stato = "collaborativo"
 fonte = "© OpenStreetMap contributors"
 periodo = "Dicembre 2026"
 licenza = "ODbL 1.0"

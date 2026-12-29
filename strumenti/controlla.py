@@ -26,7 +26,7 @@ SITO = Path(__file__).resolve().parents[1]
 DATI = SITO / "dati"
 LOCALI = "da_autorizzare"  # cartella degli strati in preparazione, esclusa da git
 OBBLIGATORI = ("titolo", "breve", "testo", "fonte", "credito", "periodo", "licenza", "stato", "limite")
-IGNORATI = {LOCALI, "_lavoro", "__pycache__", ".git", "ingressi", "risultati"}  # le ultime due sono del modello
+IGNORATI = {LOCALI, "_lavoro", "__pycache__", ".git", "ingressi", "risultati"}  # le ultime due: modello e serie storica
 PRIVATO = re.compile(
     r"[A-Za-z]:[\\/](Users|_)|[/]Users/|[/]home/\w|[\w.+-]+@(?!users\.noreply)[\w-]+\.[a-z]{2,}\b"
 )
@@ -48,6 +48,8 @@ CATALOGHI = {
     "dati/LICENZE.md",
     "dati/temperatura/serie.json",
     "dati/temperatura/celle.bin.gz",
+    "dati/temperatura/storica.json",
+    "dati/temperatura/celle_storiche.bin.gz",
     "dati/acqua/acqua.json",
     "dati/correnti/giorni.json",
     "dati/correnti/ricambio.json",
@@ -198,6 +200,54 @@ def controlla_temperatura():
     domani = date.today() + timedelta(days=1)  # il computer di GitHub e' un'ora o due indietro
     verifica(ultimo <= controllo <= domani, "temperatura: data di controllo sbagliata")
     return passaggi
+
+
+def controlla_storica():
+    """La serie dal 1984 al 2021 e' ferma: celle, tabella, registro, scheda e correzioni dichiarate devono tornare fra loro."""
+    cartella, g = DATI / "temperatura", prepara_temperatura.griglia()
+    storica = leggi(cartella / "storica.json")
+    with Dataset(cartella / "temperatura_storica_celle.nc") as d:
+        d.set_auto_maskandscale(False)
+        cubo, tempo = d["temperatura"][:][:, g.piene], d["time"]
+        date_ = num2date(tempo[:], tempo.units)
+        satelliti = d["satellite"][:].tolist()
+        del_satellite, dell_ora = d["correzione_satellite"][:], d["correzione_ora"][:]
+    verifica([f"{q:%Y-%m-%d}" for q in date_] == storica["quando"], "storica: date diverse fra NetCDF e scheda")
+    verifica(satelliti == storica["satellite"] and set(satelliti) == {5, 7}, "storica: satelliti sbagliati")
+    gradi = np.where(cubo == prepara_temperatura.VUOTO, np.nan, cubo)
+    with gzip.open(cartella / "celle_storiche.bin.gz") as f:
+        verifica(f.read() == prepara_temperatura.decimi(gradi).tobytes(), "storica: celle diverse dal NetCDF")
+    verifica(prepara_temperatura.mediane(gradi, g) == storica["valori"], "storica: le mediane non tornano con le celle")
+
+    with open(cartella / "temperatura_storica.csv", encoding="utf-8") as f:
+        righe = list(csv.DictReader(f))
+    verifica([r["data_utc"][:10] for r in righe] == storica["quando"], "storica: la tabella ha altri passaggi")
+    for nome, valori in storica["valori"].items():
+        letti = [float(r[f"{nome}_c"]) if r[f"{nome}_c"] else None for r in righe]
+        verifica(letti == valori, f"storica: {nome} diverso fra tabella e scheda")
+    scritte = np.array([float(r["correzione_satellite_c"]) for r in righe])
+    verifica(np.abs(scritte - del_satellite).max() < 0.006, "storica: correzioni diverse fra tabella e NetCDF")
+    verifica(-0.05 < dell_ora.min() and dell_ora.max() < 0.6, "storica: correzione dell'ora impossibile")
+
+    # La correzione di ogni passaggio e' quella dichiarata per il suo periodo, piu' l'onda dell'anno.
+    taratura = storica["taratura"]
+    scarti = np.array([p["scarto"] for p in taratura["gruppi"]])[storica["gruppo"]]
+    w = 2 * np.pi * np.array([q.timetuple().tm_yday for q in date_]) / 365.25
+    attese = -(scarti + taratura["onda"][0] * np.cos(w) + taratura["onda"][1] * np.sin(w))
+    verifica(np.abs(attese - del_satellite).max() < 0.01, "storica: correzioni diverse da quelle dichiarate")
+    for k, periodo in enumerate(taratura["gruppi"]):
+        verifica(storica["gruppo"].count(k) == periodo["passaggi"], f"storica: {periodo['nome']} incompleto")
+
+    with open(cartella / "passaggi_storici.csv", encoding="utf-8") as f:
+        registro = list(csv.DictReader(f))
+    usati = [r["scena"] for r in registro if r["esito"] == "usato"]
+    verifica(usati == [r["scena"] for r in righe], "storica: il registro dice altri passaggi usati")
+    verifica({r["esito"] for r in registro} <= ESITI | {"troppo presto", "velo di nubi"}, "storica: esito sconosciuto")
+    pagina = " ".join((SITO / "index.html").read_text("utf-8").split())
+    freddo = f"{-min(p['scarto'] for p in taratura['gruppi']):.1f}".replace(".", ",")
+    for frase in (f"anche {len(usati)} passaggi di Landsat 5 e 7", f"Landsat 5 legge {freddo} °C in meno"):
+        verifica(frase in pagina, f"storica: index.html non dice «{frase}»")
+    return len(usati)
 
 
 def controlla_acqua():
@@ -442,7 +492,7 @@ def main():
     percorsi = leggi(DATI / "percorsi.json")
     controlla_percorsi(percorsi, {s["id"] for s in catalogo["strati"]})
     foto = controlla_foto()
-    passaggi = controlla_temperatura()
+    passaggi, storici = controlla_temperatura(), controlla_storica()
     controlla_acqua()
     controlla_correnti()
     controlla_profondita()
@@ -469,7 +519,8 @@ def main():
 
     peso = sum(f.stat().st_size for f in pubblici) / 1e6
     print(f"{len(catalogo['strati'])} strati pubblici, {len(locali)} solo in locale,", end=" ")
-    print(f"{len(percorsi)} percorsi, {passaggi} passaggi, {foto} foto, {len(pubblici)} file, {peso:.1f} MB")
+    print(f"{len(percorsi)} percorsi, {passaggi} passaggi e {storici} storici, {foto} foto,", end=" ")
+    print(f"{len(pubblici)} file, {peso:.1f} MB")
     print("\n".join(f"PROBLEMA  {p}" for p in problemi) or "Tutto a posto.")
     sys.exit(bool(problemi))
 

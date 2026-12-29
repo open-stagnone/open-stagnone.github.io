@@ -80,6 +80,25 @@ const FIGURE = {
     </svg>${didascalia('Temperatura superficiale mediana di ogni mese, in gradi, a metà mattina.')}`;
   },
 
+  /* Una barra per anno, sopra o sotto il valore tipico, con i colori delle mappe del calore. La linea e' la tendenza. */
+  decenni: ({ valori: { anni, retta } }) => {
+    const passo = 322 / anni.length,
+      x = (i) => 34 + i * passo,
+      y = (v) => 76 - v * 34,
+      colore = (v) => `rgb(${tinta(Math.sign(v) * Math.max(0.7, Math.abs(v)), 1.6)})`,
+      [primo, ultimo] = [anni[0][0], anni.at(-1)[0]];
+    return `<svg viewBox="0 0 360 166" role="img" aria-label="Scarto di ogni anno dal valore tipico, dal ${primo} al ${ultimo}: ${anni.map(([a, v]) => `${a} ${num(v, 1)}`).join(', ')}. La tendenza va da ${num(retta[0], 1)} a ${num(retta[1], 1)} gradi">
+      ${[1, 0, -1].map((v) => `<path class="asse" d="M34 ${y(v)}H356" /><text class="piccolo" x="27" y="${y(v) + 4.5}" text-anchor="end">${v > 0 ? '+' : ''}${num(v)}</text>`).join('')}
+      ${anni.map(([a, v], i) => `<rect x="${(x(i) + 0.8).toFixed(1)}" y="${Math.min(y(v), y(0)).toFixed(1)}" width="${(passo - 1.6).toFixed(1)}" height="${Math.max(1, Math.abs(y(v) - y(0))).toFixed(1)}" rx="1.5" fill="${colore(v)}" />`).join('')}
+      <path class="linea tendenza" d="M${x(0.5).toFixed(1)} ${y(retta[0]).toFixed(1)}L${x(anni.length - 0.5).toFixed(1)} ${y(retta[1]).toFixed(1)}" />
+      ${anni
+        .map(([a], i) => [a, i])
+        .filter(([a]) => a % 10 === 0)
+        .map(([a, i]) => `<text class="piccolo" x="${x(i + 0.5).toFixed(1)}" y="162" text-anchor="middle">${a}</text>`)
+        .join('')}
+    </svg>${didascalia('Di quanti gradi ogni anno si scosta dal valore tipico degli stessi giorni, in laguna. La linea è la tendenza.')}`;
+  },
+
   /* Il sale in mezzo agli atolli, mese per mese: linea piena oggi, tratteggiata vent'anni prima, azzurra il mare aperto. */
   sale: ({ valori: { oggi, prima, mare, anni } }) => {
     const x = (i) => 34 + i * 27.6,

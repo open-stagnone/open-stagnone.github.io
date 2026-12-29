@@ -62,7 +62,7 @@ fonte = [["ARPA Sicilia, acque di transizione, dati 2024", "https://www.arpa.sic
 id = "calore"
 icona = "thermometer"
 titolo = "Temperatura dell'acqua"
-breve = "Dal giorno alla notte, dall'estate all'inverno"
+breve = "Dal giorno alla notte, dal 1984 a oggi"
 
 [[percorso.tappa]]
 titolo = "Al mattino"
@@ -98,6 +98,15 @@ strati = ["calore_inverno"]
 figura = { tipo = "annata" }
 fonte = [["Landsat 8 e 9, <<passaggi>> passaggi dal 2013 al <<anno>>. Elaborazione Open Stagnone", ""]]
 azione = ["analisi", "Apri le serie"]
+
+[[percorso.tappa]]
+titolo = "Di anno in anno"
+testo = "Con quattro satelliti si torna fino al 1984. Da allora la laguna si è scaldata di circa <<caldo_anno>> °C ogni dieci anni, e in luglio e agosto di <<caldo_estate>>. Nelle altre stagioni, prese una per una, l'aumento non si distingue. I satelliti più vecchi leggevano troppo freddo: prima di unirli agli altri sono stati corretti."
+vista = "laguna"
+strati = ["calore_mattina"]
+figura = { tipo = "decenni" }
+fonte = [["Landsat 5, 7, 8 e 9, USGS, <<lunga>> passaggi. Elaborazione Open Stagnone", ""], ["Il mare di riferimento: Embury et al., 2024", "https://doi.org/10.1038/s41597-024-03147-w"], ["L'errore di Landsat 5: Hook et al., 2004", "https://doi.org/10.1109/TGRS.2004.839092"]]
+azione = ["analisi", "Apri la serie dal 1984", "temperatura:1984"]
 
 [[percorso.tappa]]
 titolo = "Quello che il satellite non vede"

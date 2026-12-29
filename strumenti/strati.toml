@@ -16,7 +16,7 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.11"
+versione = "0.12"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -733,7 +733,7 @@ voci = [["#2f9be0", "Canali e fossi"]]
 [[tabella]]
 id = "temperatura_settori"
 titolo = "Serie di temperatura per settore"
-testo = "Una riga per ogni passaggio Landsat 8 o 9 dal 2013, con la temperatura mediana di tutta la laguna, di cinque settori e del mare a ovest. È la serie della sezione Analisi e si aggiorna ogni settimana."
+testo = "Una riga per ogni passaggio Landsat 8 o 9 dal 2013, con la temperatura mediana di tutta la laguna, di cinque settori e del mare a ovest. È la serie della sezione Analisi e si aggiorna ogni settimana. Gli anni prima sono nella serie storica."
 gruppo = "acqua"
 scarica = "dati/temperatura/temperatura_settori.csv"
 stato = "solido"
@@ -757,6 +757,35 @@ licenza = "CC BY 4.0"
 metodo = "Media dei pixel buoni da 30 metri in celle da 90, ad almeno 100 metri dalla riva. UTM 33N, EPSG:32633."
 limite = "Fra 100 e 200 metri dalla riva, di giorno, la terra calda può alzare la misura di qualche decimo di grado."
 codice = "prepara_temperatura.py"
+
+[[tabella]]
+id = "temperatura_storica"
+titolo = "Serie storica di temperatura, 1984–2021"
+testo = "I passaggi di Landsat 5 e 7 portati alla scala e all'ora di Landsat 8 e 9: insieme alla serie per settore fanno più di quarant'anni. Le correzioni stanno in colonne a parte: sottraendole si torna ai gradi dell'archivio."
+gruppo = "acqua"
+scarica = "dati/temperatura/temperatura_storica.csv"
+stato = "esplorativo"
+fonte = "Landsat 5 e 7, Collection 2 livello 2, U.S. Geological Survey. Taratura sulla serie europea del mare ESA SST CCI. Elaborazione Open Stagnone"
+periodo = "Dal <<storici_primo>> al <<storici_ultimo>>, <<storici>> passaggi"
+licenza = "CC BY 4.0"
+metodo = "Stesse celle, stesse distanze dalla riva e stesse soglie contro le nubi della serie dal 2013. A ogni passaggio si toglie lo scarto del suo satellite dalla serie europea, misurato su cinque mari e diverso per periodo e stagione, e si aggiunge il calore che manca per arrivare alle 9:50 UTC, dal modello delle correnti."
+limite = "Fra il 1988 e il 1999 la correzione di Landsat 5 è grande, 2,2 °C, e la causa dell'errore non è nota. Ogni correzione è incerta di circa un decimo di grado: conta per la tendenza, non per le differenze fra un punto e l'altro. Dopo il 2021 Landsat 7 passava troppo presto per confrontarlo."
+riferimenti = [["Embury et al., 2024. La serie europea del mare. Scientific Data 11, 326", "https://doi.org/10.1038/s41597-024-03147-w"], ["Hook et al., 2004. Landsat 5 e le boe del lago Tahoe. IEEE TGRS 42, 2767-2776", "https://doi.org/10.1109/TGRS.2004.839092"]]
+codice = "storica/serie.py"
+
+[[tabella]]
+id = "temperatura_storica_celle"
+titolo = "Serie storica, cella per cella"
+testo = "Gli stessi passaggi di Landsat 5 e 7 sulla griglia di 90 metri della serie dal 2013, già corretti, con le due correzioni in variabili a parte. File NetCDF secondo le convenzioni CF."
+gruppo = "acqua"
+scarica = "dati/temperatura/temperatura_storica_celle.nc"
+stato = "esplorativo"
+fonte = "Landsat 5 e 7, Collection 2 livello 2, U.S. Geological Survey. Taratura sulla serie europea del mare ESA SST CCI. Elaborazione Open Stagnone"
+periodo = "Dal <<storici_primo>> al <<storici_ultimo>>, <<storici>> passaggi"
+licenza = "CC BY 4.0"
+metodo = "Media dei pixel buoni da 30 metri in celle da 90, ad almeno 100 metri dalla riva. UTM 33N, EPSG:32633. La correzione dell'ora è quella del settore di ogni cella."
+limite = "Il sensore termico di Landsat 5 vedeva quadrati di 120 metri, più larghi di una cella: il dettaglio è minore che nella serie dal 2013. Controllato: vicino a riva non legge più caldo degli altri."
+codice = "storica/serie.py"
 
 [[tabella]]
 id = "ricambio_mesi"
@@ -814,6 +843,20 @@ licenza = "CC BY 4.0"
 metodo = "Laguna coperta: se ne vede meno del 70%. Mare coperto: se ne vede meno della metà. Nubi sottili: mare e laguna insieme molto sotto la temperatura tipica del periodo. Illeggibile: file rotto nell'archivio. La colonna nota spiega le correzioni fatte a mano."
 limite = "La quota visibile viene dalla maschera delle nubi del prodotto Landsat, che a volte sbaglia."
 codice = "prepara_temperatura.py"
+
+[[tabella]]
+id = "passaggi_storici"
+titolo = "Registro dei passaggi storici"
+testo = "Tutti i passaggi di Landsat 5 e 7 sulla laguna dal 1984, anche quelli scartati, con la quota di laguna e di mare visibile e il motivo dello scarto."
+gruppo = "acqua"
+scarica = "dati/temperatura/passaggi_storici.csv"
+stato = "solido"
+fonte = "Landsat 5 e 7, Collection 2 livello 2, U.S. Geological Survey. Elaborazione Open Stagnone"
+periodo = "Dal 1984, <<storici_registrati>> passaggi di cui <<storici>> usati"
+licenza = "CC BY 4.0"
+metodo = "Gli stessi motivi del registro dal 2013, più due. Troppo presto: il satellite è passato più di un'ora e dieci prima di Landsat 8 e 9. Velo di nubi: il mare è oltre due gradi e mezzo più freddo di quanto dice la serie europea quel giorno."
+limite = "La quota visibile viene dalla maschera delle nubi del prodotto Landsat, che a volte sbaglia."
+codice = "storica/leggi.py"
 
 [[tabella]]
 id = "punta_misure"

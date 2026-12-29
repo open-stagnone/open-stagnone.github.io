@@ -119,7 +119,9 @@ export function avviaPannello() {
   };
   $('#s-esplora').addEventListener('click', (e) => {
     const b = e.target.closest('[data-vai]');
-    if (b) annuncia('sezione', b.dataset.vai);
+    if (!b) return;
+    if (b.dataset.tema) annuncia('tema', b.dataset.tema);
+    annuncia('sezione', b.dataset.vai);
   });
   $('#piega').onclick = () => piega(!document.body.classList.contains('chiuso'));
   $('.salta').onclick = (e) => {

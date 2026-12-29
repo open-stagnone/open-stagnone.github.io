@@ -182,19 +182,23 @@ export function portataOraria(dove, { valori, etichetta }, scegli) {
   leggibile(dove, suoi, (p) => scegli(p.ora));
 }
 
-/* Uno scarto per passaggio e, per ogni anno, la mediana. Toccando un anno lo si porta nel primo grafico. */
-export function annoPerAnno(dove, { punti, mediane, anno, etichetta }, scegli) {
+/* Uno scarto per passaggio e, per ogni anno, la mediana; la linea e' la tendenza, se c'e'. Toccando un anno lo si porta nel
+   primo grafico. Quando gli anni sono tanti si scrive un'etichetta ogni cinque, e sempre quella dell'anno scelto. */
+export function annoPerAnno(dove, { punti, mediane, anno, retta, etichetta }, scegli) {
   const c = cornice(dove, 178, [...punti.map((p) => p.v), 0.5, -0.5], true),
     anni = mediane.map((m) => m.anno),
     largo = c.dentro / anni.length,
     x = (a) => MARGINI.sinistra + (anni.indexOf(a) + 0.5) * largo,
     con = mediane.filter((m) => m.v !== null),
-    segna = (a) => (a === anno ? ' ora' : '');
+    segna = (a) => (a === anno ? ' ora' : ''),
+    scritti = largo > 20 ? anni : anni.filter((a) => a === anno || (a % 5 === 0 && Math.abs(a - anno) * largo > 24)),
+    capi = [anni[0], anni.at(-1)];
   dove.innerHTML = `<svg viewBox="0 0 ${c.larghezza} 178" height="178" role="img" tabindex="0" aria-label="${etichetta}">
     ${c.righe}
-    ${anni.map((a) => `<text x="${x(a).toFixed(1)}" y="170" text-anchor="middle"${a === anno ? ' class="forte"' : ''}>’${String(a).slice(2)}</text>`).join('')}
-    ${punti.map((p) => `<circle class="singolo${segna(p.anno)}" cx="${x(p.anno).toFixed(1)}" cy="${c.y(p.v).toFixed(1)}" r="2.6"/>`).join('')}
-    ${con.map((m) => `<rect class="mediana${segna(m.anno)}" x="${(x(m.anno) - largo * 0.36).toFixed(1)}" y="${(c.y(m.v) - 2).toFixed(1)}" width="${(largo * 0.72).toFixed(1)}" height="4" rx="2"/>`).join('')}
+    ${scritti.map((a) => `<text x="${x(a).toFixed(1)}" y="170" text-anchor="middle"${a === anno ? ' class="forte"' : ''}>’${String(a).slice(2)}</text>`).join('')}
+    ${punti.map((p) => `<circle class="singolo${segna(p.anno)}" cx="${x(p.anno).toFixed(1)}" cy="${c.y(p.v).toFixed(1)}" r="${largo > 20 ? 2.6 : 1.8}"/>`).join('')}
+    ${con.map((m) => `<rect class="mediana${segna(m.anno)}" x="${(x(m.anno) - largo * (largo > 20 ? 0.36 : 0.44)).toFixed(1)}" y="${(c.y(m.v) - 2).toFixed(1)}" width="${(largo * (largo > 20 ? 0.72 : 0.88)).toFixed(1)}" height="4" rx="2"/>`).join('')}
+    ${retta ? `<path class="tendenza" d="M${capi.map((a) => `${x(a).toFixed(1)} ${c.y(retta(a)).toFixed(1)}`).join('L')}"/>` : ''}
   </svg>`;
   leggibile(
     dove,

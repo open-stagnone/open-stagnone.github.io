@@ -82,28 +82,36 @@ function dadi(seme) {
 }
 
 /* Gradi per decennio, con l'intervallo al 95%. Si ricampionano gli anni interi, perche' i passaggi dello stesso anno si
-   somigliano e contarli come indipendenti darebbe un intervallo troppo stretto. */
-export function tendenza(decenni, anni, scarti, prove = 2000) {
-  const perAnno = new Map();
-  anni.forEach((a, i) => {
-    const s = perAnno.get(a) || [0, 0, 0, 0, 0],
-      t = decenni[i],
-      y = scarti[i];
-    [1, t, y, t * t, t * y].forEach((v, k) => (s[k] += v));
-    perAnno.set(a, s);
-  });
-  const blocchi = [...perAnno.values()];
+   somigliano e contarli come indipendenti darebbe un intervallo troppo stretto. Se la taratura dei satelliti e' incerta,
+   "errori" dice di quanto puo' sbagliare ogni passaggio in ognuna delle prove di taratura: ogni ricampionamento ne usa una. */
+export function tendenza(decenni, anni, scarti, errori = null, prove = 2000) {
+  const somme = (valori) => {
+    const perAnno = new Map();
+    anni.forEach((a, i) => {
+      const s = perAnno.get(a) || [0, 0, 0, 0, 0],
+        t = decenni[i],
+        y = valori[i];
+      [1, t, y, t * t, t * y].forEach((v, k) => (s[k] += v));
+      perAnno.set(a, s);
+    });
+    return [...perAnno.values()];
+  };
+  const blocchi = somme(scarti);
   if (blocchi.length < 8 || scarti.length < 24) return null;
-  const pendenza = (scelti) => {
-    const [n, t, y, tt, ty] = scelti.reduce((s, b) => s.map((v, k) => v + b[k]), [0, 0, 0, 0, 0]);
-    return (n * ty - t * y) / (n * tt - t * t);
+  const retta = (scelti) => {
+    const [n, t, y, tt, ty] = scelti.reduce((s, b) => s.map((v, k) => v + b[k]), [0, 0, 0, 0, 0]),
+      pendenza = (n * ty - t * y) / (n * tt - t * t);
+    return [pendenza, (y - pendenza * t) / n];
   };
   const caso = dadi(7),
-    tiri = Array.from({ length: prove }, () =>
-      pendenza(blocchi.map(() => blocchi[Math.floor(caso() * blocchi.length)])),
-    ),
-    s = ordina(tiri.filter(Number.isFinite));
-  return { stima: pendenza(blocchi), basso: quantile(s, 0.025), alto: quantile(s, 0.975) };
+    varianti = errori ? errori.map((e) => somme(scarti.map((y, i) => y - e[i]))) : [blocchi],
+    tiri = Array.from({ length: prove }, (_, k) => {
+      const v = varianti[k % varianti.length];
+      return retta(v.map(() => v[Math.floor(caso() * v.length)]))[0];
+    }),
+    s = ordina(tiri.filter(Number.isFinite)),
+    [stima, zero] = retta(blocchi);
+  return { stima, zero, basso: quantile(s, 0.025), alto: quantile(s, 0.975) };
 }
 
 /* Per ogni cella la mediana, sui passaggi scelti, della differenza dal valore della laguna. Il cubo e' in decimi di

@@ -18,6 +18,7 @@ import pandas as pd
 import rasterio as rio
 
 import raster_web
+from prepara_temperatura import onde
 
 QUI = Path(__file__).resolve().parent
 SITO = QUI.parent
@@ -171,8 +172,17 @@ def numeri():
     atolli = next(z for z in modello["zone"] if z["id"] == "atolli")
     estate = lambda campo: round(sum(atolli[campo][6:8]) / 2)  # luglio e agosto
     opere = {f"meno_{o['id']}": round(abs(o["giorni"])) for o in modello["opere"]}
+    storica, lunga = leggi(DATI / "temperatura" / "storica.json"), serie_lunga()
+    caldo = lambda t: virgola(np.polyfit(t.decenni, t.scarto, 1)[0])  # gradi ogni dieci anni
     return {
         **opere,
+        "storici": len(storica["quando"]),
+        "storici_registrati": righe("temperatura/passaggi_storici.csv"),
+        "storici_primo": data(storica["quando"][0]),
+        "storici_ultimo": data(storica["quando"][-1]),
+        "lunga": len(lunga),
+        "caldo_anno": caldo(lunga),
+        "caldo_estate": caldo(lunga[lunga.quando.dt.month.isin([7, 8])]),
         "ricambio_giorni": estate("giorni"),
         "ricambio_basso": estate("giorni_basso"),
         "ricambio_alto": estate("giorni_alto"),
@@ -251,6 +261,31 @@ def valori_annata():
     return {"laguna": mesi.laguna_c.tolist(), "mare": mesi.mare_c.tolist()}
 
 
+def serie_lunga():
+    """La temperatura della laguna dal 1984, tutti i satelliti insieme: di quanto ogni passaggio si scosta dal valore tipico
+    di quei giorni. Lo stesso conto della sezione Analisi."""
+    vecchia, nuova = (leggi(DATI / "temperatura" / f"{nome}.json") for nome in ("storica", "serie"))
+    t = pd.DataFrame(
+        {
+            "quando": pd.to_datetime(vecchia["quando"] + nuova["quando"]),
+            "gradi": vecchia["valori"]["laguna"] + nuova["valori"]["laguna"],
+        }
+    ).dropna()
+    ciclo, *_ = np.linalg.lstsq(onde(t.quando), t.gradi, rcond=None)
+    t["scarto"] = t.gradi - onde(t.quando) @ ciclo
+    t["decenni"] = (t.quando - pd.Timestamp("2020-01-01")).dt.days / 3652.5
+    return t
+
+
+def valori_decenni():
+    """Lo scarto mediano di ogni anno e la retta della tendenza, al primo e all'ultimo anno."""
+    t = serie_lunga()
+    anni = t.scarto.groupby(t.quando.dt.year).median().round(2)
+    pendenza, zero = np.polyfit(t.decenni, t.scarto, 1)
+    capi = [round(float(zero + pendenza * (a + 0.5 - 2020) / 10), 2) for a in (anni.index[0], anni.index[-1])]
+    return {"anni": [[int(a), float(v)] for a, v in anni.items()], "retta": capi}
+
+
 def valori_scalino():
     """Il fondo attraverso la barriera di Posidonia, dal laser: mediana e fascia ogni 50 metri, tutte le date insieme."""
     t = pd.read_csv(DATI / "profondita" / "profondita_laser.csv")
@@ -316,6 +351,8 @@ def percorsi(strati):
                 figura["valori"] = valori_ettari(strati)
             if figura.get("tipo") == "annata":
                 figura["valori"] = valori_annata()
+            if figura.get("tipo") == "decenni":
+                figura["valori"] = valori_decenni()
             if figura.get("tipo") == "scalino":
                 figura["valori"] = valori_scalino()
             if figura.get("tipo") == "lingua":

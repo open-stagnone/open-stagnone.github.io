@@ -4,8 +4,8 @@ message: "Se usi Open Stagnone, citalo così. Cita anche la fonte di ogni strato
 type: software
 authors:
   - name: "Open Stagnone contributors"
-version: "0.11"
-date-released: "2026-12-28"
+version: "0.12"
+date-released: "2026-12-29"
 license: MIT
 url: "https://open-stagnone.github.io/"
 repository-code: "https://github.com/open-stagnone/open-stagnone.github.io"

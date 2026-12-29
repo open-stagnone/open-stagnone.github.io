@@ -712,6 +712,11 @@ h3 {
 .figura .linea.mare {
   stroke: var(--mare);
 }
+.figura .linea.tendenza {
+  stroke: var(--testo);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
 .figura .linea.prima {
   stroke: var(--testo);
   stroke-width: 2;
@@ -1664,6 +1669,12 @@ summary::-webkit-details-marker {
 }
 .grafico .mediana {
   fill: var(--primario);
+}
+.grafico .tendenza {
+  fill: none;
+  stroke: var(--testo);
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 .grafico :is(.passaggio, .singolo.ora, .mediana.ora) {
   fill: var(--accento);

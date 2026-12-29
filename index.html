@@ -6,7 +6,7 @@
     <title>Open Stagnone: mappe e dati aperti sullo Stagnone di Marsala</title>
     <meta
       name="description"
-      content="Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsala: temperatura dal 2013, habitat, specie d'acqua e dati aperti."
+      content="Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsala: temperatura dal 1984, habitat, specie d'acqua e dati aperti."
     />
     <meta name="theme-color" content="#04161b" />
     <meta property="og:type" content="website" />
@@ -15,7 +15,7 @@
     <meta property="og:title" content="Open Stagnone" />
     <meta
       property="og:description"
-      content="Temperatura dal 2013, habitat, specie d'acqua e dati aperti sullo Stagnone di Marsala. Per analisi e monitoraggio."
+      content="Temperatura dal 1984, habitat, specie d'acqua e dati aperti sullo Stagnone di Marsala. Per analisi e monitoraggio."
     />
     <meta property="og:image" content="https://open-stagnone.github.io/anteprima.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -89,9 +89,9 @@
               Piattaforma open source per l'analisi e il monitoraggio dello Stagnone di Marsala, per proteggere i suoi
               ecosistemi e valorizzarne la biodiversità.
             </p>
-            <button class="pulsante pieno largo" data-vai="analisi">
+            <button class="pulsante pieno largo" data-vai="analisi" data-tema="temperatura:1984">
               <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#chart-line" /></svg>Analizza la
-              temperatura dal 2013
+              temperatura dal 1984
             </button>
             <h2>La laguna in numeri</h2>
             <dl class="numeri">
@@ -162,8 +162,14 @@
           </div>
           <div id="a-temperatura" role="tabpanel">
             <p class="intro">
-              Temperatura superficiale dell'acqua dal 2013, da <span id="a-quanti">oltre duecento</span> passaggi di
-              Landsat 8 e 9. Scegli un settore o tocca l'acqua sulla mappa.
+              Temperatura superficiale dell'acqua
+              <span id="a-serie">dal 2013, da oltre duecento passaggi di Landsat 8 e 9.</span> Scegli un settore o tocca
+              l'acqua sulla mappa.
+            </p>
+            <div class="scelta" id="a-dal" role="group" aria-label="Da quando"></div>
+            <p class="nota" id="a-corretti" hidden>
+              Landsat 5 e 7 leggono troppo freddo, anche di due gradi: qui sono già corretti. Come, è spiegato in Metodo
+              e limiti.
             </p>
             <div class="filtri" id="a-dove" role="group" aria-label="Dove"></div>
             <p class="nota" id="a-luogo"></p>
@@ -195,7 +201,8 @@
               ></label>
             </div>
             <p class="nota">
-              Gradi in più o in meno rispetto al valore tipico di quei giorni. La barra è la mediana dell'anno.
+              Gradi in più o in meno rispetto al valore tipico di quei giorni. La barra è la mediana
+              dell'anno.<span id="a-chiave-retta" hidden> La linea è la tendenza.</span>
             </p>
             <figure class="grafico" id="a-anni"></figure>
             <button class="colora" id="a-colora" role="switch" aria-checked="true">
@@ -207,7 +214,17 @@
                 <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Questa serie, CSV
               </button>
               <a class="pulsante piccolo" href="dati/temperatura/temperatura_celle.nc" download>
-                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Tutte le celle,
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Celle dal 2013,
+                NetCDF
+              </a>
+              <a
+                class="pulsante piccolo"
+                id="a-storiche"
+                href="dati/temperatura/temperatura_storica_celle.nc"
+                download
+                hidden
+              >
+                <svg class="icona" aria-hidden="true"><use href="grafica/icone.svg#download" /></svg>Celle 1984–2021,
                 NetCDF
               </a>
             </div>
@@ -244,6 +261,29 @@
                   quella curva; l'intervallo si ottiene ricampionando gli anni interi.
                 </li>
                 <li>
+                  Dal 1984 ci sono anche 390 passaggi di Landsat 5 e 7, con le stesse celle e le stesse soglie. Unirli
+                  così come sono darebbe un riscaldamento falso, quasi tre volte quello vero: i satelliti vecchi leggono
+                  troppo freddo. Lo si vede confrontandoli, in cinque mari, con una
+                  <a href="https://doi.org/10.1038/s41597-024-03147-w">serie europea</a> che non usa Landsat.
+                </li>
+                <li>
+                  Rispetto a Landsat 8 e 9, Landsat 5 legge 2,2 °C in meno fra il 1988 e il 1999 e da 0,4 a 1,0 negli
+                  altri anni; Landsat 7 0,3 in meno. Questi scarti sono stati tolti, tenendo conto della stagione. Fra il
+                  1999 e il 2002 lo stesso errore era stato misurato con le
+                  <a href="https://doi.org/10.1109/TGRS.2004.839092">boe del lago Tahoe</a>; per gli anni prima la causa
+                  non è nota.
+                </li>
+                <li>
+                  I satelliti vecchi passavano fino a un'ora prima: con la curva del mattino calcolata dal modello delle
+                  correnti i loro valori sono portati alle 9:50 UTC, da zero a cinque decimi in più.
+                </li>
+                <li>
+                  Fra il 1984 e il 2026, contando tutti i mesi, la laguna si è scaldata di 0,3 °C per decennio. Un
+                  calcolo che non usa satelliti, solo aria, sole, vento e umidità, dà lo stesso valore. Cambiando una
+                  scelta per volta il risultato resta fra 0,2 e 0,3, ma gli ultimi anni pesano: fermandosi al 2019 scende
+                  sotto 0,2.
+                </li>
+                <li>
                   Il mare di confronto sta davanti a Isola Lunga e può raffreddarsi per giorni: il 18 luglio 2024 era a
                   22,2 °C, lo stesso valore misurato da Sentinel-3.
                 </li>
@@ -263,6 +303,10 @@
                 <a
                   href="https://github.com/open-stagnone/open-stagnone.github.io/blob/main/strumenti/prepara_temperatura.py"
                   >prepara_temperatura.py</a
+                >; per i satelliti vecchi, con tutte le prove,
+                <a
+                  href="https://github.com/open-stagnone/open-stagnone.github.io/blob/main/strumenti/storica/LEGGIMI.md"
+                  >strumenti/storica</a
                 >. Dati: Landsat, U.S. Geological Survey.
               </p>
             </details>
@@ -673,7 +717,7 @@
           </p>
           <h2>Come citare</h2>
           <blockquote id="citazione">
-            Open Stagnone, piattaforma aperta sullo Stagnone di Marsala, versione <span id="versione">0.11</span>, 2026.
+            Open Stagnone, piattaforma aperta sullo Stagnone di Marsala, versione <span id="versione">0.12</span>, 2026.
             https://open-stagnone.github.io
           </blockquote>
           <button class="pulsante" id="copia-citazione">

@@ -54,9 +54,11 @@ const COLORI = ['#1c5a9c', '#7fb0d8', '#ecebe6', '#e39a6b', '#a93a17'];
 const ESTREMO = 2; // gradi: oltre, il colore non cambia piu'
 const OVEST = 40; // colonna della griglia da cui il mare compare nella mappa
 
-const stato = { dove: 'laguna', misura: 'valore', mesi: 'estate', anno: null, colora: true };
-let serie, // passaggi, settori e mediane
-  cubo, // ogni cella, in decimi di grado
+/* Da quando e con quali satelliti. */
+const INIZI = { 2013: 'Landsat 8 e 9', 1984: 'Landsat 5, 7, 8 e 9' };
+
+const stato = { dove: 'laguna', misura: 'valore', mesi: 'estate', anno: null, colora: true, dal: '2013' };
+let serie, // quella che si guarda: passaggi, settori, mediane e, quando servono, le celle
   prima = null, // strati accesi quando si e' entrati, da ritrovare all'uscita
   ferma = false, // con un indirizzo condiviso la mappa resta dove dice l'indirizzo
   tema = 'temperatura';
@@ -70,47 +72,106 @@ const ALTRI = { acqua: statoAcqua, ricambio: statoRicambio, profondita: statoPro
 export const statoAnalisi = () =>
   ALTRI[tema]
     ? { che: tema, ...ALTRI[tema]() }
-    : { dove: luogo(stato.dove), misura: stato.misura, mesi: stato.mesi, anno: stato.anno };
+    : {
+        dal: stato.dal === '2013' ? null : stato.dal,
+        dove: luogo(stato.dove),
+        misura: stato.misura,
+        mesi: stato.mesi,
+        anno: stato.anno,
+      };
 
 /* ---------- dati ---------- */
 
-async function carica(opzioni) {
-  const s = await leggi('dati/temperatura/serie.json', 'json', opzioni);
+/* Due serie. Quella di Landsat 8 e 9 comincia nel 2013 e si aggiorna da sola; quella lunga ha in piu' i passaggi di
+   Landsat 5 e 7, gia' corretti, che non cambiano piu'. Ognuna tiene con se' le sue celle. */
+const CARTELLA = 'dati/temperatura/';
+let pronte = {};
+
+function prepara(s) {
   s.giorno = s.quando.map((d) => Math.round((Date.parse(d) - Date.parse(`${d.slice(0, 4)}-01-01`)) / 864e5));
   s.anno = s.quando.map((d) => +d.slice(0, 4));
   s.mese = s.quando.map((d) => +d.slice(5, 7));
   s.decenni = s.quando.map((d) => (Date.parse(d) - Date.parse('2020-01-01')) / 864e5 / 3652.5);
   s.anni = [...new Set(s.anno)];
   s.posto = new Map(s.griglia.celle.map((cella, k) => [cella, k]));
-  serie = s;
-  stato.anno = s.anni.includes(stato.anno) ? stato.anno : s.anni.at(-1);
+  return s;
 }
 
-const leggiCelle = async (opzioni) => new Int16Array(await leggiCompresso('dati/temperatura/celle.bin.gz', opzioni));
+/* I passaggi vecchi e nuovi in un'unica fila: Landsat 7 ha volato anche insieme a Landsat 8, quindi si mescolano. */
+function unisci(oggi, storica) {
+  const quando = [...storica.quando, ...oggi.quando],
+    ordine = quando.map((_, i) => i).sort((a, b) => quando[a].localeCompare(quando[b]) || a - b),
+    fila = (vecchi, nuovi) => {
+      const tutti = [...vecchi, ...nuovi];
+      return ordine.map((i) => tutti[i]);
+    };
+  return {
+    ...oggi,
+    ordine,
+    storici: storica.quando.length,
+    quando: fila(storica.quando, oggi.quando),
+    satellite: fila(storica.satellite, oggi.satellite),
+    gruppo: fila(
+      storica.gruppo,
+      oggi.quando.map(() => null),
+    ),
+    valori: Object.fromEntries(Object.entries(oggi.valori).map(([k, v]) => [k, fila(storica.valori[k], v)])),
+    taratura: storica.taratura,
+  };
+}
 
-/* Le celle pesano un megabyte: si scaricano solo quando servono. Se nel frattempo il sito e' stato aggiornato, serie e
-   celle hanno un numero di passaggi diverso e i valori finirebbero nelle date sbagliate: allora si rilegge tutto. */
-let attesa;
+async function carica(opzioni) {
+  const dal = stato.dal;
+  if (opzioni) pronte = {};
+  if (!pronte[dal]) {
+    const [oggi, storica] = await Promise.all([
+      leggi(`${CARTELLA}serie.json`, 'json', opzioni),
+      dal === '1984' ? leggi(`${CARTELLA}storica.json`, 'json', opzioni) : null,
+    ]);
+    pronte[dal] = prepara(storica ? unisci(oggi, storica) : oggi);
+  }
+  if (dal !== stato.dal) return; // nel frattempo e' stata scelta l'altra
+  serie = pronte[dal];
+  if (!serie.anni.includes(stato.anno)) stato.anno = serie.anni.at(-1);
+}
+
+/* Un numero per cella e per passaggio, nell'ordine della serie. Null se la serie e le celle non hanno gli stessi passaggi. */
+async function leggiCelle(s, opzioni) {
+  const quante = s.griglia.celle.length,
+    apri = async (nome) => new Int16Array(await leggiCompresso(`${CARTELLA}${nome}.bin.gz`, opzioni)),
+    [nuove, vecchie] = await Promise.all([apri('celle'), s.ordine ? apri('celle_storiche') : new Int16Array()]),
+    storici = s.storici || 0;
+  if (vecchie.length !== storici * quante || nuove.length !== (s.quando.length - storici) * quante) return null;
+  if (!s.ordine) return nuove;
+  const fila = new Int16Array(s.quando.length * quante);
+  s.ordine.forEach((da, a) => {
+    const i = da < storici ? da : da - storici;
+    fila.set((da < storici ? vecchie : nuove).subarray(i * quante, (i + 1) * quante), a * quante);
+  });
+  return fila;
+}
+
+/* Le celle pesano da uno a tre megabyte: si scaricano solo quando servono. Se nel frattempo il sito e' stato aggiornato,
+   serie e celle hanno un numero di passaggi diverso e i valori finirebbero nelle date sbagliate: allora si rilegge tutto. */
 function caricaCelle() {
-  const combaciano = (celle) => celle.length === serie.quando.length * serie.griglia.celle.length;
-  attesa ||= leggiCelle()
+  const s = serie;
+  s.attesa ||= leggiCelle(s)
     .then(async (celle) => {
-      const vecchie = !combaciano(celle);
-      if (vecchie) {
-        [celle] = await Promise.all([leggiCelle({ cache: 'reload' }), carica({ cache: 'reload' })]);
-        if (!combaciano(celle)) throw new Error('Serie e celle non combaciano');
-      }
-      cubo = celle;
-      if (vecchie) {
-        controllo();
-        disegna();
-      }
+      s.cubo = celle;
+      if (celle) return;
+      await carica({ cache: 'reload' });
+      const nuova = serie;
+      nuova.cubo = await leggiCelle(nuova, { cache: 'reload' });
+      if (!nuova.cubo) throw new Error('Serie e celle non combaciano');
+      nuova.attesa = Promise.resolve();
+      controllo();
+      disegna();
     })
     .catch((errore) => {
-      attesa = null;
+      s.attesa = null;
       throw errore;
     });
-  return attesa;
+  return s.attesa;
 }
 
 const eSettore = (dove) => typeof dove === 'string';
@@ -120,7 +181,7 @@ function grezzi(dove) {
   if (eSettore(dove)) return serie.valori[dove];
   const quante = serie.griglia.celle.length;
   return serie.quando.map((_, i) => {
-    const v = cubo[i * quante + dove.k];
+    const v = serie.cubo[i * quante + dove.k];
     return v === VUOTO ? null : v / 10;
   });
 }
@@ -181,7 +242,7 @@ function controllo() {
   const { controllato, coperti } = serie,
     fermo = Date.now() - Date.parse(controllato) > FERMO * 864e5,
     p = $('#a-controllo');
-  $('#a-quanti').textContent = serie.quando.length;
+  $('#a-serie').textContent = `dal ${stato.dal}, da ${num(serie.quando.length)} passaggi di ${INIZI[stato.dal]}.`;
   p.classList.toggle('fuori', fermo);
   p.textContent = fermo
     ? `L'ultimo controllo dell'archivio Landsat è del ${DATA.format(Date.parse(controllato))}: possono mancare passaggi più recenti.`
@@ -192,13 +253,30 @@ function controllo() {
       }`;
 }
 
-function numeri(righe) {
+/* Di quanto puo' sbagliare la correzione di un passaggio vecchio, in ognuna delle prove di taratura. Le differenze fra due
+   luoghi nello stesso passaggio non ne risentono. */
+function sbagli(righe) {
+  if (!serie.taratura || stato.misura !== 'valore') return null;
+  return serie.taratura.errori.map((e) =>
+    righe.map(({ i, giorno }) => {
+      if (serie.gruppo[i] === null) return 0;
+      const w = (2 * Math.PI * (giorno + 1)) / 365.25;
+      return e[serie.gruppo[i]] + e.at(-2) * Math.cos(w) + e.at(-1) * Math.sin(w);
+    }),
+  );
+}
+
+const certa = (t) => t && t.basso * t.alto > 0;
+const quantoSale = (righe) =>
+  tendenza(
+    righe.map((r) => serie.decenni[r.i]),
+    righe.map((r) => r.anno),
+    righe.map((r) => r.scarto),
+    sbagli(righe),
+  );
+
+function numeri(righe, t) {
   const s = ordina(righe.map((r) => r.v)),
-    t = tendenza(
-      righe.map((r) => serie.decenni[r.i]),
-      righe.map((r) => r.anno),
-      righe.map((r) => r.scarto),
-    ),
     voce = (che, valore) => `<div><dt>${che}</dt><dd>${valore}</dd></div>`;
   $('#a-numeri').innerHTML =
     voce('Passaggi', righe.length) +
@@ -207,7 +285,7 @@ function numeri(righe) {
     voce(
       'Tendenza',
       t
-        ? `${gradi(t.stima, true)} per decennio<small>Intervallo al 95%: ${intervallo(t.basso, t.alto)}. ${t.basso <= 0 && t.alto >= 0 ? 'Non si distingue da zero.' : 'Si distingue da zero, ma la serie è ancora corta.'}</small>`
+        ? `${gradi(t.stima, true)} per decennio<small>Intervallo al 95%: ${intervallo(t.basso, t.alto)}. ${certa(t) ? `Si distingue da zero${stato.dal === '2013' ? ', ma la serie è ancora corta' : ''}.` : 'Non si distingue da zero.'}</small>`
         : 'Troppo pochi passaggi per calcolarla',
     );
 }
@@ -233,14 +311,16 @@ function disegna() {
     !serie ||
     sezione !== 'analisi' ||
     tema !== 'temperatura' ||
-    !(eSettore(stato.dove) || (cubo && 'k' in stato.dove))
+    !(eSettore(stato.dove) || (serie.cubo && 'k' in stato.dove))
   )
     return;
   const q = scelta(),
     [titolo, mesi] = PERIODI[stato.mesi],
     nelPeriodo = q.righe.filter((r) => mesi.includes(r.mese)),
     altri = q.righe.filter((r) => r.anno !== stato.anno),
-    che = MISURE[stato.misura][1];
+    che = MISURE[stato.misura][1],
+    t = quantoSale(nelPeriodo);
+  $$('#a-dal button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.dal === stato.dal));
   $$('#a-dove [data-dove]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.dove === stato.dove));
   $('#a-punto').hidden = eSettore(stato.dove);
   $$('#a-misura button').forEach((b) => {
@@ -282,13 +362,40 @@ function disegna() {
         };
       }),
       anno: stato.anno,
+      retta: certa(t) && ((anno) => t.zero + (t.stima * (anno + 0.5 - 2020)) / 10),
       etichetta: esc(`Scarto dal valore tipico, ${titolo.toLowerCase()}, anno per anno`),
     },
     (anno) => cambia({ anno }),
   );
-  numeri(nelPeriodo);
+  $('#a-chiave-retta').hidden = !certa(t);
+  numeri(nelPeriodo, t);
   tabella(nelPeriodo);
   annuncia('stato');
+}
+
+/* L'introduzione, i file da scaricare e gli anni fra cui scegliere dipendono dalla serie. */
+function presenta() {
+  controllo();
+  for (const id of ['#a-corretti', '#a-storiche']) $(id).hidden = !serie.storici;
+  $('#a-anno').innerHTML = [...serie.anni]
+    .reverse()
+    .map((a) => `<option>${a}</option>`)
+    .join('');
+}
+
+async function daQuando(dal) {
+  const era = stato.dal;
+  stato.dal = dal;
+  try {
+    await carica();
+  } catch (errore) {
+    console.error(errore);
+    stato.dal = era;
+    return avviso('La serie dal 1984 non è disponibile.');
+  }
+  if (stato.dal !== dal) return;
+  presenta();
+  await cambia({});
 }
 
 async function cambia(nuovo) {
@@ -312,7 +419,7 @@ function csv() {
     ],
     a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([`${testo.join('\n')}\n`], { type: 'text/csv' }));
-  a.download = `open-stagnone_temperatura_${dove}_${stato.mesi}.csv`;
+  a.download = `open-stagnone_temperatura_${dove}_${stato.mesi}${stato.dal === '2013' ? '' : `_dal${stato.dal}`}.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
@@ -329,7 +436,7 @@ function immagine() {
   const { nx, ny, celle } = serie.griglia,
     mesi = PERIODI[stato.mesi][1],
     scelti = serie.mese.flatMap((m, i) => (mesi.includes(m) ? [i] : [])),
-    valori = mappaDeiMesi(cubo, celle.length, scelti, serie.valori.laguna, VUOTO);
+    valori = mappaDeiMesi(serie.cubo, celle.length, scelti, serie.valori.laguna, VUOTO);
   const url = immagineDi(serie.griglia, (cella) => {
     const v = valori[serie.posto.get(cella)];
     if (!Number.isFinite(v)) return null;
@@ -501,18 +608,14 @@ async function entra() {
     return comincia();
   }
   try {
-    if (!serie) await carica();
+    await carica();
   } catch (errore) {
     console.error(errore);
     return avviso('La serie di temperatura non è disponibile.');
   }
   if (sezione !== 'analisi' || tema !== 'temperatura') return;
   deviaClic(tocco);
-  controllo();
-  $('#a-anno').innerHTML = [...serie.anni]
-    .reverse()
-    .map((a) => `<option>${a}</option>`)
-    .join('');
+  presenta();
   $('#a-dove').innerHTML = `<button id="a-punto" aria-pressed="true" hidden>Cella scelta</button>${serie.settori
     .map((s) => `<button data-dove="${s.id}" aria-pressed="false">${esc(s.nome)}</button>`)
     .join('')}`;
@@ -560,10 +663,18 @@ function ricorda(q = {}) {
   else if (q.dove) stato.dove = q.dove;
   if (MISURE[q.misura]) stato.misura = q.misura;
   if (PERIODI[q.mesi]) stato.mesi = q.mesi;
+  if (INIZI[q.dal]) stato.dal = q.dal;
   if (q.anno) stato.anno = +q.anno;
 }
 
 export function avviaAnalisi(q, vistaDecisa) {
+  $('#a-dal').innerHTML = [2013, 1984]
+    .map((dal) => `<button data-dal="${dal}" aria-pressed="false">Dal ${dal}</button>`)
+    .join('');
+  $('#a-dal').onclick = (e) => {
+    const b = e.target.closest('button');
+    if (b && b.dataset.dal !== stato.dal) daQuando(b.dataset.dal);
+  };
   $('#a-misura').innerHTML = Object.entries(MISURE)
     .map(([id, [testo]]) => `<button data-misura="${id}" aria-pressed="false">${testo}</button>`)
     .join('');
@@ -591,12 +702,13 @@ export function avviaAnalisi(q, vistaDecisa) {
   avviaRicambio(q);
   avviaProfili(q?.profilo);
   avviaRiva(q?.estate);
-  /* Chi manda qui puo' dire quale linguetta aprire e, per il ricambio, quale vista: "ricambio:aperture". */
+  /* Chi manda qui puo' dire quale linguetta aprire e che cosa mostrare: "ricambio:aperture", "temperatura:1984". */
   ascolta('tema', (t) => {
     const [quale, vista] = t.split(':');
     if (!TEMI.includes(quale)) return;
     tema = quale;
-    if (vista) mostraRicambio(vista);
+    if (quale === 'temperatura' && INIZI[vista]) stato.dal = vista;
+    else if (vista) mostraRicambio(vista);
   });
   ascolta('cambio', ({ da, a }) => {
     if (a === 'analisi' && da !== 'analisi') entra();

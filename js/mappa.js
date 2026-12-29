@@ -34,6 +34,16 @@ export function inquadra(riquadro, animata = true) {
   });
 }
 
+/* Un riquadro si vede se sta tutto nella parte di mappa che i pannelli lasciano libera. */
+export function siVede(riquadro) {
+  const m = margini(),
+    { clientWidth, clientHeight } = mappa.getContainer();
+  return riquadro.every((angolo) => {
+    const { x, y } = mappa.project(angolo);
+    return x >= m.left && x <= clientWidth - m.right && y >= m.top && y <= clientHeight - m.bottom;
+  });
+}
+
 /* Sul telefono si guarda da un poco piu' lontano, per far entrare le stesse cose. */
 export const zoomGiusto = (zoom) => (telefono.matches ? zoom - 0.7 : zoom);
 

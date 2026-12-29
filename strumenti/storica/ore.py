@@ -4,11 +4,15 @@
     cci, coraltemp   la temperatura del mare davanti a Isola Lunga quel giorno, da due serie che non usano Landsat
 Scrive risultati/tutti.csv. Uso: python ore.py"""
 
+import sys
 from pathlib import Path
 import numpy as np, pandas as pd
 
 QUI = Path(__file__).resolve().parent
 SITO = QUI.parents[1]
+sys.path.insert(0, str(QUI.parent))
+import prepara_temperatura as P
+
 Z = ["laguna", "nord", "atolli", "est", "centro", "sud"]
 ORA = 9 + 50 / 60
 
@@ -18,7 +22,7 @@ def main():
     a = a[a.esito == "usato"]
     b = pd.read_csv(SITO / "dati/temperatura/temperatura_settori.csv", parse_dates=["data_utc"])
     c = ["data_utc", "satellite", "scena", "quota_laguna_visibile", "incertezza_k"] + [
-        f"{z}_c" for z in Z + ["mare"]
+        f"{z}_c" for z in [*Z, "mare", *P.FUORI]
     ]
     T = pd.concat([a[c], b[c]]).sort_values("data_utc", ignore_index=True)
     t = T.data_utc

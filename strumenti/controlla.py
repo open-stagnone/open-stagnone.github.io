@@ -146,10 +146,14 @@ def controlla_celle(cartella, serie):
         satelliti = d["satellite"][:].tolist()
     verifica(quando == serie["quando"], "temperatura: date diverse fra NetCDF e serie")
     verifica(satelliti == serie["satellite"], "temperatura: satelliti diversi fra NetCDF e serie")
-    verifica(np.flatnonzero(g.piene).tolist() == serie["griglia"]["celle"], "temperatura: celle diverse")
+    griglia, viste = serie["griglia"], np.flatnonzero(g.piene)[g.mostra].tolist()
+    verifica(viste == griglia["celle"] and len(viste) == len(griglia["forza"]), "temperatura: celle diverse")
     gradi = np.where(cubo == prepara_temperatura.VUOTO, np.nan, cubo)
     with gzip.open(cartella / "celle.bin.gz") as f:
-        verifica(f.read() == prepara_temperatura.decimi(gradi).tobytes(), "temperatura: celle.bin.gz diverso dal NetCDF")
+        verifica(
+            f.read() == prepara_temperatura.decimi(gradi[:, g.mostra]).tobytes(),
+            "temperatura: celle.bin.gz diverso dal NetCDF",
+        )
     if len(quando) == len(serie["quando"]):
         rifatte = prepara_temperatura.mediane(gradi, g)
         for nome, valori in serie["valori"].items():
@@ -219,7 +223,8 @@ def controlla_storica():
     verifica(satelliti == storica["satellite"] and set(satelliti) == {5, 7}, "storica: satelliti sbagliati")
     gradi = np.where(cubo == prepara_temperatura.VUOTO, np.nan, cubo)
     with gzip.open(cartella / "celle_storiche.bin.gz") as f:
-        verifica(f.read() == prepara_temperatura.decimi(gradi).tobytes(), "storica: celle diverse dal NetCDF")
+        attese = prepara_temperatura.decimi(gradi[:, g.mostra]).tobytes()
+        verifica(f.read() == attese, "storica: celle diverse dal NetCDF")
     verifica(prepara_temperatura.mediane(gradi, g) == storica["valori"], "storica: le mediane non tornano con le celle")
 
     with open(cartella / "temperatura_storica.csv", encoding="utf-8") as f:
@@ -452,7 +457,9 @@ def controlla_percorsi(percorsi, strati):
         for k, tappa in enumerate(percorso["tappe"], 1):
             verifica(tappa.get("titolo") and tappa.get("testo"), f"{nome}, tappa {k}: manca il testo")
             vista = tappa.get("vista")
-            verifica(vista == "laguna" or (vista and len(vista) == 3), f"{nome}, tappa {k}: vista sbagliata")
+            punto = isinstance(vista, list) and len(vista) == 3  # longitudine, latitudine e zoom
+            riquadro = isinstance(vista, list) and [len(a) for a in vista if isinstance(a, list)] == [2, 2]
+            verifica(vista == "laguna" or punto or riquadro, f"{nome}, tappa {k}: vista sbagliata")
             ignoti = set(tappa.get("strati", [])) - strati
             verifica(not ignoti, f"{nome}, tappa {k}: strati non pubblici {sorted(ignoti)}")
             verifica(tappa.get("fonte") or tappa.get("azione"), f"{nome}, tappa {k}: manca la fonte")

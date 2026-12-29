@@ -1,4 +1,4 @@
-"""Temperatura superficiale della laguna dal 2013 a oggi: una serie per ogni settore e per ogni cella da 90 metri.
+"""Temperatura superficiale della laguna e del mare vicino dal 2013 a oggi: una serie per settore e per cella da 90 metri.
 
 Metodo:
 1. di ogni passaggio Landsat 8 o 9 si tengono i pixel d'acqua senza nubi, ombre e cirri, ad almeno 100 metri dalla riva;
@@ -11,6 +11,10 @@ Metodo:
 6. il valore di un settore e' la mediana delle sue celle ad almeno 200 metri dalla riva: piu' vicino, di giorno, la terra
    calda puo' alzare la misura di qualche decimo.
 
+Se un passaggio e' buono lo decidono soltanto la laguna e il mare davanti a Isola Lunga, come all'inizio. Il mare fra Birgi
+e Capo Lilibeo e' stato aggiunto con la versione 0.14 attorno a quello che c'era: le celle di prima non sono cambiate. Anche
+li' si scartano le celle molto piu' fredde del loro solito scarto, ma dal mare di confronto.
+
 Le soglie dei punti 3 e 5 si calcolano una volta e restano ferme in soglie_temperatura.json. Cosi' ogni passaggio si
 giudica da solo, e quelli gia' pubblicati non cambiano quando ne arriva uno nuovo. Gli errori trovati a mano si tolgono
 scrivendoli in esclusioni_temperatura.csv.
@@ -19,6 +23,7 @@ La costa e' quella di OpenStreetMap; le saline e le isole sono escluse. Prima se
 
     python prepara_temperatura.py             rifa' tutta la serie
     python prepara_temperatura.py --soglie    ricalcola prima le soglie: e' una serie diversa, da dichiarare
+    python prepara_temperatura.py --fuori     ricalcola solo quelle del mare aggiunto: la laguna non cambia
 
 Per aggiungere solo i passaggi nuovi c'e' aggiorna_temperatura.py.
 
@@ -48,7 +53,7 @@ from rasterio.features import geometry_mask
 from shapely.geometry import Polygon, box
 
 import raster_web
-from costa import coste
+from costa import costa_larga, coste
 from scarica_landsat import COLONNE, ELENCO, LAVORO, PASSO, RIGHE, X0, Y1
 
 QUI = Path(__file__).resolve().parent
@@ -62,6 +67,9 @@ SICURA = 200  # metri: da qui in poi il calore della terra non si sente quasi pi
 CELLA = 90
 K = CELLA // PASSO
 NX, NY = COLONNE // K, RIGHE // K
+PRIMA = (57, 130, 102)  # il pezzo di griglia che c'era gia': comincia alla riga 57, 130 righe per 102 colonne
+FASCIA = 3000  # metri dalla costa: oltre, il mare aggiunto non serve
+SFUMA = 900  # metri: verso il largo e ai due capi la mappa si dissolve
 VUOTO = -32768
 LAGUNA_MINIMA, MARE_MINIMO = 0.7, 0.5
 ESTREMO = 3.5  # quante volte lo scarto tipico, sotto il ciclo dell'anno, per dire che sono nubi
@@ -77,7 +85,11 @@ SETTORI = {
     "centro": ("Centro", "Da Mozia alla barriera di Posidonia"),
     "sud": ("Bacino sud", "Dalla barriera alla Bocca Sud e a Marsala"),
     "mare": ("Mare a ovest", "Davanti a Isola Lunga, da 300 metri a 2 chilometri dalla riva"),
+    "mare_nord": ("Mare a nord", "Dalla Bocca Nord a Birgi, da 300 metri a 2 chilometri dalla riva"),
+    "mare_sud": ("Mare a sud", "Attorno a Capo Lilibeo, da 300 metri a 2 chilometri dalla riva"),
+    "largo": ("Largo", "Davanti a Isola Lunga, da 3 a 5 chilometri dalla riva"),
 }
+FUORI = ("mare_nord", "mare_sud", "largo")  # aggiunti dopo: non decidono se un passaggio e' buono
 COLONNE_REGISTRO = [
     "data_utc",
     "satellite",
@@ -118,6 +130,20 @@ def confini():
     }, mare
 
 
+def confini_fuori(mare):
+    """I settori di mare aggiunti dopo e la fascia attorno alla costa, da Birgi a oltre Capo Lilibeo."""
+    tutto = gpd.GeoSeries([costa_larga()], crs=3857).to_crs(UTM).iloc[0]
+    # Al largo il riquadro di mare finisce con linee dritte: quelle non sono costa, e si lasciano fuori dal conto.
+    ovest, sud, est, nord = tutto.bounds
+    costa = box(ovest + 3000, sud + 600, est, nord - 600).difference(tutto)
+    vicino = tutto.buffer(-300).intersection(costa.buffer(2000))
+    return {
+        "mare_nord": vicino.intersection(box(0, 4198700, 1e6, Y1 - SFUMA)),
+        "mare_sud": vicino.intersection(box(0, Y1 - RIGHE * PASSO + SFUMA, 1e6, 4187700)),
+        "largo": mare.intersection(box(270000, 4190500, 272000, 4198000)),
+    }, tutto, tutto.intersection(costa.buffer(FASCIA))
+
+
 def a_blocchi(valori, buoni):
     """Media dei pixel buoni in ogni cella da 90 metri: ne servono almeno cinque su nove."""
     forma = (NY, K, NX, K)
@@ -127,12 +153,21 @@ def a_blocchi(valori, buoni):
 
 
 def griglia():
-    """Le celle d'acqua (piene) e, fra queste, quali stanno in laguna e quali in ogni settore."""
+    """Le celle d'acqua (piene) e, fra queste, quali stanno in laguna, quali in ogni settore e quali si vedono nel sito."""
     forme, mare = confini()
+    fuori, tutto, fascia = confini_fuori(mare)
     fine, larga = Affine(PASSO, 0, X0, 0, -PASSO, Y1), Affine(CELLA, 0, X0, 0, -CELLA, Y1)
+    # Dove la griglia c'era gia' vale la costa di prima, pixel per pixel; attorno quella larga.
     rive = [forme["laguna"].buffer(-RIVA), mare.buffer(-RIVA)]
-    acqua = geometry_mask(rive, (RIGHE, COLONNE), fine, invert=True)
+    acqua = geometry_mask([tutto.buffer(-RIVA).intersection(fascia)], (RIGHE, COLONNE), fine, invert=True)
+    riga, righe, colonne = PRIMA
+    vecchia = slice(riga * K, (riga + righe) * K), slice(0, colonne * K)
+    acqua[vecchia] = geometry_mask(rive, (RIGHE, COLONNE), fine, invert=True)[vecchia]
+    vicine = np.zeros(acqua.shape, bool)  # l'incertezza di un passaggio si calcola dove si calcolava prima
+    vicine[vecchia] = True
     piene = np.isfinite(a_blocchi(np.zeros(acqua.shape), acqua))
+    aggiunte = np.ones(piene.shape, bool)
+    aggiunte[riga : riga + righe, :colonne] = False
 
     def dentro(forma):
         return geometry_mask([forma], piene.shape, larga, invert=True)[piene]
@@ -140,7 +175,25 @@ def griglia():
     lontane = forme["laguna"].buffer(-SICURA).union(mare.buffer(-SICURA))
     zone = {nome: dentro(forma.intersection(lontane)) for nome, forma in forme.items()}
     zone["laguna"] = np.any([zone[n] for n in ("nord", "atolli", "est", "centro", "sud")], axis=0)
-    return SimpleNamespace(forme=forme, acqua=acqua, piene=piene, laguna=dentro(forme["laguna"]), zone=zone)
+    zone |= {nome: dentro(forma) for nome, forma in fuori.items()}
+    laguna = dentro(forme["laguna"])
+    # Il mare lontano dalla costa resta nel NetCDF ma nel sito non si disegna: sfuma verso il bordo della fascia.
+    r, c = np.nonzero(piene)
+    centri = shapely.points(X0 + CELLA * (c + 0.5), Y1 - CELLA * (r + 0.5))
+    margine = np.where(laguna, np.inf, shapely.distance(centri, tutto.difference(fascia)))
+    alto_basso = np.minimum(r, NY - 1 - r) * CELLA
+    sfuma = np.clip(np.minimum(margine, np.where(laguna, np.inf, alto_basso)) / SFUMA, 0, 1)
+    return SimpleNamespace(
+        forme=forme | fuori,
+        acqua=acqua,
+        vicine=vicine,
+        piene=piene,
+        laguna=laguna,
+        aggiunte=aggiunte[piene],
+        zone=zone,
+        sfuma=sfuma,
+        mostra=laguna | (sfuma > 0),
+    )
 
 
 # -------------------- UN PASSAGGIO --------------------
@@ -151,7 +204,7 @@ def leggi(file, g):
     d = np.load(file)
     gradi = d["temperatura"] * 0.00341802 + 149 - 273.15
     buoni = g.acqua & (d["temperatura"] > 0) & ((d["maschera"] & 63) == 0)
-    incertezza = d["incertezza"][buoni & (d["incertezza"] > 0)]
+    incertezza = d["incertezza"][buoni & g.vicine & (d["incertezza"] > 0)]
     riga = {
         "data_utc": pd.Timestamp(str(d["quando"])).tz_localize(None).round("s"),
         "satellite": int(d["satellite"]),
@@ -177,6 +230,9 @@ def giudica(riga, valori, g, soglie):
     fredde = laguna - mediana(laguna) < soglie["celle"]
     valori[g.laguna] = np.where(fredde, np.nan, laguna)
     laguna, mare = valori[g.zone["laguna"]], valori[g.zone["mare"]]
+    if "fuori" in soglie:
+        aggiunte = valori[g.aggiunte]
+        valori[g.aggiunte] = np.where(aggiunte - mediana(mare) < soglie["fuori"], np.nan, aggiunte)
     riga["quota_laguna_visibile"] = np.isfinite(laguna).mean()
     riga["quota_mare_visibile"] = np.isfinite(mare).mean()
 
@@ -248,10 +304,30 @@ def calcola_soglie(letti, g):
     print("soglie nuove da", len(letti), "passaggi:", cicli)
 
 
+def calcola_soglie_fuori(letti, g):
+    """Lo stesso per il mare aggiunto: di quanto ogni cella si scosta di solito dal mare davanti a Isola Lunga."""
+    soglie = leggi_soglie(g)
+    soglie.pop("fuori", None)
+    puliti = [giudica(dict(riga), valori.copy(), g, soglie) for riga, valori in letti]
+    puliti = [valori for riga, valori in puliti if riga["esito"] == "usato"]
+    scarto = np.stack([valori[g.aggiunte] - mediana(valori[g.zone["mare"]]) for valori in puliti])
+    solito = np.array([mediana(c) for c in scarto.T])
+    ampiezza = np.array([1.4826 * mediana(np.abs(c)) for c in (scarto - solito).T])
+    contenuto = json.loads(SOGLIE.read_text(encoding="utf-8"))
+    contenuto["fuori_posti"] = np.flatnonzero(g.piene)[g.aggiunte].tolist()
+    contenuto["fuori"] = np.round(solito - np.maximum(180, 5 * ampiezza)).astype(int).tolist()
+    SOGLIE.write_text(json.dumps(contenuto, separators=(",", ":")), encoding="utf-8")
+    print("soglie del mare aggiunto da", len(puliti), "passaggi")
+
+
 def leggi_soglie(g):
     soglie = json.loads(SOGLIE.read_text(encoding="utf-8"))
     if soglie["posti"] != np.flatnonzero(g.piene)[g.laguna].tolist():
         raise SystemExit("La costa o le saline sono cambiate: le soglie vanno ricalcolate con --soglie")
+    if "fuori" in soglie:
+        if soglie["fuori_posti"] != np.flatnonzero(g.piene)[g.aggiunte].tolist():
+            raise SystemExit("Il mare aggiunto e' cambiato: le sue soglie vanno ricalcolate con --fuori")
+        soglie["fuori"] = np.array(soglie["fuori"])
     return soglie | {"celle": np.array(soglie["celle"])}
 
 
@@ -308,7 +384,8 @@ def decimi(cubo):
 
 
 def scrivi_celle(cubo):
-    """Per il sito: decimi di grado, un passaggio dopo l'altro. Compressi pesano la meta' che cella per cella."""
+    """Per il sito, solo le celle che si vedono: decimi di grado, un passaggio dopo l'altro. Compressi pesano la meta' che
+    cella per cella."""
     with open(USCITA / "celle.bin.gz", "wb") as f:
         with gzip.GzipFile(filename="", fileobj=f, mode="wb", compresslevel=9, mtime=0) as z:
             z.write(decimi(cubo).tobytes())
@@ -397,7 +474,7 @@ def pubblica(registro, celle, g):
     settori = usati[["data_utc", "satellite", "scena", "quota_laguna_visibile", "incertezza_k"]]
     scrivi_tabella(settori.assign(**{f"{n}_c": valori[n] for n in SETTORI}), "temperatura_settori.csv")
     scrivi_netcdf(usati, cubo, g)
-    scrivi_celle(cubo)
+    scrivi_celle(cubo[:, g.mostra])
     contenuto = {
         "ultimo": f"{usati.data_utc.max():%Y-%m-%d}",
         "controllato": date.today().isoformat(),
@@ -407,7 +484,12 @@ def pubblica(registro, celle, g):
             "ny": NY,
             "lato": CELLA,
             **raster_web.polinomi(X0, Y1, CELLA, NX, NY),
-            "celle": np.flatnonzero(g.piene).tolist(),
+            "celle": np.flatnonzero(g.piene)[g.mostra].tolist(),
+            # L per le celle di laguna. Per il mare quanto si vede, da 0 a 9: verso il largo e ai due capi la mappa sfuma.
+            "forza": "".join(
+                "L" if dentro else str(v)
+                for dentro, v in zip(g.laguna[g.mostra], np.round(g.sfuma[g.mostra] * 9).astype(int))
+            ),
         },
         "settori": [
             {"id": n, "nome": nome, "dove": dove, "celle": int(g.zone[n].sum())}
@@ -453,6 +535,8 @@ def main():
         letti = list(gruppo.map(lambda f: leggi(f, g), file))
     if "--soglie" in sys.argv:
         calcola_soglie(letti, g)
+    if "--soglie" in sys.argv or "--fuori" in sys.argv:
+        calcola_soglie_fuori(letti, g)
     soglie = leggi_soglie(g)
     letti = [giudica(riga, valori, g, soglie) for riga, valori in letti]
     presenti = {f.stem for f in file}

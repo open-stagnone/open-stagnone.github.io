@@ -187,7 +187,7 @@ def main():
     with open(FUORI / "celle_storiche.bin.gz", "wb") as f, gzip.GzipFile(
         filename="", fileobj=f, mode="wb", compresslevel=9, mtime=0
     ) as c:
-        c.write(P.decimi(cubo).tobytes())
+        c.write(P.decimi(cubo[:, g.mostra]).tobytes())
     t = U[["data_utc", "satellite", "scena", "quota_laguna_visibile", "incertezza_k"]].assign(
         correzione_satellite_c=-U.scarto,
         **{f"correzione_ora_{k}_c": U[f"ora_{k}"] for k in S.SETTORI},

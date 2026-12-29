@@ -109,6 +109,15 @@ fonte = [["Landsat 5, 7, 8 e 9, USGS, <<lunga>> passaggi. Elaborazione Open Stag
 azione = ["analisi", "Apri la serie dal 1984", "temperatura:1984"]
 
 [[percorso.tappa]]
+titolo = "Subito fuori"
+testo = "Le due bocche si aprono su due mari diversi. A nord, lungo la costa bassa fino a Birgi, d'estate l'acqua è più calda del largo, fino a <<nord_estate>> °C. Attorno a Capo Lilibeo ad agosto è più fredda di <<sud_agosto>>; succede di più dopo il maestrale, forse perché risale acqua profonda. Dal 1984 il mare si è scaldato meno della laguna: da <<caldo_mare_dal>> a <<caldo_mare_al>> °C ogni dieci anni, contro <<caldo_anno>>."
+vista = [[12.3900, 37.7820], [12.5000, 37.9580]]
+strati = ["mare_estate"]
+figura = { tipo = "fuori" }
+azione = ["analisi", "Confronta i mari", "temperatura:1984:mare_nord"]
+fonte = [["Landsat 5, 7, 8 e 9, USGS, <<lunga>> passaggi. Elaborazione Open Stagnone", ""], ["Vento misurato all'aeroporto di Birgi: NOAA", "https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database"]]
+
+[[percorso.tappa]]
 titolo = "Quello che il satellite non vede"
 testo = "Dallo spazio si misura solo la pelle dell'acqua, a metà mattina o quando passa ECOSTRESS. Nel <<sonde_anno>> ARPA Sicilia ha calato le sonde in sei punti, una volta al mese: in media il satellite legge mezzo grado in meno. Quello che manca ancora sono sonde sul fondo, che registrino giorno e notte: è lì che vivono le piante."
 vista = "laguna"

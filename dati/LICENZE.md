@@ -2,7 +2,7 @@
 
 | File | Licenza | Come citare |
 |---|---|---|
-| `temperatura_landsat*_scarto.*`, `temperatura/serie.json`, `temperatura/temperatura_settori.csv`, `temperatura/passaggi.csv`, `temperatura/temperatura_celle.nc`, `temperatura/celle.bin.gz` | CC BY 4.0 | Open Stagnone, da dati Landsat 8 e 9 per gentile concessione di U.S. Geological Survey |
+| `temperatura_landsat*_scarto.*`, `temperatura_mare_*_scarto.*`, `temperatura/serie.json`, `temperatura/temperatura_settori.csv`, `temperatura/passaggi.csv`, `temperatura/temperatura_celle.nc`, `temperatura/celle.bin.gz` | CC BY 4.0 | Open Stagnone, da dati Landsat 8 e 9 per gentile concessione di U.S. Geological Survey |
 | `temperatura/storica.json`, `temperatura/temperatura_storica.csv`, `temperatura/temperatura_storica_celle.nc`, `temperatura/celle_storiche.bin.gz`, `temperatura/passaggi_storici.csv` | CC BY 4.0 | Open Stagnone, da dati Landsat 5 e 7 per gentile concessione di U.S. Geological Survey. Taratura sulla serie ESA SST CCI, https://doi.org/10.1038/s41597-024-03147-w (CC BY 4.0) |
 | `acqua/arpa_2024.csv`, `acqua/punti_di_misura.geojson` | Dati pubblici, pubblicati da ARPA Sicilia senza una licenza espressa: per l'[articolo 52 del Codice dell'amministrazione digitale](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2005-03-07;82~art52) sono dati di tipo aperto | ARPA Sicilia, Monitoraggio e valutazione dello stato ecologico e chimico delle acque di transizione del distretto idrografico della Sicilia, 2024 |
 | `acqua/regione_2005_2006.csv` | Riuso non commerciale citando la fonte ([note legali](https://www.regione.sicilia.it/note-legali)) | Regione Siciliana, caratterizzazione delle acque di transizione, allegato II, misure 2005-2006 |
@@ -21,7 +21,7 @@
 | `specie.csv`, `specie.json`, `specie_celle.geojson` | CC BY 4.0 | Open Stagnone, da osservazioni GBIF. Le raccolte da citare sono in `fonti_specie.csv`. Ambienti e codici delle specie da WoRMS (https://www.marinespecies.org), CC BY 4.0. I quadrati sono ritagliati sulla costa di © OpenStreetMap contributors |
 | `foto/*.webp` | Diversa per ogni foto | Autore, licenza e pagina di origine sono in `foto/crediti.json`. Le foto sono ridotte e ritagliate; quelle CC BY-SA restano sotto la loro licenza |
 | `natura2000.geojson` | CC BY 4.0 | Agenzia europea dell'ambiente (EEA), attraverso EMODnet Human Activities |
-| `saline`, `isole`, `canali`, `toponimi`, `../strumenti/costa.geojson` | ODbL 1.0 | © OpenStreetMap contributors |
+| `saline`, `isole`, `canali`, `toponimi`, `../strumenti/costa.geojson`, `../strumenti/costa_larga.geojson` | ODbL 1.0 | © OpenStreetMap contributors |
 | `burrasche/*` | CC BY 4.0 | Open Stagnone. Contiene dati Copernicus Sentinel modificati, 2019 e 2020 |
 | `miniature/*` | Quella dello strato | La fonte dello strato |
 | `contributi/*` | Quella scelta da chi offre i dati | La fonte scritta accanto allo strato |

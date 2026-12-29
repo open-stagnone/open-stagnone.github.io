@@ -16,7 +16,7 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.13"
+versione = "0.14"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -72,6 +72,11 @@ testo = ""
 id = "calore"
 titolo = "Temperatura superficiale"
 breve = "Scarto dal valore mediano della laguna"
+
+[[famiglia]]
+id = "mare"
+titolo = "Temperatura del mare vicino"
+breve = "Scarto dal largo, da Birgi a Capo Lilibeo"
 
 [[famiglia]]
 id = "burrasche"
@@ -223,6 +228,76 @@ segno = true
 
 
 [[strato]]
+id = "mare_estate"
+famiglia = "mare"
+voce = "Estate"
+titolo = "Temperatura del mare vicino, estate"
+breve = "Landsat 8 e 9, <<mare_estate_n>> passaggi"
+testo = "Il mare subito fuori, rispetto al largo. Lungo la costa bassa l'acqua è più calda per circa un chilometro, e a nord, verso Birgi, la fascia è più larga. Attorno a Capo Lilibeo è invece un poco più fredda."
+gruppo = "acqua"
+tipo = "raster"
+ordine = 10
+stato = "esplorativo"
+credito = "Landsat, USGS"
+fonte = "Landsat 8 e 9, Collection 2 livello 2, U.S. Geological Survey. Elaborazione Open Stagnone"
+periodo = "Luglio e agosto, dal 2013 al <<anno_estate>>"
+licenza = "CC BY 4.0, da dati pubblici"
+metodo = "Come per la laguna, ma in ogni passaggio si toglie il valore mediano del mare fra 3 e 5 chilometri da Isola Lunga. La mappa è la mediana di <<mare_estate_n>> differenze."
+risoluzione = "Griglia di 30 metri; il sensore termico ne vede circa 100"
+limite = "I primi 100 metri dalla riva sono esclusi: lì il sensore mescola acqua e terra. Fuori dalla laguna non abbiamo misure in acqua con cui controllarla: le differenze fra un posto e l'altro sono più sicure dei gradi."
+riferimenti = [["Landsat Collection 2, temperatura superficiale, USGS", "https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature"]]
+codice = "mappe_termiche.py"
+
+[strato.mappa]
+sorgente = "temperatura_mare_estate_scarto"
+minimo = -2
+massimo = 2
+colori = ["#1c5a9c", "#7fb0d8", "#ecebe6", "#e39a6b", "#a93a17"]
+sfuma = 16
+
+[strato.legenda]
+titolo = "Scarto dal mare al largo"
+tacche = [[-2, "−2"], [-1, "−1"], [0, "0"], [1, "+1"], [2, "+2 °C"]]
+unita = "°C"
+segno = true
+
+
+[[strato]]
+id = "mare_inverno"
+famiglia = "mare"
+voce = "Inverno"
+titolo = "Temperatura del mare vicino, inverno"
+breve = "Landsat 8 e 9, <<mare_inverno_n>> passaggi"
+testo = "D'inverno si rovescia: vicino alla costa, dove il fondo è basso, l'acqua è più fredda del largo, come in laguna ma di meno."
+gruppo = "acqua"
+tipo = "raster"
+ordine = 10
+stato = "esplorativo"
+credito = "Landsat, USGS"
+fonte = "Landsat 8 e 9, Collection 2 livello 2, U.S. Geological Survey. Elaborazione Open Stagnone"
+periodo = "Dicembre, gennaio e febbraio, dal 2013 al <<anno_inverno>>"
+licenza = "CC BY 4.0, da dati pubblici"
+metodo = "Come per la laguna, ma in ogni passaggio si toglie il valore mediano del mare fra 3 e 5 chilometri da Isola Lunga. La mappa è la mediana di <<mare_inverno_n>> differenze."
+risoluzione = "Griglia di 30 metri; il sensore termico ne vede circa 100"
+limite = "I primi 100 metri dalla riva sono esclusi: lì il sensore mescola acqua e terra. Fuori dalla laguna non abbiamo misure in acqua con cui controllarla: le differenze fra un posto e l'altro sono più sicure dei gradi."
+riferimenti = [["Landsat Collection 2, temperatura superficiale, USGS", "https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature"]]
+codice = "mappe_termiche.py"
+
+[strato.mappa]
+sorgente = "temperatura_mare_inverno_scarto"
+minimo = -2
+massimo = 2
+colori = ["#1c5a9c", "#7fb0d8", "#ecebe6", "#e39a6b", "#a93a17"]
+sfuma = 16
+
+[strato.legenda]
+titolo = "Scarto dal mare al largo"
+tacche = [[-2, "−2"], [-1, "−1"], [0, "0"], [1, "+1"], [2, "+2 °C"]]
+unita = "°C"
+segno = true
+
+
+[[strato]]
 id = "acqua_misurata"
 credito = "ARPA Sicilia"
 titolo = "Misure in acqua"
@@ -320,7 +395,7 @@ fonte = "Contiene dati Copernicus Sentinel modificati, <<mappa_dal>>-<<mappa_al>
 periodo = "<<mappa_giorni>> giorni limpidi fra maggio e ottobre, dal <<mappa_dal>> al <<mappa_al>>. Manca il 2022, assente dal catalogo usato"
 licenza = "CC BY 4.0, da dati pubblici"
 metodo = "Di ogni giorno si toglie la luce riflessa dalla superficie, poi si prende la mediana. Una regressione su cinque bande di Sentinel-2 traduce i colori in metri: i suoi pesi li decide il laser di ICESat-2. L'errore è misurato su zone di 2 chilometri che la taratura non ha mai visto."
-risoluzione = "Griglia di 10 metri. La banda che conta di più, al confine fra il rosso e l'infrarosso, vede però quadrati di 20 metri"
+risoluzione = "Griglia di 10 metri. La banda che conta di più, la B05 (red edge, 705 nm), vede però quadrati di 20 metri"
 limite = "Sotto il mezzo metro il laser non misura, quindi lì manca un controllo. Oltre i due metri l'errore medio sale a <<mappa_fonda_cm>> centimetri. Nelle praterie si stima l'acqua sopra le foglie. I primi 20 metri dalla riva sono esclusi. Manca un confronto con misure in acqua. Non usare per la navigazione."
 riferimenti = [["ICESat-2 L3A Along Track Coastal and Nearshore Bathymetry, versione 3", "https://doi.org/10.5067/ATLAS/ATL24.003"], ["Sentinel-2 livello 2A, Collection 1", "https://doi.org/10.5270/S2_-znk9xsj"], ["Il metodo: Lyzenga, Malinas e Tanis, 2006", "https://doi.org/10.1109/TGRS.2006.872909"]]
 codice = "prepara_batimetria.py"
@@ -726,7 +801,7 @@ voci = [["#2f9be0", "Canali e fossi"]]
 [[tabella]]
 id = "temperatura_settori"
 titolo = "Serie di temperatura per settore"
-testo = "Una riga per ogni passaggio Landsat 8 o 9 dal 2013, con la temperatura mediana di tutta la laguna, di cinque settori e del mare a ovest. È la serie della sezione Analisi e si aggiorna ogni settimana. Gli anni prima sono nella serie storica."
+testo = "Una riga per ogni passaggio Landsat 8 o 9 dal 2013, con la temperatura mediana di tutta la laguna, di cinque settori e di quattro zone di mare. È la serie della sezione Analisi e si aggiorna ogni settimana. Gli anni prima sono nella serie storica."
 gruppo = "acqua"
 scarica = "dati/temperatura/temperatura_settori.csv"
 stato = "solido"

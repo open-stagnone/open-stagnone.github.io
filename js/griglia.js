@@ -43,10 +43,11 @@ export function sfuma(colori, quanto) {
   return a.map((n, k) => n + (b[k] - n) * (x - i));
 }
 
-/* Immagine di una griglia: `pixel(cella)` restituisce rosso, verde, blu e opacita', oppure niente. Si ingrandisce sei volte
-   con una sfocatura di mezza cella, che toglie i gradini lungo la riva. */
+/* Immagine di una griglia: `pixel(cella)` restituisce rosso, verde, blu e opacita', oppure niente. Si ingrandisce sei volte,
+   quattro se la griglia e' grande, con una sfocatura di mezza cella, che toglie i gradini lungo la riva. */
 export function immagineDi({ nx, ny }, pixel) {
-  const piccola = new OffscreenCanvas(nx, ny),
+  const volte = nx * ny > 2e4 ? 4 : 6,
+    piccola = new OffscreenCanvas(nx, ny),
     p = piccola.getContext('2d'),
     dati = p.createImageData(nx, ny);
   for (let k = 0; k < nx * ny; k++) {
@@ -55,10 +56,10 @@ export function immagineDi({ nx, ny }, pixel) {
   }
   p.putImageData(dati, 0, 0);
   const grande = document.createElement('canvas');
-  [grande.width, grande.height] = [nx * 6, ny * 6];
+  [grande.width, grande.height] = [nx * volte, ny * volte];
   const g = grande.getContext('2d');
   g.imageSmoothingQuality = 'high';
-  g.filter = 'blur(3px)';
+  g.filter = `blur(${volte / 2}px)`;
   g.drawImage(piccola, 0, 0, grande.width, grande.height);
   return grande.toDataURL();
 }

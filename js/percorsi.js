@@ -63,7 +63,7 @@ export function esci(ripristina = true) {
 
 /* Due fonti diverse, sempre distinte: da dove viene l'immagine sotto e da dove vengono i fatti del testo. */
 function fonti(t) {
-  const { titolo, credito } = cosaSiVede(t.vista === 'laguna' ? 12 : zoomGiusto(t.vista[2])),
+  const { titolo, credito } = cosaSiVede(t.vista.length === 3 ? zoomGiusto(t.vista[2]) : 12),
     strati = (t.strati || []).map(strato).filter(Boolean),
     voci = [`${titolo} (${credito})`, ...strati.map((s) => `${esc(s.titolo)} (${esc(s.credito || s.fonte)})`)],
     testo = (t.fonte || []).map(([nome, url]) => (url ? `<a href="${esc(url)}">${esc(nome)}</a>` : esc(nome)));
@@ -135,7 +135,8 @@ function vai(percorso, tappa) {
   soltanto(t.strati || []);
   segnala(t.segno);
   /* Il pannello puo' cambiare altezza: la mappa si muove dopo, cosi' centra lo spazio che resta. */
-  const muovi = () => (t.vista === 'laguna' ? inquadra(catalogo.vista) : vola(t.vista));
+  const muovi = () =>
+    t.vista.length === 3 ? vola(t.vista) : inquadra(t.vista === 'laguna' ? catalogo.vista : t.vista);
   requestAnimationFrame(() => requestAnimationFrame(muovi));
   annuncia('percorso', inCorso());
 }

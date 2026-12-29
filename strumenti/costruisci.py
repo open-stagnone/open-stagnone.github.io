@@ -197,7 +197,9 @@ def numeri():
     estate = lambda campo: round(sum(atolli[campo][6:8]) / 2)  # luglio e agosto
     opere = {f"meno_{o['id']}": round(abs(o["giorni"])) for o in modello["opere"]}
     storica, lunga = leggi(DATI / "temperatura" / "storica.json"), serie_lunga()
-    caldo = lambda t: virgola(np.polyfit(t.decenni, t.scarto, 1)[0])  # gradi ogni dieci anni
+    salita = lambda t: np.polyfit(t.decenni, t.scarto, 1)[0]  # gradi ogni dieci anni
+    caldo = lambda t: virgola(salita(t))
+    mare, fuori = [salita(serie_lunga(s)) for s in ("mare_nord", "mare", "mare_sud", "largo")], valori_fuori()
     return {
         **opere,
         "storici": len(storica["quando"]),
@@ -206,6 +208,10 @@ def numeri():
         "storici_ultimo": giorno(storica["quando"][-1]),
         "lunga": len(lunga),
         "caldo_anno": caldo(lunga),
+        "caldo_mare_dal": virgola(min(mare)),
+        "caldo_mare_al": virgola(max(mare)),
+        "nord_estate": virgola(max(fuori["nord"][4:8])),
+        "sud_agosto": virgola(abs(fuori["sud"][7])),
         "caldo_estate": caldo(lunga[lunga.quando.dt.month.isin([7, 8])]),
         "ricambio_giorni": estate("giorni"),
         "ricambio_basso": estate("giorni_basso"),
@@ -256,6 +262,8 @@ def numeri():
         "anno_inverno": ultimo_anno(12, 1, 2),
         "estate": passaggi("landsat"),
         "inverno": passaggi("landsat_inverno"),
+        "mare_estate_n": passaggi("mare_estate"),
+        "mare_inverno_n": passaggi("mare_inverno"),
         "pomeriggio": passaggi("ecostress_pomeriggio"),
         "notte": passaggi("ecostress_notte"),
         "specie": len(specie),
@@ -285,20 +293,29 @@ def valori_annata():
     return {"laguna": mesi.laguna_c.tolist(), "mare": mesi.mare_c.tolist()}
 
 
-def serie_lunga():
-    """La temperatura della laguna dal 1984, tutti i satelliti insieme: di quanto ogni passaggio si scosta dal valore tipico
-    di quei giorni. Lo stesso conto della sezione Analisi."""
+def serie_lunga(settore="laguna"):
+    """La temperatura di un settore dal 1984, tutti i satelliti insieme: di quanto ogni passaggio si scosta dal valore
+    tipico di quei giorni. Lo stesso conto della sezione Analisi."""
     vecchia, nuova = (leggi(DATI / "temperatura" / f"{nome}.json") for nome in ("storica", "serie"))
     t = pd.DataFrame(
         {
             "quando": pd.to_datetime(vecchia["quando"] + nuova["quando"]),
-            "gradi": vecchia["valori"]["laguna"] + nuova["valori"]["laguna"],
+            "gradi": vecchia["valori"][settore] + nuova["valori"][settore],
         }
     ).dropna()
     ciclo, *_ = np.linalg.lstsq(onde(t.quando), t.gradi, rcond=None)
     t["scarto"] = t.gradi - onde(t.quando) @ ciclo
     t["decenni"] = (t.quando - pd.Timestamp("2020-01-01")).dt.days / 3652.5
     return t
+
+
+def valori_fuori():
+    """Il mare a nord e quello a sud rispetto al largo, mese per mese dal 1984: mediana delle differenze nello stesso
+    passaggio."""
+    tabelle = [DATI / "temperatura" / f"{nome}.csv" for nome in ("temperatura_storica", "temperatura_settori")]
+    t = pd.concat([pd.read_csv(f, parse_dates=["data_utc"]) for f in tabelle])
+    mesi = t[["mare_nord_c", "mare_sud_c"]].sub(t.largo_c, axis=0).groupby(t.data_utc.dt.month).median().round(1)
+    return {"nord": mesi.mare_nord_c.tolist(), "sud": mesi.mare_sud_c.tolist()}
 
 
 def valori_decenni():
@@ -375,6 +392,8 @@ def percorsi(strati):
                 figura["valori"] = valori_ettari(strati)
             if figura.get("tipo") == "annata":
                 figura["valori"] = valori_annata()
+            if figura.get("tipo") == "fuori":
+                figura["valori"] = valori_fuori()
             if figura.get("tipo") == "decenni":
                 figura["valori"] = valori_decenni()
             if figura.get("tipo") == "scalino":

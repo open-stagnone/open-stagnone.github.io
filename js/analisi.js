@@ -7,7 +7,7 @@ import { avviaAcqua, entraAcqua, esciAcqua, statoAcqua, toccoAcqua } from './acq
 import { ciclo, fascia, mappaDeiMesi, mediana, ordina, quantile, tendenza } from './calcoli.js';
 import { annoPerAnno, cicloDellAnno } from './grafici.js';
 import { NIENTE, VUOTA, angoliDi, cellaDi, immagineDi, segnoDi, sfuma } from './griglia.js';
-import { inquadra, mappa } from './mappa.js';
+import { inquadra, mappa, siVede } from './mappa.js';
 import { sezione } from './pannello.js';
 import { avviaProfili, entraProfili, esciProfili, statoProfili, toccoProfili } from './profili.js';
 import {
@@ -52,7 +52,6 @@ const MISURE = {
 };
 const COLORI = ['#1c5a9c', '#7fb0d8', '#ecebe6', '#e39a6b', '#a93a17'];
 const ESTREMO = 2; // gradi: oltre, il colore non cambia piu'
-const OVEST = 40; // colonna della griglia da cui il mare compare nella mappa
 
 /* Da quando e con quali satelliti. */
 const INIZI = { 2013: 'Landsat 8 e 9', 1984: 'Landsat 5, 7, 8 e 9' };
@@ -432,29 +431,65 @@ function cellaIn({ lng, lat }) {
   return q && k !== undefined ? { ...q, k, lng, lat } : null;
 }
 
+/* Guardando la laguna i colori dicono lo scarto dalla laguna; guardando il mare, lo scarto dal largo. Rispetto alla laguna
+   d'estate il mare sarebbe tutto dello stesso blu. */
+const MARI = ['mare', 'mare_nord', 'mare_sud', 'largo'];
+const inMare = () => (eSettore(stato.dove) ? MARI.includes(stato.dove) : serie.griglia.forza[stato.dove.k] !== 'L');
+
 function immagine() {
-  const { nx, ny, celle } = serie.griglia,
+  const { celle, forza } = serie.griglia,
+    confronto = serie.valori[inMare() ? 'largo' : 'laguna'],
     mesi = PERIODI[stato.mesi][1],
     scelti = serie.mese.flatMap((m, i) => (mesi.includes(m) ? [i] : [])),
-    valori = mappaDeiMesi(serie.cubo, celle.length, scelti, serie.valori.laguna, VUOTO);
+    valori = mappaDeiMesi(serie.cubo, celle.length, scelti, confronto, VUOTO);
   const url = immagineDi(serie.griglia, (cella) => {
-    const v = valori[serie.posto.get(cella)];
+    const k = serie.posto.get(cella),
+      v = valori[k];
+    /* Verso il largo la mappa si dissolve: quanto, lo dice una cifra per cella. */
     if (!Number.isFinite(v)) return null;
-    const c = cella % nx,
-      r = (cella - c) / nx,
-      forza = Math.min(1, Math.max(0, (c - OVEST) / 5), r / 5, (ny - 1 - r) / 5);
-    return [...sfuma(COLORI, (v / ESTREMO + 1) / 2), forza * 255];
+    return [...sfuma(COLORI, (v / ESTREMO + 1) / 2), forza[k] === 'L' ? 255 : (forza[k] / 9) * 255];
   });
-  return { url, quanti: scelti.length };
+  return { url, quanti: scelti.filter((i) => confronto[i] !== null).length };
 }
 
 const LIVELLI = ['analisi-mappa', 'analisi-bordi', 'analisi-scelto', 'analisi-cella', 'analisi-mirino', 'analisi-nomi'];
+
+/* I settori di mare escono dall'inquadratura della laguna: scegliendone uno la mappa si allarga quanto basta. */
+const riquadri = {};
+function vistaDi(id) {
+  const [[o, s], [e, n]] = catalogo.vista,
+    [a, b] = (MARI.includes(id) && riquadri[id]) || catalogo.vista;
+  return [
+    [Math.min(o, a[0]), Math.min(s, a[1])],
+    [Math.max(e, b[0]), Math.max(n, b[1])],
+  ];
+}
+function allarga(id) {
+  if (MARI.includes(id) && riquadri[id] && !siVede(riquadri[id])) inquadra(vistaDi(id));
+}
+
+/* Il pulsante del settore scelto si porta in vista: sono piu' di quanti ne stiano nella riga. */
+function mostraScelto() {
+  const riga = $('#a-dove'),
+    b = $('[data-dove][aria-pressed=true]', riga);
+  if (!b) return;
+  const [r, s] = [riga, b].map((e) => e.getBoundingClientRect());
+  riga.scrollLeft += s.left - r.left - (r.width - s.width) / 2;
+}
 
 async function creaLivelli() {
   if (mappa.getSource('analisi-settori')) return;
   const settori = await leggi('dati/temperatura/settori.geojson'),
     sotto = primoNome();
   if (mappa.getSource('analisi-settori')) return;
+  for (const { properties, geometry } of settori.features) {
+    const punti = geometry.coordinates.flat(geometry.type === 'Polygon' ? 1 : 2),
+      [x, y] = [0, 1].map((i) => punti.map((p) => p[i]));
+    riquadri[properties.id] = [
+      [Math.min(...x), Math.min(...y)],
+      [Math.max(...x), Math.max(...y)],
+    ];
+  }
   settori.features = settori.features.filter((f) => f.properties.id !== 'laguna');
   const nomi = settori.features.map(({ properties: p }) => ({
     type: 'Feature',
@@ -562,7 +597,7 @@ async function sullaMappa() {
       legenda: {
         colori: COLORI,
         intervallo: [-ESTREMO, ESTREMO],
-        titolo: `Scarto dal valore mediano della laguna, ${quanti} passaggi`,
+        titolo: `Scarto ${inMare() ? 'dal mare al largo' : 'dal valore mediano della laguna'}, ${quanti} passaggi`,
         tacche: [
           [-2, '−2'],
           [-1, '−1'],
@@ -619,13 +654,18 @@ async function entra() {
   $('#a-dove').innerHTML = `<button id="a-punto" aria-pressed="true" hidden>Cella scelta</button>${serie.settori
     .map((s) => `<button data-dove="${s.id}" aria-pressed="false">${esc(s.nome)}</button>`)
     .join('')}`;
-  if (!ferma) inquadra(catalogo.vista);
-  ferma = false;
   if (Array.isArray(stato.dove)) {
     const [lat, lng] = [stato.dove[1], stato.dove[0]];
     stato.dove = cellaIn({ lng, lat }) || 'laguna';
-  } else if (!settore(stato.dove)) stato.dove = 'laguna';
+  } else if (eSettore(stato.dove) && !settore(stato.dove)) stato.dove = 'laguna';
+  /* I confini dei settori arrivano dopo: per il mare si aspettano, ma i grafici intanto si disegnano. */
+  if (!ferma) {
+    if (MARI.includes(stato.dove)) creaLivelli().then(() => inquadra(vistaDi(stato.dove)));
+    else inquadra(catalogo.vista);
+  }
+  ferma = false;
   await cambia({});
+  mostraScelto();
 }
 
 function esci() {
@@ -683,7 +723,9 @@ export function avviaAnalisi(q, vistaDecisa) {
     .join('');
   $('#a-dove').onclick = (e) => {
     const b = e.target.closest('[data-dove]');
-    if (b) cambia({ dove: b.dataset.dove });
+    if (!b) return;
+    cambia({ dove: b.dataset.dove });
+    allarga(b.dataset.dove);
   };
   $('#a-misura').onclick = (e) => {
     const b = e.target.closest('button');
@@ -702,13 +744,15 @@ export function avviaAnalisi(q, vistaDecisa) {
   avviaRicambio(q);
   avviaProfili(q?.profilo);
   avviaRiva(q?.estate);
-  /* Chi manda qui puo' dire quale linguetta aprire e che cosa mostrare: "ricambio:aperture", "temperatura:1984". */
+  /* Chi manda qui puo' dire quale linguetta aprire e che cosa mostrare: "ricambio:aperture", "temperatura:1984:mare_nord". */
   ascolta('tema', (t) => {
-    const [quale, vista] = t.split(':');
+    const [quale, vista, dove] = t.split(':');
     if (!TEMI.includes(quale)) return;
     tema = quale;
-    if (quale === 'temperatura' && INIZI[vista]) stato.dal = vista;
-    else if (vista) mostraRicambio(vista);
+    if (quale === 'temperatura') {
+      if (INIZI[vista]) stato.dal = vista;
+      if (dove) stato.dove = dove;
+    } else if (vista) mostraRicambio(vista);
   });
   ascolta('cambio', ({ da, a }) => {
     if (a === 'analisi' && da !== 'analisi') entra();

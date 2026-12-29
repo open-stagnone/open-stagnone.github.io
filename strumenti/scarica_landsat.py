@@ -1,4 +1,4 @@
-"""Temperatura superficiale Landsat 8 e 9 sulla laguna: un ritaglio per ogni passaggio, dal 2013 a oggi.
+"""Temperatura superficiale Landsat 8 e 9 sulla laguna e sul mare vicino: un ritaglio per ogni passaggio, dal 2013 a oggi.
 
 Livello 2, Collection 2, dall'archivio pubblico Microsoft Planetary Computer: non serve registrarsi. Si scaricano solo i
 ritagli che mancano.
@@ -31,12 +31,13 @@ os.environ.update(
 import rasterio as rio
 from rasterio.windows import from_bounds
 
-LAVORO = Path(__file__).resolve().parent / "_lavoro" / "landsat"
+LAVORO = Path(__file__).resolve().parent / "_lavoro" / "landsat_largo"  # in "landsat" ci sono quelli di prima, piu' piccoli
 ELENCO = LAVORO / "archivio.json"
 ARCHIVIO = "https://planetarycomputer.microsoft.com/api"
 AREA = [12.42, 37.80, 12.49, 37.91]
-# UTM 33N, sulla griglia dei pixel Landsat: 306 colonne e 390 righe da 30 metri, senza ricampionare.
-X0, Y1, COLONNE, RIGHE, PASSO = 269895, 4199415, 306, 390, 30
+# UTM 33N, sulla griglia dei pixel Landsat: 372 colonne e 702 righe da 30 metri, senza ricampionare. Da Birgi a oltre Capo
+# Lilibeo. Fino alla versione 0.13 era solo il pezzo attorno alla laguna: 306 colonne e 390 righe da (269895, 4199415).
+X0, Y1, COLONNE, RIGHE, PASSO = 269895, 4204545, 372, 702, 30
 BANDE = {"lwir11": "temperatura", "qa_pixel": "maschera", "qa": "incertezza"}
 
 

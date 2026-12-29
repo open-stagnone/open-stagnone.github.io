@@ -5,18 +5,23 @@ Metodo, uguale per Landsat ed ECOSTRESS:
 2. si toglie la mediana della laguna in quella scena, cosi' le scene di giorni diversi diventano confrontabili;
 3. per ogni punto si prende la mediana di tutte le scene.
 
+Il mare vicino, da Birgi a oltre Capo Lilibeo, ha due mappe sue: li' ogni scena si confronta con il mare al largo, perche'
+rispetto alla laguna d'estate sarebbe tutto freddo allo stesso modo.
+
 La laguna e il mare sono quelli di prepara_temperatura.py. Le scene Landsat le scarica scarica_landsat.py. Per ECOSTRESS
 servono i ritagli in formato .npz, da un account NASA Earthdata, e un CSV che dica se ogni scena e' del pomeriggio o della
 notte (colonne id e fascia).
 
-    python mappe_termiche.py                                       solo le due mappe Landsat, estate e inverno
+    python mappe_termiche.py                                       solo le mappe Landsat, estate e inverno
     python mappe_termiche.py --ecostress RITAGLI --orbite orbite.csv      anche pomeriggio e notte
 """
 
 import argparse
 import warnings
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 import pandas as pd
@@ -26,7 +31,8 @@ from rasterio.features import geometry_mask
 from rasterio.warp import Resampling, reproject
 from shapely.geometry import box
 
-from prepara_temperatura import RIVA, SICURA, confini
+import scarica_landsat
+from prepara_temperatura import RIVA, SICURA, confini, confini_fuori
 from scarica_landsat import LAVORO
 
 warnings.filterwarnings("ignore")
@@ -34,30 +40,51 @@ warnings.filterwarnings("ignore")
 DATI = Path(__file__).resolve().parents[1] / "dati"
 USCITA = DATI / "geotiff"
 SERIE = DATI / "temperatura/temperatura_settori.csv"
-RIGHE, COLONNE, PASSO = 390, 306, 30.0  # griglia comune in UTM 33N, celle di 30 m
-GRIGLIA = Affine(PASSO, 0, 269900.0, 0, -PASSO, 4199400.0)
-NATIVA = Affine(PASSO, 0, 269895.0, 0, -PASSO, 4199415.0)  # quella dei pixel Landsat
+PASSO = 30.0
+
+
+class Griglia(NamedTuple):
+    """Celle di 30 metri in UTM 33N, a coordinate tonde."""
+
+    ovest: float
+    nord: float
+    righe: int
+    colonne: int
+
+    @property
+    def affine(self):
+        return Affine(PASSO, 0, self.ovest, 0, -PASSO, self.nord)
+
+    @property
+    def forma(self):
+        return self.righe, self.colonne
+
+
+LAGUNA = Griglia(269900.0, 4199400.0, 390, 306)
+COSTA = Griglia(269900.0, 4204530.0, 702, 372)
+NATIVA = Affine(PASSO, 0, scarica_landsat.X0, 0, -PASSO, scarica_landsat.Y1)  # quella dei pixel Landsat
 VICINO = box(273500, 4180000, 290000, 4210000)  # del mare si mostra solo la fascia davanti a Isola Lunga
 STAGIONI = {
     "estate": ("luglio-agosto", (7, 8), "temperatura_landsat_scarto.tif"),
     "inverno": ("dicembre-febbraio", (12, 1, 2), "temperatura_landsat_inverno_scarto.tif"),
 }
+MARE = "temperatura_mare_{}_scarto.tif"
 
 
-def maschera(*geometrie, rientro=RIVA):
+def maschera(*geometrie, rientro=RIVA, griglia=LAGUNA):
     ristrette = [g.buffer(-rientro) for g in geometrie]
-    return geometry_mask(ristrette, (RIGHE, COLONNE), GRIGLIA, invert=True)
+    return geometry_mask(ristrette, griglia.forma, griglia.affine, invert=True)
 
 
-def allinea(valori, trasformazione, epsg):
+def allinea(valori, trasformazione, epsg, griglia=LAGUNA):
     """Porta una scena sulla griglia comune."""
-    uscita = np.full((RIGHE, COLONNE), np.nan, "f4")
+    uscita = np.full(griglia.forma, np.nan, "f4")
     reproject(
         valori.astype("f4"),
         uscita,
         src_transform=trasformazione,
         src_crs=f"EPSG:{int(epsg)}",
-        dst_transform=GRIGLIA,
+        dst_transform=griglia.affine,
         dst_crs="EPSG:32633",
         src_nodata=np.nan,
         dst_nodata=np.nan,
@@ -66,12 +93,12 @@ def allinea(valori, trasformazione, epsg):
     return uscita
 
 
-def leggi_landsat(file):
+def leggi_landsat(file, griglia=LAGUNA):
     """Temperatura superficiale Landsat Collection 2 livello 2, in gradi, senza nubi, ombre e cirri."""
     d = np.load(file)
     t = d["temperatura"] * 0.00341802 + 149 - 273.15
     buono = ((d["maschera"] & 63) == 0) & (d["temperatura"] > 0) & (t > 2) & (t < 42)
-    return allinea(np.where(buono, t, np.nan), NATIVA, 32633)
+    return allinea(np.where(buono, t, np.nan), NATIVA, 32633, griglia)
 
 
 def leggi_ecostress(file):
@@ -82,12 +109,12 @@ def leggi_ecostress(file):
     return allinea(np.where(buono, t, np.nan), Affine(*d["aff"]), d["epsg"])
 
 
-def scarto_tipico(nome, file, leggi, laguna, acqua, copertura, descrizione):
-    """Mediana, scena per scena, della differenza fra ogni punto e la mediana della laguna."""
+def scarto_tipico(nome, file, leggi, confronto, acqua, copertura, descrizione, griglia=LAGUNA):
+    """Mediana, scena per scena, della differenza fra ogni punto e la mediana dell'acqua di confronto."""
 
     def scarto(f):
         t = leggi(f)
-        dentro = t[laguna]
+        dentro = t[confronto]
         return t - np.nanmedian(dentro) if np.isfinite(dentro).mean() > copertura else None
 
     with ThreadPoolExecutor(4) as gruppo:
@@ -97,12 +124,12 @@ def scarto_tipico(nome, file, leggi, laguna, acqua, copertura, descrizione):
     USCITA.mkdir(parents=True, exist_ok=True)
     profilo = dict(
         driver="GTiff",
-        height=RIGHE,
-        width=COLONNE,
+        height=griglia.righe,
+        width=griglia.colonne,
         count=1,
         dtype="float32",
         crs="EPSG:32633",
-        transform=GRIGLIA,
+        transform=griglia.affine,
         nodata=-9999,
         compress="deflate",
         predictor=3,
@@ -111,14 +138,21 @@ def scarto_tipico(nome, file, leggi, laguna, acqua, copertura, descrizione):
         d.write(np.where(np.isnan(mappa), -9999, mappa).astype("f4"), 1)
         d.set_band_description(1, descrizione)
         d.update_tags(passaggi=len(scene))
-    dentro = np.nanpercentile(mappa[laguna], [1, 50, 99])
-    print(f"{nome}: {len(scene)} scene, laguna da {dentro[0]:.1f} a {dentro[2]:.1f} gradi (1-99%)")
+    basso, alto = np.nanpercentile(mappa, [1, 99])
+    print(f"{nome}: {len(scene)} scene, da {basso:.1f} a {alto:.1f} gradi (1-99%)")
 
 
 def zone():
     """La laguna su cui si calcola la mediana e tutta l'acqua che si disegna."""
     forme, mare = confini()
     return maschera(forme["laguna"], rientro=SICURA), maschera(forme["laguna"], mare.intersection(VICINO))
+
+
+def zone_mare():
+    """Il largo, con cui ci si confronta, e tutto il mare che si disegna: fino a tre chilometri dalla costa."""
+    fuori, tutto, fascia = confini_fuori(confini()[1])
+    acqua = maschera(tutto, griglia=COSTA) & maschera(fascia, rientro=0, griglia=COSTA)
+    return maschera(fuori["largo"], rientro=0, griglia=COSTA), acqua
 
 
 def passaggi(stagione):
@@ -135,6 +169,9 @@ def landsat(stagione, laguna, acqua):
     anni = f"{scelti.data_utc.dt.year.min()}-{scelti.data_utc.dt.year.max()}"
     testo = f"Scarto dalla mediana della laguna, C, mattina, {mesi} {anni}"
     scarto_tipico(nome, file, leggi_landsat, laguna, acqua, 0.7, testo)
+    testo = f"Scarto dal mare a 3-5 km da Isola Lunga, C, mattina, {mesi} {anni}"
+    leggi = partial(leggi_landsat, griglia=COSTA)
+    scarto_tipico(MARE.format(stagione), file, leggi, *zone_mare(), 0.6, testo, COSTA)
 
 
 def main():

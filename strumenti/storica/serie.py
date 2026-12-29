@@ -146,7 +146,8 @@ def correggi(T, tar):
     )
     for z in Z:
         T[f"{z}_ok"] = np.where(vecchi, T[f"{z}_c"] + T[f"ora_{z}"] - T.scarto, T[f"{z}_c"]).round(2)
-    T["mare_ok"] = np.where(vecchi, T.mare_c - T.scarto, T.mare_c).round(2)
+    for z in ("mare", *P.FUORI):
+        T[f"{z}_ok"] = np.where(vecchi, T[f"{z}_c"] - T.scarto, T[f"{z}_c"]).round(2)
     return T
 
 
@@ -202,7 +203,7 @@ def main():
     cubo, dove = celle(T[v], g)
     m = P.mediane(cubo, g)
     prima = T.loc[v, "laguna_ok"].to_numpy()
-    for z in Z + ["mare"]:
+    for z in P.SETTORI:
         T.loc[v, f"{z}_ok"] = np.array(m[z], float)
     print(
         "scarti da Landsat 8 e 9:",
@@ -244,9 +245,9 @@ def main():
     voce = lambda dove, quando, x: R.append(
         dict(dove=dove, quando=quando, per_decennio=x[0], basso=x[1], alto=x[2], passaggi=x[3])
     )
-    for z in Z + ["mare"]:
+    for z in P.SETTORI:
         for n, mesi in STAGIONI.items():
-            if z in ("laguna", "mare", "atolli") or not mesi:
+            if z in ("laguna", "mare", "atolli", *P.FUORI) or not mesi:
                 voce(z, n, tendenza(U, U[f"{z}_ok"].to_numpy(float), mesi, D, 600))
     voce("laguna meno mare", "tutto l'anno", tendenza(U, (U.laguna_ok - U.mare_ok).to_numpy(float)))
     for n, mesi in STAGIONI.items():

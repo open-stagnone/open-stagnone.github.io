@@ -18,7 +18,7 @@ const CLASSI = [
   ['1,5–2', 1.75],
   ['Oltre 2 m', 2.5],
 ]; // le stesse di prepara_batimetria.py, con la profondita' che da' il colore
-const LIVELLI = ['profili-largo', 'profili-mappa', 'profili-mare', 'profili-settore', 'profili-tutti', 'profili-alone', 'profili-scelto', 'profili-qui'];
+const LIVELLI = ['profili-mappa', 'profili-settore', 'profili-tutti', 'profili-alone', 'profili-scelto', 'profili-qui'];
 const VUOTA = { type: 'FeatureCollection', features: [] };
 
 let dati, // elenco dei profili e misure ripetute
@@ -53,7 +53,7 @@ const metri = (v, decimali = 2) => `${num(v, decimali)} m`;
 
 /* Il colore di una profondita', dalla stessa scala della mappa. */
 function tinta(v) {
-  const scala = strato('batimetria').legenda,
+  const scala = strato('batimetria_completa').legenda,
     { colori } = scala,
     x = posto(v, scala) * (colori.length - 1),
     i = Math.min(colori.length - 2, Math.floor(x)),
@@ -207,7 +207,7 @@ const luogo = ({ lng, lat }) => ({
 function creaLivelli() {
   if (mappa.getSource('profili')) return;
   const { gradi } = strato('profondita').stile,
-    { credito } = strato('batimetria'),
+    { credito } = strato('batimetria_completa'),
     colore = ['interpolate', ['linear'], ['get', 'p'], ...gradi.flat()],
     raggio = (r) => ['interpolate', ['exponential', 1.6], ['zoom'], 11, r, 14, r * 2, 17, r * 4],
     sotto = primoNome();
@@ -218,19 +218,13 @@ function creaLivelli() {
   });
   mappa.addSource('profili', { type: 'geojson', data: dati.tracce });
   mappa.addSource('profili-qui', { type: 'geojson', data: VUOTA });
-  /* Il largo, la laguna e il mare vicino a riva, con la stessa scala di colori: dove si toccano una sfuma nell'altra. */
-  for (const [id, quale] of [
-    ['profili-largo', 'batimetria_largo'],
-    ['profili-mappa', 'batimetria'],
-    ['profili-mare', 'batimetria_mare'],
-  ]) {
-    const { file, angoli } = strato(quale);
-    mappa.addSource(id, { type: 'image', url: file, coordinates: angoli });
-    mappa.addLayer(
-      { id, type: 'raster', source: id, paint: { 'raster-opacity': 0.92, 'raster-fade-duration': 0 } },
-      sotto,
-    );
-  }
+  const { file, angoli } = strato('batimetria_completa'),
+    id = 'profili-mappa';
+  mappa.addSource(id, { type: 'image', url: file, coordinates: angoli });
+  mappa.addLayer(
+    { id, type: 'raster', source: id, paint: { 'raster-opacity': 0.92, 'raster-fade-duration': 0 } },
+    sotto,
+  );
   mappa.addLayer(
     {
       id: 'profili-settore',
@@ -294,8 +288,7 @@ export async function toccoProfili(dove) {
     },
     vicino = trovati.filter((f) => f.properties.k >= 0).sort((a, b) => distanza(a) - distanza(b))[0];
   if (!vicino) {
-    let v = null;
-    for (const quale of ['batimetria_mare', 'batimetria', 'batimetria_largo']) v ||= await valore(strato(quale), dove);
+    const v = await valore(strato('batimetria_completa'), dove);
     return avviso(
       v
         ? `Qui circa ${metri(v.valore, 1)} d’acqua, più o meno ${metri(v.dubbio, 1)}, stimati dal satellite.`
@@ -328,9 +321,12 @@ export async function entraProfili() {
   creaLivelli();
   segnaSettore(null);
   vedi(true);
+  /* Qui le isobate non ci sono, e i colori restano quelli della scala fissa. */
+  const { legenda: scala } = strato('batimetria_completa'),
+    fissa = { legenda: { ...scala, titolo: scala.titolo.split(';')[0] } };
   altraLegenda(
     'analisi',
-    `<section><h2>Batimetria da satellite</h2>${legenda(strato('batimetria'))}<p class="nota">I puntini sono le misure del laser.</p></section>`,
+    `<section><h2>Batimetria da satellite</h2>${legenda(fissa)}<p class="nota">I puntini sono le misure del laser.</p></section>`,
   );
   disegna();
 }

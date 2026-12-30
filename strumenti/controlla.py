@@ -110,7 +110,14 @@ def valori_di(file, tipo):
 def file_di(strato):
     griglia, figura = strato.get("griglia") or {}, strato.get("figura") or {}
     dubbio = (griglia.get("incertezza") or [None])[0]
-    voci = (strato.get("file"), strato.get("scarica"), griglia.get("file"), dubbio, figura.get("file"))
+    voci = (
+        strato.get("file"),
+        strato.get("linee"),
+        strato.get("scarica"),
+        griglia.get("file"),
+        dubbio,
+        figura.get("file"),
+    )
     return [f for f in voci if f]
 
 
@@ -518,6 +525,27 @@ def controlla_batimetria_largo():
     verifica(mappa.max() <= 25.01, "batimetria al largo: oltre i 25 metri non si pubblica")
 
 
+def controlla_batimetria_completa():
+    """Le mappe unite sono fatte dei loro pezzi, e ogni isobata sta alla profondita' che dichiara."""
+    for unita in ("profondita_costa", "profondita_completa"):
+        with rasterio.open(DATI / "geotiff" / f"{unita}.tif") as d:
+            tutta, griglia = np.where(d.read(1) == d.nodata, np.nan, d.read(1)), d.transform
+            for nome in ("profondita_mare", "profondita_laguna"):
+                with rasterio.open(DATI / "geotiff" / f"{nome}.tif") as p:
+                    pezzo = np.where(p.read(1) == p.nodata, np.nan, p.read(1))
+                    r, c = round((griglia.f - p.transform.f) / 10), round((p.transform.c - griglia.c) / 10)
+                r0, c0 = max(r, 0), max(c, 0)
+                pezzo = pezzo[r0 - r :, c0 - c :]
+                qui = tutta[r0 : r0 + pezzo.shape[0], c0 : c0 + pezzo.shape[1]]
+                pezzo = pezzo[: qui.shape[0], : qui.shape[1]]
+                c_e = np.isfinite(pezzo)
+                verifica(np.isfinite(qui[c_e]).all(), f"{unita}: mancano punti di {nome}")
+                uguali = np.isclose(qui[c_e], pezzo[c_e], atol=0.001).mean()
+                verifica(uguali > 0.9, f"{unita}: {nome} cambiata, lancia unisci_batimetria.py")
+    linee = leggi(DATI / "profondita" / "isobate.geojson")["features"]
+    verifica({f["properties"]["metri"] for f in linee} == {5, 10, 15, 20}, "isobate: profondità inattese")
+
+
 def controlla_catalogo(catalogo):
     """Il catalogo da scaricare ha una riga per ogni file, con gli stessi testi del sito."""
     voci = {s["id"]: s for s in [*catalogo["strati"], *catalogo["tabelle"]] if s.get("scarica")}
@@ -773,6 +801,7 @@ def main():
     controlla_batimetria()
     controlla_batimetria_mare()
     controlla_batimetria_largo()
+    controlla_batimetria_completa()
     controlla_catalogo(catalogo)
     controlla_riva()
     controlla_costa()

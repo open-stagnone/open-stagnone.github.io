@@ -49,11 +49,6 @@ def disegna(strato):
         etichette = {k: v for k, v in d.tags().items() if k in ("passaggi", "zone", "riferimento")}
         griglia = d.transform
         dubbio = {"incertezza": bande[1], "descr_incertezza": d.descriptions[1]} if len(bande) > 1 else {}
-    # Sopra o sotto a quali altre mappe sta questa: dove si sovrappongono una sfuma nell'altra.
-    for lato in ("sopra", "sotto"):
-        for nome in np.atleast_1d(mappa.get(lato, [])):
-            velo = raster_web.accosta(bande[0], griglia, DATI / "geotiff" / f"{nome}.tif", lato == "sopra")
-            dubbio["velo"] = velo * dubbio.get("velo", 1)
     legenda, estremi = strato["legenda"], [mappa["minimo"], mappa["massimo"]]
     if mappa.get(
         "attorno"
@@ -77,7 +72,6 @@ def disegna(strato):
         sfuma=mappa.get("sfuma", 0),
         etichette=etichette,
         soglie=mappa.get("soglie"),
-        isobate=mappa.get("isobate"),
         **dubbio,
     )
     legenda["colori"], legenda["intervallo"] = fatto.pop("colori"), estremi

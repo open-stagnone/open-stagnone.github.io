@@ -1,6 +1,7 @@
 /* Lo stato della pagina sta nell'indirizzo: copiandolo si ritrova la stessa vista. */
 
 import { $$, ascolta } from './comuni.js';
+import { statoColori } from './contrasto.js';
 import { statoAnalisi } from './analisi.js';
 import { mappa, sfondo } from './mappa.js';
 import { sezione, vai } from './pannello.js';
@@ -23,6 +24,7 @@ export function leggiStato() {
     strati: q.has('strati') ? q.get('strati').split(',').filter(strato) : undefined,
     sfondo: ['mappa', 'fondale'].includes(q.get('sfondo')) ? q.get('sfondo') : undefined,
     vista: vista?.length === 3 && vista.every(Number.isFinite) ? vista : undefined,
+    colori: q.get('colori') || undefined,
     percorso: q.get('percorso') || undefined,
     specie: q.get('specie') || undefined,
     analisi: Object.fromEntries(
@@ -48,7 +50,10 @@ function scrivi() {
       if (sezione !== 'esplora') metti('sezione', sezione);
       if (sezione === 'specie') metti('specie', specieAperta());
       if (sezione === 'analisi') Object.entries(statoAnalisi()).forEach(([k, v]) => metti(k, v));
-      else parti.push(`strati=${[...accesi].join(',')}`);
+      else {
+        parti.push(`strati=${[...accesi].join(',')}`);
+        metti('colori', statoColori());
+      }
       if (sfondo !== 'satellite') metti('sfondo', sfondo);
       const { lng, lat } = mappa.getCenter();
       metti('vista', `${lng.toFixed(4)},${lat.toFixed(4)},${mappa.getZoom().toFixed(2)}`);
@@ -80,7 +85,7 @@ function torna() {
 }
 
 export function seguiStato() {
-  for (const nome of ['strati', 'sfondo', 'percorso', 'specie', 'stato']) ascolta(nome, scrivi);
+  for (const nome of ['strati', 'sfondo', 'colori', 'percorso', 'specie', 'stato']) ascolta(nome, scrivi);
   mappa.on('moveend', scrivi);
   addEventListener('popstate', torna);
   scrivi();

@@ -1,12 +1,13 @@
 /* Mette insieme i pezzi: prima i contenuti, poi la mappa, cosi' si legge anche se la rete e' lenta. */
 
 import { avviaAnalisi } from './analisi.js';
-import { $, avviso } from './comuni.js';
+import { $, ascolta, avviso } from './comuni.js';
+import { avviaContrasto, azzera, leggiColori } from './contrasto.js';
 import { correnti } from './correnti.js';
 import { creaDati } from './dati.js';
 import { cambiaSfondo, creaMappa } from './mappa.js';
 import { avviaPannello, vai } from './pannello.js';
-import { creaElenco, leggiPercorsi, parti } from './percorsi.js';
+import { creaElenco, inCorso, leggiPercorsi, parti } from './percorsi.js';
 import { creaSchede } from './schede.js';
 import { apri, avviaSpecie, seSpecie } from './specie.js';
 import { leggiStato, seguiStato } from './stato.js';
@@ -31,8 +32,12 @@ async function avvia() {
   if (inizio.sezione && inizio.sezione !== 'percorso') vai(inizio.sezione);
   const mappa = await creaMappa(catalogo, inizio.vista);
   avviaStrati();
+  avviaContrasto();
+  /* I percorsi raccontano le mappe con i loro colori: si torna alla scala fissa. */
+  ascolta('percorso', () => inCorso() && azzera());
   if (inizio.sfondo) cambiaSfondo(inizio.sfondo);
   soltanto(inizio.strati || catalogo.accesi);
+  if (inizio.colori) leggiColori(inizio.colori);
   avviaAnalisi(inizio.analisi, !!inizio.vista);
   if (inizio.specie) {
     await seSpecie();

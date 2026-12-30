@@ -1279,6 +1279,103 @@ summary::-webkit-details-marker {
   transform: translateX(-100%);
 }
 
+/* Il contrasto: istogramma della zona, due cursori sovrapposti e gli estremi da scrivere. */
+.contrasto {
+  margin: 10px 0 6px;
+}
+.contrasto > .pulsante {
+  width: 100%;
+}
+.contrasto h3 {
+  margin: 14px 0 6px;
+  font-size: 0.9375rem;
+}
+.istogramma {
+  position: relative;
+  padding-bottom: 14px;
+}
+.istogramma svg {
+  display: block;
+  width: 100%;
+  height: 62px;
+  border-bottom: 1px solid var(--bordo);
+}
+.istogramma input[type='range'] {
+  position: absolute;
+  right: -9px;
+  bottom: 0;
+  left: -9px;
+  width: calc(100% + 18px);
+  pointer-events: none;
+}
+.istogramma input[type='range']::-webkit-slider-runnable-track {
+  background: none;
+}
+.istogramma input[type='range']::-moz-range-track {
+  background: none;
+}
+.istogramma input[type='range']::-webkit-slider-thumb {
+  pointer-events: auto;
+}
+.istogramma input[type='range']::-moz-range-thumb {
+  pointer-events: auto;
+}
+.estremi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 10px;
+  font-size: 0.9375rem;
+}
+.estremi input {
+  width: 74px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--bordo);
+  border-radius: 10px;
+  background: var(--carta);
+  color: inherit;
+  font: inherit;
+  text-align: right;
+}
+.contrasto .scelta {
+  margin-bottom: 6px;
+}
+.spunta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.spunta input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primario);
+}
+.contrasto .azioni {
+  margin-top: 4px;
+}
+.tira {
+  display: flex;
+  gap: 16px;
+  margin-top: 6px;
+}
+.tira button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  color: var(--legame);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.tira .icona {
+  width: 16px;
+  height: 16px;
+}
+
 /* ---------- specie ---------- */
 
 .cerca {

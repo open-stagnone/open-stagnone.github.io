@@ -2,6 +2,7 @@
 
 import { posto } from './calcoli.js';
 import { $, $$, annuncia, ascolta, avviso, copia, esc, icona, peso, telefono } from './comuni.js';
+import { comandi, siPuo } from './contrasto.js';
 import { cosaSiVede, inquadra } from './mappa.js';
 import { alza } from './pannello.js';
 import { accendi, accesi, cartella, catalogo, soltanto, strato, trasparenza } from './strati.js';
@@ -31,7 +32,7 @@ const RIGHE = [
 const sfumatura = (colori) => `linear-gradient(90deg, ${colori.join(', ')})`;
 
 export function legenda(s) {
-  const l = s.legenda;
+  const l = s.adattata || s.legenda;
   if (!l) return '';
   if (l.voci) {
     const segno = { circle: 'punto', line: 'tratto' }[s.stile?.tipo] || '';
@@ -101,6 +102,7 @@ let estesa = false;
 
 function dettagli(s) {
   return `${legenda(s)}
+    ${comandi(s)}
     ${inBreve(s)}
     ${s.tipo === 'raster' ? `<label class="cursore">Trasparenza<input type="range" min="0" max="1" step="0.05" value="${(1 - (s.opacita ?? 0.86)).toFixed(2)}" data-trasparenza="${s.id}" /></label>` : ''}
     <details${estesa ? ' open' : ''}><summary>Descrizione completa${icona('chevron-down')}</summary>${perEsteso(s)}${prova(s)}</details>
@@ -176,6 +178,12 @@ export function altraLegenda(id, testo, immagine) {
   sullaMappa();
 }
 
+/* Il contrasto si puo' cambiare anche da qui, senza cercare la scheda. */
+const tira = (s) =>
+  siPuo(s)
+    ? `<p class="tira" data-contrasto="${s.id}"><button data-tira="zona">${icona('contrast')}Adatta alla zona</button>${s.adattata ? '<button data-tira="via">Ripristina</button>' : ''}</p>`
+    : '';
+
 /* Sulla mappa: prima che immagine c'e' sotto e da dove viene, poi gli strati accesi, dal piu' in alto. */
 function sullaMappa() {
   const { id, titolo, credito, testo } = cosaSiVede(),
@@ -194,7 +202,7 @@ function sullaMappa() {
         ? `<section><h2>${esc(s.titolo.split(',')[0])}</h2><p>${esc(s.breve)}</p></section>`
         : s.legenda.voci?.length === 1
         ? `<section>${legenda({ ...s, legenda: { voci: [[s.legenda.voci[0][0], s.titolo]] } })}</section>`
-        : `<section><h2>${esc(s.titolo)}</h2>${legenda(s)}</section>`,
+        : `<section><h2>${esc(s.titolo)}</h2>${legenda(s)}${tira(s)}</section>`,
     )
     .concat([...altre.values()].map((a) => a.testo))
     .join('');
@@ -210,6 +218,7 @@ function ripiega(si) {
 
 const riquadri = {};
 async function riquadroDi(s) {
+  if (s.inquadra === 'laguna') return catalogo.vista;
   if (s.angoli) return [s.angoli[3], s.angoli[1]];
   if (s.tipo !== 'geojson') return catalogo.vista;
   riquadri[s.id] ||= fetch(s.file)
@@ -280,5 +289,10 @@ export function creaSchede() {
   telefono.addEventListener('change', () => ripiega(telefono.matches));
   ripiega(telefono.matches);
   ascolta('strati', aggiorna);
+  ascolta('colori', (id) => {
+    const scala = $(`.corpo[data-strato="${id}"] > .scala`);
+    if (scala) scala.outerHTML = legenda(strato(id));
+    sullaMappa();
+  });
   ascolta('sfondo', sullaMappa);
 }

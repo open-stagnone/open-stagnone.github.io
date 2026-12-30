@@ -1,6 +1,6 @@
 /* Gli strati: catalogo, disegno sulla mappa, lettura dei valori. */
 
-import { utm } from './calcoli.js';
+import { posto, utm } from './calcoli.js';
 import { BOZZA, annuncia, ascolta, esc, leggi, leggiCompresso, num } from './comuni.js';
 import { correnti } from './correnti.js';
 import { mappa, nascondiDoppi, sfondo } from './mappa.js';
@@ -216,9 +216,8 @@ const sfumatura = (colori) => `linear-gradient(90deg, ${colori.join(', ')})`;
 /* Il numero letto sulla mappa, con l'incertezza e con il segno della sua posizione sulla scala dei colori. Le temperature si
    leggono in gradi, ma quello che si sa bene e' la differenza dalla laguna: l'incertezza sta accanto a lei. */
 function righello(s, { valore: v, dubbio }) {
-  const { colori, intervallo, riferimento, unita, titolo } = s.legenda,
-    [basso, alto] = intervallo || [s.minimo, s.massimo],
-    dove = Math.max(0, Math.min(1, (v - basso) / (alto - basso))) * 100,
+  const { colori, riferimento, unita, titolo } = s.legenda,
+    dove = posto(v, s.legenda) * 100,
     cifre = s.griglia.decimali,
     quanto = dubbio === null ? 0 : Math.max(dubbio, 10 ** -cifre);
   let piu = dubbio === null ? '' : ` <span>± ${num(quanto, cifre)}</span>`,

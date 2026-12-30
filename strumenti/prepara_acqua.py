@@ -74,7 +74,9 @@ def vecchie(regione, punti):
     prime = regione.sort_values(["data", "profondita_m"]).groupby(["punto", "data"], as_index=False).first()
     for nome, t in prime.dropna(subset=["lat"]).groupby("punto"):
         est, nord = in_metri(t.lon.iloc[0], t.lat.iloc[0])
-        distanze = {c: float(np.hypot(*np.subtract(in_metri(lon, lat), (est, nord)))) for c, lon, lat in punti}
+        distanze = {
+            c: float(np.hypot(*np.subtract(in_metri(lon, lat), (est, nord)))) for c, lon, lat in punti
+        }
         codice = min(distanze, key=distanze.get)
         if distanze[codice] > STESSO_POSTO:
             continue
@@ -126,7 +128,11 @@ def calcola():
         "anno": anno,
         "mare": MARE,
         "punti": punti,
-        "prima": {"dal": f"{regione.data.min():%Y-%m-%d}", "al": f"{regione.data.max():%Y-%m-%d}", "punti": prima},
+        "prima": {
+            "dal": f"{regione.data.min():%Y-%m-%d}",
+            "al": f"{regione.data.max():%Y-%m-%d}",
+            "punti": prima,
+        },
         "confronti": {
             "passaggi": quanti,
             "coppie": len(coppie),
@@ -147,7 +153,9 @@ def mappa(contenuto):
 
     elementi = []
     for p in contenuto["punti"]:
-        ossigeno = [v for v in p["ossigeno"] if v > 50]  # un valore isolato di 18,6% e' quasi certamente un errore
+        ossigeno = [
+            v for v in p["ossigeno"] if v > 50
+        ]  # un valore isolato di 18,6% e' quasi certamente un errore
         elementi.append(
             {
                 "type": "Feature",

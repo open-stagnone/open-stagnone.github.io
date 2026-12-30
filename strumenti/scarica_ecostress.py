@@ -1,4 +1,4 @@
-"""I passaggi di ECOSTRESS per le mappe del pomeriggio e della notte, da Birgi a Capo Lilibeo (NASA LP DAAC).
+"""I passaggi di ECOSTRESS per le mappe del pomeriggio e della notte, dalla laguna a Favignana, Levanzo e Trapani (NASA LP DAAC).
 
 I passaggi sono scritti in orbite_ecostress.csv: luglio e agosto dal 2023 al 2026, gia' scelti per ora e copertura. Di ognuno si
 leggono temperatura, nubi, qualita' e acqua nelle due tessere che coprono l'area, 33STB e, a nord di 4.200.000, 33STC. Serve un
@@ -24,11 +24,11 @@ from rasterio.windows import Window, from_bounds
 from scarica_landsat import esegui
 
 QUI = Path(__file__).resolve().parent
-LAVORO = QUI / "_lavoro" / "ecostress_largo"
+LAVORO = QUI / "_lavoro" / "ecostress_mappe"
 ORBITE = QUI / "orbite_ecostress.csv"
 CASA = "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/ECO_L2T_LSTE.002/"
 CATALOGO = "https://cmr.earthdata.nasa.gov/search/granules.json"
-AREA = (269700, 4183300, 281300, 4204700)  # UTM 33N: ovest, sud, est, nord
+AREA = (256800, 4183300, 281300, 4215200)  # UTM 33N: ovest, sud, est, nord
 TESSERE = ("33STB", "33STC")
 STRATI = {"LST": 0, "cloud": 255, "QC": 255, "water": 255}  # e che cosa scrivere dove il dato manca
 _filo = threading.local()

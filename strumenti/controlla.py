@@ -74,6 +74,7 @@ CATALOGHI = {
     "dati/profondita/profili.json",
     "dati/profondita/mappa.json",
     "dati/profondita/mare.json",
+    "dati/profondita/largo.json",
     "dati/riva/riva.json",
     "dati/riva/estati.webp",
     "dati/riva/costa.json",
@@ -490,6 +491,33 @@ def controlla_batimetria_mare():
     verifica(np.percentile(mappa, 99.9) < 7, "batimetria in mare: profondità che il laser non ha mai visto")
 
 
+def controlla_batimetria_largo():
+    """La profondita' al largo: errore del laser rifatto dalla tabella, errore sui rilievi entro il promesso, niente oltre 25 metri."""
+    scheda = leggi(DATI / "profondita" / "largo.json")
+    with open(DATI / "profondita" / "laser_largo.csv", encoding="utf-8") as f:
+        righe = [(float(r["stima_m"]), float(r["profondita_m"])) for r in csv.DictReader(f)]
+    stima, vera = np.array(righe).T
+    laser = scheda["laser"]
+    verifica(len(righe) == laser["tratti"], "batimetria al largo: numero di tratti diverso")
+    medio, scarto = np.abs(stima - vera).mean() * 100, np.median(stima - vera) * 100
+    verifica(
+        abs(medio - laser["medio_cm"]) <= 1 and abs(scarto - laser["scarto_cm"]) <= 1,
+        f"batimetria al largo: rifatti {medio:.0f} e {scarto:.0f} cm, scritti {laser['medio_cm']} e {laser['scarto_cm']}",
+    )
+    verifica(vera.min() >= 3 and vera.max() <= 25, "batimetria al largo: laser fuori dall'intervallo")
+    verifica(
+        scheda["fino_a_20"] <= 1.5 and scheda["da_20_a_25"] <= 3 and laser["medio_cm"] <= 120,
+        "batimetria al largo: errore troppo alto per pubblicarla",
+    )
+    with rasterio.open(DATI / "geotiff" / "profondita_largo.tif") as d:
+        mappa = d.read(1, masked=True).compressed()
+        km2 = mappa.size * d.res[0] ** 2 / 1e6
+    verifica(
+        abs(km2 - scheda["km2_file"]) < 0.1, "batimetria al largo: superficie diversa da quella dichiarata"
+    )
+    verifica(mappa.max() <= 25.01, "batimetria al largo: oltre i 25 metri non si pubblica")
+
+
 def controlla_catalogo(catalogo):
     """Il catalogo da scaricare ha una riga per ogni file, con gli stessi testi del sito."""
     voci = {s["id"]: s for s in [*catalogo["strati"], *catalogo["tabelle"]] if s.get("scarica")}
@@ -744,6 +772,7 @@ def main():
     controlla_profondita()
     controlla_batimetria()
     controlla_batimetria_mare()
+    controlla_batimetria_largo()
     controlla_catalogo(catalogo)
     controlla_riva()
     controlla_costa()

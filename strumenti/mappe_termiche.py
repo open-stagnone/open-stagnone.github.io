@@ -1,4 +1,4 @@
-"""Mappe della temperatura superficiale: quanti gradi ha di solito l'acqua, in laguna e nel mare da Birgi a Capo Lilibeo.
+"""Mappe della temperatura superficiale: quanti gradi ha di solito l'acqua, in laguna e nel mare fino a Favignana e Levanzo.
 
 Metodo, uguale per Landsat ed ECOSTRESS:
 1. in ogni scena della stagione si tengono solo i punti d'acqua senza nuvole, ad almeno 100 metri dalla riva;
@@ -12,8 +12,10 @@ Metodo, uguale per Landsat ed ECOSTRESS:
 Le due bocche sono linee tirate da noi per chiudere la laguna, non riva: laguna e mare si uniscono prima di togliere i primi
 100 metri, altrimenti li' resterebbe un buco.
 
-La laguna e il mare sono quelli di prepara_temperatura.py. Le scene Landsat le scarica scarica_landsat.py, quelle di ECOSTRESS
-scarica_ecostress.py, che chiede un account NASA Earthdata gratuito.
+La laguna e' quella di prepara_temperatura.py. Il mare e' piu' grande di quello della serie: arriva a Favignana, Levanzo e Trapani,
+con la costa di costa_egadi.geojson. Dove c'erano gia' (fino alla 0.16 si fermavano a Birgi e a tre chilometri dalla riva) le mappe
+non sono cambiate. Le scene Landsat le scarica scarica_landsat.py, quelle di ECOSTRESS scarica_ecostress.py, che chiede un account
+NASA Earthdata gratuito.
 
     python mappe_termiche.py                solo le mappe Landsat, estate e inverno
     python mappe_termiche.py ecostress      solo quelle di ECOSTRESS, pomeriggio e notte
@@ -26,16 +28,20 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import NamedTuple
 
+import geopandas as gpd
 import numpy as np
 import pandas as pd
 import rasterio as rio
 from affine import Affine
 from rasterio.features import geometry_mask
 from rasterio.warp import Resampling, reproject
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
 
 import scarica_landsat
-from prepara_temperatura import RIVA, SICURA, confini, confini_fuori
-from scarica_landsat import LAVORO
+from costa import costa_egadi
+from prepara_temperatura import RIVA, SICURA, UTM, confini, confini_fuori
+from scarica_landsat import MAPPE
 
 warnings.filterwarnings("ignore")
 
@@ -62,8 +68,10 @@ class Griglia(NamedTuple):
         return self.righe, self.colonne
 
 
-COSTA = Griglia(269900.0, 4204530.0, 702, 372)
-NATIVA = Affine(PASSO, 0, scarica_landsat.X0, 0, -PASSO, scarica_landsat.Y1)  # quella dei pixel Landsat
+COSTA = Griglia(257000.0, 4214970.0, 1050, 802)
+NATIVA = Affine(
+    PASSO, 0, scarica_landsat.X0_MAPPE, 0, -PASSO, scarica_landsat.Y1_MAPPE
+)  # quella dei pixel Landsat
 STAGIONI = {
     "estate": ("luglio-agosto", (7, 8), "temperatura_estate_mattina.tif"),
     "inverno": ("dicembre-febbraio", (12, 1, 2), "temperatura_inverno_mattina.tif"),
@@ -76,6 +84,7 @@ LUOGHI = {  # est, nord e raggio in metri: i tre posti che il sito confronta nel
     "bocca_sud": (276300, 4190500, 600),
 }
 SETTORI = ("nord", "atolli", "est", "centro", "sud")
+ISOLE = 1500  # metri: la fascia di mare attorno a Favignana e Levanzo
 
 
 def maschera(forma, rientro=0):
@@ -190,9 +199,9 @@ def temperatura_tipica(nome, file, leggi, zone, copertura, descrizione):
 def zone():
     """La laguna su cui si calcola la mediana, tutta l'acqua che si disegna e le zone di cui il sito scrive i valori."""
     forme, mare = confini()
-    fuori, tutto, fascia = confini_fuori(mare)
-    insieme = forme["laguna"].buffer(5).union(tutto.buffer(5))
-    acqua = maschera(insieme, 5 + RIVA) & (maschera(forme["laguna"]) | maschera(fascia))
+    fuori = confini_fuori(mare)[0]
+    egadi = gpd.GeoSeries([costa_egadi()], crs=3857).to_crs(UTM).iloc[0]
+    acqua = maschera(forme["laguna"].buffer(5).union(egadi.buffer(5)), 5 + RIVA)
     righe, colonne = np.indices(COSTA.forma)
     est, nord = COSTA.ovest + PASSO * (colonne + 0.5), COSTA.nord - PASSO * (righe + 0.5)
     luoghi = {nome: np.hypot(est - x, nord - y) < raggio for nome, (x, y, raggio) in LUOGHI.items()}
@@ -200,6 +209,8 @@ def zone():
         "mare": maschera(forme["mare"], RIVA)
     }
     luoghi |= {nome: maschera(fuori[nome]) for nome in ("mare_nord", "mare_sud", "largo")}
+    grandi = [Polygon(i) for i in egadi.interiors if Polygon(i).area > 1e6]
+    luoghi |= {"egadi": maschera(unary_union(grandi).buffer(ISOLE))}
     return maschera(forme["laguna"], SICURA), acqua, {nome: dove & acqua for nome, dove in luoghi.items()}
 
 
@@ -213,7 +224,7 @@ def landsat(stagione, dove):
     """La mappa Landsat di una stagione. Servono i ritagli di tutti i suoi passaggi."""
     mesi, _, nome = STAGIONI[stagione]
     scelti = passaggi(stagione)
-    file = [LAVORO / f"{s}_02_T1.npz" for s in scelti.scena]
+    file = [MAPPE / f"{s}_02_T1.npz" for s in scelti.scena]
     anni = f"{scelti.data_utc.dt.year.min()}-{scelti.data_utc.dt.year.max()}"
     temperatura_tipica(
         nome, file, leggi_landsat, dove, 0.7, f"Temperatura superficiale tipica, C, mattina, {mesi} {anni}"

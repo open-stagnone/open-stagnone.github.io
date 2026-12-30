@@ -151,3 +151,12 @@ export function utm(lng, lat) {
     serie.reduce((s, k, i) => s + k * a(2 * (i + 1) * x) * b(2 * (i + 1) * y), inizio);
   return [500000 + raggio * somma(Math.cos, Math.sinh, y), raggio * somma(Math.sin, Math.cosh, x)];
 }
+
+/* Da un valore alla sua posizione sulla scala, da 0 a 1. Con le soglie i gradini non sono tutti uguali: tre metri d'acqua
+   bassa occupano piu' spazio di dieci metri al largo. */
+export function posto(v, { intervallo, soglie }) {
+  const [basso, alto] = intervallo;
+  if (!soglie) return Math.max(0, Math.min(1, (v - basso) / (alto - basso)));
+  const k = Math.max(0, Math.min(soglie.length - 2, soglie.findLastIndex((s) => v >= s)));
+  return Math.max(0, Math.min(1, (k + (v - soglie[k]) / (soglie[k + 1] - soglie[k])) / (soglie.length - 1)));
+}

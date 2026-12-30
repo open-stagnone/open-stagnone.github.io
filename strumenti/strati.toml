@@ -33,7 +33,7 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.16"
+versione = "0.17"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -94,7 +94,7 @@ testo = ""
 [[famiglia]]
 id = "calore"
 titolo = "Sea Surface Temperature"
-breve = "Quanti gradi ha di solito l'acqua, in laguna e in mare"
+breve = "Quanti gradi ha di solito l'acqua, dalla laguna alle Egadi"
 
 [[famiglia]]
 id = "burrasche"
@@ -104,8 +104,8 @@ breve = "L'acqua torbida dopo il vento forte, e un giorno limpido per confronto"
 [[famiglia]]
 id = "fondo"
 titolo = "Satellite-Derived Bathymetry"
-breve = "Quanto è profonda l'acqua, dai colori del satellite"
-insieme = true      # le due mappe non si sovrappongono: si vedono sempre tutte e due
+breve = "Quanto è profonda l'acqua fino a 25 metri, dai colori del satellite"
+insieme = true      # le tre mappe si continuano una nell'altra: si vedono sempre tutte
 
 [[famiglia]]
 id = "riva"
@@ -183,6 +183,13 @@ errore = "<<fuori_cm>> cm"
 nota = "Errore quadratico medio <<fuori_rmse>> cm, correlazione <<fuori_r>>. Escludendo interi passaggi del laser, <<fuori_passaggi_cm>> cm."
 
 [[verifica]]
+che = "Profondità al largo fino a 25 metri, satellite"
+contro = "<<largo_laser>> tratti del laser ICESat-2 oltre i 3 metri, mai usati per la taratura"
+scarto = "<<largo_scarto>> cm"
+errore = "<<largo_laser_cm>> cm"
+nota = "Contro i rilievi in riquadri di 3 km esclusi a turno: <<largo_fino>> m fra 5 e 20 metri, <<largo_oltre>> fra 20 e 25."
+
+[[verifica]]
 che = "Profondità, laser"
 contro = "<<laser_confronti>> incroci con altre date dello stesso laser"
 scarto = ""
@@ -220,7 +227,7 @@ risoluzione = "30 m; il sensore termico ne vede 100"
 incertezza = "±<<estate_pm>> °C fra un punto e l'altro della laguna (95%)"
 verifica = "<<sonde_coppie>> misure ARPA del <<sonde_anno>>: scarto medio <<sonde_medio>> °C"
 stato = "validato"
-testo = "Quanti gradi ha di solito la superficie dell'acqua a metà mattina, in laguna e nel mare da Birgi a Capo Lilibeo. Il bianco è la mediana della laguna: rosso vuol dire più caldo, blu più freddo. Il mare è circa <<mare_mattina>> °C più fresco, e dalla Bocca Sud si vede entrare: il bacino sud è <<sud_mattina>> °C sotto la mediana. Dietro la Bocca Nord, dove l'acqua è molto bassa e si rinnova poco, si sta <<nord_mattina>> °C sopra; lungo la riva est <<est_mattina>>. È il quadro tipico di tutte le estati dal 2013, non di un giorno preciso: le singole date sono nei grafici."
+testo = "Quanti gradi ha di solito la superficie dell'acqua a metà mattina, in laguna e nel mare fino a Favignana, Levanzo e Trapani. Il bianco è la mediana della laguna: rosso vuol dire più caldo, blu più freddo. Il mare davanti a Isola Lunga è circa <<mare_mattina>> °C più fresco della laguna, quello attorno alle isole solo <<egadi_mattina>>: fra i due corre una lingua d'acqua fredda che da Capo Lilibeo risale la costa verso nord, probabilmente acqua profonda spinta in superficie. Dalla Bocca Sud il mare si vede entrare: il bacino sud è <<sud_mattina>> °C sotto la mediana. Dietro la Bocca Nord, dove l'acqua è molto bassa e si rinnova poco, si sta <<nord_mattina>> °C sopra; lungo la riva est <<est_mattina>>. È il quadro tipico di tutte le estati dal 2013, non di un giorno preciso: le singole date sono nei grafici."
 gruppo = "temperatura"
 analisi = "temperatura"
 tipo = "raster"
@@ -298,7 +305,7 @@ campione = "<<notte>> passaggi, mediana"
 risoluzione = "70 m, su griglia di 30"
 incertezza = "±<<notte_pm>> °C fra un punto e l'altro della laguna (95%)"
 stato = "esplorativo"
-testo = "Di notte la laguna è quasi uniforme. I bassi fondali dietro la Bocca Nord, che di giorno sono i più caldi, tendono a raffreddarsi di più (circa <<nord_notte>> °C), ma con <<notte>> passaggi l'intervallo va da <<nord_notte_dal>> a <<nord_notte_al>> °C. Nessuna zona della laguna si distingue con certezza dalle altre. Il mare resta circa <<mare_notte>> °C più fresco."
+testo = "Di notte la laguna è quasi uniforme. I bassi fondali dietro la Bocca Nord, che di giorno sono i più caldi, tendono a raffreddarsi di più (circa <<nord_notte>> °C), ma con <<notte>> passaggi l'intervallo va da <<nord_notte_dal>> a <<nord_notte_al>> °C. Nessuna zona della laguna si distingue con certezza dalle altre. Il mare davanti a Isola Lunga resta circa <<mare_notte>> °C più fresco, attorno alle isole <<egadi_notte>>."
 gruppo = "temperatura"
 analisi = "temperatura"
 tipo = "raster"
@@ -337,7 +344,7 @@ campione = "<<inverno>> passaggi, mediana"
 risoluzione = "30 m; il sensore termico ne vede 100"
 incertezza = "±<<inverno_pm>> °C fra un punto e l'altro della laguna (95%)"
 stato = "esplorativo"
-testo = "D'inverno si rovescia: la laguna, bassa, si raffredda più del mare, che resta circa <<mare_inverno_caldo>> °C più caldo. Anche in mare l'acqua vicino a riva è più fredda del largo. Dentro la laguna le differenze sono piccole ma si distinguono: il bacino sud è <<sud_inverno>> °C sopra la mediana, la zona degli atolli <<atolli_inverno>> sotto. Il segno più probabile è l'acqua di mare che entra dalla Bocca Sud."
+testo = "D'inverno si rovescia: la laguna, bassa, si raffredda più del mare, che davanti a Isola Lunga resta circa <<mare_inverno_caldo>> °C più caldo e attorno alle isole <<egadi_inverno>>. Anche in mare l'acqua vicino a riva è più fredda del largo. Dentro la laguna le differenze sono piccole ma si distinguono: il bacino sud è <<sud_inverno>> °C sopra la mediana, la zona degli atolli <<atolli_inverno>> sotto. Il segno più probabile è l'acqua di mare che entra dalla Bocca Sud."
 gruppo = "temperatura"
 analisi = "temperatura"
 tipo = "raster"
@@ -516,19 +523,20 @@ codice = "prepara_batimetria.py"
 sorgente = "profondita_laguna"
 sotto = "profondita_mare"      # alla Bocca Sud una sfuma nell'altra
 minimo = 0
-massimo = 5
-colori = ["#f3b56b", "#fff4c2", "#8fe0cf", "#3fb2e8", "#4789e7", "#5c65e0", "#7a45d6", "#6a31b4", "#562390", "#43196f", "#321152"]      # uno ogni mezzo metro, come i punti del laser
+massimo = 25
+soglie = [0, 0.5, 1, 1.5, 2, 2.5, 3, 5, 10, 15, 20, 25]      # un colore per soglia: fino a 3 metri sono quelli dei punti del laser
+colori = ["#f3b56b", "#fff4c2", "#8fe0cf", "#3fb2e8", "#4789e7", "#5c65e0", "#7a45d6", "#5b38b8", "#3f3098", "#2a2b78", "#18275c", "#0c1f43"]
 
 [strato.legenda]
 titolo = "Metri sotto il livello tipico dell'acqua"
-tacche = [[0, "0"], [1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "5 m"]]
+tacche = [[0, "0"], [1, "1"], [2, "2"], [3, "3"], [5, "5"], [10, "10"], [15, "15"], [25, "25 m"]]
 unita = "m"
 
 
 [[strato]]
 id = "batimetria_mare"
 famiglia = "fondo"
-voce = "Mare vicino a riva"
+voce = "Vicino a riva"
 credito = "Copernicus Sentinel-2 e ICESat-2, NASA"
 titolo = "Satellite-Derived Bathymetry, nearshore"
 breve = "Quanto è profondo il mare vicino a riva, dai colori del satellite"
@@ -540,7 +548,7 @@ risoluzione = "10 m; la B05 ne vede 20"
 incertezza = "Errore medio <<fuori_cm>> cm, RMSE <<fuori_rmse>> cm, r <<fuori_r>>"
 verifica = "<<fuori_tratti>> tratti di laser, zone di 2 km escluse a turno"
 stato = "esplorativo"
-testo = "Il mare vicino a riva da Birgi a Capo Lilibeo, fin dove dal satellite si vede il fondo: <<fuori_km2>> chilometri quadrati, quasi tutti sotto i <<fuori_massima>> metri. Davanti a Isola Lunga c'è una piattaforma larga fino a quasi un chilometro, profonda uno o due metri; a nord dell'isola la sabbia scende più in fretta. Dove la mappa è vuota il fondo è troppo profondo o troppo scuro: venti metri d'acqua e tre metri di prateria hanno lo stesso colore."
+testo = "Il mare vicino a riva da Capo Lilibeo a Trapani, fin dove torna la luce rossa: <<fuori_km2>> chilometri quadrati, quasi tutti sotto i <<fuori_massima>> metri. Davanti a Isola Lunga c'è una piattaforma larga fino a quasi un chilometro, profonda uno o due metri; a nord dell'isola la sabbia scende più in fretta. Più giù continua la mappa del mare aperto, che usa il blu e il verde ed è meno precisa."
 gruppo = "fondale"
 analisi = "profondita"
 tipo = "raster"
@@ -548,20 +556,64 @@ ordine = 13      # sopra quella della laguna: alla Bocca Sud si raccordano
 fonte = "Contiene dati Copernicus Sentinel modificati, <<fuori_dal>>-<<fuori_al>>. Taratura su ICESat-2 ATL24 versione 3, NASA NSIDC DAAC. Elaborazione Open Stagnone"
 licenza = "CC BY 4.0, da dati pubblici"
 metodo = "Come in laguna, ma con un'altra orbita di Sentinel-2, che vede tutto il mare. Di ogni giorno si tolgono il riflesso del sole, letto nella B11 (infrarosso, 1.610 nm), e la foschia, letta sull'acqua del largo. Alla regressione sulle cinque bande si aggiunge una correzione che dipende dal colore, perché qui sabbia e prateria si alternano in pochi metri: l'errore scende da 23 a <<fuori_cm>> centimetri. Si tiene solo il mare da cui torna abbastanza luce rossa. Del laser si scartano gli echi sparsi, che vengono dall'acqua torbida e non dal fondo. Alla Bocca Sud la mappa entra in laguna per 400 metri e si raccorda poco a poco con l'altra."
-limite = "Il laser stesso, fra una data e l'altra, cambia di <<fuori_laser_cm>> centimetri. Quasi tutte le misure stanno fra mezzo metro e 3 metri, e a sud di Capo Lilibeo sono pochissime. Dove la sabbia si muove la mappa è una media di più anni. Il porto di Marsala e i primi 20 metri dalla riva sono esclusi. Non usare per la navigazione."
+limite = "Il laser stesso, fra una data e l'altra, cambia di <<fuori_laser_cm>> centimetri. Quasi tutte le misure stanno fra mezzo metro e 3 metri, e a sud di Capo Lilibeo sono pochissime. Dove la sabbia si muove la mappa è una media di più anni. I porti e i primi 20 metri dalla riva sono esclusi. Non usare per la navigazione."
 riferimenti = [["ICESat-2 L3A Along Track Coastal and Nearshore Bathymetry, versione 3", "https://doi.org/10.5067/ATLAS/ATL24.003"], ["Sentinel-2 livello 2A, Collection 1", "https://doi.org/10.5270/S2_-znk9xsj"], ["Il metodo: Lyzenga, Malinas e Tanis, 2006", "https://doi.org/10.1109/TGRS.2006.872909"]]
 codice = "prepara_batimetria_mare.py"
 
 [strato.mappa]
 sorgente = "profondita_mare"
-sopra = "profondita_laguna"
+ingrandisci = 2      # e' lunga 30 chilometri: con 3 l'immagine sarebbe troppo grande per un telefono
+sopra = ["profondita_laguna", "profondita_largo"]
 minimo = 0
-massimo = 5
-colori = ["#f3b56b", "#fff4c2", "#8fe0cf", "#3fb2e8", "#4789e7", "#5c65e0", "#7a45d6", "#6a31b4", "#562390", "#43196f", "#321152"]      # gli stessi della laguna
+massimo = 25
+soglie = [0, 0.5, 1, 1.5, 2, 2.5, 3, 5, 10, 15, 20, 25]      # un colore per soglia: fino a 3 metri sono quelli dei punti del laser
+colori = ["#f3b56b", "#fff4c2", "#8fe0cf", "#3fb2e8", "#4789e7", "#5c65e0", "#7a45d6", "#5b38b8", "#3f3098", "#2a2b78", "#18275c", "#0c1f43"]
 
 [strato.legenda]
 titolo = "Metri sotto il livello tipico dell'acqua"
-tacche = [[0, "0"], [1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "5 m"]]
+tacche = [[0, "0"], [1, "1"], [2, "2"], [3, "3"], [5, "5"], [10, "10"], [15, "15"], [25, "25 m"]]
+unita = "m"
+
+
+[[strato]]
+id = "batimetria_largo"
+famiglia = "fondo"
+voce = "Al largo"
+credito = "Copernicus Sentinel-2 ed EMODnet Bathymetry"
+titolo = "Satellite-Derived Bathymetry, offshore"
+breve = "Quanto è profondo il mare fino a 25 metri, dal blu e dal verde del satellite"
+variabile = "Profondità sotto il livello tipico dell'acqua, m"
+dato = "Sentinel-2 L2A (B02, B03, B04, B08), tarato sui rilievi in EMODnet DTM 2024"
+periodo = "Marzo–dicembre <<largo_dal>>–<<largo_al>>"
+campione = "<<largo_giorni>> giorni limpidi, mediana"
+risoluzione = "20 m, colori mediati su 60; la taratura su 100"
+incertezza = "Errore medio <<largo_fino>> m fra 5 e 20 metri, <<largo_oltre>> fra 20 e 25"
+verifica = "Rilievi in riquadri di 3 km esclusi a turno; laser: <<largo_laser_cm>> cm su <<largo_laser>> tratti"
+stato = "esplorativo"
+testo = "Il fondo dove la luce rossa non arriva più, da 4 a 25 metri: <<largo_km2>> chilometri quadrati fra Capo Lilibeo, Favignana, Levanzo e Trapani. Fra lo Stagnone e Favignana c'è un altopiano largo e basso, quasi tutto fra 10 e 25 metri. Attorno alle isole il fondo scende molto più in fretta. Davanti a Levanzo si vedono le secche di Formica e Maraone. Dove la mappa finisce il fondo sta oltre i 25 metri, e dal satellite non si distingue più dall'acqua profonda."
+gruppo = "fondale"
+tipo = "raster"
+ordine = 11      # sotto le altre due
+fonte = "Contiene dati Copernicus Sentinel modificati, <<largo_dal>>-<<largo_al>>. Taratura su EMODnet Digital Bathymetry (DTM 2024), rilievi dell'Istituto Idrografico della Marina, CoNISMa e Università di Palermo. Elaborazione Open Stagnone"
+licenza = "CC BY 4.0, da dati pubblici"
+metodo = "Blu e verde arrivano a 25 metri, ma cambiano anche con il fondo: la prateria è più scura dell'acqua profonda, la sabbia più chiara. Per questo si usa un piccolo modello dell'acqua, che per ogni punto cerca insieme tre cose: la profondità, quanta sabbia c'è e quanto l'acqua è torbida. I suoi dodici numeri valgono ovunque e si tarano sui rilievi raccolti da EMODnet, solo dove sono misure vere: nei vuoti EMODnet ripiega su un modello mondiale che qui sbaglia di molti metri. Oltre i 5 metri si aggiunge la differenza media dai rilievi nel chilometro attorno. Verso riva la mappa si raccorda con quella tarata sul laser, che lì è più precisa."
+limite = "È una stima, molto meno precisa di quella vicino a riva. Oltre i 20 metri il segnale è debole. Attorno a Levanzo e a sud-ovest di Favignana mancano rilievi con cui correggerla: lì vale solo il satellite. I particolari più piccoli di un centinaio di metri possono essere un cambio di fondo, non di profondità. I porti sono esclusi. Non usare per la navigazione."
+riferimenti = [["EMODnet Digital Bathymetry, DTM 2024", "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1"], ["Sentinel-2 livello 2A, Collection 1", "https://doi.org/10.5270/S2_-znk9xsj"], ["Il metodo, in origine: Lee, Carder, Mobley, Steward e Patch, 1999", "https://doi.org/10.1364/AO.38.003831"]]
+codice = "prepara_batimetria_largo.py"
+
+[strato.mappa]
+sorgente = "profondita_largo"
+ingrandisci = 2
+isobate = [5, 10, 15, 20]
+sotto = "profondita_mare"
+minimo = 0
+massimo = 25
+soglie = [0, 0.5, 1, 1.5, 2, 2.5, 3, 5, 10, 15, 20, 25]      # un colore per soglia: fino a 3 metri sono quelli dei punti del laser
+colori = ["#f3b56b", "#fff4c2", "#8fe0cf", "#3fb2e8", "#4789e7", "#5c65e0", "#7a45d6", "#5b38b8", "#3f3098", "#2a2b78", "#18275c", "#0c1f43"]
+
+[strato.legenda]
+titolo = "Metri sotto il livello tipico dell'acqua; una linea ogni 5"
+tacche = [[0, "0"], [1, "1"], [2, "2"], [3, "3"], [5, "5"], [10, "10"], [15, "15"], [25, "25 m"]]
 unita = "m"
 
 
@@ -1239,7 +1291,7 @@ codice = "prepara_riva.py"
 [[tabella]]
 id = "laser_mare"
 titolo = "Profondità misurata dal laser in mare"
-testo = "I tratti di laser usati per la mappa del mare vicino a riva, da Birgi a Capo Lilibeo: data, posizione, profondità, quota del fondo e la stima dal satellite fatta senza conoscere quel punto."
+testo = "I tratti di laser usati per la mappa del mare vicino a riva, da Capo Lilibeo a Trapani e alle isole: data, posizione, profondità, quota del fondo e la stima dal satellite fatta senza conoscere quel punto."
 gruppo = "fondale"
 scarica = "dati/profondita/laser_mare.csv"
 stato = "validato"
@@ -1249,6 +1301,20 @@ licenza = "CC BY 4.0"
 metodo = "Come in laguna, con due regole in più: si scartano i tratti con gli echi sparsi su più di un metro e quelli che non somigliano ai vicini lungo la traccia. Ci sono solo i punti in cui il satellite vede il fondo."
 limite = "Fra date diverse, negli stessi punti, la differenza tipica è di <<fuori_laser_cm>> centimetri. Dentro le praterie il laser può misurare la cima delle foglie."
 codice = "prepara_batimetria_mare.py"
+
+[[tabella]]
+id = "laser_largo"
+titolo = "Profondità al largo, confronto con il laser"
+testo = "I tratti di laser oltre i 3 metri usati per giudicare la mappa al largo: data, posizione, profondità misurata, stima del satellite e valore di EMODnet nello stesso punto."
+gruppo = "fondale"
+scarica = "dati/profondita/laser_largo.csv"
+stato = "validato"
+fonte = "ICESat-2 ATL24 versione 3, NASA NSIDC DAAC; EMODnet Digital Bathymetry (DTM 2024). Elaborazione Open Stagnone"
+periodo = "<<largo_date>> date fra il 2019 e il 2026"
+licenza = "CC BY 4.0"
+metodo = "Le stesse regole del laser vicino a riva. Nessuno di questi tratti entra nella taratura della mappa al largo. Ai valori di EMODnet è aggiunto lo scarto fisso fra il suo zero e il livello tipico dell'acqua."
+limite = "Oltre i 5 metri il laser vede il fondo quasi solo dove c'è sabbia chiara: sulle praterie profonde manca un controllo."
+codice = "prepara_batimetria_largo.py"
 
 [[tabella]]
 id = "bacini"

@@ -37,7 +37,9 @@ AREA = {  # ovest, sud, est, nord in UTM 33N, sulla griglia di ogni satellite
 }
 CUCITURA = 4195000  # a nord di qui la tessera 33STC, a sud la 33STB
 STRISCIA = 1000  # metri dalla riva
-FORMA = tuple((AREA["sentinel"][k + 2] - AREA["sentinel"][k]) // 10 for k in (1, 0))  # righe e colonne a 10 metri
+FORMA = tuple(
+    (AREA["sentinel"][k + 2] - AREA["sentinel"][k]) // 10 for k in (1, 0)
+)  # righe e colonne a 10 metri
 FOTO = {"ispra_1999": 1999, "ispra_2005": 2005, "ispra_2019": 2019}
 IGM = {"igm_1950": "https://sinacloud.isprambiente.it/arcgisina/rest/services/coste/coste/MapServer/30"}
 RIQUADRO = "12.375,37.770,12.520,37.965"
@@ -165,17 +167,24 @@ def carte():
             }
             pagina = chiedi(f"{servizio}/query?{urllib.parse.urlencode(domanda)}")
             tutte += pagina["features"]
-            altre = pagina.get("exceededTransferLimit") or pagina.get("properties", {}).get("exceededTransferLimit")
+            altre = pagina.get("exceededTransferLimit") or pagina.get("properties", {}).get(
+                "exceededTransferLimit"
+            )
             if not altre or not pagina["features"]:
                 assert tutte, f"{nome}: nessuna linea"
-                uscita.write_text(json.dumps({"type": "FeatureCollection", "features": tutte}), encoding="utf-8")
+                uscita.write_text(
+                    json.dumps({"type": "FeatureCollection", "features": tutte}), encoding="utf-8"
+                )
 
 
 def main():
     LAVORO.mkdir(parents=True, exist_ok=True)
     carte()
     anni = [int(a) for a in sys.argv[1:]] or range(PRIMO, date.today().year + 1)
-    for famiglia, da, trova in (("landsat", PRIMO, lambda a: cerca("landsat", a)), ("sentinel", 2016, coppie)):
+    for famiglia, da, trova in (
+        ("landsat", PRIMO, lambda a: cerca("landsat", a)),
+        ("sentinel", 2016, coppie),
+    ):
         with ThreadPoolExecutor(4) as gruppo:
             scene = sum(gruppo.map(trova, [a for a in anni if a >= da]), [])
         if not scene:

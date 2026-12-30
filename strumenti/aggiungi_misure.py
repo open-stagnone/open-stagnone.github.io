@@ -81,7 +81,11 @@ def riassumi(q, u, it):
     a = lambda p: "" if p is None else f" a {metri(p)} m"
     if len(strati) == 1:
         misura = f"{it(q.valore.mean())} {u}"
-        dettaglio = "una misura" if len(q) == 1 else f"media di {len(q)} misure, da {it(q.valore.min())} a {it(q.valore.max())}"
+        dettaglio = (
+            "una misura"
+            if len(q) == 1
+            else f"media di {len(q)} misure, da {it(q.valore.min())} a {it(q.valore.max())}"
+        )
         dettaglio += a(strati[0][0]) and f",{a(strati[0][0])} di profondità"
     else:
         misura = " · ".join(f"{it(v.mean())} {u}{a(p) or ', profondità non detta'}" for p, v in strati)
@@ -135,7 +139,9 @@ def main():
         gpd.GeoDataFrame(
             s[["nome", "misura", "dettaglio", "misure"]], geometry=gpd.points_from_xy(s.lon, s.lat), crs=4326
         ).to_file(f, driver="GeoJSON")
-        scritte += sum(p["properties"]["misure"] for p in json.loads(f.read_text(encoding="utf-8"))["features"])
+        scritte += sum(
+            p["properties"]["misure"] for p in json.loads(f.read_text(encoding="utf-8"))["features"]
+        )
         rel = f.relative_to(R).as_posix()
         t = (
             f"{g[0].upper()}{g[1:]} misurata"

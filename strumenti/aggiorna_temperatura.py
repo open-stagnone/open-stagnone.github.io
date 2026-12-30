@@ -70,7 +70,7 @@ def rifai_mappe(trovati, toccate):
     dove = mappe_termiche.zone()
     for stagione, (_, mesi, _) in mappe_termiche.STAGIONI.items():
         if any(int(scena[21:23]) in mesi for scena in toccate):
-            if prendi([trovati[scena] for scena in mappe_termiche.passaggi(stagione).scena]):
+            if prendi([trovati[scena] for scena in mappe_termiche.passaggi(stagione).scena], mappe=True):
                 raise SystemExit(
                     f"Per la mappa di {stagione} mancano dei passaggi: si riprova la prossima volta"
                 )

@@ -197,7 +197,9 @@ def profilo(file, xy, costa, riferimenti):
 
 def riferimento(file, famiglia, anni):
     """I contorni della mediana di molte estati, che cancella nubi, onde e campi arati."""
-    scelti = [f for f in file if f"_{famiglia}_" in f.name and int(f.name[:4]) in anni and not f.stem.endswith("_7")]
+    scelti = [
+        f for f in file if f"_{famiglia}_" in f.name and int(f.name[:4]) in anni and not f.stem.endswith("_7")
+    ]
     pila = []
     for f in scelti[::2][:24]:
         infrarosso, vuoto, *_ = apri(f)
@@ -208,7 +210,10 @@ def riferimento(file, famiglia, anni):
 
 def profili(costa, terra):
     """Tutti i profili, con il nome dell'immagine e il suo scostamento. Restano in _lavoro finche' le immagini non cambiano."""
-    file, deposito = sorted(f for f in LAVORO.glob("????-??-??_*.npz") if ".tmp" not in f.name), LAVORO / "profili.npz"
+    file, deposito = (
+        sorted(f for f in LAVORO.glob("????-??-??_*.npz") if ".tmp" not in f.name),
+        LAVORO / "profili.npz",
+    )
     nomi = np.array([f.stem for f in file])
     if deposito.exists() and "--da-capo" not in sys.argv:
         z = np.load(deposito)
@@ -279,7 +284,11 @@ def dalla_foto(nome, costa, terra):
     """Dove la linea tracciata sulla foto aerea incrocia ogni taglio, il tipo di costa e il giudizio di ISPRA."""
     g = gpd.read_file(LAVORO / f"{nome}.json").set_crs(4326, allow_override=True).to_crs(32633)
     tutte = g.geometry.union_all()
-    dove, tipo, giudizio = np.full(len(costa), np.nan), np.full(len(costa), "", object), np.full(len(costa), "", object)
+    dove, tipo, giudizio = (
+        np.full(len(costa), np.nan),
+        np.full(len(costa), "", object),
+        np.full(len(costa), "", object),
+    )
     for i, (c, v) in enumerate(zip(costa, terra)):
         punti = shapely.get_coordinates(shapely.LineString([c + S[0] * v, c + S[-1] * v]).intersection(tutte))
         if not len(punti):
@@ -295,7 +304,12 @@ def dalla_foto(nome, costa, terra):
 
 def verso_il_1950(m):
     """La riva delle carte IGM rispetto al 1984-1988, luogo per luogo. L'errore e' quello che fanno sulla costa rocciosa."""
-    linea = gpd.read_file(LAVORO / "igm_1950.json").set_crs(4326, allow_override=True).to_crs(32633).geometry.union_all()
+    linea = (
+        gpd.read_file(LAVORO / "igm_1950.json")
+        .set_crs(4326, allow_override=True)
+        .to_crs(32633)
+        .geometry.union_all()
+    )
     base, metri = np.nanmedian(m["landsat"][:, :5], 1), np.full(len(m["costa"]), np.nan)
     for i, (c, v) in enumerate(zip(m["costa"], m["terra"])):
         punti = shapely.get_coordinates(shapely.LineString([c - 500 * v, c + 500 * v]).intersection(linea))
@@ -306,7 +320,8 @@ def verso_il_1950(m):
     return {
         "errore_m": round(float(np.nanpercentile(np.abs(metri[m["roccia"]]), 90))),
         "metri": {
-            n: round(float(np.nanmedian(metri[m["buono"] & (luoghi == n)]))) for n in dict.fromkeys(luoghi[m["buono"]])
+            n: round(float(np.nanmedian(metri[m["buono"] & (luoghi == n)])))
+            for n in dict.fromkeys(luoghi[m["buono"]])
         },
     }
 
@@ -343,7 +358,14 @@ def giudica(i, serie, foto):
         stato = "ferma"
     else:
         stato = ("avanza" if metri > 0 else "arretra") if certo else "incerta"
-    return {"taglio": i, "metri": metri, "velocita": (v, basso, alto), "stato": stato, "serie": serie, "foto": foto}
+    return {
+        "taglio": i,
+        "metri": metri,
+        "velocita": (v, basso, alto),
+        "stato": stato,
+        "serie": serie,
+        "foto": foto,
+    }
 
 
 def misura():
@@ -353,7 +375,9 @@ def misura():
     landsat, sentinel = estati(nomi, p, "landsat"), estati(nomi, p, "sentinel")
     carte = {anno: dalla_foto(nome, costa, terra) for nome, anno in FOTO.items()}
     lingua = (costa[:, 1] > LINGUA[0]) & (costa[:, 1] < LINGUA[1])
-    costruita = (carte[2019][1] == "opera") | (carte[1999][1] == "opera")  # moli e pontili: li' si vedono anche le barche
+    costruita = (carte[2019][1] == "opera") | (
+        carte[1999][1] == "opera"
+    )  # moli e pontili: li' si vedono anche le barche
     buono = (np.abs(landsat[:, 2019 - ANNI[0]] - carte[2019][0]) <= CREDIBILE) & ~lingua & ~costruita
     roccia = buono & (carte[2019][1] == "roccia") & (carte[1999][1] == "roccia")
     base = np.nanmedian(landsat[:, :5], 1, keepdims=True)  # la riva del 1984-1988
@@ -363,7 +387,11 @@ def misura():
     L, V, F = L - comune, V - np.nanmedian(V[roccia], 0), F - np.nanmedian(F[roccia], 0)
     esito = {}
     for i in np.flatnonzero(buono):
-        k = [q for q in range(max(0, i - FINESTRA), min(len(L), i + FINESTRA + 1)) if buono[q] and tratto[q] == tratto[i]]
+        k = [
+            q
+            for q in range(max(0, i - FINESTRA), min(len(L), i + FINESTRA + 1))
+            if buono[q] and tratto[q] == tratto[i]
+        ]
         serie = np.nanmedian(L[k], 0)
         serie[np.isfinite(L[k]).sum(0) < 3] = np.nan
         if len(k) >= 4 and np.isfinite(serie).sum() >= 30:
@@ -382,7 +410,9 @@ def misura():
 
 def quadro():
     ovest, sud, est, nord = QUADRO
-    return np.stack(np.meshgrid(np.arange(ovest + 5, est, 10), np.arange(nord - 5, sud, -10)), -1).astype("f8")
+    return np.stack(np.meshgrid(np.arange(ovest + 5, est, 10), np.arange(nord - 5, sud, -10)), -1).astype(
+        "f8"
+    )
 
 
 def bande(file, sposta, xy):
@@ -398,7 +428,9 @@ def bande(file, sposta, xy):
             b = spline_filter(riempi(z[nome] * 2.75e-5 - 0.2, vuoto), 3)
         else:
             b = (z[nome].astype("f4") - np.where(y > CUCITURA, *z["zero"])[:, None]) / 1e4
-        esito.append(map_coordinates(b, dove, order=3 if famiglia == "landsat" else 1, mode="nearest", prefilter=False))
+        esito.append(
+            map_coordinates(b, dove, order=3 if famiglia == "landsat" else 1, mode="nearest", prefilter=False)
+        )
     esito = np.array(esito, "f4")
     esito[:, map_coordinates(vuoto.astype("f4"), dove, order=1, mode="nearest") > 0.05] = np.nan
     riflesso = np.nanmedian(esito[3][:, :60])  # il mare aperto sta a ovest
@@ -432,7 +464,10 @@ def sfondo_del_sito():
     x, y = rio.warp.transform(32633, 3857, [ovest, est, est, ovest], [nord, nord, sud, sud])
     colonne = range(int((min(x) + raggio) // lato), int((max(x) + raggio) // lato) + 1)
     righe = range(int((raggio - max(y)) // lato), int((raggio - min(y)) // lato) + 1)
-    tessere = [[np.asarray(Image.open(DATI / f"sfondo/13/{c}/{r}.webp").convert("RGB")) for c in colonne] for r in righe]
+    tessere = [
+        [np.asarray(Image.open(DATI / f"sfondo/13/{c}/{r}.webp").convert("RGB")) for c in colonne]
+        for r in righe
+    ]
     tela = np.concatenate([np.concatenate(riga, 1) for riga in tessere])
     passo = lato / 512
     arrivo = np.zeros((3, (nord - sud) // 10, (est - ovest) // 10), "f4")
@@ -484,9 +519,13 @@ def fotogrammi(scelte, costa):
                 forza = np.clip((a[2] - a[0]) / max(da[2] - da[0], 1e-4), 0.6, 1.4)
                 pari = a[1] + (dai_vicini(valori[banda], puri, morbido[tipo]) - da[1]) * forza
                 misto = misto + np.interp(pari, *curve[c, tipo]) * quanto
-            colori.append(np.where(np.isfinite(e["bande"][3]), misto, sfondo[c]))  # dove manca l'immagine resta lo sfondo
+            colori.append(
+                np.where(np.isfinite(e["bande"][3]), misto, sfondo[c])
+            )  # dove manca l'immagine resta lo sfondo
         r, q = divmod(k, COLONNE)
-        tela[r * alto : (r + 1) * alto, q * largo : (q + 1) * largo] = np.clip(np.stack(colori, -1), 0, 255).astype("u1")
+        tela[r * alto : (r + 1) * alto, q * largo : (q + 1) * largo] = np.clip(
+            np.stack(colori, -1), 0, 255
+        ).astype("u1")
     Image.fromarray(tela).save(DATI / "riva" / "estati_isola.webp", quality=80, method=6)
     ovest, sud, est, nord = QUADRO
     return {
@@ -545,7 +584,11 @@ def riva_di_oggi(m):
     """La riva di oggi a pezzi di 50 metri, ognuno con il suo giudizio."""
     q, elementi = oggi(m), []
     for i, e in m["esito"].items():
-        vicini = [k for k in (i - 1, i + 1) if 0 <= k < len(q) and m["buono"][k] and m["tratto"][k] == m["tratto"][i]]
+        vicini = [
+            k
+            for k in (i - 1, i + 1)
+            if 0 <= k < len(q) and m["buono"][k] and m["tratto"][k] == m["tratto"][i]
+        ]
         punti = {k: (q[i] + q[k]) / 2 for k in vicini if np.hypot(*(q[i] - q[k])) < 150}
         linea = [punti.get(i - 1), q[i], punti.get(i + 1)]
         linea = gradi([p for p in linea if p is not None])
@@ -607,11 +650,16 @@ def riassunto(m, punte):
         tratti[-1].append(e["taglio"])
     lungo = max(tratti, key=len)
     roccia = [abs(e["metri"]) for i, e in esito.items() if m["roccia"][i]]
-    sette = np.array([np.nanmedian(e["serie"][34:37]) - np.nanmedian(e["serie"][14:17]) for e in esito.values()])
+    sette = np.array(
+        [np.nanmedian(e["serie"][34:37]) - np.nanmedian(e["serie"][14:17]) for e in esito.values()]
+    )
     foto = np.array([e["foto"][2] - e["foto"][0] for e in esito.values()])
     buoni = np.isfinite(sette) & np.isfinite(foto)
     return {
-        "km": {s: round(stati.count(s) * PASSO / 1000, 1) for s in ("avanza", "arretra", "ferma", "rotta", "incerta")},
+        "km": {
+            s: round(stati.count(s) * PASSO / 1000, 1)
+            for s in ("avanza", "arretra", "ferma", "rotta", "incerta")
+        },
         "ettari": [round(float(v)) for v in (in_piu.sum(), *np.percentile(giri, [2.5, 97.5]))],
         "ettari_per_anno": {
             "cordone": np.round(per_anno[:, del_cordone].sum(1), 1).tolist(),
@@ -631,7 +679,9 @@ def riassunto(m, punte):
             "roccia_m": round(float(np.percentile(roccia, 90))),
             "foto_m": round(float(np.median(np.abs(sette - foto)[buoni]))),
             "foto_r": round(float(np.corrcoef(sette[buoni], foto[buoni])[0, 1]), 2),
-            "satelliti_m": round(float(np.nanmedian([np.abs(e["serie"][32:] - e["sentinel"]) for e in esito.values()]))),
+            "satelliti_m": round(
+                float(np.nanmedian([np.abs(e["serie"][32:] - e["sentinel"]) for e in esito.values()]))
+            ),
             "ettari_foto": round(float(ettari(m, F[:, 2] - F[:, 0])[0].sum()), 1),
             "ettari_satellite": round(
                 float(ettari(m, np.nanmedian(L[:, 34:37], 1) - np.nanmedian(L[:, 14:17], 1))[0].sum()), 1
@@ -690,7 +740,9 @@ def main():
         "riassunto": riassunto(m, punte),
         "fotogrammi": film,
     }
-    (cartella / "costa.json").write_text(json.dumps(contenuto, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (cartella / "costa.json").write_text(
+        json.dumps(contenuto, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    )
     print(len(posti), "punti,", contenuto["riassunto"])
     print("si aprono:", di_piu)
 

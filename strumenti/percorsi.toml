@@ -109,8 +109,8 @@ azione = ["analisi", "Apri la serie dal 1984", "temperatura:1984"]
 
 [[percorso.tappa]]
 titolo = "Subito fuori"
-testo = "Le due bocche si aprono su due mari diversi. A nord, lungo la costa bassa fino a Birgi, d'estate l'acqua è più calda del largo, fino a <<nord_estate>> °C. Attorno a Capo Lilibeo ad agosto è più fredda di <<sud_agosto>>; succede di più dopo il maestrale, forse perché risale acqua profonda. Dal 1984 si è scaldato anche il mare, da <<caldo_mare_dal>> a <<caldo_mare_al>> °C ogni dieci anni. Se meno della laguna non si può dire: la differenza cambia secondo come si uniscono i satelliti."
-vista = [[12.3900, 37.7820], [12.5000, 37.9580]]
+testo = "Le due bocche si aprono su due mari diversi. A nord, lungo la costa bassa fino a Birgi, d'estate l'acqua è più calda del largo, fino a <<nord_estate>> °C. Attorno a Capo Lilibeo ad agosto è più fredda di <<sud_agosto>>; succede di più dopo il maestrale, forse perché risale acqua profonda. Sulla mappa è la lingua blu scuro che passa davanti a Isola Lunga; attorno a Levanzo il mare torna più caldo. Dal 1984 si è scaldato anche il mare, da <<caldo_mare_dal>> a <<caldo_mare_al>> °C ogni dieci anni. Se meno della laguna non si può dire: la differenza cambia secondo come si uniscono i satelliti."
+vista = [[12.2900, 37.7750], [12.5050, 38.0350]]
 strati = ["calore_mattina"]
 figura = { tipo = "fuori" }
 azione = ["analisi", "Confronta i mari", "temperatura:1984:mare_nord"]

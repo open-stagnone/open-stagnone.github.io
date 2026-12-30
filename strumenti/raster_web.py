@@ -12,7 +12,7 @@ from matplotlib.colors import LinearSegmentedColormap, to_hex
 from PIL import Image
 from pyproj import Transformer
 from rasterio.windows import from_bounds
-from scipy.ndimage import distance_transform_edt, zoom
+from scipy.ndimage import distance_transform_edt, gaussian_filter, zoom
 
 DATI = Path(__file__).resolve().parents[1] / "dati"
 CENTRO = (12.455, 37.86)
@@ -53,7 +53,7 @@ def mappa(colori):
     return LinearSegmentedColormap.from_list("t", colori) if isinstance(colori, list) else colormaps[colori]
 
 
-def accosta(z, griglia, altra, sopra, passi=12):
+def accosta(z, griglia, altra, sopra, metri=120):
     """Quanto si deve vedere ogni cella di una mappa che in parte si sovrappone a un'altra, da 0 a 1.
 
     Dove ci sono tutte e due, quella di sopra sfuma nelle ultime celle prima che l'altra resti sola, e l'altra compare nella
@@ -63,23 +63,43 @@ def accosta(z, griglia, altra, sopra, passi=12):
     bordi = griglia.c, griglia.f - ny * griglia.a, griglia.c + nx * griglia.a, griglia.f
     with rio.open(altra) as d:
         w = d.read(
-            1, window=from_bounds(*bordi, d.transform), boundless=True, fill_value=d.nodata, masked=True
+            1,
+            window=from_bounds(*bordi, d.transform),
+            out_shape=z.shape,  # l'altra puo' avere celle piu' grandi o piu' piccole
+            boundless=True,
+            fill_value=d.nodata,
+            masked=True,
         )
     qui, la = np.isfinite(z), ~np.ma.getmaskarray(w)
     sotto, alto = (la & ~qui, qui & ~la) if sopra else (qui & ~la, la & ~qui)  # dove c'e' una mappa soltanto
     da_sotto, da_alto = distance_transform_edt(~sotto), distance_transform_edt(~alto)
-    t = np.clip(
-        da_sotto / np.clip(da_sotto + da_alto - 1, 1, passi), 0, 1
-    )  # striscia stretta: sfuma in meno celle
+    larga = np.clip(
+        da_sotto + da_alto - 1, 1, metri / griglia.a
+    )  # dove la striscia e' stretta sfuma in meno celle
+    t = np.clip(da_sotto / larga, 0, 1)
     alta = t * t * (3 - 2 * t)
     return np.where(qui & la, alta if sopra else (1 - alta) / (1 - OPACITA * alta), 1.0)
 
 
-def _colora(z, ok, colori, vmin, vmax, k, sfuma, velo):
+def _isobate(v, livelli, k):
+    """Quanto schiarire ogni pixel vicino a una linea di profondita', da 0 a 1. Le linee si tracciano sulla mappa lisciata."""
+    v = gaussian_filter(v, 3 * k)
+    pendio = np.hypot(*np.gradient(v)) + 1e-6
+    lontano = np.min([np.abs(v - livello) for livello in livelli], 0) / pendio
+    return np.clip(1.4 - lontano, 0, 1)
+
+
+def _colora(z, ok, colori, vmin, vmax, k, sfuma, velo, soglie, isobate):
     """Immagine ingrandita k volte, con media pesata sulle sole celle valide: i bordi restano puliti e morbidi."""
     w = zoom(ok.astype(float), k, order=1, grid_mode=True, mode="nearest")
     v = zoom(np.where(ok, z, 0.0), k, order=1, grid_mode=True, mode="nearest") / np.maximum(w, 1e-6)
-    im = (colori(np.clip((v - vmin) / (vmax - vmin), 0, 1)) * 255).astype("u1")
+    chiaro = 0.4 * _isobate(np.where(w > 0.5, v, vmax), isobate, k)[..., None] if isobate else 0
+    if soglie:  # un colore per soglia: i gradini della scala non sono tutti uguali
+        v = np.interp(v, soglie, np.linspace(0, 1, len(soglie)))
+    else:
+        v = np.clip((v - vmin) / (vmax - vmin), 0, 1)
+    im = colori(v)
+    im = ((im + (1 - im) * chiaro) * 255).astype("u1")
     alfa = np.clip((w - 0.3) / 0.4, 0, 1)
     if sfuma:
         righe, colonne = np.indices(ok.shape)
@@ -125,6 +145,8 @@ def esporta(
     incertezza=None,
     descr_incertezza="",
     velo=None,
+    soglie=None,
+    isobate=None,
 ):
     """Scrive immagine, griglia di valori e GeoTIFF, ma solo se valori, colori o testi sono cambiati.
 
@@ -143,6 +165,8 @@ def esporta(
     scelte = (pieni.shape, x0, y1, p, colori, vmin, vmax, scala, ingrandisci, sfuma, descr, etichette)
     scelte += (descr_incertezza,) if incertezza is not None else ()
     scelte += (hashlib.sha1(velo.astype("f4").tobytes()).hexdigest(),) if velo is not None else ()
+    scelte += (tuple(soglie),) if soglie else ()
+    scelte += (tuple(isobate),) if isobate else ()
     impronta = hashlib.sha1(b"".join(b.tobytes() for b, _ in bande) + repr(scelte).encode()).hexdigest()
     immagine, valori = cartella / f"{nome}.webp", cartella / f"{nome}.bin.gz"
     (DATI / "geotiff").mkdir(exist_ok=True)
@@ -154,7 +178,7 @@ def esporta(
         and _impronta(g) == impronta
         and dubbio.exists() == (len(bande) > 1)
     ):
-        im = _colora(z, ok, mappa(colori), vmin, vmax, ingrandisci, sfuma, velo)
+        im = _colora(z, ok, mappa(colori), vmin, vmax, ingrandisci, sfuma, velo, soglie, isobate)
         Image.fromarray(im).save(immagine, quality=92, method=6)
         _comprimi(valori, np.where(ok, np.round(np.where(ok, z, 0) / scala), -32768).astype("<i2"))
         dubbio.unlink(missing_ok=True)
@@ -200,5 +224,5 @@ def esporta(
                 else {}
             ),
         ),
-        colori=[to_hex(mappa(colori)(t)) for t in np.linspace(0, 1, 9)],
+        colori=colori if soglie else [to_hex(mappa(colori)(t)) for t in np.linspace(0, 1, 9)],
     )

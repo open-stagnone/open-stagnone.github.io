@@ -1,5 +1,6 @@
 /* Le schede degli strati nel pannello e la legenda sulla mappa. */
 
+import { posto } from './calcoli.js';
 import { $, $$, annuncia, ascolta, avviso, copia, esc, icona, peso, telefono } from './comuni.js';
 import { cosaSiVede, inquadra } from './mappa.js';
 import { alza } from './pannello.js';
@@ -43,9 +44,9 @@ export function legenda(s) {
       [0, l.da],
       [1, l.a],
     ],
-    [basso, alto] = l.tacche && intervallo ? intervallo : [0, 1];
+    scala = l.tacche && intervallo ? l : { intervallo: [0, 1] };
   return `<div class="scala">${l.titolo ? `<p>${esc(l.titolo)}</p>` : ''}<div class="riga-colori" style="background:${sfumatura(colori)}"></div><div class="tacche">${tacche
-    .map(([v, testo]) => `<span style="left:${((v - basso) / (alto - basso)) * 100}%">${esc(testo)}</span>`)
+    .map(([v, testo]) => `<span style="left:${posto(v, scala) * 100}%">${esc(testo)}</span>`)
     .join('')}</div></div>`;
 }
 

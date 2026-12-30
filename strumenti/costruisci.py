@@ -49,13 +49,11 @@ def disegna(strato):
         etichette = {k: v for k, v in d.tags().items() if k in ("passaggi", "zone", "riferimento")}
         griglia = d.transform
         dubbio = {"incertezza": bande[1], "descr_incertezza": d.descriptions[1]} if len(bande) > 1 else {}
-    for lato in (
-        "sopra",
-        "sotto",
-    ):  # sopra o sotto a quale altra mappa: dove si sovrappongono una sfuma nell'altra
-        if lato in mappa:
-            altra = DATI / "geotiff" / f"{mappa[lato]}.tif"
-            dubbio["velo"] = raster_web.accosta(bande[0], griglia, altra, lato == "sopra")
+    # Sopra o sotto a quali altre mappe sta questa: dove si sovrappongono una sfuma nell'altra.
+    for lato in ("sopra", "sotto"):
+        for nome in np.atleast_1d(mappa.get(lato, [])):
+            velo = raster_web.accosta(bande[0], griglia, DATI / "geotiff" / f"{nome}.tif", lato == "sopra")
+            dubbio["velo"] = velo * dubbio.get("velo", 1)
     legenda, estremi = strato["legenda"], [mappa["minimo"], mappa["massimo"]]
     if mappa.get(
         "attorno"
@@ -74,13 +72,17 @@ def disegna(strato):
         griglia.a,
         mappa["colori"],
         *estremi,
-        ingrandisci=3,
+        ingrandisci=mappa.get("ingrandisci", 3),
         descr=f"{strato['titolo']}. {strato['variabile']}",
         sfuma=mappa.get("sfuma", 0),
         etichette=etichette,
+        soglie=mappa.get("soglie"),
+        isobate=mappa.get("isobate"),
         **dubbio,
     )
     legenda["colori"], legenda["intervallo"] = fatto.pop("colori"), estremi
+    if "soglie" in mappa:
+        legenda["soglie"] = mappa["soglie"]
     strato.update(fatto)
 
 
@@ -244,9 +246,21 @@ def numeri_schede():
         leggi(DATI / "riva" / "riva.json")["controlli"]["due_metri"],
     )
     regione, ispra = posidonia_in_laguna()
-    fuori = leggi(DATI / "profondita" / "mare.json")
+    fuori, largo = (leggi(DATI / "profondita" / f"{nome}.json") for nome in ("mare", "largo"))
     migliaia = lambda v: f"{v:,}".replace(",", ".")
     return {
+        "largo_giorni": largo["giorni"],
+        "largo_dal": largo["primo"][:4],
+        "largo_al": largo["ultimo"][:4],
+        "largo_km2": largo["km2"],
+        "largo_fino": virgola(largo["fino_a_20"]),
+        "largo_oltre": virgola(largo["da_20_a_25"]),
+        "largo_r": virgola(largo["r"], 2),
+        "largo_quadrati": migliaia(largo["quadrati"]),
+        "largo_laser": migliaia(largo["laser"]["tratti"]),
+        "largo_date": largo["laser"]["date"],
+        "largo_laser_cm": largo["laser"]["medio_cm"],
+        "largo_scarto": f"{largo['laser']['scarto_cm']:+d}".replace("-", "−"),
         "fuori_giorni": fuori["giorni"],
         "fuori_dal": fuori["primo"][:4],
         "fuori_al": fuori["ultimo"][:4],
@@ -276,6 +290,9 @@ def numeri_schede():
             )
         },
         "mare_mattina": virgola(giorno_["mare"][0]),
+        "egadi_mattina": virgola(giorno_["egadi"][0]),
+        "egadi_notte": virgola(notte["egadi"][0]),
+        "egadi_inverno": virgola(inverno["egadi"][0]),
         "mare_notte": virgola(notte["mare"][0]),
         "nord_mattina": virgola(giorno_["bocca_nord"][0]),
         "est_mattina": virgola(giorno_["settore_est"][0]),

@@ -237,7 +237,8 @@ def due_metri(righe, svolta):
         "massima": scarti[peggiore],
         "massima_anno": peggiore.year,
         "velocita": [
-            velocita(*zip(*[p for p in dopo if vale(p[0])])) for vale in (lambda t: t <= svolta + 0.5, lambda t: t >= svolta - 0.5)
+            velocita(*zip(*[p for p in dopo if vale(p[0])]))
+            for vale in (lambda t: t <= svolta + 0.5, lambda t: t >= svolta - 0.5)
         ],
         "punti": [[t, v] for t, (_, v) in zip(quando, misure)],
     }
@@ -467,7 +468,9 @@ def main():
             {
                 "da": da,
                 "a": a,
-                "velocita": velocita(*zip(*[(r["anno"], r["spostamento_m"]) for r in fasi["ora"] if da <= r["anno"] <= a])),
+                "velocita": velocita(
+                    *zip(*[(r["anno"], r["spostamento_m"]) for r in fasi["ora"] if da <= r["anno"] <= a])
+                ),
             }
             for da, a in ((rinata, svolta), (svolta, righe[-1]["anno"]))
         ],

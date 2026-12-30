@@ -3,7 +3,7 @@
    laser si sceglie il suo profilo, toccando altrove si legge la mappa. */
 
 import { $, $$, annuncia, avviso, esc, leggi, num } from './comuni.js';
-import { mediana } from './calcoli.js';
+import { mediana, posto } from './calcoli.js';
 import { profiloDelFondo } from './grafici.js';
 import { mappa } from './mappa.js';
 import { sezione } from './pannello.js';
@@ -18,7 +18,7 @@ const CLASSI = [
   ['1,5–2', 1.75],
   ['Oltre 2 m', 2.5],
 ]; // le stesse di prepara_batimetria.py, con la profondita' che da' il colore
-const LIVELLI = ['profili-mappa', 'profili-mare', 'profili-settore', 'profili-tutti', 'profili-alone', 'profili-scelto', 'profili-qui'];
+const LIVELLI = ['profili-largo', 'profili-mappa', 'profili-mare', 'profili-settore', 'profili-tutti', 'profili-alone', 'profili-scelto', 'profili-qui'];
 const VUOTA = { type: 'FeatureCollection', features: [] };
 
 let dati, // elenco dei profili e misure ripetute
@@ -31,11 +31,12 @@ export const statoProfili = () => ({ profilo: scelto });
 
 async function carica() {
   if (dati) return;
-  const [d, g, m, mare] = await Promise.all([
+  const [d, g, m, mare, largo] = await Promise.all([
     leggi('dati/profondita/profili.json'),
     leggi('dati/profondita/profondita_laser.geojson'),
     leggi('dati/profondita/mappa.json'),
     leggi('dati/profondita/mare.json'),
+    leggi('dati/profondita/largo.json'),
   ]);
   punti = g.features.map(({ properties: p, geometry: { coordinates } }, i) => ({
     ...p,
@@ -45,28 +46,31 @@ async function carica() {
   }));
   stima = m;
   dati = { ...d, tracce: g };
-  fuori(mare);
+  fuori(mare, largo);
 }
 
 const metri = (v, decimali = 2) => `${num(v, decimali)} m`;
 
 /* Il colore di una profondita', dalla stessa scala della mappa. */
 function tinta(v) {
-  const { colori, intervallo } = strato('batimetria').legenda,
-    x = Math.max(0, Math.min(1, (v - intervallo[0]) / (intervallo[1] - intervallo[0]))) * (colori.length - 1),
+  const scala = strato('batimetria').legenda,
+    { colori } = scala,
+    x = posto(v, scala) * (colori.length - 1),
     i = Math.min(colori.length - 2, Math.floor(x)),
     rgb = (c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)),
     [a, b] = [rgb(colori[i]), rgb(colori[i + 1])];
   return `rgb(${a.map((n, k) => Math.round(n + (b[k] - n) * (x - i))).join(' ')})`;
 }
 
-/* ---------- il mare vicino a riva ---------- */
+/* ---------- il mare ---------- */
 
-function fuori({ km2, massima, giorni, errore: e, laser }) {
+function fuori({ km2, massima, giorni, errore: e, laser }, largo) {
   $('#p-fuori').innerHTML = [
-    ['Fondale visibile', `${num(km2, 1)} km²`, `quasi tutto sotto i ${num(massima)} metri, da ${giorni} giorni limpidi`],
-    ['Errore medio', `${e.medio_cm} cm`, `RMSE ${e.rmse_cm} cm, r ${num(e.r, 2)}, su ${num(e.tratti)} misure del laser in ${e.zone} zone escluse a turno`],
+    ['Vicino a riva', `${num(km2, 1)} km²`, `quasi tutto sotto i ${num(massima)} metri, da ${giorni} giorni limpidi. Qui conta la luce rossa`],
+    ['Errore medio, riva', `${e.medio_cm} cm`, `RMSE ${e.rmse_cm} cm, r ${num(e.r, 2)}, su ${num(e.tratti)} misure del laser in ${e.zone} zone escluse a turno`],
     ['Laser, ripetuto', `${laser.ripetute_cm} cm`, 'differenza tipica fra date diverse nello stesso punto: la mappa non può fare molto meglio'],
+    ['Al largo, fino a 25 m', `${num(largo.km2)} km²`, 'dal blu e dal verde, tarati sui rilievi raccolti da EMODnet'],
+    ['Errore medio, largo', `${num(largo.fino_a_20, 1)} m`, `fra 5 e 20 metri, ${num(largo.da_20_a_25, 1)} fra 20 e 25, su rilievi mai visti. Contro ${num(largo.laser.tratti)} misure del laser, ${largo.laser.medio_cm} cm`],
   ]
     .map(([che, quanto, come]) => `<div><dt>${che}</dt><dd>${quanto}<small>${esc(come)}</small></dd></div>`)
     .join('');
@@ -214,8 +218,9 @@ function creaLivelli() {
   });
   mappa.addSource('profili', { type: 'geojson', data: dati.tracce });
   mappa.addSource('profili-qui', { type: 'geojson', data: VUOTA });
-  /* La laguna e il mare vicino a riva, con la stessa scala di colori. */
+  /* Il largo, la laguna e il mare vicino a riva, con la stessa scala di colori: dove si toccano una sfuma nell'altra. */
   for (const [id, quale] of [
+    ['profili-largo', 'batimetria_largo'],
     ['profili-mappa', 'batimetria'],
     ['profili-mare', 'batimetria_mare'],
   ]) {
@@ -289,11 +294,12 @@ export async function toccoProfili(dove) {
     },
     vicino = trovati.filter((f) => f.properties.k >= 0).sort((a, b) => distanza(a) - distanza(b))[0];
   if (!vicino) {
-    const v = (await valore(strato('batimetria_mare'), dove)) || (await valore(strato('batimetria'), dove));
+    let v = null;
+    for (const quale of ['batimetria_mare', 'batimetria', 'batimetria_largo']) v ||= await valore(strato(quale), dove);
     return avviso(
       v
         ? `Qui circa ${metri(v.valore, 1)} d’acqua, più o meno ${metri(v.dubbio, 1)}, stimati dal satellite.`
-        : 'Qui non c’è una stima: la mappa copre la laguna e il mare vicino a riva dove si vede il fondo.',
+        : 'Qui non c’è una stima: la mappa arriva fino a 25 metri di profondità.',
     );
   }
   scelto = dati.profili[vicino.properties.k].id;

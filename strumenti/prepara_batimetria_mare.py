@@ -1,4 +1,4 @@
-"""Profondita' del mare vicino a riva, da Birgi a Capo Lilibeo: Sentinel-2 tarato sul laser di ICESat-2.
+"""Profondita' del mare vicino a riva, da Capo Lilibeo a Trapani, Favignana e Levanzo: Sentinel-2 tarato sul laser di ICESat-2.
 
 L'idea e' quella di prepara_batimetria.py, ma in mare cambiano quattro cose:
 1. si usa un'altra orbita di Sentinel-2, che ha piu' riflesso del sole. Il riflesso si legge nella B11 (1.610 nm), che
@@ -20,8 +20,11 @@ Nord il gradino non c'e': si ripetono solo tre celle dell'altra mappa, perche' n
 
 L'errore si misura dove la taratura non ha guardato: riquadri di 2 chilometri esclusi a turno, poi passaggi interi del laser.
 
+Piu' giu', fino a 25 metri, ci pensa prepara_batimetria_largo.py con il blu e il verde.
+
 Prima serve scarica_batimetria_mare.py. Scrive:
-    dati/geotiff/profondita_mare.tif       profondita' e, nella seconda banda, la sua incertezza
+    dati/geotiff/profondita_mare.tif       profondita' e, nella seconda banda, la sua incertezza: la costa da Capo Lilibeo a Trapani
+    _lavoro/batimetria_egadi/riva.tif      la stessa con Favignana e Levanzo: entra nella mappa di prepara_batimetria_largo.py
     dati/profondita/laser_mare.csv         i tratti del laser usati, ognuno con la stima fatta senza conoscerlo
     dati/profondita/mare.json              errori e numeri per il sito
 """
@@ -42,8 +45,9 @@ from scipy.ndimage import binary_dilation, distance_transform_edt, gaussian_filt
 from scipy.spatial import cKDTree
 from scipy.spatial.distance import cdist
 from shapely.geometry import LineString, Polygon
+from shapely.ops import unary_union
 
-from costa import BOCCHE, costa_larga
+from costa import BOCCHE, costa_egadi
 from prepara_batimetria import COPERTA, DATI, DUBBIO, incertezza
 from prepara_batimetria import RIVA as RIVA_LAGUNA
 from prepara_profondita import FIDUCIA, FONDO_PH, FOTONI, SUPERFICIE_PH, TRATTO, VICINI
@@ -54,8 +58,23 @@ from scarica_icesat import FASCI
 CELLA = 10  # metri
 FORMA = (AREA[3] - AREA[1]) // CELLA, (AREA[2] - AREA[0]) // CELLA
 GRIGLIA = Affine(CELLA, 0, AREA[0], 0, -CELLA, AREA[3])
-PORTO = Polygon(
-    ((273700, 4184950), (273700, 4186150), (274900, 4186150), (275150, 4185250), (274500, 4184700))
+PORTI = unary_union(  # moli, ombre e acqua torbida: Marsala, Trapani e Favignana
+    [
+        Polygon(
+            ((273700, 4184950), (273700, 4186150), (274900, 4186150), (275150, 4185250), (274500, 4184700))
+        ),
+        Polygon(
+            (
+                (279350, 4209950),
+                (279850, 4210900),
+                (281300, 4210900),
+                (281300, 4208700),
+                (280300, 4208700),
+                (280250, 4209950),
+            )
+        ),
+        Polygon(((264880, 4201250), (264880, 4201900), (265100, 4201900), (265100, 4201250))),
+    ]
 )
 BANDE = ("blue", "green", "red", "rededge1", "nir")
 RESTO = np.array(
@@ -76,6 +95,7 @@ FASCE = (1, 2, 3, 4)  # metri: nella taratura le fasce con pochi punti pesano un
 ZONA = 2000  # metri
 MACCHIA = 1.0  # ettari: i pezzi di mappa piu' piccoli si tolgono
 RACCORDO = 400  # metri: quanto si entra in laguna dalla Bocca Sud
+ISOLE = 271000  # metri est: a ovest ci sono Favignana e Levanzo
 
 
 def forme():
@@ -84,12 +104,12 @@ def forme():
     Le due bocche sono linee tirate da noi, non riva: si toglie qualche metro solo dalla riva vera, e la mappa arriva fino a toccare
     quella della laguna, senza lasciare una striscia vuota.
     """
-    mare = gpd.GeoSeries([costa_larga()], crs=3857).to_crs(UTM).iloc[0]
+    mare = gpd.GeoSeries([costa_egadi()], crs=3857).to_crs(UTM).iloc[0]
     laguna = confini()[0]["laguna"]
     tutta = mare.buffer(5).union(laguna.buffer(5)).buffer(-5)
     nord, sud = gpd.GeoSeries([LineString(b) for b in BOCCHE], crs=4326).to_crs(UTM)
     fatta = laguna.buffer(-RIVA_LAGUNA).difference(sud.buffer(RACCORDO))
-    return tutta, fatta, tutta.buffer(-RIVA).difference(fatta).difference(PORTO), (nord, sud)
+    return tutta, fatta, tutta.buffer(-RIVA).difference(fatta).difference(PORTI), (nord, sud)
 
 
 def maschera(forma, passo=CELLA):
@@ -340,7 +360,7 @@ def senza_macchie(valida):
 # -------------------- USCITE --------------------
 
 
-def scrivi_mappa(mappa, dubbio, giorni):
+def scrivi_mappa(file, mappa, dubbio, giorni):
     righe, colonne = (np.flatnonzero(np.isfinite(mappa).any(k)) for k in (1, 0))
     alto, lato = righe[0], colonne[0]
     taglio = np.s_[alto : righe[-1] + 1, lato : colonne[-1] + 1]
@@ -360,7 +380,7 @@ def scrivi_mappa(mappa, dubbio, giorni):
         compress="deflate",
         predictor=3,
     )
-    with rio.open(DATI / "geotiff" / "profondita_mare.tif", "w", **profilo) as d:
+    with rio.open(file, "w", **profilo) as d:
         for k, (valori, testo) in enumerate(bande, 1):
             d.write(np.where(np.isfinite(valori), valori, -9999).astype("f4"), k)
             d.set_band_description(k, testo)
@@ -415,7 +435,9 @@ def main():
     mappa[~senza_macchie(valida)] = np.nan
     in_laguna = raccorda(mappa, bocche)
     dubbio = incertezza(t.stima.to_numpy(), y, mappa)
-    scrivi_mappa(mappa, dubbio, giorni)
+    scrivi_mappa(LAVORO / "riva.tif", mappa, dubbio, giorni)
+    mappa[:, : (ISOLE - AREA[0]) // CELLA] = np.nan
+    scrivi_mappa(DATI / "geotiff" / "profondita_mare.tif", mappa, dubbio, giorni)
     scrivi_laser(t)
 
     fasce = []

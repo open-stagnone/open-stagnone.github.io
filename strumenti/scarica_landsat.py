@@ -31,7 +31,9 @@ os.environ.update(
 import rasterio as rio
 from rasterio.windows import from_bounds
 
-LAVORO = Path(__file__).resolve().parent / "_lavoro" / "landsat_largo"  # in "landsat" ci sono quelli di prima, piu' piccoli
+LAVORO = (
+    Path(__file__).resolve().parent / "_lavoro" / "landsat_largo"
+)  # in "landsat" ci sono quelli di prima, piu' piccoli
 ELENCO = LAVORO / "archivio.json"
 ARCHIVIO = "https://planetarycomputer.microsoft.com/api"
 AREA = [12.42, 37.80, 12.49, 37.91]
@@ -39,6 +41,10 @@ AREA = [12.42, 37.80, 12.49, 37.91]
 # Lilibeo. Fino alla versione 0.13 era solo il pezzo attorno alla laguna: 306 colonne e 390 righe da (269895, 4199415).
 X0, Y1, COLONNE, RIGHE, PASSO = 269895, 4204545, 372, 702, 30
 BANDE = {"lwir11": "temperatura", "qa_pixel": "maschera", "qa": "incertezza"}
+# Le mappe delle stagioni arrivano piu' in la', fino a Favignana, Levanzo e Trapani: 802 colonne e 1.050 righe, sulla stessa griglia.
+# La serie resta sul riquadro di sopra.
+MAPPE = LAVORO.with_name("landsat_mappe")
+X0_MAPPE, Y1_MAPPE, COLONNE_MAPPE, RIGHE_MAPPE = X0 - 430 * PASSO, Y1 + 348 * PASSO, 802, 1050
 
 
 def chiedi(indirizzo, corpo=None):
@@ -78,21 +84,26 @@ def archivio(anni=None):
     return {p["id"]: p for elenco in elenchi for p in elenco}
 
 
-def leggi(indirizzo):
+def leggi(indirizzo, mappe=False):
+    x0, y1, colonne, righe = (
+        (X0_MAPPE, Y1_MAPPE, COLONNE_MAPPE, RIGHE_MAPPE) if mappe else (X0, Y1, COLONNE, RIGHE)
+    )
     with rio.open(f"/vsicurl/{indirizzo}") as d:
         assert d.crs.to_epsg() == 32633, d.crs
-        finestra = from_bounds(X0, Y1 - RIGHE * PASSO, X0 + COLONNE * PASSO, Y1, d.transform)
+        finestra = from_bounds(x0, y1 - righe * PASSO, x0 + colonne * PASSO, y1, d.transform)
         assert abs(finestra.col_off % 1) < 1e-6 and abs(finestra.row_off % 1) < 1e-6, finestra
         return d.read(1, window=finestra.round_offsets().round_lengths())
 
 
-def scarica(passaggio, chiave):
-    uscita = LAVORO / f"{passaggio['id']}.npz"
+def scarica(passaggio, chiave, mappe=False):
+    uscita = (MAPPE if mappe else LAVORO) / f"{passaggio['id']}.npz"
     proprieta = passaggio["properties"]
     for prova in range(3):
         try:
             strati = {
-                nome: leggi(f"{passaggio['assets'][banda]['href']}?{chiave}") for banda, nome in BANDE.items()
+                nome: leggi(f"{passaggio['assets'][banda]['href']}?{chiave}", mappe)
+                for banda, nome in BANDE.items()
+                if not (mappe and nome == "incertezza")
             }
             break
         except rio.errors.RasterioError as errore:
@@ -108,16 +119,17 @@ def scarica(passaggio, chiave):
     return True
 
 
-def prendi(passaggi):
+def prendi(passaggi, mappe=False):
     """Scarica i ritagli che non ci sono ancora. Restituisce i nomi di quelli che l'archivio non riesce a dare."""
-    LAVORO.mkdir(parents=True, exist_ok=True)
-    mancano = [p for p in passaggi if not (LAVORO / f"{p['id']}.npz").exists()]
+    cartella = MAPPE if mappe else LAVORO
+    cartella.mkdir(parents=True, exist_ok=True)
+    mancano = [p for p in passaggi if not (cartella / f"{p['id']}.npz").exists()]
     if not mancano:
         return []
     print(f"passaggi {len(passaggi)}, da scaricare {len(mancano)}", flush=True)
     chiave = chiedi(f"{ARCHIVIO}/sas/v1/token/landsat-c2-l2")["token"]
     with ThreadPoolExecutor(6) as gruppo:
-        esiti = list(gruppo.map(lambda p: scarica(p, chiave), mancano))
+        esiti = list(gruppo.map(lambda p: scarica(p, chiave, mappe), mancano))
     return [p["id"] for p, riuscito in zip(mancano, esiti) if not riuscito]
 
 

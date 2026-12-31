@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="utf-8" /><title>Species Occurrences: scheda di metodo</title><link rel="stylesheet" href="stile.css" /></head>
+<body>
+{% set tot = e.passi[4] %}
+<h1 lang="en">Species Occurrences</h1>
+<p class="sotto">Le specie d'acqua osservate nello Stagnone, e quello che non sappiamo</p>
+<div class="dati-scheda"><span>Open Stagnone {{ versione }}</span><span>{{ oggi }}</span><span>GBIF, letto il 25 dicembre 2026</span><span><a href="https://open-stagnone.github.io/#sezione=specie">open-stagnone.github.io</a></span><span>CC BY 4.0</span></div>
+
+<p>GBIF è l'archivio mondiale delle osservazioni di specie: ci finiscono i dati di università, musei e di chi fotografa un animale con il telefono. Da lì vengono le <b>{{ tot[2] }} specie d'acqua</b> del sito, da {{ mila(tot[1]) }} osservazioni. Non è un censimento: dice che cosa qualcuno ha visto e pubblicato, non che cosa vive nella laguna. La scheda spiega come si passa dall'archivio all'elenco, e quanto pesa <i>dove si è guardato</i>.</p>
+<figure>{{ griglie }}<figcaption>Quante specie diverse risultano in ogni quadrato di 500 metri. Su {{ e.quadrati }} quadrati, {{ e.vuoti }} non hanno nessuna osservazione e {{ e.senza_sommerse }} nessuna specie sommersa.</figcaption></figure>
+
+<h2>Dall'archivio all'elenco</h2>
+<table>
+<tr><th>Passo</th><th class="n">Osservazioni</th><th class="n">Specie</th></tr>
+{% for p in e.passi %}<tr{% if loop.index == 5 %} class="somma"{% endif %}><td>{{ loop.index }}. {{ p[0] }}</td><td class="n">{{ mila(p[1]) }}</td><td class="n">{{ mila(p[2]) }}</td></tr>
+{% endfor %}
+</table>
+<ul>
+<li><b>Le licenze.</b> Si tengono solo i dati che chiunque può riusare. È la scelta che costa di più: il {{ 100 - (100 * e.passi[1][1] / e.passi[0][1])|round|int }}% delle osservazioni resta fuori{% if e.non_commerciali > 50 %}, quasi tutte perché vietano l'uso commerciale{% endif %}.</li>
+<li><b>Che cosa vive in acqua.</b> Per gli uccelli valgono le famiglie che <span lang="en">Wetlands International</span> conta nel censimento mondiale degli uccelli acquatici. Per tutti gli altri decide <b>WoRMS</b>, il registro mondiale delle specie marine: la specie deve essere marina o salmastra. Le piante delle rive e gli insetti restano fuori.</li>
+<li><b>Un nome tolto a mano.</b> Una medusa dell'oceano Indiano, che GBIF stesso segnala come nome ambiguo.</li>
+<li><b>I nomi italiani</b> vengono da GBIF; dove erano dialettali o sbagliati sono stati corretti, e la tabella è pubblica.</li>
+</ul>
+
+<h2>Le posizioni non si pubblicano</h2>
+<p>Sapere dove si trova esattamente una specie rara può metterla in pericolo. Per questo le osservazioni si contano su una griglia di <b>500 metri</b> (UTM 33N), ritagliata su laguna e saline. Le osservazioni con una posizione incerta di oltre un chilometro restano nell'elenco ma non nella griglia. Le posizioni esatte non sono né sulla mappa né nei file.</p>
+<div class="esempio">
+<h3>Esempio A. Il quadrato con più specie sommerse</h3>
+<p>Ha {{ e.ricca.sommerse }} specie sommerse in {{ e.ricca.osservazioni }} osservazioni; l'ultima è del {{ e.ricca.ultimo }}, e da allora lì nessuno ha più pubblicato niente. Non è per forza il punto più ricco della laguna: è quello in cui <b>vent'anni fa qualcuno ha cercato a fondo</b>. Il secondo quadrato ne ha {{ e.seconda }}, e {{ e.senza_sommerse }} su {{ e.quadrati }} sono a zero.</p>
+</div>
+<div class="esempio">
+<h3>Esempio B. La specie sommersa più osservata</h3>
+<p>È il {{ e.sommersa.nome|lower }}, <i>{{ e.sommersa.latino }}</i>, un piccolo pesce delle acque salmastre: {{ e.sommersa.n }} osservazioni, l'ultima nel {{ e.sommersa.ultimo }}. WoRMS lo conosce con il numero {{ e.sommersa.worms }} e lo dà fra le specie marine o salmastre, quindi entra. {{ e.sommersa.n }} osservazioni in tutta la laguna sono pochissime per una specie comune: è la misura di quanto poco si guarda sott'acqua.</p>
+</div>
+
+<h2>Conta chi ha guardato</h2>
+<figure>{{ sforzo }}<figcaption>A sinistra ogni pallino è un quadrato con almeno un'osservazione: più si guarda, più specie si trovano. A destra in che mesi si è osservato.</figcaption></figure>
+<p>La correlazione fra osservazioni e specie, per ranghi, è {{ v(e.correlazione, 2) }}. Vuol dire che <b>la mappa delle specie è quasi una mappa di dove si è guardato</b>. Dieci quadrati hanno l'{{ e.primi_dieci }}% delle osservazioni. Il {{ v(100 * e.gruppi[0][2] / tot[1], 0) }}% riguarda uccelli, che si vedono da riva. Il {{ e.dal_2010 }}% è successivo al 2010, e {{ e.una_volta }} specie su {{ tot[2] }} sono state viste una volta sola.</p>
+<table>
+<tr><th>Gruppo</th><th class="n">Specie</th><th class="n">Osservazioni</th></tr>
+{% for g in e.gruppi %}<tr><td>{{ g[0] }}</td><td class="n">{{ g[1] }}</td><td class="n">{{ mila(g[2]) }}</td></tr>
+{% endfor %}
+</table>
+
+<h2>A che cosa serve</h2>
+<ul>
+<li><b>Sì:</b> sapere quali specie sono state segnalate, con le fonti; capire dove e quando mancano osservazioni; scegliere dove campionare.</li>
+<li><b>No:</b> dire dove c'è più biodiversità, se una specie aumenta o diminuisce, o che una specie non c'è.</li>
+</ul>
+
+<h2>Dove non fidarsi</h2>
+<ul>
+<li><b>Le identificazioni</b> sono quelle di chi ha pubblicato i dati. Non le abbiamo ricontrollate.</li>
+<li><b>Le piante sommerse</b> sono quasi assenti: per quelle c'è la carta degli habitat, che viene da rilievi ufficiali.</li>
+<li><b>I quadrati vuoti</b> non sono deserti: nessuno ha pubblicato osservazioni aperte.</li>
+<li><b>La lista rossa</b> è quella mondiale. La situazione in Italia può essere diversa.</li>
+</ul>
+
+<h2>Come rifarla</h2>
+<p>Dati e codice sono pubblici: <a href="https://github.com/open-stagnone/open-stagnone.github.io/tree/main/strumenti">github.com/open-stagnone/open-stagnone.github.io</a>, cartella <code>strumenti</code>. <code>scarica_biodiversita.py</code> interroga GBIF, <code>prepara_specie.py</code> filtra e conta, <code>esempi_schede.py</code> fa gli esempi.</p>
+<h3>Come citarla</h3>
+<p class="cita">Open Stagnone ({{ anno_scheda }}). Species Occurrences. Versione {{ versione }}. https://open-stagnone.github.io. Chi riusa i conteggi deve citare anche le {{ fonti|length }} raccolte da cui vengono: l'elenco, con i DOI, è in dati/fonti_specie.csv.</p>
+<h3>Le raccolte con più osservazioni</h3>
+<table>
+<tr><th>Raccolta</th><th class="n">Osservazioni</th><th>Licenza</th></tr>
+{% for f in fonti[:6] %}<tr><td><a href="{{ f.collegamento }}">{{ f.raccolta }}</a></td><td class="n">{{ mila(f.osservazioni|int) }}</td><td>{{ f.licenza }}</td></tr>
+{% endfor %}
+</table>
+<h3>Riferimenti</h3>
+<ul class="riferimenti">
+<li>GBIF, Global Biodiversity Information Facility. <a href="https://www.gbif.org">gbif.org</a></li>
+<li>WoRMS, registro mondiale delle specie marine. <a href="https://www.marinespecies.org">marinespecies.org</a></li>
+<li>Wetlands International, protocollo del censimento degli uccelli acquatici. <a href="https://europe.wetlands.org/wp-content/uploads/sites/6/2016/08/Protocol_for_waterbird_counting_En_.pdf">europe.wetlands.org</a></li>
+</ul>
+</body>
+</html>

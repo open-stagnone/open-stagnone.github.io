@@ -33,7 +33,7 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.25"
+versione = "0.26"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -467,6 +467,7 @@ codice = "modello/stagnone2d.py"
 
 [[strato]]
 id = "acqua_misurata"
+scheda = "dati/metodi/misure.pdf"
 credito = "ARPA Sicilia"
 titolo = "In Situ Water Quality"
 breve = "Sale, temperatura e ossigeno misurati da ARPA in sei punti"
@@ -503,6 +504,7 @@ voci = [["#2b5fc0", "Punti di misura in acqua"]]
 # Un modello per sei strati: costruisci.py ne fa uno per ogni riga di burrasche.csv, con il suo titolo, il vento e il testo.
 [[strato]]
 id = "burrasca"
+scheda = "dati/metodi/vento.pdf"
 modello = "burrasche"
 famiglia = "burrasche"
 gruppo = "circolazione"
@@ -610,6 +612,7 @@ unita = "m"
 
 [[strato]]
 id = "profondita"
+scheda = "dati/metodi/laser.pdf"
 credito = "ICESat-2, NASA"
 titolo = "Lidar Bathymetry"
 breve = "La profondità misurata dal laser di un satellite, in laguna e fuori"
@@ -653,6 +656,7 @@ tacche = [[0, "0"], [1, "1"], [2, "2"], [3, "3"], [5, "5"], [10, "10"], [20, "20
 
 [[strato]]
 id = "punta"
+scheda = "dati/metodi/riva.pdf"
 famiglia = "riva"
 voce = "Punta d'Alga"
 credito = "Landsat e Copernicus Sentinel-2"
@@ -696,6 +700,7 @@ tacche = [[1984, "1984"], [1998, "1998"], [2012, "2012"], [2026, "2026"]]
 
 [[strato]]
 id = "costa"
+scheda = "dati/metodi/riva.pdf"
 famiglia = "riva"
 voce = "Costa esterna"
 credito = "Landsat e Copernicus Sentinel-2"
@@ -843,6 +848,7 @@ voci = [["#35d39a", "Mosaico in laguna, vivo e morto"], ["#2fc48e55", "Praterie 
 
 [[strato]]
 id = "specie_sommerse"
+scheda = "dati/metodi/specie.pdf"
 famiglia = "specie"
 voce = "Sott'acqua"
 titolo = "Species Occurrences, underwater"
@@ -886,6 +892,7 @@ tacche = [[0, "1"], [0.33, "5"], [0.67, "20"], [1, "50"]]
 
 [[strato]]
 id = "specie_uccelli"
+scheda = "dati/metodi/specie.pdf"
 famiglia = "specie"
 voce = "Uccelli acquatici"
 titolo = "Species Occurrences, waterbirds"
@@ -1238,6 +1245,7 @@ codice = "modello/stagnone2d.py"
 
 [[tabella]]
 id = "acqua_2005"
+scheda = "dati/metodi/misure.pdf"
 titolo = "Misure in acqua del 2005-2006"
 testo = "Temperatura, sale, ossigeno, pH, trasparenza, clorofilla e nutrienti in tre punti della laguna, una volta al mese da luglio 2005 a giugno 2006, a una, due o tre profondità."
 gruppo = "circolazione"
@@ -1283,6 +1291,7 @@ codice = "storica/leggi.py"
 
 [[tabella]]
 id = "punta_misure"
+scheda = "dati/metodi/riva.pdf"
 titolo = "Punta d'Alga, estate per estate"
 testo = "Una riga per ogni estate dal 1984: di quanti metri la riva si è spostata verso il mare aperto, quanto è larga la sabbia asciutta, fin dove arriva a nord, con quali satelliti e quante immagini."
 gruppo = "fondale"
@@ -1297,6 +1306,7 @@ codice = "prepara_riva.py"
 
 [[tabella]]
 id = "costa_misure"
+scheda = "dati/metodi/riva.pdf"
 titolo = "Riva esterna, punto per punto"
 testo = "Una riga ogni 50 metri di costa, da Birgi a Capo Lilibeo: dove, giudizio, spostamento, velocità, posizione sulle foto aeree e in ogni estate dal 1984."
 gruppo = "fondale"
@@ -1311,6 +1321,7 @@ codice = "prepara_costa.py"
 
 [[tabella]]
 id = "punta_controllo"
+scheda = "dati/metodi/riva.pdf"
 titolo = "Punta d'Alga, le misure di controllo a 2 metri"
 testo = "Le stesse misure su <<punta_fini>> immagini satellitari molto più dettagliate, fra il <<punta_fini_dal>> e il <<punta_fini_al>>: giorno, spostamento della riva dal 1984, larghezza della sabbia e fin dove arriva a nord. Servono a controllare la serie delle estati. Le immagini hanno licenza commerciale: qui ci sono solo i numeri."
 gruppo = "fondale"
@@ -1391,6 +1402,7 @@ codice = "prepara_batimetria_largo.py"
 
 [[tabella]]
 id = "laser_fuori"
+scheda = "dati/metodi/laser.pdf"
 titolo = "Profondità misurata dal laser fuori dalla laguna, tutti i tratti"
 testo = "Ogni misura buona del fondo fuori dalla laguna, da Capo Lilibeo a Trapani e alle Egadi: data, posizione, profondità, quota del fondo, livello dell'acqua. Comprende anche i punti in cui le mappe non arrivano."
 gruppo = "fondale"
@@ -1447,6 +1459,7 @@ codice = "prepara_batimetria.py"
 
 [[tabella]]
 id = "specie"
+scheda = "dati/metodi/specie.pdf"
 titolo = "Elenco delle specie d'acqua"
 testo = "Le <<specie>> specie d'acqua segnalate nello Stagnone, con nome italiano e scientifico, gruppo, numero di osservazioni, ultimo anno, categoria della lista rossa mondiale e codici GBIF e WoRMS."
 gruppo = "natura"
@@ -1460,6 +1473,7 @@ codice = "prepara_specie.py"
 
 [[tabella]]
 id = "fonti_specie"
+scheda = "dati/metodi/specie.pdf"
 titolo = "Raccolte da citare per le specie"
 testo = "Le raccolte GBIF da cui vengono le osservazioni, con licenza, DOI e citazione."
 gruppo = "natura"

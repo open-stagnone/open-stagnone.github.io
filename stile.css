@@ -1035,9 +1035,9 @@ h3 {
   box-shadow: 0 1px 3px rgb(4 26 33 / 0.4);
   transition: transform 0.22s var(--curva);
 }
-/* Un comando per tutte le mappe insieme, in cima all'elenco. */
+/* I colori per chi e' daltonico: sul telefono il comando sta in cima all'elenco, altrove basta quello nella barra. */
 .occhio {
-  display: flex;
+  display: none;
   align-items: center;
   gap: 10px;
   width: 100%;
@@ -2991,6 +2991,9 @@ canvas.correnti {
   /* Sul telefono la barra e' piena: il comando sta in cima agli strati. */
   #guida #tavolozza {
     display: none;
+  }
+  .occhio {
+    display: flex;
   }
   #guida #aspetto {
     flex: 0 0 44px;

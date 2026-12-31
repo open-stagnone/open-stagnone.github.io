@@ -3,7 +3,8 @@
 Il testo sta in metodi/*.html. I numeri vengono dagli stessi file che usa il sito, cosi' la scheda e la mappa non possono dire due cose
 diverse; se cambia una mappa si rilancia questo script, e finche' non lo si fa controlla.py lo segnala. Per stampare usa Microsoft Edge, senza aprirlo.
 
-    python schede_metodo.py
+    python schede_metodo.py            tutte
+    python schede_metodo.py laser      una sola
 
 Oltre a requisiti.txt servono jinja2 e matplotlib. Scrive dati/metodi/*.pdf.
 """
@@ -14,6 +15,7 @@ import io
 import json
 import re
 import subprocess
+import sys
 import tempfile
 import tomllib
 from datetime import date
@@ -33,94 +35,28 @@ from rasterio.warp import Resampling, reproject
 
 import zone_mare
 from costa import costa_egadi
+from grafici_schede import (
+    ACQUA,
+    BLU,
+    DATI,
+    INCHIOSTRO,
+    QUI,
+    RIGA,
+    ROSSO,
+    VERDE,
+    Grafico,
+    con_segno,
+    fascia,
+    leggi,
+    numero,
+    usati,
+)
+from schede_altre import laser, misure, riva, specie, vento
 from prepara_profondita import in_lettere
 
-QUI = Path(__file__).resolve().parent
-DATI = QUI.parent / "dati"
 EDGE = Path("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe")
-BLU, VERDE, ROSSO, INCHIOSTRO, RIGA = "#2b5fc0", "#1c7c5a", "#c23a5a", "#0a2c33", "#d5e1df"
 BORDO = "#6a1f4e"
 IMMAGINI_LAGUNA = 139  # quelle scaricate da scarica_sentinel_laguna.py, prima di scartare i giorni
-
-
-usati = (
-    set()
-)  # i file da cui vengono i numeri della scheda: controlla.py guarda che non siano cambiati dopo la stampa
-
-
-def leggi(nome):
-    usati.add(nome)
-    return json.loads((DATI / nome).read_text(encoding="utf-8"))
-
-
-# -------------------- COME SI SCRIVONO I NUMERI --------------------
-
-
-def numero(x, decimali=1):
-    return f"{x:,.{decimali}f}".replace(",", " ").replace(".", ",").replace(" ", ".").replace("-", "−")
-
-
-def con_segno(x, decimali=3):
-    testo = numero(x, decimali)
-    return testo if testo.startswith("−") or not float(f"{x:.{decimali}f}") else f"+{testo}"
-
-
-def fascia(f, unita):
-    da, a = (f"{x:g}".replace(".", ",") for x in f[:2])
-    return f"oltre {da} {unita}" if f[1] == 9 else f"{da}–{a} {unita}"
-
-
-# -------------------- I GRAFICI --------------------
-
-
-class Grafico:
-    """Un riquadro con due assi, in SVG: pochi segni, scritte vicine a quello che spiegano."""
-
-    def __init__(self, largo, alto, x, y, margini=(12, 8, 34, 40)):
-        self.largo, self.alto, self.x, self.y = largo, alto, x, y
-        self.sopra, self.destra, self.sotto, self.sinistra = margini
-        self.pezzi = []
-
-    def px(self, v):
-        a, b = self.x
-        return self.sinistra + (v - a) / (b - a) * (self.largo - self.sinistra - self.destra)
-
-    def py(self, v):
-        a, b = self.y
-        return self.sopra + (b - v) / (b - a) * (self.alto - self.sopra - self.sotto)
-
-    def testo(self, x, y, cosa, stile="", ancora="start", grandezza=9):
-        self.pezzi.append(
-            f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{ancora}" font-size="{grandezza}" style="{stile}">{cosa}</text>'
-        )
-
-    def assi(self, tacche_x, tacche_y, nome_x, nome_y, scrivi_y=str):
-        a, b = self.x
-        for v in tacche_y:
-            y = self.py(v)
-            self.pezzi.append(
-                f'<path d="M{self.px(a):.1f} {y:.1f}H{self.px(b):.1f}" stroke="{RIGA}" stroke-width=".7"/>'
-            )
-            self.testo(self.sinistra - 5, y + 3, scrivi_y(v), ancora="end")
-        for v in tacche_x:
-            self.testo(self.px(v), self.alto - self.sotto + 13, numero(v, 0), ancora="middle")
-        self.testo((self.px(a) + self.px(b)) / 2, self.alto - 6, nome_x, ancora="middle")
-        self.testo(self.sinistra - 5, self.sopra - 9, nome_y, ancora="start")
-
-    def linea(self, punti, colore, spessore=1.8, tratto=""):
-        d = "M" + "L".join(f"{self.px(x):.1f} {self.py(y):.1f}" for x, y in punti)
-        self.pezzi.append(
-            f'<path d="{d}" fill="none" stroke="{colore}" stroke-width="{spessore}" stroke-dasharray="{tratto}" stroke-linejoin="round"/>'
-        )
-
-    def punti(self, xs, ys, colore, raggio=1.1, opaco=0.35):
-        cerchi = "".join(
-            f'<circle cx="{self.px(x):.1f}" cy="{self.py(y):.1f}" r="{raggio}"/>' for x, y in zip(xs, ys)
-        )
-        self.pezzi.append(f'<g fill="{colore}" fill-opacity="{opaco}">{cerchi}</g>')
-
-    def svg(self):
-        return f'<svg viewBox="0 0 {self.largo} {self.alto}" role="img">{"".join(self.pezzi)}</svg>'
 
 
 def quanto_si_spegne(k, in_piu):
@@ -317,7 +253,6 @@ def batimetria():
 
 # -------------------- I GRAFICI DELLA TEMPERATURA --------------------
 
-ACQUA = "#0e6e78"
 MOMENTI = (
     ("mattina", "Mattina d'estate", "temperatura_estate_mattina"),
     ("pomeriggio", "Pomeriggio d'estate", "temperatura_estate_pomeriggio"),
@@ -457,7 +392,9 @@ def zone_di_mare():
                 f'<text x="{a:.1f}" y="{b:.1f}" font-size="8.5" text-anchor="middle" style="fill:{TINTE[nome] if i else INCHIOSTRO};font-weight:750;paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round">{zone_mare.ZONE[nome][0]}</text>'
             )
         pezzi.append(f'<g transform="translate({i * (largo + 16)},0)">{"".join(pezzo)}</g>')
-    return f'<svg viewBox="0 0 520 {alto:.1f}" role="img" style="width:78%;margin:0 auto">{"".join(pezzi)}</svg>'
+    return (
+        f'<svg viewBox="0 0 520 {alto:.1f}" role="img" style="width:78%;margin:0 auto">{"".join(pezzi)}</svg>'
+    )
 
 
 def gli_scarti(m):
@@ -822,7 +759,16 @@ def correnti():
     )
 
 
-SCHEDE = {"batimetria": batimetria, "temperatura": temperatura, "correnti": correnti}
+SCHEDE = {
+    "batimetria": batimetria,
+    "temperatura": temperatura,
+    "correnti": correnti,
+    "laser": laser,
+    "misure": misure,
+    "riva": riva,
+    "vento": vento,
+    "specie": specie,
+}
 
 
 def stampa(nome, contenuto):
@@ -867,14 +813,15 @@ def stampa(nome, contenuto):
 
 
 def main():
-    impronte = {}
-    for nome, prepara in SCHEDE.items():
+    file = DATI / "metodi" / "schede.json"
+    scelte = sys.argv[1:] or list(SCHEDE)
+    impronte = json.loads(file.read_text(encoding="utf-8")) if sys.argv[1:] and file.exists() else {}
+    for nome in scelte:
         usati.clear()
-        stampa(nome, prepara())
+        stampa(nome, SCHEDE[nome]())
         impronte[nome] = {f: hashlib.md5((DATI / f).read_bytes()).hexdigest() for f in sorted(usati)}
-    (DATI / "metodi" / "schede.json").write_text(
-        json.dumps(impronte, indent=1), encoding="utf-8", newline="\n"
-    )
+    impronte = {nome: impronte[nome] for nome in SCHEDE if nome in impronte}
+    file.write_text(json.dumps(impronte, indent=1), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

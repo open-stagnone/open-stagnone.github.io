@@ -103,7 +103,7 @@ def riflettanza(scene, banda):
 def acqua():
     """La laguna e il mare, con il bordo appena sfumato."""
     forme, mare = confini()
-    tutta = forme["laguna"].buffer(5).union(confini_fuori(mare)[1].buffer(5))
+    tutta = forme["laguna"].buffer(5).union(confini_fuori()[0].buffer(5))
     griglia = Affine(PASSO, 0, AREA[0], 0, -PASSO, AREA[3])
     return gaussian_filter(geometry_mask([tutta], FORMA, griglia, invert=True).astype("f4"), 0.7)
 

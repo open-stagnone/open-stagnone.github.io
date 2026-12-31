@@ -186,6 +186,22 @@ def main():
     }
     tar = json.loads((QUI / "risultati/taratura.json").read_text(encoding="utf-8"))
     netcdf(U, valori, z["settore"], g)
+    L = np.load(QUI / "risultati/quadrati_storici.npz")
+    dove = {k: i for i, k in enumerate(L["scene"])}
+    q = L["valori"][[dove[k] for k in U.scena]].astype(float)
+    q = np.where(
+        q == P.VUOTO, np.nan, q - np.round(100 * U.scarto.to_numpy())[:, None]
+    )  # il mare largo: sul mare si corregge solo il satellite
+    P.zone_mare.scrivi_quadrati(FUORI, "celle_mare_storiche", q)
+    P.zone_mare.scrivi_netcdf(
+        FUORI / "temperatura_storica_mare_celle.nc",
+        U,
+        q,
+        "1984-01-01",
+        "Temperatura superficiale del mare da Marsala alle Egadi, Landsat 5 e 7, corretta",
+        "Quadrati da 270 metri a oltre 100 metri dalla riva. Temperatura della pelle dell'acqua portata alla scala di Landsat 8 e 9. Gradi dell'archivio = temperatura - correzione_satellite.",
+        -U.scarto.round(3).to_numpy("f4"),
+    )
     with open(FUORI / "celle_storiche.bin.gz", "wb") as f, gzip.GzipFile(
         filename="", fileobj=f, mode="wb", compresslevel=9, mtime=0
     ) as c:
@@ -229,6 +245,8 @@ def main():
     for n in (
         "storica.json",
         "celle_storiche.bin.gz",
+        "celle_mare_storiche.bin.gz",
+        "temperatura_storica_mare_celle.nc",
         "temperatura_storica.csv",
         "temperatura_storica_celle.nc",
         "passaggi_storici.csv",

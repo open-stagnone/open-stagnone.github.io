@@ -102,7 +102,7 @@ def temperatura(L, sat, vapore):
 
 def main():
     g = P.griglia()
-    reg, nuove = P.pubblicata(g)
+    reg, nuove, _ = P.pubblicata(g)
     z = np.load(QUI / "risultati/celle_storiche.npz")
     vecchie = {k: np.where(v == P.VUOTO, np.nan, v) for k, v in zip(z["scene"], z["valori"])}
     celle = {**vecchie, **nuove}

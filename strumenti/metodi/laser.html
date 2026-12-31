@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="utf-8" /><title>Lidar Bathymetry: scheda di metodo</title><link rel="stylesheet" href="stile.css" /></head>
+<body>
+<h1 lang="en">Lidar Bathymetry</h1>
+<p class="sotto">La profondità misurata dal laser di un satellite, un tratto alla volta</p>
+<div class="dati-scheda"><span>Open Stagnone {{ versione }}</span><span>{{ oggi }}</span><span>Dati {{ l.primo[:4] }}–{{ f.ultimo[:4] }}</span><span><a href="https://open-stagnone.github.io/#sezione=strati&amp;strati=profondita">open-stagnone.github.io</a></span><span>CC BY 4.0</span></div>
+
+<p>ICESat-2, un satellite della NASA, manda a terra impulsi di luce verde e conta i singoli fotoni che tornano. Nell'acqua limpida una parte arriva al fondo e risale: il tempo che ci mette dà la profondità. È una <b>misura</b>, non una stima dai colori, ma solo lungo linee sottili. Su queste misure si appoggiano le <a href="https://open-stagnone.github.io/dati/metodi/batimetria.pdf">mappe continue della profondità</a>.</p>
+<table>
+<tr><th>Prodotto</th><th class="n">Tratti da 10 m</th><th class="n">Date</th><th class="n">Fra date diverse</th></tr>
+<tr><td>In laguna</td><td class="n">{{ mila(l.tratti) }}</td><td class="n">{{ l.date }}</td><td class="n">{{ l.ripetute.mediana_cm }} cm</td></tr>
+<tr><td>Fuori, da Capo Lilibeo alle Egadi</td><td class="n">{{ mila(f.tratti) }}</td><td class="n">{{ f.date }}</td><td class="n">{{ f.ripetute_cm }} cm</td></tr>
+<tr><td>Linee dei passaggi, anche senza fondo</td><td class="n"></td><td class="n">{{ f.passaggi }}</td><td class="n"></td></tr>
+</table>
+<figure>{{ mappa }}<figcaption>Le linee grigie sono i passaggi in cui il laser ha visto la superficie; i punti colorati le profondità lette. Dove c'è la linea senza punti, l'acqua era torbida, troppo profonda o troppo bassa. A destra, la laguna.</figcaption></figure>
+
+<h2>I dati</h2>
+<p>Si parte da <b>ATL24, versione 3</b>, il prodotto della NASA per le acque costiere. Ogni fotone ha già una quota, corretta per la rifrazione (la luce in acqua rallenta e piega), e un'etichetta: superficie, fondo o altro. Con l'etichetta ci sono una <b>fiducia</b> fra 0 e 1 e un <b>codice di qualità</b>. Il satellite viaggia con tre coppie di fasci; i due fasci di una coppia corrono a 90 metri uno dall'altro, e ognuno illumina un cerchio di circa 11 metri.</p>
+
+<h2>Dai fotoni alla profondità</h2>
+<ol>
+<li>Si tengono gli echi del fondo con fiducia di almeno 0,6 e codice di qualità normale, ad almeno 20 metri dalla riva.</li>
+<li>Si scartano quelli più fondi di 3,6 metri, che in laguna non esistono, e i passaggi in cui sono la maggioranza: di giorno la luce del sole crea falsi fondi.</li>
+<li>Lungo ogni fascio si prende la <b>mediana</b> degli echi in tratti di 10 metri, se sono almeno tre.</li>
+<li>La quota del fondo si trasforma in profondità rispetto a un livello dell'acqua fisso.</li>
+</ol>
+<div class="formula"><math><mi>p</mi><mo>=</mo><msub><mi>L</mi><mtext>tipico</mtext></msub><mo>−</mo><mtext>mediana</mtext><mo>(</mo><msub><mi>q</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>q</mi><mi>n</mi></msub><mo>)</mo></math></div>
+<p><i>q</i> sono le quote degli echi, <i>L</i><sub>tipico</sub> = {{ s(l.livello, 2) }} metri è il livello mediano dell'acqua in tutte le date. Serve perché l'acqua sale e scende: nei passaggi usati va da {{ s(e.livelli.basso, 2) }} a {{ s(e.livelli.alto, 2) }}. Le quote partono dal geoide EGM2008, per questo sono tutte negative.</p>
+<div class="esempio">
+<h3>Esempio A. Un tratto vicino agli atolli, {{ data(e.data) }}</h3>
+<p class="nota">Il passaggio con più misure, ore {{ e.ora }} UTC, fascio {{ e.fascio }}. È il tratto con almeno otto echi più vicino al punto SM05 di ARPA, a {{ e.metri_da_sm05 }} metri.</p>
+{{ striscia }}
+<p class="nota">Ogni punto è un fotone. In rosso gli echi del fondo scartati, per la fiducia o per il codice.</p>
+<p>Nei 10 metri del tratto ci sono {{ e.echi|length }} echi del fondo, tutti buoni{% if e.presi != e.echi|length %} tranne {{ e.echi|length - e.presi }}{% endif %}. Le quote, in metri: {% for q in e.echi %}{% if loop.index0 == (e.echi|length - 1) // 2 %}<b>{{ v(q[0], 2) }}</b>{% else %}{{ v(q[0], 2) }}{% endif %}{% if not loop.last %}; {% endif %}{% endfor %}. Quella di mezzo è {{ v(e.mediana, 2) }}, quindi la profondità è {{ v(e.livello, 2) }} − ({{ v(e.mediana, 2) }}) = <b>{{ v(e.profondita, 2) }} metri</b>. Quel giorno l'acqua stava a {{ v(e.superficie, 2) }}: sopra il fondo ce n'erano {{ v(e.superficie - e.mediana, 2) }}, un poco più del solito.</p>
+</div>
+
+<h2>I due falsi fondi</h2>
+<p>Quando l'acqua è a specchio, l'eco della superficie è così forte che lo strumento ne vede altre due, sempre alla stessa distanza. Sembrano un fondo perfettamente piatto, e il prodotto le segna con un codice di qualità diverso. Tenerle avrebbe riempito la laguna di zone profonde esattamente 0,70 e 1,10 metri.</p>
+<figure>{{ falsi }}<figcaption>Gli echi del fondo in laguna, in tutte le date: {{ mila(e.falsi.quanti) }} con i codici scartati (rosso) e {{ mila(e.falsi.buoni) }} con quello normale (blu). Il fondo vero cambia da un posto all'altro, i falsi no.</figcaption></figure>
+
+<h2>Fuori dalla laguna</h2>
+<p>In mare l'acqua è più profonda e il laser sbaglia di più. Valgono le stesse regole e tre in più: si scartano i tratti con gli echi sparsi su più di un metro, quelli che non somigliano ai vicini lungo la traccia, e {{ f.falsi }} falsi fondi, mezzo metro d'acqua in mare aperto dove il fondo sta molto più giù. La misura più profonda è a {{ v(f.massima, 1) }} metri; oltre i 5 metri i tratti sono solo {{ f.oltre_5 }}, quasi tutti sulla sabbia chiara.</p>
+
+<h2>Quanto sbaglia</h2>
+<p>Misure in acqua con cui controllarlo non ce ne sono. Si può però vedere se torna con se stesso: dove due passaggi di date diverse cadono entro 15 metri, la quota del fondo dovrebbe essere la stessa.</p>
+<figure>{{ ripetute }}<figcaption>In laguna, {{ mila(l.ripetute.confronti) }} confronti. La differenza tipica è di {{ l.ripetute.mediana_cm }} centimetri, nove su dieci restano entro {{ l.ripetute.p90_cm }}.</figcaption></figure>
+<p>Dentro ci sono l'errore dello strumento, i 15 metri di distanza e il fondo che in anni diversi può essere cambiato. Non c'è però un eventuale errore uguale in tutte le date: quello si vedrebbe solo misurando dalla barca.</p>
+
+<h2>Dove non fidarsi</h2>
+<ul>
+<li><b>Nelle praterie.</b> Il laser può fermarsi sulla cima delle foglie, e leggere meno acqua di quella che c'è.</li>
+<li><b>Sotto il mezzo metro.</b> L'eco del fondo si confonde con quella della superficie: quasi tutte le zone più basse mancano.</li>
+<li><b>Fra una linea e l'altra.</b> Non c'è niente. Per quello servono le mappe, che stimano.</li>
+<li><b>Per navigare.</b> Le profondità sono rispetto al livello tipico, non al livello di riferimento delle carte nautiche.</li>
+</ul>
+
+<h2>Come rifarla</h2>
+<p>Dati e codice sono pubblici: <a href="https://github.com/open-stagnone/open-stagnone.github.io/tree/main/strumenti">github.com/open-stagnone/open-stagnone.github.io</a>, cartella <code>strumenti</code>. Per scaricare ATL24 serve un account gratuito NASA Earthdata.</p>
+<table>
+<tr><th>Script</th><th>Che cosa fa</th></tr>
+<tr><td><code>scarica_icesat.py</code></td><td>I fotoni di ogni passaggio sulla laguna</td></tr>
+<tr><td><code>prepara_profondita.py</code></td><td>I tratti da 10 metri in laguna, i profili, le misure ripetute</td></tr>
+<tr><td><code>scarica_batimetria_mare.py</code>, <code>prepara_laser_fuori.py</code></td><td>Lo stesso fuori, e le linee dei passaggi</td></tr>
+<tr><td><code>esempi_schede.py</code>, <code>schede_metodo.py</code></td><td>L'esempio e questa scheda</td></tr>
+</table>
+<h3>Come citarla</h3>
+<p class="cita">Open Stagnone ({{ anno_scheda }}). Lidar Bathymetry. Versione {{ versione }}. https://open-stagnone.github.io. Da ICESat-2 ATL24 versione 3, NASA NSIDC DAAC.</p>
+<h3>Riferimenti</h3>
+<ul class="riferimenti">
+<li>ICESat-2 L3A Along Track Coastal and Nearshore Bathymetry (ATL24), versione 3. NASA NSIDC DAAC. <a href="https://doi.org/10.5067/ATLAS/ATL24.003">doi.org/10.5067/ATLAS/ATL24.003</a></li>
+<li>Pagina del prodotto, con le guide. <a href="https://nsidc.org/data/atl24">nsidc.org/data/atl24</a></li>
+</ul>
+</body>
+</html>

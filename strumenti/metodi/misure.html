@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="utf-8" /><title>In Situ Water Quality: scheda di metodo</title><link rel="stylesheet" href="stile.css" /></head>
+<body>
+<h1 lang="en">In Situ Water Quality</h1>
+<p class="sotto">Le misure fatte dentro l'acqua: da dove vengono, come sono state trascritte, a che cosa servono</p>
+<div class="dati-scheda"><span>Open Stagnone {{ versione }}</span><span>{{ oggi }}</span><span>ARPA Sicilia, {{ a.anno }}</span><span><a href="https://open-stagnone.github.io/#sezione=analisi&amp;che=acqua">open-stagnone.github.io</a></span></div>
+
+<p>Tutto il resto del sito guarda la laguna da lontano o la calcola. Qui ci sono invece <b>sonde calate in acqua</b>: le ha usate ARPA Sicilia nel {{ a.anno }}, in {{ a.punti|length }} punti, una volta al mese. Non sono misure nostre. Noi le abbiamo trascritte dalla relazione, controllate e confrontate con il satellite e con vent'anni prima. Sono anche il giudice del <a href="https://open-stagnone.github.io/dati/metodi/correnti.pdf">modello delle correnti</a>.</p>
+<table>
+<tr><th>Raccolta</th><th>Quando</th><th>Dove</th><th>Che cosa</th></tr>
+<tr><td>ARPA Sicilia</td><td>Gennaio–dicembre {{ a.anno }}</td><td>{{ a.punti|length }} punti</td><td>Temperatura, salinità, ossigeno, pH; trasparenza media dell'anno</td></tr>
+<tr><td>Regione Siciliana</td><td>{{ data(a.prima.dal) }} – {{ data(a.prima.al) }}</td><td>3 punti</td><td>Gli stessi valori, più clorofilla e nutrienti, a una, due o tre profondità</td></tr>
+</table>
+<figure>{{ punti }}<figcaption>I punti di ARPA e la salinità mese per mese. Il mare attorno a Marsala sta a {{ v(e.mare, 1) }}: d'estate quasi tutta la laguna è più salata, e più di tutti il punto fra gli atolli.</figcaption></figure>
+
+<h2>Come sono state trascritte</h2>
+<ul>
+<li><b>ARPA.</b> I valori vengono dalle tabelle sotto la figura 10.4.1 della relazione, le coordinate dalla tabella 5.1.1.3. Per controllo, la media di tutte le misure di sale dà {{ v(e.sale_medio, 1) }} psu e torna con quella scritta da ARPA.</li>
+<li><b>Regione.</b> Le tabelle dell'allegato II sono state ricopiate e ricontrollate una per una. La relazione ha qualche refuso: due date, una temperatura e le coordinate del punto Sud. Le correzioni sono nella colonna <code>nota</code> del file.</li>
+<li><b>Un valore sospetto.</b> Ad aprile alla Barriera l'ossigeno è 18,6%, fra un marzo e un maggio normali. È quasi certamente un errore: resta nel file, segnalato, e non entra negli intervalli.</li>
+</ul>
+<p>La relazione dà il <b>mese</b>, non il giorno, l'ora e la profondità. È il limite più grande di queste misure: a maggio l'acqua può cambiare di cinque gradi in due settimane.</p>
+
+<h2>I valori</h2>
+{% for nome, titolo, decimali in (('temperatura', 'Temperatura, °C', 1), ('ossigeno', 'Ossigeno, % di saturazione', 0)) %}
+<table>
+<tr><th>{{ titolo }}</th>{% for m in mesi %}<th class="n">{{ m }}</th>{% endfor %}</tr>
+{% for codice, valori in tavole[nome] %}<tr><td>{{ codice }}</td>{% for x in valori %}<td class="n">{% if nome == 'ossigeno' and x < 50 %}<i>{{ v(x, decimali) }}?</i>{% else %}{{ v(x, decimali) }}{% endif %}</td>{% endfor %}</tr>
+{% endfor %}
+</table>
+{% endfor %}
+<p>L'ossigeno sta quasi sempre sopra il 100%: di giorno alghe e piante ne producono più di quanto l'acqua ne trattenga. Di notte succede il contrario. L'ora di queste misure non è scritta, ma valori così alti sono tipici del giorno.</p>
+
+<div class="esempio">
+<h3>Esempio A. Quanta acqua è evaporata fra gli atolli, {{ mese_scritto[e.mese] }} {{ a.anno }}</h3>
+<p>Quando l'acqua evapora il sale resta. Se una certa massa d'acqua di mare arriva a una salinità <i>S</i>, la parte evaporata è</p>
+<div class="formula"><math><mn>1</mn><mo>−</mo><mfrac><msub><mi>S</mi><mtext>mare</mtext></msub><mi>S</mi></mfrac><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mn>{{ v(e.mare, 1) }}</mn><mn>{{ v(e.sale, 1) }}</mn></mfrac></math></div>
+<p>cioè il <b>{{ v(e.evaporata, 0) }}%</b>: al punto SM05 un litro su quattro se n'era andato in aria. È il valore più alto delle 72 misure.</p>
+</div>
+
+<h2>Il confronto con il satellite</h2>
+<p>Attorno a ogni punto si prendono le celle di temperatura di Landsat entro 160 metri, e di ogni passaggio la mediana. Poiché di ARPA si conosce solo il mese, il confronto è con la media dei passaggi di quel mese.</p>
+<div class="esempio">
+<h3>Esempio B. Il punto SM05 a {{ mese_scritto[e.mese] }}</h3>
+<p>Landsat è passato {{ e.passaggi|length }} volte: {% for d, x in e.passaggi %}{{ v(x, 1) }} °C il {{ d[8:]|int }}{% if not loop.last %}, {% endif %}{% endfor %}. La media è {{ v(e.media, 1) }}; la sonda ha letto {{ v(e.sonda, 1) }}. Differenza: <b>{{ s(e.scarto, 1) }} °C</b>. In quel mese però il satellite stesso va da {{ v(e.passaggi|map(attribute=1)|min, 1) }} a {{ v(e.passaggi|map(attribute=1)|max, 1) }}: il giorno conta più dello strumento.</p>
+</div>
+<p>Su tutte le {{ a.confronti.coppie }} coppie il satellite legge in media {{ s(a.confronti.medio, 1) }} °C, con una differenza tipica di {{ v(a.confronti.tipico, 1) }}. Il grafico completo è nella <a href="https://open-stagnone.github.io/dati/metodi/temperatura.pdf">scheda della temperatura</a>. La sonda sta sott'acqua e il satellite vede solo la pelle: nel 2005–2006, dove si misurò a più profondità, fra superficie e fondo la differenza non superò {{ v(a.confronti.fondo, 1) }} °C.</p>
+
+<h2>Vent'anni prima</h2>
+<p>Una stazione del 2005 si confronta con una di oggi solo se sta entro 400 metri. Fra gli atolli la distanza è di {{ vecchio.metri }} metri.</p>
+<figure>{{ epoche }}<figcaption>La salinità fra gli atolli nelle due epoche. Le misure del 2005–2006 vanno da luglio a giugno: qui sono rimesse in ordine da gennaio a dicembre.</figcaption></figure>
+<p>La media dei mesi è {{ v(e.prima_e_ora[0], 1) }} allora e {{ v(e.prima_e_ora[1], 1) }} nel {{ a.anno }}. Con un anno solo per epoca <b>non si può parlare di tendenza</b>: bastano una primavera piovosa o un'estate ventosa per cambiare di più. Si può dire che la laguna si sala nello stesso modo, e nello stesso posto.</p>
+
+<h2>Dove non fidarsi</h2>
+<ul>
+<li><b>Una misura al mese.</b> Picchi di caldo, notti senza ossigeno e piogge forti possono mancare del tutto.</li>
+<li><b>Sei punti, tutti nel bacino nord.</b> A sud della barriera di Posidonia ARPA non ha misurato.</li>
+<li><b>Confronti fra epoche.</b> Strumenti, ore e profondità possono essere diversi, e non sempre le relazioni lo dicono.</li>
+</ul>
+<p>Quello che servirebbe di più sono sonde ferme sul fondo che registrino temperatura, sale e ossigeno giorno e notte.</p>
+
+<h2>Come rifarla</h2>
+<table>
+<tr><th>File</th><th>Che cosa contiene</th></tr>
+<tr><td><code>dati/acqua/arpa_2024.csv</code></td><td>Le 72 misure di ARPA</td></tr>
+<tr><td><code>dati/acqua/regione_2005_2006.csv</code></td><td>Le misure della Regione, con le note</td></tr>
+<tr><td><code>strumenti/prepara_acqua.py</code></td><td>I confronti con il satellite e con il 2005–2006</td></tr>
+<tr><td><code>strumenti/esempi_schede.py</code></td><td>Gli esempi di questa scheda</td></tr>
+</table>
+<p>Tutto è su <a href="https://github.com/open-stagnone/open-stagnone.github.io">github.com/open-stagnone/open-stagnone.github.io</a>.</p>
+<h3>Come citarla</h3>
+<p class="cita">Le misure vanno citate dalla fonte: ARPA Sicilia, Monitoraggio delle acque di transizione del distretto idrografico della Sicilia, {{ a.anno }}; Regione Siciliana, prima caratterizzazione delle acque di transizione, 2005–2006 (riuso non commerciale). Per la trascrizione e i confronti: Open Stagnone ({{ anno_scheda }}), versione {{ versione }}, https://open-stagnone.github.io.</p>
+<h3>Riferimenti</h3>
+<ul class="riferimenti">
+<li>ARPA Sicilia, relazione sui dati {{ a.anno }}. <a href="https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/">arpa.sicilia.it</a></li>
+<li>Regione Siciliana, allegato II, pagine 69–76. <a href="https://www.regione.sicilia.it/system/files/2021-07/allegato%20ii_transizioni.pdf">regione.sicilia.it</a></li>
+<li>Argo, per la salinità del mare. SEANOE. <a href="https://doi.org/10.17882/42182">doi.org/10.17882/42182</a></li>
+</ul>
+</body>
+</html>

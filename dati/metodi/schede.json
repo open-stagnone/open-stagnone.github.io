@@ -20,5 +20,39 @@
   "correnti/ricambio.json": "a04ed5967cc5a306c51c9eaf6b33a62c",
   "geotiff/giorni_in_laguna_estate.tif": "016b252be23ea611e3d0d2577ac2885b",
   "metodi/correnti.json": "fd5caca10209d98b2270ad7385cfffd9"
+ },
+ "laser": {
+  "metodi/laser.json": "5e0db0df84ebb56e6ba3a1f81b33a408",
+  "profondita/laser_fuori.json": "a1e12240393e7f14d4056602a641b115",
+  "profondita/laser_passaggi.geojson": "6fe861ee6fa663adfaf1bc6bcd7e576b",
+  "profondita/laser_tutti.geojson": "164b631be264056ddb681ef156285a31",
+  "profondita/profili.json": "f0bfcef059893f58164dd2a381ee0231"
+ },
+ "misure": {
+  "acqua/acqua.json": "793ae63f04c317e392f222f73e00cd6b",
+  "acqua/arpa_2024.csv": "57caf347e455bb1d868801768a03cc19",
+  "metodi/misure.json": "f0b2e2f484b429b96e202a95d6bc6924"
+ },
+ "riva": {
+  "metodi/riva.json": "46bb7e3b6f103b9a835fc5891e87dbab",
+  "riva/costa.json": "c25e6f798085a2f70eef24a3f320eb75",
+  "riva/costa_esterna.csv": "8191be3fe3c63aebc182ca9b0cb20479",
+  "riva/costa_esterna.geojson": "42f0b2587b5d942fdce34a7d8bea67c7",
+  "riva/punta_alga.geojson": "6b3e4fcbc66187926dd1bf1bb2caebae",
+  "riva/riva.json": "f2737480a1f486c865cc6f8d722a2e54"
+ },
+ "vento": {
+  "burrasche/limpida.webp": "a177a420632282d82468e2d75d737f2f",
+  "burrasche/maestrale.webp": "9bb92ae3d1c71b609d439051f3026e15",
+  "burrasche/ostro.webp": "d0f397a0bc1e56f9421ab35dbca1cc16",
+  "burrasche/ponente.webp": "906f9788a19b4bd95fd61cdf60b9d24a",
+  "burrasche/scirocco.webp": "5cf5315bcb8479970ded48a4cc9c4fe5",
+  "burrasche/tramontana.webp": "c7f493ab123a8d8e73a1e4c9b71252f7",
+  "metodi/vento.json": "52f69cb9f851ced789ddffb434a27a98"
+ },
+ "specie": {
+  "fonti_specie.csv": "1e2b921a5f3b56e72a92c870716644ff",
+  "metodi/specie.json": "7656ffa260647a3000059a2401ca3b6e",
+  "specie_celle.geojson": "938cf4b6d49657905059a4abee03c008"
  }
 }

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="utf-8" /><title>Sediment Resuspension: scheda di metodo</title><link rel="stylesheet" href="stile.css" /></head>
+<body>
+<h1 lang="en">Sediment Resuspension</h1>
+<p class="sotto">L'acqua dopo il vento forte: sei immagini con gli stessi colori</p>
+<div class="dati-scheda"><span>Open Stagnone {{ versione }}</span><span>{{ oggi }}</span><span>Sentinel-2, 2019–2023</span><span><a href="https://open-stagnone.github.io/#sezione=strati&amp;strati=burrasca_maestrale">open-stagnone.github.io</a></span><span>CC BY 4.0</span></div>
+
+<p>Il fondo della laguna è vicino, e dopo ore di vento forte le onde lo smuovono: in inglese è la <span lang="en">sediment resuspension</span>. Qui ci sono sei giorni visti da Sentinel-2, uno per vento e uno limpido. Sono <b>immagini da guardare, non una misura di torbidità</b>. La scheda spiega perché si possono confrontare fra loro, e perché ci siamo fermati lì.</p>
+<figure>{{ immagini }}<figcaption>I sei giorni, tutti con la stessa scala. Beige è sedimento sollevato, scuro è acqua limpida; il cerchio è il punto dell'esempio. Le macchie bianche sono nuvole o schiuma. Il vento è la media più alta di sei ore nei tre giorni prima.</figcaption></figure>
+
+<h2>Come sono stati scelti i giorni</h2>
+<ul>
+<li><b>Il giorno limpido</b> è quello in cui il fondo si legge meglio fra i 112 giorni sereni di quell'orbita dal 2019 al 2026.</li>
+<li><b>I giorni di vento</b> hanno il cielo aperto e almeno sei ore di vento forte nei tre giorni prima, ognuno da una direzione diversa. Sono i casi più chiari che abbiamo trovato, non un campione.</li>
+<li><b>Il vento</b> è quello misurato all'aeroporto di Birgi, ora per ora (NOAA): si cercano le sei ore di fila con la media più alta e la direzione di quelle ore.</li>
+</ul>
+<table>
+<tr><th>Immagine</th><th>Giorno</th><th class="n">Vento, m/s</th><th>Da dove</th></tr>
+{% for g in e.giorni %}<tr><td>{{ g.voce }}</td><td>{{ data(g.giorno) }}</td><td class="n">{{ v(g.vento_ms|float, 1) }}</td><td>{{ g.da }}</td></tr>
+{% endfor %}
+</table>
+
+<h2>Dal satellite ai colori</h2>
+<p>Per ogni pixel di 10 metri Sentinel-2 dà la <b>riflettanza</b>: quanta luce del sole torna indietro nel rosso, nel verde e nel blu. Due passaggi la trasformano nel colore che si vede.</p>
+<ol>
+<li><b>Via il riflesso.</b> Nell'infrarosso a 1.610 nanometri (banda B11) l'acqua è nera anche quando è torbida: se da lì torna luce, viene dalla superficie increspata. Quella quantità, mediata lì attorno, si toglie dagli altri colori.</li>
+<li><b>La stessa scala per tutti.</b> Ogni colore si divide per un valore fisso, che diventa il massimo, e si schiarisce con un esponente fisso.</li>
+</ol>
+<div class="formula"><math><mi>C</mi><mo>=</mo><mn>255</mn><msup><mrow><mo>(</mo><mfrac><mrow><mi>R</mi><mo>−</mo><msub><mi>R</mi><mn>B11</mn></msub></mrow><mi>M</mi></mfrac><mo>)</mo></mrow><mn>{{ v(e.gamma, 2) }}</mn></msup></math></div>
+<p><i>R</i> è la riflettanza, <i>M</i> il massimo: {{ v(e.bianco.red, 3) }} per il rosso, {{ v(e.bianco.green, 3) }} per il verde e {{ v(e.bianco.blue, 3) }} per il blu. La scala è pensata per l'acqua: con quella che serve per la terra la laguna sembrerebbe scura anche quando il fondo si vede.</p>
+{% set L = e.limpida %}{% set M = e.maestrale %}
+<div class="esempio">
+<h3>Esempio. Lo stesso punto fra gli atolli, in due giorni</h3>
+<table>
+<tr><th></th><th class="n">Rosso</th><th class="n">Verde</th><th class="n">Blu</th><th class="n">B11</th><th>Colore</th></tr>
+{% for g, nome in ((L, 'limpido'), (M, 'dopo il maestrale')) %}
+<tr><td><b>{{ data(g.giorno) }}</b>, {{ nome }}</td><td class="n"></td><td class="n"></td><td class="n"></td><td class="n"></td><td></td></tr>
+<tr><td>Riflettanza</td><td class="n">{{ v(g.riflettanza.red, 3) }}</td><td class="n">{{ v(g.riflettanza.green, 3) }}</td><td class="n">{{ v(g.riflettanza.blue, 3) }}</td><td class="n">{{ v(g.riflettanza.swir16, 3) }}</td><td></td></tr>
+<tr><td>Senza riflesso</td><td class="n">{{ v(g.senza_riflesso.red, 3) }}</td><td class="n">{{ v(g.senza_riflesso.green, 3) }}</td><td class="n">{{ v(g.senza_riflesso.blue, 3) }}</td><td class="n"></td><td></td></tr>
+<tr><td>Sullo schermo, da 0 a 255</td><td class="n">{{ g.colore.red }}</td><td class="n">{{ g.colore.green }}</td><td class="n">{{ g.colore.blue }}</td><td class="n"></td><td><span style="display:inline-block;width:16mm;height:4.5mm;border-radius:1mm;background:rgb({{ g.colore.red }},{{ g.colore.green }},{{ g.colore.blue }})"></span></td></tr>
+{% endfor %}
+</table>
+<p>Per il rosso, dopo il maestrale: 255 · (({{ v(M.riflettanza.red, 4) }} − {{ v(M.riflettanza.swir16, 4) }}) / {{ v(e.bianco.red, 2) }})<sup>{{ v(e.gamma, 2) }}</sup> = <b>{{ M.colore.red }}</b>. Nel punto limpido è {{ L.colore.red }}: dall'acqua torna {{ v(M.senza_riflesso.red / L.senza_riflesso.red, 0) }} volte meno luce rossa.</p>
+</div>
+<p>L'acqua pura assorbe il rosso in fretta. Quando ne torna molto, qualcosa lo rimanda indietro prima che si spenga: è il sedimento sospeso.</p>
+
+<h2>Che cosa si vede</h2>
+<ul>
+<li><b>L'acqua resta limpida dalla parte da cui soffia il vento</b>, e dietro isole e cordoni: lì le onde non hanno spazio per crescere.</li>
+<li><b>Dall'altra parte è torbida</b>, perché le onde arrivano già cresciute.</li>
+<li><b>Con lo scirocco</b> il sedimento esce dalla Bocca Nord: è lo stesso verso calcolato dal <a href="https://open-stagnone.github.io/dati/metodi/correnti.pdf">modello delle correnti</a>.</li>
+</ul>
+
+<h2>Perché non è una misura</h2>
+<p>Abbiamo provato a ricavare dai colori un numero, la torbidità. Prima di cominciare avevamo scritto le condizioni da superare. Il calcolo riconosce i giorni molto torbidi dopo le burrasche, ma non le supera tutte: nei giorni calmi vede torbidità dove non c'è. In acqua così bassa la luce che torna dal fondo chiaro somiglia a quella del sedimento. Quindi quel numero <b>non è pubblicato</b>. Per tararlo servirebbero misure in acqua fatte nelle stesse ore del passaggio.</p>
+
+<h2>Dove non fidarsi</h2>
+<ul>
+<li><b>Molte burrasche mancano.</b> Il satellite vede solo i giorni con il cielo aperto, e passa ogni pochi giorni.</li>
+<li><b>Un giorno solo per vento.</b> Un altro maestrale, più breve o con un'altra marea, può lasciare un disegno diverso.</li>
+<li><b>Beige non vuol sempre dire torbido.</b> Dove ci sono pochi decimetri d'acqua si vede la sabbia del fondo: per questo c'è il giorno limpido accanto.</li>
+<li><b>Il vento è quello di Birgi</b>, a qualche chilometro dalla laguna.</li>
+</ul>
+
+<h2>Come rifarla</h2>
+<p>Tutto è pubblico e senza registrazioni: <a href="https://github.com/open-stagnone/open-stagnone.github.io/tree/main/strumenti">github.com/open-stagnone/open-stagnone.github.io</a>, cartella <code>strumenti</code>. I nomi esatti delle immagini sono in <code>burrasche.csv</code>; <code>prepara_burrasche.py</code> le scarica e le colora, con <code>vento</code> ricalcola il vento; <code>esempi_schede.py</code> fa l'esempio.</p>
+<h3>Come citarla</h3>
+<p class="cita">Open Stagnone ({{ anno_scheda }}). Sediment Resuspension. Versione {{ versione }}. https://open-stagnone.github.io. Contiene dati Copernicus Sentinel modificati, 2019, 2020 e 2023. Vento: NOAA, Integrated Surface Database.</p>
+<h3>Riferimenti</h3>
+<ul class="riferimenti">
+<li>Sentinel-2 livello 2A. <a href="https://doi.org/10.5270/S2_-znk9xsj">doi.org/10.5270/S2_-znk9xsj</a></li>
+<li>NOAA, Integrated Surface Database, stazione di Trapani Birgi. <a href="https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database">ncei.noaa.gov</a></li>
+</ul>
+</body>
+</html>

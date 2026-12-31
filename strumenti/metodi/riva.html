@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="utf-8" /><title>Shoreline Change: scheda di metodo</title><link rel="stylesheet" href="stile.css" /></head>
+<body>
+<h1 lang="en">Shoreline Change</h1>
+<p class="sotto">Dove stava la riva ogni estate dal 1984, e di quanto si è spostata</p>
+<div class="dati-scheda"><span>Open Stagnone {{ versione }}</span><span>{{ oggi }}</span><span>Estati 1984–{{ e.punta.anno }}</span><span><a href="https://open-stagnone.github.io/#sezione=analisi&amp;che=riva">open-stagnone.github.io</a></span><span>CC BY 4.0</span></div>
+
+<p>Nell'infrarosso vicino l'acqua è quasi nera, perché assorbe la luce, e la sabbia è chiara. Il confine fra i due è la riva. I satelliti Landsat lo vedono dal 1984 con pixel di 30 metri, Sentinel-2 dal 2016 con pixel di 10. Lavorando su molte immagini e su come cambia il colore dentro il pixel si arriva a pochi metri.</p>
+<table>
+<tr><th>Prodotto</th><th>Dove</th><th>Risultato</th></tr>
+<tr><td>Punta d'Alga</td><td>La lingua di sabbia che chiude la laguna a sud</td><td>{{ p.fasi.ora.metri }} metri verso il mare fra il {{ p.fasi.ora.da }} e il {{ p.fasi.ora.a }}</td></tr>
+<tr><td>Costa esterna</td><td>17 chilometri, da Birgi a Capo Lilibeo</td><td>{{ v(c.km.ferma, 0) }} km fermi; sul lato mare di Isola Lunga circa {{ c.ettari[0] }} ettari di spiaggia in più</td></tr>
+</table>
+
+<h2>Da molti giorni a un'estate</h2>
+<ol>
+<li>Si prendono le immagini fra giugno e settembre, quando il mare è calmo. Si scartano i giorni con nubi sulla zona o con il mare che brilla.</li>
+<li>Da ogni giorno si toglie la luce riflessa dalla superficie, letta al largo.</li>
+<li>Di ogni estate si tiene la <b>mediana</b>, punto per punto: onde, barche e schiuma spariscono.</li>
+</ol>
+
+<h2>Punta d'Alga</h2>
+<p>Qui la riva è dove l'infrarosso passa una <b>soglia fissa</b>. Quella di Sentinel-2, {{ v(e.punta.soglia, 2) }}, è la soglia che ritrova la riva tracciata sulla foto aerea del 3 luglio 2019. Quella di Landsat, {{ v(e.punta.soglia_landsat, 2) }}, è quella che dà la stessa riva di Sentinel-2 nelle estati in cui ci sono tutti e due. Fra un punto e il successivo si interpola:</p>
+<div class="formula"><math><msub><mi>x</mi><mtext>riva</mtext></msub><mo>=</mo><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mo>(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><mo>)</mo><mfrac><mrow><mi>s</mi><mo>−</mo><msub><mi>r</mi><mn>1</mn></msub></mrow><mrow><msub><mi>r</mi><mn>2</mn></msub><mo>−</mo><msub><mi>r</mi><mn>1</mn></msub></mrow></mfrac></math></div>
+<figure>{{ punta }}<figcaption>A sinistra la riva di ogni estate, dal viola del 1984 al giallo di oggi. A destra lo spostamento. Fra il {{ p.interrotta[0] }} e il {{ p.interrotta[1] }} la metà nord non emergeva: il valore manca, non è zero.</figcaption></figure>
+<p>Dal {{ p.passi[0].da }} il passo è cambiato una volta: {{ v(p.passi[0].velocita[0], 1) }} metri all'anno fino al {{ p.passi[0].a }} (intervallo al 95%: da {{ v(p.passi[0].velocita[1], 1) }} a {{ v(p.passi[0].velocita[2], 1) }}), {{ v(p.passi[1].velocita[0], 1) }} dopo (da {{ v(p.passi[1].velocita[1], 1) }} a {{ v(p.passi[1].velocita[2], 1) }}). L'anno del cambio è quello in cui due rette unite sbagliano meno.</p>
+{% set q = e.punta %}
+<div class="esempio">
+<h3>Esempio A. Un taglio attraverso la lingua, estate {{ q.anno }}</h3>
+<p class="nota">Il taglio di mezzo dei sette, a coordinata nord {{ mila(q.nord) }}. Mediana di {{ q.immagini }} immagini di Sentinel-2.</p>
+{{ taglio }}
+<p>Nel {{ q.anno }}, a {{ q.fra[0][0] }} metri dall'inizio del taglio la riflettanza <i>r</i> è {{ v(q.fra[0][1], 3) }}, a {{ q.fra[1][0] }} è {{ v(q.fra[1][1], 3) }}. La soglia <i>s</i> = {{ v(q.soglia, 2) }} cade in mezzo: {{ q.fra[0][0] }} + 10 · ({{ v(q.soglia, 2) }} − {{ v(q.fra[0][1], 3) }}) / ({{ v(q.fra[1][1], 3) }} − {{ v(q.fra[0][1], 3) }}) = <b>{{ v(q.riva, 1) }}</b> metri. Nel 1984 la riva era a {{ v(q.riva_1984, 1) }}: si è spostata di {{ v(q.riva_1984 - q.riva, 0) }} metri verso ovest, cioè verso il mare. I sette tagli danno {% for x in q.tagli %}{{ v(x, 0) }}{% if not loop.last %}, {% endif %}{% endfor %}; la mediana, <b>{{ q.spostamento }} metri</b>, è il valore dell'estate.</p>
+</div>
+<h2>La costa esterna</h2>
+<p>Lungo 17 chilometri una soglia uguale per tutti non va bene: dove la spiaggia è scura o stretta la riva risultava 10–13 metri troppo indietro. Qui la riva è dove l'infrarosso arriva <b>a metà fra l'acqua e la spiaggia di quel punto</b>. C'è un taglio ogni 50 metri.</p>
+{% set k = e.costa %}
+<div class="esempio">
+<h3>Esempio B. Il punto che è avanzato di più: {{ k.luogo }}</h3>
+{{ meta }}
+<p>Nell'estate {{ k.anno }} l'acqua vale {{ v(k.mare, 3) }} e la prima cresta della spiaggia {{ v(k.cresta, 3) }}. Metà strada è {{ v(k.livello, 3) }}, e la curva ci passa a {{ v(k.riva, 0) }} metri; nel 1984 a {{ s(k.riva_1984, 0) }}. Per non fidarsi di un anno solo e di un taglio solo si fa la mediana dei sette tagli attorno, e si confrontano le ultime cinque estati ({% for x in k.ultime %}{{ v(x, 0) }}{% if not loop.last %}, {% endif %}{% endfor %}) con le prime cinque ({% for x in k.prime %}{{ v(x, 0) }}{% if not loop.last %}, {% endif %}{% endfor %}): <b>{{ s(k.spostamento, 0) }} metri</b>.</p>
+</div>
+<p>Dal risultato si toglie lo scarto che in un'estate è uguale per tutti, per il satellite o il livello del mare. Si misura sulla <b>costa rocciosa</b>, che non può muoversi. Poi si applica una regola scritta prima di vedere i risultati: un tratto avanza o arretra solo se lo spostamento è di almeno 10 metri, se la tendenza si distingue da zero e se le foto aeree vanno nello stesso verso.</p>
+<figure>{{ costa }}<figcaption>Il giudizio su ogni tratto della costa esterna, e la serie del punto dell'esempio B (il cerchio) con le foto aeree del 1999, 2005 e 2019.</figcaption></figure>
+
+<h2>Quanto sbaglia</h2>
+<table>
+<tr><th>Controllo</th><th class="n">Differenza</th></tr>
+<tr><td>Punta d'Alga contro {{ p.controlli.due_metri.date }} immagini a 2 metri, misurate a parte</td><td class="n">{{ p.controlli.due_metri.tipica }} m, al massimo {{ p.controlli.due_metri.massima }}</td></tr>
+{% for f in p.controlli.foto if not f.taratura %}<tr><td>Punta d'Alga contro la foto aerea del {{ f.anno }}, mai usata per la soglia</td><td class="n">{{ v(f.differenza_m, 0) }} m</td></tr>
+{% endfor %}
+<tr><td>Landsat contro Sentinel-2, {{ p.controlli.satelliti.estati }} estati in comune</td><td class="n">{{ v(p.controlli.satelliti.media, 0) }} m</td></tr>
+<tr><td>Costa esterna, spostamento 1999–2019 contro le rive di ISPRA</td><td class="n">{{ c.controlli.foto_m }} m, correlazione {{ v(c.controlli.foto_r, 2) }}</td></tr>
+<tr><td>Costa rocciosa, che dovrebbe dare zero: nove punti su dieci</td><td class="n">entro {{ c.controlli.roccia_m }} m</td></tr>
+</table>
+<p class="nota">Le immagini a 2 metri hanno una licenza commerciale: nel sito ci sono solo le misure.</p>
+
+<h2>Dove non fidarsi</h2>
+<ul>
+<li><b>Sabbia o foglie?</b> Il satellite non distingue la sabbia dalle foglie morte di Posidonia accumulate a riva.</li>
+<li><b>Il livello dell'acqua.</b> Cambia da un giorno all'altro. La mediana dell'estate attenua l'effetto, non lo toglie.</li>
+<li><b>Verso la laguna.</b> Il bordo interno di Punta d'Alga è meno netto, per la sabbia bagnata: la larghezza è meno sicura dello spostamento.</li>
+<li><b>Da dove arriva la sabbia.</b> Qui non è misurato.</li>
+<li><b>Prima del 1984.</b> Ci sono solo le carte attorno al 1950, che sulla costa rocciosa sbagliano fino a {{ c.verso_il_1950.errore_m }} metri.</li>
+</ul>
+
+<h2>Come rifarla</h2>
+<p>Dati e codice sono pubblici, senza registrazioni: <a href="https://github.com/open-stagnone/open-stagnone.github.io/tree/main/strumenti">github.com/open-stagnone/open-stagnone.github.io</a>, cartella <code>strumenti</code>.</p>
+<table>
+<tr><th>Script</th><th>Che cosa fa</th></tr>
+<tr><td><code>scarica_riva.py</code>, <code>prepara_riva.py</code></td><td>Punta d'Alga e la Bocca Nord</td></tr>
+<tr><td><code>scarica_costa.py</code>, <code>prepara_costa.py</code></td><td>La costa esterna, con le foto aeree e le carte del 1950</td></tr>
+<tr><td><code>esempi_schede.py</code>, <code>schede_metodo.py</code></td><td>Gli esempi e questa scheda</td></tr>
+</table>
+<h3>Come citarla</h3>
+<p class="cita">Open Stagnone ({{ anno_scheda }}). Shoreline Change. Versione {{ versione }}. https://open-stagnone.github.io. Da Landsat 5, 7, 8 e 9, U.S. Geological Survey. Contiene dati Copernicus Sentinel modificati, 2016–{{ e.punta.anno }}.</p>
+<h3>Riferimenti</h3>
+<ul class="riferimenti">
+<li>ISPRA, Assetto costiero: linee di costa del 1999, 2005 e 2019. CC BY 4.0. <a href="https://sinacloud.isprambiente.it/arcgisadv/rest/services/coste">sinacloud.isprambiente.it</a></li>
+<li>Regione Siciliana, linea di costa 2007–2008. <a href="https://map.sitr.regione.sicilia.it/gis/rest/services/tematismi/linea_di_costa_sicilia_2008/MapServer">map.sitr.regione.sicilia.it</a></li>
+<li>Manno, Lo Re e Ciraolo (2017). Uncertainties in shoreline position analysis: the role of run-up and tide in a gentle slope beach. <i>Ocean Science</i>, 13. <a href="https://doi.org/10.5194/os-13-661-2017">doi.org/10.5194/os-13-661-2017</a></li>
+<li>Landsat Collection 2 livello 2, USGS. Sentinel-2 livello 2A. <a href="https://doi.org/10.5270/S2_-znk9xsj">doi.org/10.5270/S2_-znk9xsj</a></li>
+</ul>
+</body>
+</html>

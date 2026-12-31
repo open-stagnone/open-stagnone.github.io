@@ -34,10 +34,15 @@ def main():
     cartella = importlib.import_module("scarica").larghi(usate)
     zm.zone()
     with ThreadPoolExecutor(6) as e:
+        larghi = list(e.map(lambda s: zm.passaggio(cartella / f"{s}_02_T1.npz"), usate))
+        q = np.stack([x.pop("quadrati") for x in larghi])
+        np.savez_compressed(
+            QUI / "risultati/quadrati_storici.npz",
+            scene=np.array(usate),
+            valori=np.where(np.isfinite(q), q, P.VUOTO).astype("i2"),
+        )
         fuori = (
-            pd.DataFrame(dict(zip(usate, e.map(lambda s: zm.mediane(cartella / f"{s}_02_T1.npz"), usate))))
-            .T.reindex(r.scena)
-            .reset_index(drop=True)
+            pd.DataFrame(dict(zip(usate, larghi))).T.reindex(r.scena).reset_index(drop=True)
         )  # le zone di mare, dai ritagli larghi
     T = pd.concat(
         [r, pd.DataFrame({f"{n}_c": m[n] for n in P.DALLE_CELLE}), fuori.add_suffix("_c")], axis=1

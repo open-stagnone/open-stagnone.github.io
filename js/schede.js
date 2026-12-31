@@ -108,6 +108,7 @@ function dettagli(s) {
     <details${estesa ? ' open' : ''}><summary>Descrizione completa${icona('chevron-down')}</summary>${perEsteso(s)}${prova(s)}</details>
     <div class="azioni">
       ${s.scarica ? `<a class="pulsante piccolo" href="${esc(s.scarica)}" download aria-label="Scarica ${esc(s.formato)}, ${peso(s.peso)}">${icona('download')}${esc(s.formato)}</a>` : ''}
+      ${s.scheda ? `<a class="pulsante piccolo" href="${esc(s.scheda)}" target="_blank" rel="noopener" aria-label="Scheda di metodo, PDF">${icona('file-text')}Metodo</a>` : ''}
       ${s.analisi ? `<button class="pulsante piccolo" data-analisi="${esc(s.analisi)}">${icona('chart-line')}Grafici</button>` : ''}
       <button class="pulsante piccolo" data-inquadra="${s.id}">${icona('scan')}Inquadra</button>
       <button class="pulsante piccolo" data-cita="${s.id}">${icona('quote')}Cita</button>

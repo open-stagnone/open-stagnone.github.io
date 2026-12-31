@@ -9,6 +9,7 @@ indirizzi email.
 
 import csv
 import gzip
+import hashlib
 import json
 import re
 import sys
@@ -74,6 +75,8 @@ CATALOGHI = {
     "dati/profondita/profili.json",
     "dati/profondita/profondita_laser.geojson",  # per i profili della sezione Analisi
     "dati/profondita/laser_fuori.json",
+    "dati/metodi/batimetria.json",
+    "dati/metodi/schede.json",
     "dati/profondita/mappa.json",
     "dati/profondita/mare.json",
     "dati/profondita/largo.json",
@@ -116,6 +119,7 @@ def file_di(strato):
         strato.get("file"),
         strato.get("linee"),
         strato.get("scarica"),
+        strato.get("scheda"),
         griglia.get("file"),
         dubbio,
         figura.get("file"),
@@ -426,6 +430,15 @@ def controlla_profondita():
     verifica(
         len({p["id"] for p in profili["profili"]}) == len(profili["profili"]), "profondita': profili doppi"
     )
+
+
+def controlla_metodi():
+    """Ogni scheda in PDF e' stata stampata con i numeri che ci sono adesso."""
+    for nome, impronte in leggi(DATI / "metodi" / "schede.json").items():
+        verifica((DATI / "metodi" / f"{nome}.pdf").exists(), f"scheda di metodo {nome}: manca il PDF")
+        for file, attesa in impronte.items():
+            adesso = hashlib.md5((DATI / file).read_bytes()).hexdigest()
+            verifica(adesso == attesa, f"scheda {nome}: {file} cambiato, lancia schede_metodo.py")
 
 
 def controlla_laser_fuori():
@@ -819,6 +832,7 @@ def main():
     controlla_acqua()
     controlla_correnti()
     controlla_profondita()
+    controlla_metodi()
     controlla_laser_fuori()
     controlla_batimetria()
     controlla_batimetria_mare()

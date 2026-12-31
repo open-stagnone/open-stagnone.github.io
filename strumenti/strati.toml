@@ -33,7 +33,7 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.20"
+versione = "0.21"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -493,6 +493,7 @@ codice = "prepara_burrasche.py"
 
 [[strato]]
 id = "batimetria"
+scheda = "dati/metodi/batimetria.pdf"
 famiglia = "fondo"
 voce = "Laguna e costa"
 credito = "Copernicus Sentinel-2 e ICESat-2, NASA"
@@ -534,6 +535,7 @@ unita = "m"
 
 [[strato]]
 id = "batimetria_completa"
+scheda = "dati/metodi/batimetria.pdf"
 famiglia = "fondo"
 voce = "Completa"
 credito = "Copernicus Sentinel-2, ICESat-2 ed EMODnet Bathymetry"
@@ -1251,6 +1253,7 @@ codice = "prepara_riva.py"
 
 [[tabella]]
 id = "batimetria_laguna"
+scheda = "dati/metodi/batimetria.pdf"
 titolo = "Profondità della sola laguna"
 variabile = "Profondità sotto il livello tipico dell'acqua, m"
 dato = "Sentinel-2 L2A (B02, B03, B04, B05, B08), tarato su ICESat-2 ATL24"
@@ -1272,6 +1275,7 @@ codice = "prepara_batimetria.py"
 
 [[tabella]]
 id = "batimetria_mare"
+scheda = "dati/metodi/batimetria.pdf"
 titolo = "Profondità del mare vicino a riva"
 variabile = "Profondità sotto il livello tipico dell'acqua, m"
 dato = "Sentinel-2 L2A (B02, B03, B04, B05, B08), tarato su ICESat-2 ATL24"
@@ -1293,6 +1297,7 @@ codice = "prepara_batimetria_mare.py"
 
 [[tabella]]
 id = "batimetria_largo"
+scheda = "dati/metodi/batimetria.pdf"
 titolo = "Profondità al largo fino a 25 metri"
 variabile = "Profondità sotto il livello tipico dell'acqua, m"
 dato = "Sentinel-2 L2A (B02, B03, B04, B08), tarato sui rilievi in EMODnet DTM 2024"
@@ -1307,7 +1312,7 @@ gruppo = "fondale"
 scarica = "dati/geotiff/profondita_largo.tif"
 fonte = "Contiene dati Copernicus Sentinel modificati, <<largo_dal>>-<<largo_al>>. Taratura su EMODnet Digital Bathymetry (DTM 2024), rilievi dell'Istituto Idrografico della Marina, CoNISMa e Università di Palermo. Elaborazione Open Stagnone"
 licenza = "CC BY 4.0, da dati pubblici"
-metodo = "Blu e verde arrivano a 25 metri, ma cambiano anche con il fondo: la prateria è più scura dell'acqua profonda, la sabbia più chiara. Per questo si usa un piccolo modello dell'acqua, che per ogni punto cerca insieme tre cose: la profondità, quanta sabbia c'è e quanto l'acqua è torbida. I suoi dodici numeri valgono ovunque e si tarano sui rilievi raccolti da EMODnet, solo dove sono misure vere: nei vuoti EMODnet ripiega su un modello mondiale che qui sbaglia di molti metri. Oltre i 5 metri si aggiunge la differenza media dai rilievi nel chilometro attorno. Verso riva la mappa si raccorda con quella tarata sul laser, che lì è più precisa."
+metodo = "Blu e verde arrivano a 25 metri, ma cambiano anche con il fondo: la prateria è più scura dell'acqua profonda, la sabbia più chiara. Per questo si usa un piccolo modello dell'acqua, che per ogni punto cerca insieme tre cose: la profondità, quanta sabbia c'è e quanto l'acqua è torbida. I suoi dodici numeri valgono ovunque e si tarano sui rilievi raccolti da EMODnet, solo dove sono misure vere: nei vuoti EMODnet ripiega su un modello mondiale che qui sbaglia di molti metri. Oltre i 5 metri si aggiunge la differenza media dai rilievi nei 500 metri attorno. Verso riva la mappa si raccorda con quella tarata sul laser, che lì è più precisa."
 limite = "È una stima, molto meno precisa di quella vicino a riva. Oltre i 20 metri il segnale è debole. Attorno a Levanzo e a sud-ovest di Favignana mancano rilievi con cui correggerla: lì vale solo il satellite. I particolari più piccoli di un centinaio di metri possono essere un cambio di fondo, non di profondità. I porti sono esclusi. Non usare per la navigazione."
 riferimenti = [["EMODnet Digital Bathymetry, DTM 2024", "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1"], ["Sentinel-2 livello 2A, Collection 1", "https://doi.org/10.5270/S2_-znk9xsj"], ["Il metodo, in origine: Lee, Carder, Mobley, Steward e Patch, 1999", "https://doi.org/10.1364/AO.38.003831"]]
 codice = "prepara_batimetria_largo.py"

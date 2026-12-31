@@ -15,6 +15,7 @@ function file(s, titolo) {
     <details><summary>Descrizione completa${icona('chevron-down')}</summary>${perEsteso(tabella ? { ...s, testo: '' } : s)}</details>
     <div class="azioni">
       <a class="pulsante piccolo" href="${esc(s.scarica)}" download>${icona('download')}${esc(s.formato)}, ${peso(s.peso)}</a>
+      ${s.scheda ? `<a class="pulsante piccolo" href="${esc(s.scheda)}" target="_blank" rel="noopener">${icona('file-text')}Metodo, PDF</a>` : ''}
       <button class="pulsante piccolo" data-indirizzo="${esc(s.scarica)}">${icona('link')}Indirizzo</button>
       <button class="pulsante piccolo" data-citazione="${s.id}">${icona('quote')}Cita</button>
     </div>`;

@@ -11,8 +11,8 @@ I colori sono differenze dall'acqua profonda, dove il fondo non si vede. S, P, k
 gli stessi ovunque. Si tarano sui rilievi raccolti da EMODnet (Istituto Idrografico della Marina, CoNISMa e Universita' di Palermo), solo
 nelle celle misurate davvero: dove mancano rilievi EMODnet ripiega su GEBCO, che qui sbaglia di molti metri.
 
-Poi, dove i rilievi sono vicini e l'acqua e' piu' fonda di 5-10 metri, si aggiunge la differenza media fra rilievi e satellite nel chilometro
-attorno. Verso riva la mappa si raccorda con quella tarata sul laser, che li' e' molto piu' precisa.
+Poi, dove i rilievi sono vicini e l'acqua e' piu' fonda di 5-10 metri, si aggiunge la differenza media fra rilievi e satellite nei
+500 metri attorno. Verso riva la mappa si raccorda con quella tarata sul laser, che li' e' molto piu' precisa.
 
 Chi giudica:
 - i rilievi stessi, in riquadri di 3 e di 6 chilometri tolti a turno dalla taratura;
@@ -65,7 +65,7 @@ RILIEVI = ("IIM_", "CoNISMa", "italy2006")  # le fonti di EMODnet che sono misur
 LIMITE = 25  # metri
 RIVA = 40
 MACCHIA = 4.0  # ettari
-VICINI = 1000  # metri: entro quanto un rilievo corregge il satellite
+VICINI = 500  # metri: attorno a questa distanza un rilievo corregge il satellite. Con 1.000 l'errore sui rilievi stessi e' piu' alto
 FASCE = (3, 6, 10, 15, 20, 25)
 
 # I numeri dell'acqua e del fondo: valore di partenza, minimo e massimo. Colori in riflettanza per 10.000, k in 1 / metro.
@@ -274,7 +274,7 @@ class Rilievi:
         return caso.choice(q, min(quanti, len(q)), replace=False, p=peso / peso.sum())
 
     def differenza(self, stima, quali):
-        """Rilievi meno satellite, mediata nel chilometro attorno; dove non ci sono rilievi si spegne."""
+        """Rilievi meno satellite, mediata nei 500 metri attorno; dove non ci sono rilievi si spegne."""
         q = quali & (self.vera < 33)
         somma, peso = np.zeros(self.forma), np.zeros(self.forma)
         somma[self.riga[q], self.colonna[q]] = np.clip(self.vera - stima, -8, 8)[q]

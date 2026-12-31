@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="utf-8" /><title>Satellite-Derived Bathymetry: scheda di metodo</title><link rel="stylesheet" href="stile.css" /></head>
+<body>
+<h1 lang="en">Satellite-Derived Bathymetry</h1>
+<p class="sotto">Come si ricava la profondità dai colori del satellite</p>
+<div class="dati-scheda"><span>Open Stagnone {{ versione }}</span><span>{{ oggi }}</span><span><a href="https://open-stagnone.github.io/#sezione=strati&amp;strati=batimetria_completa">open-stagnone.github.io</a></span><span>CC BY 4.0</span></div>
+
+<p>La mappa dice quanta acqua c'è in ogni punto della laguna, vicino a riva da Capo Lilibeo a Trapani, e al largo fino a 25 metri, attorno a Favignana e Levanzo. È una stima ricavata dalle immagini di Sentinel-2 e tarata su misure vere del fondo. In realtà sono tre mappe unite, perché la luce che torna dal fondo cambia con la profondità e nessun metodo solo va bene ovunque.</p>
+<table>
+<tr><th>Zona</th><th>Metodo</th><th>Bande</th><th>Tarata su</th><th class="n">Errore medio</th></tr>
+<tr><td>Laguna</td><td>Regressione sui logaritmi</td><td>B02, B03, B04, B05, B08</td><td>Laser ICESat-2</td><td class="n">{{ m.errore.medio_cm }} cm</td></tr>
+<tr><td>Vicino a riva, fino a circa 4 m</td><td>La stessa, con una correzione liscia</td><td>B02, B03, B04, B05, B08</td><td>Laser ICESat-2</td><td class="n">{{ r.errore.medio_cm }} cm</td></tr>
+<tr><td>Al largo, fino a 25 m</td><td>Modello dell'acqua, da invertire</td><td>B02, B03, B04, B08</td><td>Rilievi raccolti da EMODnet</td><td class="n">{{ v(g.fino_a_20) }} m fra 5 e 20 m<br />{{ v(g.da_20_a_25) }} m fra 20 e 25 m</td></tr>
+</table>
+<figure>{{ mappa }}<figcaption>Le tre mappe unite. I punti A, B e C sono quelli degli esempi svolti in questa scheda.</figcaption></figure>
+
+<h2>I dati</h2>
+<table>
+<tr><th>Dato</th><th>Che cosa se ne usa</th><th>Quanto</th></tr>
+<tr><td>Sentinel-2 L2A, Collection 1, per la laguna</td><td>Tessera 33STB, orbita 79, da maggio a ottobre. Di mattina quest'orbita vede la laguna senza il riflesso del sole</td><td>{{ m.giorni }} giorni su {{ immagini_laguna }}, dal {{ data(m.primo) }} al {{ data(m.ultimo) }}</td></tr>
+<tr><td>Sentinel-2 L2A, Collection 1, per il mare</td><td>Tessere 33STB e 33STC, orbita 122, da marzo a dicembre. È l'unica che vede tutto il mare, ma con più riflesso</td><td>{{ r.giorni }} giorni vicino a riva, {{ g.giorni }} al largo, dal {{ data(g.primo) }} al {{ data(g.ultimo) }}</td></tr>
+<tr><td>ICESat-2 ATL24, versione 3</td><td>Il fondo misurato da un laser verde lungo linee sottili: mediana di almeno tre echi ogni 10 metri</td><td>{{ mila(m.errore.tratti) }} tratti in laguna, {{ mila(r.errore.tratti) }} vicino a riva</td></tr>
+<tr><td>EMODnet Digital Bathymetry, DTM 2024</td><td>Solo le celle che vengono da un rilievo dell'Istituto Idrografico della Marina, di CoNISMa o dell'Università di Palermo. Le altre vengono da un modello mondiale, che qui sbaglia di molti metri</td><td>{{ mila(g.quadrati) }} quadrati di 100 metri</td></tr>
+</table>
+<p>Le bande sono: B02 blu (490 nm), B03 verde (560), B04 rosso (665), B05 red edge (705) e B08 infrarosso vicino (842). La B05 ha celle da 20 metri, le altre da 10. La B11 (1.610 nm) serve solo a togliere il riflesso: l'acqua la assorbe tutta, quindi quella che si misura viene dalla superficie. Il 2022 manca dal catalogo usato.</p>
+<p>Tutte le profondità sono metri sotto il <b>livello tipico dell'acqua</b>, cioè la mediana dei livelli misurati dal laser nelle sue date.</p>
+
+<h2>Il principio</h2>
+<p>La luce entra in acqua, tocca il fondo e torna su. A ogni metro ne resta una parte fissa, quindi la luce che torna cala in modo esponenziale con la profondità <i>z</i>. Se si toglie quella che viene dalla superficie e dall'acqua stessa, il logaritmo di ciò che resta è quasi una retta:</p>
+<div class="formula"><math><mi>R</mi><mo>−</mo><msub><mi>R</mi><mi>∞</mi></msub><mo>=</mo><mi>F</mi><mo>·</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>k</mi><mi>z</mi></mrow></msup><mspace width="2em"/><mo>⇒</mo><mspace width="2em"/><mi>z</mi><mo>=</mo><mfrac><mrow><mi>ln</mi><mi>F</mi><mo>−</mo><mi>ln</mi><mo>(</mo><mi>R</mi><mo>−</mo><msub><mi>R</mi><mi>∞</mi></msub><mo>)</mo></mrow><mi>k</mi></mfrac></math></div>
+<p><i>R</i> è la riflettanza misurata, <i>R</i><sub>∞</sub> quella dell'acqua profonda, <i>F</i> il colore del fondo, <i>k</i> quanto l'acqua spegne quella banda, andata e ritorno. Due cose complicano il conto: ogni banda si spegne a modo suo, e il colore del fondo non è uno solo, perché sabbia e praterie di Posidonia si alternano.</p>
+<figure>{{ spegne }}<figcaption>Quanta luce resta dopo essere scesa al fondo e tornata su, con i coefficienti trovati dal modello al largo. Il rosso è molto sensibile nei primi metri e poi sparisce; blu e verde arrivano lontano, ma cambiano poco da un metro all'altro.</figcaption></figure>
+
+<h2>Dove l'acqua è bassa: laguna e riva</h2>
+<ol>
+<li><b>Un giorno alla volta.</b> Si tolgono nubi, ombre e cirri, poi il riflesso della superficie, letto nella B11. In laguna si scartano i giorni in cui la superficie brilla troppo o si vede meno del 90% dell'acqua.</li>
+<li><b>Tutti i giorni insieme.</b> Per ogni punto e per ogni banda si prende la mediana dei giorni rimasti, poi la mediana dei nove punti attorno. Onde, barche e torbidità di un giorno spariscono.</li>
+<li><b>Dai colori ai metri.</b> La profondità è una somma pesata dei logaritmi delle cinque bande.</li>
+<li><b>I pesi li decide il laser.</b> Una regressione robusta cerca quelli che fanno tornare le profondità misurate da ICESat-2. Ogni fascia di profondità conta allo stesso modo, e i punti molto lontani contano meno.</li>
+</ol>
+<div class="formula"><math><mi>z</mi><mo>=</mo><msub><mi>a</mi><mn>0</mn></msub><mo>+</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>a</mi><mi>i</mi></msub><mo>·</mo><mi>ln</mi><mo>(</mo><msub><mi>R</mi><mi>i</mi></msub><mo>+</mo><mn>10</mn><mo>)</mo><mspace width="2em"/><mi>i</mi><mo>=</mo><mtext>B02, B03, B04, B05, B08</mtext></math></div>
+<p><i>R</i><sub>i</sub> è la riflettanza moltiplicata per 10.000, senza riflesso; il 10 tiene il logaritmo lontano dallo zero dove l'acqua è scura. Il peso più grande è quello della B05: in laguna blu e verde dicono soprattutto che fondo c'è, mentre il red edge si spegne per più di metà a ogni metro.</p>
+
+{% set a, b = e.laguna.punti %}
+<div class="esempio">
+<h3>Esempi A e B. Un punto basso e uno fondo della laguna</h3>
+<p class="nota"><b>A</b>: vicino alla barriera di Posidonia, {{ v(a.lat, 5) }} N, {{ v(a.lon, 5) }} E; laser del {{ data(a.data) }}. <b>B</b>: nel bacino sud, {{ v(b.lat, 5) }} N, {{ v(b.lon, 5) }} E; laser del {{ data(b.data) }}.</p>
+<table>
+<tr><th></th><th></th><th class="n" colspan="3">Punto A</th><th class="n" colspan="3">Punto B</th></tr>
+<tr><th>Banda</th><th class="n">Peso</th>{% for _ in (a, b) %}<th class="n">R × 10.000</th><th class="n">ln(R + 10)</th><th class="n">Prodotto</th>{% endfor %}</tr>
+<tr><td>Termine fisso</td><td></td>{% for _ in (a, b) %}<td></td><td></td><td class="n">{{ s(e.laguna.pesi[0]) }}</td>{% endfor %}</tr>
+{% for nome in ['B02 blu', 'B03 verde', 'B04 rosso', 'B05 red edge', 'B08 infrarosso'] %}{% set k = loop.index0 %}
+<tr><td>{{ nome }}</td><td class="n">{{ s(e.laguna.pesi[k + 1]) }}</td>{% for p in (a, b) %}<td class="n">{{ v(p.luce[k], 1) }}</td><td class="n">{{ v(p.logaritmi[k], 3) }}</td><td class="n">{{ s(p.contributi[k]) }}</td>{% endfor %}</tr>{% endfor %}
+<tr class="somma"><td colspan="2">Profondità stimata</td><td colspan="3" class="n">{{ v(a.stima, 2) }} m</td><td colspan="3" class="n">{{ v(b.stima, 2) }} m</td></tr>
+<tr><td colspan="2">Misura del laser</td><td colspan="3" class="n">{{ v(a.laser, 2) }} m</td><td colspan="3" class="n">{{ v(b.laser, 2) }} m</td></tr>
+<tr><td colspan="2">Stima con una taratura che non ha visto la zona</td><td colspan="3" class="n">{{ v(a.alla_cieca, 2) }} m, errore {{ cm(a.alla_cieca, a.laser) }} cm</td><td colspan="3" class="n">{{ v(b.alla_cieca, 2) }} m, errore {{ cm(b.alla_cieca, b.laser) }} cm</td></tr>
+</table>
+<p>Dal punto basso a quello fondo la luce cala in tutte le bande, ma nel red edge si riduce a meno di un terzo: è lui a fare quasi tutta la differenza.</p>
+</div>
+<p class="nota">Gli esempi non sono scelti a mano: in ogni fascia di profondità si prende il punto in cui la mappa sbaglia quanto sbaglia di solito, cioè la mediana degli errori.</p>
+
+<h3>Che cosa cambia vicino a riva</h3>
+<p>In mare il riflesso cambia da un punto all'altro, quindi si toglie punto per punto; la foschia si legge sull'acqua profonda e si toglie allo stesso modo. Alla somma pesata si aggiunge una correzione liscia che dipende dal colore, perché qui sabbia e prateria si alternano in pochi metri: l'errore scende da 23 a {{ r.errore.medio_cm }} centimetri. La mappa si ferma dove la luce rossa che torna dal fondo diventa troppo debole, di solito attorno ai 4 metri.</p>
+
+<h2>Dove l'acqua è fonda: al largo</h2>
+<p>Oltre i 4 metri restano blu e verde. Una formula come quella di prima qui non basta: una prateria a 8 metri è più scura dell'acqua profonda, e la stessa tinta può voler dire prateria bassa o sabbia fonda. Si fa allora il conto al contrario: si scrive che colore <i>dovrebbe</i> avere il mare e si cerca la profondità che dà il colore visto.</p>
+<div class="formula"><math><msub><mi>C</mi><mi>b</mi></msub><mo>=</mo><mo>[</mo><mi>q</mi><mo>·</mo><msub><mi>S</mi><mi>b</mi></msub><mo>+</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo>)</mo><mo>·</mo><msub><mi>P</mi><mi>b</mi></msub><mo>]</mo><mo>·</mo><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>k</mi><mi>b</mi></msub><mi>z</mi></mrow></msup><mo>+</mo><mi>t</mi><mo>·</mo><msub><mi>T</mi><mi>b</mi></msub><mspace width="2em"/><mi>b</mi><mo>=</mo><mtext>blu, verde, rosso</mtext></math></div>
+<p><i>C</i><sub>b</sub> è la differenza dal colore dell'acqua profonda. Le incognite di ogni punto sono tre, come le bande: la profondità <i>z</i>, la quota di sabbia <i>q</i> (il resto è prateria) e la torbidità <i>t</i>. Tutto il resto sono numeri uguali ovunque, tarati sui rilievi:</p>
+<table>
+<tr><th>Banda</th><th class="n">S, sabbia</th><th class="n">P, prateria</th><th class="n">k, per metro</th><th class="n">T, torbidità</th></tr>
+<tr><td>B02 blu</td><td class="n">{{ v(N.S_blu, 0) }}</td><td class="n">{{ v(N.P_blu, 0) }}</td><td class="n">{{ v(N.k_blu, 3) }}</td><td class="n">{{ v(N.T_blu, 2) }}</td></tr>
+<tr><td>B03 verde</td><td class="n">{{ v(N.S_verde, 0) }}</td><td class="n">{{ v(N.P_verde, 0) }}</td><td class="n">{{ v(N.k_verde, 3) }}</td><td class="n">{{ v(N.T_verde, 2) }}</td></tr>
+<tr><td>B04 rosso</td><td class="n">{{ v(N.S_rosso, 0) }}</td><td class="n">{{ v(N.P_rosso, 0) }}</td><td class="n">{{ v(N.k_rosso, 3) }}</td><td class="n">1</td></tr>
+</table>
+<p>Il dodicesimo numero, {{ v(N.infrarosso, 2) }}, dice quanta B08 togliere alle altre bande: nell'acqua profonda dovrebbe essere zero, quindi quella che resta è foschia. Nel blu la prateria ha un valore negativo: è più scura dell'acqua profonda.</p>
+<ol>
+<li><b>Il colore medio.</b> Come vicino a riva, su celle da 20 metri, con la mediana di {{ g.giorni }} giorni. Poi si prende la media dei nove punti attorno.</li>
+<li><b>La ricerca.</b> Per ogni profondità di prova, da mezzo metro a 45, il blu e il rosso danno la quota di sabbia e la torbidità; resta da vedere se torna anche il verde. Vale la profondità in cui torna.</li>
+<li><b>La correzione.</b> Oltre i 5 metri, e in pieno da 10 in giù, si aggiunge la differenza media fra rilievi e satellite nei 500 metri attorno. Lontano dai rilievi la correzione si spegne.</li>
+<li><b>Lo zero.</b> EMODnet parte da un altro livello: si aggiungono {{ g.zero_cm }} centimetri, lo scarto dal laser misurato nell'acqua bassa.</li>
+</ol>
+{% set p = e.largo %}
+<div class="esempio">
+<h3>Esempio C. Prateria nel canale fra lo Stagnone e Favignana</h3>
+<p class="nota">Un quadrato di 100 metri attorno a {{ v(p.lat, 4) }} N, {{ v(p.lon, 4) }} E.</p>
+<table>
+<tr><th></th><th class="n">B02 blu</th><th class="n">B03 verde</th><th class="n">B04 rosso</th><th class="n">B08 infrarosso</th></tr>
+<tr><td>Differenza dall'acqua profonda, × 10.000</td>{% for x in p.luce %}<td class="n">{{ v(x, 1) }}</td>{% endfor %}</tr>
+<tr><td>Dopo aver tolto {{ v(N.infrarosso, 2) }} volte la B08</td>{% for x in p.senza_foschia %}<td class="n">{{ v(x, 1) }}</td>{% endfor %}<td></td></tr>
+</table>
+{{ ricerca }}
+<p style="margin-top: 2mm">Il verde torna a <b>{{ v(p.modello, 1) }} metri</b>, con una quota di sabbia di {{ v(p.sabbia, 2) }}: è tutta prateria, appena più scura di quella tipica.</p>
+<table>
+<tr><td>Profondità trovata dal modello</td><td class="n">{{ v(p.modello, 1) }} m</td></tr>
+<tr><td>Correzione con i rilievi attorno</td><td class="n">{{ s(p.corretto, 1) }} m</td></tr>
+<tr><td>Differenza fra i due zeri</td><td class="n">{{ s(p.zero, 1) }} m</td></tr>
+<tr class="somma"><td>Profondità sulla mappa</td><td class="n">{{ v(p.stima, 1) }} m</td></tr>
+</table>
+<p>Il rilievo, riportato allo stesso zero, dà <b>{{ v(p.rilievo, 1) }} metri</b>. Togliendo dalla taratura e dalla correzione tutti i rilievi del riquadro di 3 chilometri, la stima sarebbe {{ v(p.alla_cieca, 1) }} metri: {{ v((p.alla_cieca - p.rilievo)|abs, 1) }} metri di errore, quello tipico del canale fra 10 e 15 metri.</p>
+</div>
+
+<h2>Come si uniscono</h2>
+<p>In ogni punto vale la mappa più precisa: vicino a riva, poi laguna, poi largo. Alla Bocca Sud la mappa della riva entra in laguna per 400 metri e si raccorda poco a poco con l'altra. Verso il largo la differenza fra le due mappe si spegne in 300 metri, così non resta uno scalino. La mappa si ferma a 25 metri; porti e primi 20 metri dalla riva sono esclusi.</p>
+
+<h2>Quanto sbaglia</h2>
+<p>L'errore si misura sempre <b>dove la taratura non ha guardato</b>. Si toglie un'intera zona, si tara il metodo sulle altre, si stima quella tolta e si confronta; poi si passa alla zona dopo. Le zone sono riquadri di 2 chilometri in laguna e vicino a riva ({{ m.errore.zone }} e {{ r.errore.zone }}), di 3 chilometri al largo. Con punti estratti a caso l'errore verrebbe più piccolo, ma non direbbe quanto la mappa sbaglia dove non ci sono misure: due punti vicini si somigliano sempre.</p>
+<figure>{{ confronti }}<figcaption>Ogni punto è un tratto di laser. Nei primi due grafici la stima viene da una taratura che non ha visto quella zona. Nel terzo il laser non è mai entrato nella taratura; i punti sono per due terzi fra 3 e 5 metri, quasi sempre su sabbia chiara.</figcaption></figure>
+<table>
+<tr><th>Laguna, profondità</th>{% for f in m.fasce %}<th class="n">{{ fascia(f, 'm') }}</th>{% endfor %}</tr>
+<tr><td>Errore medio, cm</td>{% for f in m.fasce %}<td class="n">{{ f[2] }}</td>{% endfor %}</tr>
+<tr><td>Scarto medio, cm</td>{% for f in m.fasce %}<td class="n">{{ s(f[3], 0) }}</td>{% endfor %}</tr>
+</table>
+<table>
+<tr><th>Vicino a riva, profondità</th>{% for f in r.fasce %}<th class="n">{{ fascia(f, 'm') }}</th>{% endfor %}</tr>
+<tr><td>Errore medio, cm</td>{% for f in r.fasce %}<td class="n">{{ f[2] }}</td>{% endfor %}</tr>
+<tr><td>Scarto medio, cm</td>{% for f in r.fasce %}<td class="n">{{ s(f[3], 0) }}</td>{% endfor %}</tr>
+</table>
+<table>
+<tr><th>Al largo, profondità</th>{% for f in g.riquadri_3km %}<th class="n">{{ fascia(f, 'm') }}</th>{% endfor %}</tr>
+<tr><td>Errore medio, m</td>{% for f in g.riquadri_3km %}<td class="n">{{ v(f[2], 1) }}</td>{% endfor %}</tr>
+<tr><td>Scarto medio, m</td>{% for f in g.riquadri_3km %}<td class="n">{{ s(f[3], 1) }}</td>{% endfor %}</tr>
+</table>
+<p>Uno scarto negativo vuol dire che la mappa dà meno acqua di quella vera. Al largo c'è un secondo giudice: su {{ g.laser.tratti }} tratti oltre i 3 metri il laser differisce dalla mappa in media di {{ g.laser.medio_cm }} centimetri, con uno scarto medio di {{ s(g.laser.scarto_cm, 0) }}.</p>
+<p>Il laser stesso non è perfetto: fra due date diverse, nello stesso punto, cambia di solito di {{ laser_laguna }} centimetri in laguna e {{ r.laser.ripetute_cm }} vicino a riva. Usando solo metà delle immagini la mappa cambia di {{ m.meta_cm }} centimetri in laguna e {{ r.meta_cm }} vicino a riva: il risultato dipende poco dai giorni scelti.</p>
+<p>Ogni punto della mappa porta la sua <b>incertezza</b>, nella seconda banda dei GeoTIFF: è l'errore che 95 stime alla cieca su 100 non superano, fra quelle con una profondità simile.</p>
+<p class="nota">Fino alla versione 0.20 i rilievi correggevano il satellite nel raggio di un chilometro. Attorno a Favignana, dove i rilievi più vicini stanno in acqua molto più fonda, la correzione peggiorava la stima: ce ne siamo accorti dal laser. Il nuovo raggio, 500 metri, è scelto però guardando solo i rilievi.</p>
+
+<h2>Dove non fidarsi</h2>
+<ul>
+<li><b>Sotto il mezzo metro</b> il laser non distingue bene fondo e superficie: lì la stima non ha un controllo.</li>
+<li><b>Nelle praterie</b> il laser può misurare la cima delle foglie, e la mappa fa lo stesso.</li>
+<li><b>Fra 20 e 25 metri</b> torna pochissima luce e l'errore quasi raddoppia.</li>
+<li><b>Attorno a Levanzo e a sud-ovest di Favignana</b> mancano rilievi con cui correggere il satellite. Sulle praterie profonde manca anche il laser, che oltre i 5 metri vede quasi solo la sabbia.</li>
+<li><b>Al largo, sotto un centinaio di metri</b>, un particolare può essere un cambio di fondo e non di profondità.</li>
+<li><b>Dove la sabbia si muove</b>, come a Punta d'Alga, la mappa è una media di più anni.</li>
+<li>Manca un confronto con misure fatte in acqua. <b>La mappa non va usata per navigare.</b></li>
+</ul>
+
+<h2>Come rifarla</h2>
+<p>Dati e codice sono pubblici: <a href="https://github.com/open-stagnone/open-stagnone.github.io/tree/main/strumenti">github.com/open-stagnone/open-stagnone.github.io</a>, cartella <code>strumenti</code>. Per il laser serve un account gratuito NASA Earthdata. Gli script vanno lanciati in quest'ordine:</p>
+<table>
+<tr><th>Script</th><th>Che cosa fa</th></tr>
+<tr><td><code>scarica_icesat.py</code>, <code>prepara_profondita.py</code></td><td>Il laser in laguna, un punto ogni 10 metri</td></tr>
+<tr><td><code>scarica_sentinel_laguna.py</code>, <code>prepara_batimetria.py</code></td><td>La mappa della laguna</td></tr>
+<tr><td><code>scarica_batimetria_mare.py</code>, <code>prepara_batimetria_mare.py</code></td><td>Immagini, laser e rilievi del mare; la mappa vicino a riva</td></tr>
+<tr><td><code>prepara_batimetria_largo.py</code></td><td>La mappa al largo</td></tr>
+<tr><td><code>unisci_batimetria.py</code></td><td>Le mappe unite e le isobate</td></tr>
+<tr><td><code>esempio_batimetria.py</code>, <code>schede_metodo.py</code></td><td>Gli esempi e questa scheda</td></tr>
+</table>
+<h3>Come citarla</h3>
+<p class="cita">Open Stagnone ({{ anno }}). Satellite-Derived Bathymetry. Versione {{ versione }}. https://open-stagnone.github.io. Contiene dati Copernicus Sentinel modificati, {{ m.primo[:4] }}-{{ g.ultimo[:4] }}. Taratura su ICESat-2 ATL24 versione 3, NASA NSIDC DAAC, e su EMODnet Digital Bathymetry (DTM 2024).</p>
+<h3>Riferimenti</h3>
+<ul class="riferimenti">
+<li>Lyzenga D.R., Malinas N.P., Tanis F.J. (2006). Multispectral bathymetry using a simple physically based algorithm. <i>IEEE Transactions on Geoscience and Remote Sensing</i>, 44. <a href="https://doi.org/10.1109/TGRS.2006.872909">doi.org/10.1109/TGRS.2006.872909</a></li>
+<li>Lee Z., Carder K.L., Mobley C.D., Steward R.G., Patch J.S. (1999). Hyperspectral remote sensing for shallow waters: 2. <i>Applied Optics</i>, 38. <a href="https://doi.org/10.1364/AO.38.003831">doi.org/10.1364/AO.38.003831</a></li>
+<li>ICESat-2 L3A Along Track Coastal and Nearshore Bathymetry, versione 3. NASA NSIDC DAAC. <a href="https://doi.org/10.5067/ATLAS/ATL24.003">doi.org/10.5067/ATLAS/ATL24.003</a></li>
+<li>EMODnet Digital Bathymetry, DTM 2024. <a href="https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1">doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1</a></li>
+<li>Copernicus Sentinel-2 livello 2A, Collection 1. <a href="https://doi.org/10.5270/S2_-znk9xsj">doi.org/10.5270/S2_-znk9xsj</a></li>
+</ul>
+</body>
+</html>

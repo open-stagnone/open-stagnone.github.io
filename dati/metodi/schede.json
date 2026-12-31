@@ -1,0 +1,10 @@
+{
+ "batimetria": {
+  "metodi/batimetria.json": "aa148628f43d997043e4f52c4f6097d7",
+  "profondita/isobate.geojson": "ae0cf4f08f906c333c6381d636382aa4",
+  "profondita/largo.json": "0559cdff730322ff28993fd7dd223b9f",
+  "profondita/mappa.json": "48efad3554cebbf799615d9835753a76",
+  "profondita/mare.json": "1d7e2ab58d773548be154de52fc5d543",
+  "profondita/profili.json": "f0bfcef059893f58164dd2a381ee0231"
+ }
+}

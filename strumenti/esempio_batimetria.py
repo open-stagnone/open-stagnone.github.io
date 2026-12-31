@@ -4,12 +4,14 @@ I punti non si scelgono a mano: per ogni fascia di profondita' si prende la misu
 mediana degli errori fatti alla cieca). In laguna la misura e' del laser, al largo e' un rilievo nel canale fra lo Stagnone e Favignana. Cosi' l'esempio non e' ne' il piu' bello ne' il piu' brutto.
 
     python esempio_batimetria.py
+    python esempio_batimetria.py laguna     solo la laguna, senza il composito del mare
 
 Servono le immagini di scarica_sentinel_laguna.py e il composito di prepara_batimetria_largo.py. Scrive dati/metodi/batimetria.json, da
 cui schede_metodo.py impagina la scheda senza bisogno delle immagini.
 """
 
 import json
+import sys
 from concurrent.futures import ProcessPoolExecutor
 
 import geopandas as gpd
@@ -78,7 +80,15 @@ def esempio_laguna():
                 "solito_cm": round(solito * 100),
             }
         )
-    return {"giorni": len(giorni), "pesi": np.round(pesi, 4).tolist(), "punti": punti}
+    # Quanto il red edge si spegne piu' in fretta del rosso: nel rapporto fra le due bande il colore del fondo quasi sparisce.
+    rosso, bordo = (np.maximum(np.exp(x[quale[dentro], k]) - laguna.RESTO, 1) for k in (2, 3))
+    in_piu = -np.polyfit(t.profondita_m.to_numpy()[dentro], np.log(bordo / rosso), 1)[0]
+    return {
+        "red_edge_in_piu": round(float(in_piu), 2),
+        "giorni": len(giorni),
+        "pesi": np.round(pesi, 4).tolist(),
+        "punti": punti,
+    }
 
 
 def esempio_largo():
@@ -142,7 +152,10 @@ def esempio_largo():
 
 def main():
     USCITA.mkdir(exist_ok=True)
-    contenuto = {"laguna": esempio_laguna(), "largo": esempio_largo()}
+    if sys.argv[1:] == ["laguna"]:
+        contenuto = json.loads((USCITA / "batimetria.json").read_text("utf-8")) | {"laguna": esempio_laguna()}
+    else:
+        contenuto = {"laguna": esempio_laguna(), "largo": esempio_largo()}
     testo = json.dumps(contenuto, ensure_ascii=False, separators=(",", ":"))
     (USCITA / "batimetria.json").write_text(testo, encoding="utf-8")
     print(

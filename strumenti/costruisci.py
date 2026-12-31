@@ -41,7 +41,7 @@ def scrivi(percorso, contenuto):
     percorso.write_text(testo, encoding="utf-8")
 
 
-def disegna(strato):
+def disegna(strato, daltonici):
     """Trasforma un GeoTIFF nell'immagine colorata e nella griglia di valori che il sito sa leggere."""
     mappa = strato.pop("mappa")
     with rio.open(DATI / "geotiff" / f"{mappa['sorgente']}.tif") as d:
@@ -72,6 +72,11 @@ def disegna(strato):
         sfuma=mappa.get("sfuma", 0),
         etichette=etichette,
         soglie=mappa.get("soglie"),
+        altri=(
+            [daltonici.get(c, c) for c in mappa["colori"]]
+            if daltonici.keys() & set(mappa["colori"])
+            else None
+        ),
         **dubbio,
     )
     legenda["colori"], legenda["intervallo"] = fatto.pop("colori"), estremi
@@ -301,17 +306,22 @@ def numeri_schede():
         "egadi_inverno": virgola(inverno["egadi"][0]),
         "mare_notte": virgola(notte["mare"][0]),
         "nord_mattina": virgola(giorno_["bocca_nord"][0]),
-        "est_mattina": virgola(giorno_["settore_est"][0]),
+        "soglia_mattina": virgola(giorno_["settore_soglia"][0]),
         "sud_mattina": virgola(giorno_["settore_sud"][0]),
         "nord_pomeriggio": virgola(sera["bocca_nord"][0]),
         "nord_pomeriggio_dal": virgola(sera["bocca_nord"][1]),
         "nord_pomeriggio_al": virgola(sera["bocca_nord"][2]),
         "sud_pomeriggio": virgola(sera["settore_sud"][0]),
+        "soglia_pomeriggio": virgola(sera["settore_soglia"][0]),
+        "soglia_notte": segno(notte["settore_soglia"][0]),
+        "soglia_notte_dal": segno(notte["settore_soglia"][1]),
+        "soglia_notte_al": segno(notte["settore_soglia"][2]),
+        "soglia_inverno": virgola(inverno["settore_soglia"][0]),
         "nord_notte": segno(notte["bocca_nord"][0]),
         "nord_notte_dal": segno(notte["bocca_nord"][1]),
         "nord_notte_al": segno(notte["bocca_nord"][2]),
         "sud_inverno": virgola(inverno["settore_sud"][0]),
-        "atolli_inverno": virgola(inverno["settore_atolli"][0]),
+        "atolli_inverno": virgola(inverno["atolli"][0]),
         "mare_inverno_caldo": virgola(inverno["mare"][0]),
         "sonde_coppie": leggi(DATI / "acqua" / "acqua.json")["confronti"]["coppie"],
         "modello_misure": modello["sale"]["misure"],
@@ -360,8 +370,10 @@ def numeri():
     sale = {p["codice"]: p["sale"] for p in acqua["punti"]}
     virgola = lambda v: f"{v:.1f}".replace(".", ",").replace("-", "−")
     modello = leggi(DATI / "correnti" / "ricambio.json")
-    atolli = next(z for z in modello["zone"] if z["id"] == "atolli")
-    estate = lambda campo: round(sum(atolli[campo][6:8]) / 2)  # luglio e agosto
+    zone_eta = {z["id"]: z for z in modello["zone"]}
+    estate = lambda campo, zona="centro": round(sum(zone_eta[zona][campo][6:8]) / 2)  # luglio e agosto
+    settori_ = leggi(DATI / "temperatura" / "settori_prove.json")
+    cento = lambda v: round(v * 100)
     opere = {f"meno_{o['id']}": round(abs(o["giorni"])) for o in modello["opere"]}
     storica, lunga = leggi(DATI / "temperatura" / "storica.json"), serie_lunga()
     salita = lambda t: np.polyfit(t.decenni, t.scarto, 1)[0]  # gradi ogni dieci anni
@@ -383,6 +395,12 @@ def numeri():
         "caldo_estate": caldo(lunga[lunga.quando.dt.month.isin([7, 8])]),
         "ricambio_giorni": estate("giorni"),
         "ricambio_basso": estate("giorni_basso"),
+        "ricambio_bocca": estate("giorni", "bocca_nord"),
+        "settori_prove": settori_["prove"],
+        "settori_nord": cento(settori_["settori"]["nord"]["resta"]),
+        "settori_soglia": cento(settori_["settori"]["soglia"]["resta"]),
+        "settori_inverno": cento(settori_["spiegata"]["inverno_mattina"]),
+        "settori_notte": cento(settori_["spiegata"]["estate_notte"]),
         "ricambio_alto": estate("giorni_alto"),
         "ricambio_ipotesi": modello["ipotesi"],
         "livelli_cm": virgola(modello["verifica"]["livelli"]["verifica"]),
@@ -616,7 +634,7 @@ def main():
     ]
     for strato in strati:
         if "mappa" in strato:
-            disegna(strato)
+            disegna(strato, catalogo["daltonici"])
     aggiunti = CONTRIBUTI / "strati_aggiunti.json"  # misure inserite con aggiungi_misure.py --pubblico
     if aggiunti.exists():
         strati += leggi(aggiunti)

@@ -2,6 +2,7 @@
 
 import { avviaAnalisi } from './analisi.js';
 import { $, ascolta, avviso } from './comuni.js';
+import { avviaColori } from './colori.js';
 import { avviaContrasto, azzera, leggiColori } from './contrasto.js';
 import { correnti } from './correnti.js';
 import { creaDati } from './dati.js';
@@ -24,6 +25,7 @@ async function avvia() {
     avviso('Non trovo i dati. Apri il sito con avvia.cmd oppure da un indirizzo web.');
     return;
   }
+  avviaColori();
   creaSchede();
   creaDati();
   creaElenco();

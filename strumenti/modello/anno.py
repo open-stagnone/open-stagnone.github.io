@@ -16,7 +16,7 @@ import stagnone2d as M
 QUI = Path(__file__).resolve().parent
 OUT = QUI / "risultati/anno"
 OUT.mkdir(parents=True, exist_ok=True)
-SETTORI = ("nord", "atolli", "est", "centro", "sud")
+SETTORI = ("bocca_nord", "nord", "centro", "soglia", "sud")
 CAMPI = {"sale": M.S, "temp": M.T, "eta": M.ETA, "da_nord": M.NORD, "da_canale": M.CANALE}
 PUNTI = {
     "SM01": (276321.0, 4197371.0),

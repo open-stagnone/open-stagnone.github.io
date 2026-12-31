@@ -76,6 +76,15 @@
   --mare: #2b5fc0;
   --ombra: 0 1px 3px rgb(6 34 42 / 0.2), 0 12px 34px rgb(6 34 42 / 0.26);
 }
+/* Con i colori per chi e' daltonico il giallo prende il posto del rosa, che accanto al verde acqua si confonde. */
+[data-colori='daltonici'] {
+  --accento: #ffd000;
+  --su-accento: #1d1700;
+}
+[data-colori='daltonici'][data-aspetto='chiaro'] {
+  --accento: #b35400;
+  --su-accento: #ffffff;
+}
 
 *,
 *::before,
@@ -229,8 +238,19 @@ h1:focus,
   color: #04252a;
   background: var(--secca);
 }
-#guida #aspetto {
+#guida #tavolozza {
   margin-top: auto;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+}
+#guida #tavolozza span {
+  max-width: 64px;
+}
+#guida #tavolozza[aria-pressed='true'] {
+  color: var(--secca);
+  background: rgb(255 255 255 / 0.1);
+}
+#guida #aspetto {
   padding: 11px 0;
 }
 #guida :focus-visible {
@@ -1015,10 +1035,31 @@ h3 {
   box-shadow: 0 1px 3px rgb(4 26 33 / 0.4);
   transition: transform 0.22s var(--curva);
 }
-[aria-checked='true'] .interruttore {
+/* Un comando per tutte le mappe insieme, in cima all'elenco. */
+.occhio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  margin: 2px 0 6px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: left;
+}
+.occhio .icona {
+  width: 22px;
+  height: 22px;
+  color: var(--tenue);
+}
+.occhio .interruttore {
+  flex: none;
+  margin-left: auto;
+}
+:is([aria-checked='true'], .occhio[aria-pressed='true']) .interruttore {
   background: var(--primario);
 }
-[aria-checked='true'] .interruttore::after {
+:is([aria-checked='true'], .occhio[aria-pressed='true']) .interruttore::after {
   transform: translateX(19px);
 }
 .scelta {
@@ -2946,6 +2987,10 @@ canvas.correnti {
   #guida button[aria-current] {
     background: none;
     color: var(--secca);
+  }
+  /* Sul telefono la barra e' piena: il comando sta in cima agli strati. */
+  #guida #tavolozza {
+    display: none;
   }
   #guida #aspetto {
     flex: 0 0 44px;

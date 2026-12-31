@@ -33,7 +33,7 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.21"
+versione = "0.22"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -48,6 +48,32 @@ mancano = [
     ["sprout", "Mappe della Posidonia dopo il 2017", "Con anno, metodo e verifica sul campo."],
     ["fish", "Campionamenti sott'acqua", "In <<vuoti>> quadrati su <<quadrati>> non risulta nessuna specie sommersa; in <<deserti>> nessuna specie d'acqua, nemmeno uccelli."],
 ]
+
+# I colori che cambiano con "Colori per daltonici": quello di sempre e il suo sostituto. Le profondita' vanno dal giallo al viola scuro (viridis),
+# con la luminosita' che cala sempre; gli anni della riva dal blu al giallo. Scelti simulando i tre tipi di daltonismo (Machado e altri, 2009).
+[daltonici]
+"#f3b56b" = "#fde725"
+"#fff4c2" = "#c2df23"
+"#8fe0cf" = "#86d549"
+"#3fb2e8" = "#52c569"
+"#4789e7" = "#2ab07f"
+"#5c65e0" = "#1e9b8a"
+"#7a45d6" = "#25858e"
+"#6a31b4" = "#306a8e"
+"#562390" = "#3e4c8a"
+"#43196f" = "#482979"
+"#321152" = "#440255"
+"#5b38b8" = "#2d708e"
+"#3f3098" = "#38588c"
+"#2a2b78" = "#433e85"
+"#18275c" = "#482173"
+"#0c1f43" = "#440154"
+"#8877ff" = "#3f6df5"
+"#d970d6" = "#8fa8e8"
+"#ff9270" = "#e8e3d0"
+"#ffe680" = "#ffc400"
+"#ff7d98" = "#ffd000"
+"#ff7d97" = "#10202a"
 
 [[gruppi]]
 id = "temperatura"
@@ -226,7 +252,7 @@ risoluzione = "30 m; il sensore termico ne vede 100"
 incertezza = "±<<estate_pm>> °C fra un punto e l'altro della laguna (95%)"
 verifica = "<<sonde_coppie>> misure ARPA del <<sonde_anno>>: scarto medio <<sonde_medio>> °C"
 stato = "validato"
-testo = "Quanti gradi ha di solito la superficie dell'acqua a metà mattina, in laguna e nel mare fino a Favignana, Levanzo e Trapani. Il bianco è la mediana della laguna: rosso vuol dire più caldo, blu più freddo. Il mare davanti a Isola Lunga è circa <<mare_mattina>> °C più fresco della laguna, quello attorno alle isole solo <<egadi_mattina>>: fra i due corre una lingua d'acqua fredda che da Capo Lilibeo risale la costa verso nord, probabilmente acqua profonda spinta in superficie. Dalla Bocca Sud il mare si vede entrare: il bacino sud è <<sud_mattina>> °C sotto la mediana. Dietro la Bocca Nord, dove l'acqua è molto bassa e si rinnova poco, si sta <<nord_mattina>> °C sopra; lungo la riva est <<est_mattina>>. È il quadro tipico di tutte le estati dal 2013, non di un giorno preciso: le singole date sono nei grafici."
+testo = "Quanti gradi ha di solito la superficie dell'acqua a metà mattina, in laguna e nel mare fino a Favignana, Levanzo e Trapani. Il bianco è la mediana della laguna: rosso vuol dire più caldo, blu più freddo. Il mare davanti a Isola Lunga è circa <<mare_mattina>> °C più fresco della laguna, quello attorno alle isole solo <<egadi_mattina>>: fra i due corre una lingua d'acqua fredda che da Capo Lilibeo risale la costa verso nord, probabilmente acqua profonda spinta in superficie. Dalla Bocca Sud il mare si vede entrare: lungo la Soglia sud l'acqua è <<soglia_mattina>> °C sotto la mediana, nel resto del Bacino sud <<sud_mattina>>. Dietro la Bocca Nord, dove è molto bassa, si sta <<nord_mattina>> °C sopra. È il quadro tipico di tutte le estati dal 2013, non di un giorno preciso: le singole date sono nei grafici."
 gruppo = "temperatura"
 analisi = "temperatura"
 tipo = "raster"
@@ -265,7 +291,7 @@ campione = "<<pomeriggio>> passaggi, mediana"
 risoluzione = "70 m, su griglia di 30"
 incertezza = "±<<pomeriggio_pm>> °C fra un punto e l'altro della laguna (95%)"
 stato = "esplorativo"
-testo = "Lo stesso confronto nelle ore più calde, quando le zone si distinguono di più. Dietro la Bocca Nord l'acqua, profonda pochi decimetri, sta circa <<nord_pomeriggio>> °C sopra la mediana della laguna (fra <<nord_pomeriggio_dal>> e <<nord_pomeriggio_al>>). Nel bacino sud, dove il mare entra largo, <<sud_pomeriggio>> °C sotto."
+testo = "Lo stesso confronto nelle ore più calde, quando le zone si distinguono di più. Dietro la Bocca Nord l'acqua, profonda pochi decimetri, sta circa <<nord_pomeriggio>> °C sopra la mediana della laguna (fra <<nord_pomeriggio_dal>> e <<nord_pomeriggio_al>>). A sud, dove il mare entra largo, si sta sotto: <<soglia_pomeriggio>> °C lungo la Soglia sud, <<sud_pomeriggio>> nel Bacino sud."
 gruppo = "temperatura"
 analisi = "temperatura"
 tipo = "raster"
@@ -304,7 +330,7 @@ campione = "<<notte>> passaggi, mediana"
 risoluzione = "70 m, su griglia di 30"
 incertezza = "±<<notte_pm>> °C fra un punto e l'altro della laguna (95%)"
 stato = "esplorativo"
-testo = "Di notte la laguna è quasi uniforme. I bassi fondali dietro la Bocca Nord, che di giorno sono i più caldi, tendono a raffreddarsi di più (circa <<nord_notte>> °C), ma con <<notte>> passaggi l'intervallo va da <<nord_notte_dal>> a <<nord_notte_al>> °C. Nessuna zona della laguna si distingue con certezza dalle altre. Il mare davanti a Isola Lunga resta circa <<mare_notte>> °C più fresco, attorno alle isole <<egadi_notte>>."
+testo = "Di notte la laguna è quasi uniforme. I bassi fondali dietro la Bocca Nord, che di giorno sono i più caldi, tendono a raffreddarsi di più (circa <<nord_notte>> °C), ma con <<notte>> passaggi l'intervallo va da <<nord_notte_dal>> a <<nord_notte_al>> °C. L'unica zona che si distingue con certezza è la Soglia sud, dove entra il mare: <<soglia_notte>> °C, fra <<soglia_notte_dal>> e <<soglia_notte_al>>. Il mare davanti a Isola Lunga resta circa <<mare_notte>> °C più fresco, attorno alle isole <<egadi_notte>>."
 gruppo = "temperatura"
 analisi = "temperatura"
 tipo = "raster"
@@ -343,7 +369,7 @@ campione = "<<inverno>> passaggi, mediana"
 risoluzione = "30 m; il sensore termico ne vede 100"
 incertezza = "±<<inverno_pm>> °C fra un punto e l'altro della laguna (95%)"
 stato = "esplorativo"
-testo = "D'inverno si rovescia: la laguna, bassa, si raffredda più del mare, che davanti a Isola Lunga resta circa <<mare_inverno_caldo>> °C più caldo e attorno alle isole <<egadi_inverno>>. Anche in mare l'acqua vicino a riva è più fredda del largo. Dentro la laguna le differenze sono piccole ma si distinguono: il bacino sud è <<sud_inverno>> °C sopra la mediana, la zona degli atolli <<atolli_inverno>> sotto. Il segno più probabile è l'acqua di mare che entra dalla Bocca Sud."
+testo = "D'inverno si rovescia: la laguna, bassa, si raffredda più del mare, che davanti a Isola Lunga resta circa <<mare_inverno_caldo>> °C più caldo e attorno alle isole <<egadi_inverno>>. Anche in mare l'acqua vicino a riva è più fredda del largo. Dentro la laguna le differenze sono piccole ma si distinguono: lungo la Soglia sud l'acqua è <<soglia_inverno>> °C sopra la mediana, nel Bacino sud <<sud_inverno>>; attorno agli atolli <<atolli_inverno>> sotto. Il segno più probabile è l'acqua di mare che entra dalla Bocca Sud."
 gruppo = "temperatura"
 analisi = "temperatura"
 tipo = "raster"
@@ -381,10 +407,10 @@ dato = "Modello idrodinamico 2D Open Stagnone"
 periodo = "Media di luglio e agosto 2024"
 campione = "<<ricambio_ipotesi>> simulazioni, un'ipotesi ciascuna"
 risoluzione = "Celle di 50 m, passo di un minuto"
-incertezza = "Fra gli atolli <<ricambio_giorni>> giorni, da <<ricambio_basso>> a <<ricambio_alto>> secondo le ipotesi"
+incertezza = "Nel Centro <<ricambio_giorni>> giorni, da <<ricambio_basso>> a <<ricambio_alto>> secondo le ipotesi"
 verifica = "Sale contro <<modello_misure>> misure ARPA: errore <<sale_errore>> psu, r <<sale_r>>"
 stato = "esplorativo"
-testo = "Da quanti giorni, in media, l'acqua di ogni punto non tocca il mare aperto: in letteratura si chiama età dell'acqua, water age. La mappa si ferma alle due bocche perché è lì che il modello riceve il mare. Più a lungo resta, più evapora, si scalda e si concentra di sale. Vicino alle bocche sono pochi giorni; fra gli atolli, a est e al centro circa <<ricambio_giorni>>. La forma della mappa, con il massimo lontano dalle due aperture, è più sicura dei numeri."
+testo = "Da quanti giorni, in media, l'acqua di ogni punto non tocca il mare aperto: in letteratura si chiama età dell'acqua, water age. La mappa si ferma alle due bocche perché è lì che il modello riceve il mare. Più a lungo resta, più evapora, si scalda e si concentra di sale. Dietro la Bocca Nord sono circa <<ricambio_bocca>> giorni; nel Centro, attorno a Mozia e fra molti degli atolli, circa <<ricambio_giorni>>. La forma della mappa, con il massimo lontano dalle due aperture, è più sicura dei numeri."
 gruppo = "circolazione"
 analisi = "ricambio"
 tipo = "raster"
@@ -392,7 +418,7 @@ ordine = 11
 fonte = "Modello Open Stagnone. Fondale: Open Stagnone e Università di Palermo. Vento e pioggia: NOAA ed ECMWF. Livello del mare: mareografo di Marettimo, IOC. Sale del mare: boe Argo"
 licenza = "CC BY 4.0, da dati pubblici"
 metodo = "Un modello a celle di 50 metri calcola, minuto per minuto, livelli e correnti dalla marea, dal vento e dall'attrito del fondo. L'età parte da zero nel mare aperto e cresce di un giorno al giorno. L'attrito è tarato sui livelli misurati nel luglio 2025, con un errore di <<livelli_cm>> centimetri. Le misure di sale di ARPA sono servite a scartare le ipotesi che non reggono: la fascia va dalla più bassa alla più alta fra quelle rimaste."
-limite = "È un calcolo, non una misura. Il numero dipende da quanto frena il fondo e da quanto è bassa la Bocca Nord: un centimetro di differenza di livello fra le due bocche sposta l'età fra gli atolli di circa una settimana."
+limite = "È un calcolo, non una misura. Il numero dipende da quanto frena il fondo e da quanto è bassa la Bocca Nord: un centimetro di differenza di livello fra le due bocche sposta l'età nel Centro di 4-6 giorni."
 riferimenti = [["Fondale, livelli e vento misurati: Università di Palermo, 2026", "https://doi.org/10.5281/zenodo.25524111"], ["Attrito e bocche: Ingrassia, Nasello e Ciraolo, 2024", "https://doi.org/10.3390/w16182602"]]
 codice = "modello/stagnone2d.py"
 
@@ -748,19 +774,19 @@ spessore = 0.6
 [strato.stile.classi]
 laguna = "#8fd0dc"
 posidonia = "#1aa574"
-steppe = "#8e5bd6"
-salicornie = "#9c1f3c"
+steppe = "#a57be8"
+salicornie = "#7a1230"
 macchia = "#7d6a15"
-coste = "#ea9a1a"
+coste = "#ffc04d"
 
 [strato.legenda]
 voci = [
     ["#8fd0dc", "Laguna costiera"],
     ["#1aa574", "Praterie di Posidonia"],
-    ["#8e5bd6", "Steppe salate"],
-    ["#9c1f3c", "Salicornie e giunchi"],
+    ["#a57be8", "Steppe salate"],
+    ["#7a1230", "Salicornie e giunchi"],
     ["#7d6a15", "Macchia, prati aridi e stagni"],
-    ["#ea9a1a", "Spiagge, dune e scogliere"],
+    ["#ffc04d", "Spiagge, dune e scogliere"],
 ]
 
 
@@ -902,10 +928,12 @@ id = "settori"
 titolo = "Analysis Sectors"
 breve = "Le zone in cui sono divisi i conti: cinque in laguna, quattro in mare"
 variabile = "Confini di cinque settori in laguna e quattro in mare"
-dato = "Open Stagnone, dalla costa di OpenStreetMap"
+dato = "Profondità ed età dell'acqua; costa di OpenStreetMap"
 periodo = "2026"
+risoluzione = "Celle di 50 metri, confini lisciati"
+verifica = "Rifatti <<settori_prove>> volte; la temperatura fa da giudice"
 stato = "riferimento"
-testo = "Le zone in cui sono divisi i conti del sito: nella laguna nord, atolli, est, centro e bacino sud; in mare la fascia a ovest di Isola Lunga, quella a nord, quella a sud e il largo. Servono a sapere a quale acqua si riferisce una media."
+testo = "Le zone in cui sono divisi i conti del sito. Le cinque della laguna vengono dai dati: dentro ognuna profondità ed età dell'acqua sono il più possibile simili. La Bocca Nord è bassa e si rinnova in pochi giorni; nel Nord l'acqua resta circa tre settimane, nel Centro sei. La Soglia sud è il fondale più alto da cui entra il mare; il Bacino sud è la conca più profonda. Il confine fra Centro e Bacino sud cade da solo sulla barriera di Posidonia. In mare ci sono la fascia a ovest di Isola Lunga, quella a nord, quella a sud e il largo."
 gruppo = "riferimenti"
 analisi = "temperatura"
 tipo = "geojson"
@@ -916,9 +944,9 @@ popup = "Settore di analisi<b>{nome}</b>{ettari} ettari"
 credito = "© OpenStreetMap"
 fonte = "Open Stagnone, dalla linea di costa di © OpenStreetMap contributors"
 licenza = "ODbL 1.0"
-metodo = "I due bacini sono divisi dalla linea fra Punta dello Stagnone e Punta Palermo, dove cresce la barriera di Posidonia. Le altre divisioni sono linee dritte, facili da rifare."
-limite = "Divisione di comodo per confrontare le zone, senza valore amministrativo."
-codice = "prepara_temperatura.py"
+metodo = "In laguna si parte da celle di 50 metri con la profondità dal satellite e l'età dell'acqua d'estate, e si uniscono a due a due le zone vicine più simili. Da otto si passa a cinque, togliendo quelle che non reggono da sole. La temperatura non entra nel calcolo e fa da giudice: i nuovi settori spiegano il <<settori_inverno>>% delle sue differenze d'inverno e il <<settori_notte>>% di notte, i vecchi, fatti di linee dritte, il 39 e il 28; di giorno d'estate cambia poco. In mare i confini seguono la distanza dalla riva."
+limite = "Rifacendo il calcolo <<settori_prove>> volte, con altri mesi e con gli errori dei dati, un punto resta nella sua zona quasi sempre nella Bocca Nord, nel Centro e nel Bacino sud, nell'<<settori_nord>>% dei casi nel Nord e solo nel <<settori_soglia>>% nella Soglia sud. I confini veri sono graduali. L'età dell'acqua è un calcolo, non una misura. Nessun valore amministrativo."
+codice = "ricava_settori.py"
 
 [strato.stile]
 tipo = "fill"
@@ -971,14 +999,14 @@ spessore = 2.2
 
 [strato.stile.classi]
 A = "#f7bd0a"
-B = "#f3d684"
+B = "#fff4d0"
 
 [strato.stile.contorni]
 A = "#f7bd0a"
-B = "#eccb70"
+B = "#fff0b8"
 
 [strato.legenda]
-voci = [["#f7bd0a", "Zona A, riserva"], ["#f3d684", "Zona B, preriserva"]]
+voci = [["#f7bd0a", "Zona A, riserva"], ["#fff4d0", "Zona B, preriserva"]]
 
 
 [[strato]]
@@ -1086,7 +1114,7 @@ voci = [["#2f9be0", "Canali e fossi"]]
 [[tabella]]
 id = "temperatura_settori"
 titolo = "Serie di temperatura per settore"
-testo = "Una riga per ogni passaggio Landsat 8 o 9 dal 2013, con la temperatura mediana di tutta la laguna, di cinque settori e di quattro zone di mare. È la serie della sezione Analisi e si aggiorna ogni settimana. Gli anni prima sono nella serie storica."
+testo = "Una riga per ogni passaggio Landsat 8 o 9 dal 2013, con la temperatura mediana di tutta la laguna, di cinque settori e di quattro zone di mare. Dalla versione 0.22 i settori della laguna vengono dai dati e i loro valori non si confrontano con quelli scaricati prima; laguna intera e mare sono rimasti uguali. È la serie della sezione Analisi e si aggiorna ogni settimana. Gli anni prima sono nella serie storica."
 gruppo = "temperatura"
 scarica = "dati/temperatura/temperatura_settori.csv"
 stato = "validato"
@@ -1114,7 +1142,7 @@ codice = "prepara_temperatura.py"
 [[tabella]]
 id = "temperatura_storica"
 titolo = "Serie storica di temperatura, 1984–2021"
-testo = "I passaggi di Landsat 5 e 7 portati alla scala e all'ora di Landsat 8 e 9: insieme alla serie per settore fanno più di quarant'anni. Le correzioni stanno in colonne a parte: sottraendole si torna ai gradi dell'archivio."
+testo = "I passaggi di Landsat 5 e 7 portati alla scala e all'ora di Landsat 8 e 9: insieme alla serie per settore fanno più di quarant'anni. Le correzioni stanno in colonne a parte: quella dell'ora, per ogni settore, è la media delle sue celle. Cella per cella sono nel NetCDF."
 gruppo = "temperatura"
 scarica = "dati/temperatura/temperatura_storica.csv"
 stato = "esplorativo"
@@ -1136,7 +1164,7 @@ stato = "esplorativo"
 fonte = "Landsat 5 e 7, Collection 2 livello 2, U.S. Geological Survey. Taratura sulla serie europea del mare ESA SST CCI. Elaborazione Open Stagnone"
 periodo = "Dal <<storici_primo>> al <<storici_ultimo>>, <<storici>> passaggi"
 licenza = "CC BY 4.0"
-metodo = "Media dei pixel buoni da 30 metri in celle da 90, ad almeno 100 metri dalla riva. UTM 33N, EPSG:32633. La correzione dell'ora è quella del settore di ogni cella."
+metodo = "Media dei pixel buoni da 30 metri in celle da 90, ad almeno 100 metri dalla riva. UTM 33N, EPSG:32633. La correzione dell'ora cambia secondo la zona di ogni cella: sono i cinque settori in uso fino alla 0.21, scritti nel file."
 limite = "Il sensore termico di Landsat 5 vedeva quadrati di 120 metri, più larghi di una cella: il dettaglio è minore che nella serie dal 2013. Controllato: vicino a riva non legge più caldo degli altri."
 codice = "storica/serie.py"
 

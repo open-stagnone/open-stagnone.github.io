@@ -53,10 +53,10 @@ CLASSI = (0, 0.5, 1, 1.5, 2, 9)  # metri, per la tabella dei bacini
 DUBBIO = "Incertezza, metri: 95 stime su 100 sbagliano meno di cosi'"
 NOMI = {
     "laguna": "Tutta la laguna",
+    "bocca_nord": "Bocca Nord",
     "nord": "Nord",
-    "atolli": "Atolli",
-    "est": "Est",
     "centro": "Centro",
+    "soglia": "Soglia sud",
     "sud": "Bacino sud",
 }
 
@@ -228,7 +228,7 @@ def main():
 
     lato = ZONA // CELLA
     zona = (riga // lato * 1000 + colonna // lato)[dentro]
-    bacino = np.full(FORMA, "", "U7")
+    bacino = np.full(FORMA, "", "U10")
     for nome in list(NOMI)[1:]:
         bacino[maschera(forme[nome])] = nome
     stima = alla_cieca(xl, y, zona)

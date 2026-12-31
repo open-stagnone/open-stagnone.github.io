@@ -342,6 +342,7 @@ export function avviaContrasto() {
   ascoltaComandi($('#strati'));
   ascoltaComandi($('#accese'));
   /* Riaccendendo una mappa adattata, o cambiando scheda, i comandi tornano come si erano lasciati. */
+  ascolta('tavolozza', () => [...stati.keys()].map(strato).forEach(applica));
   ascolta('strati', () => [...accesi].map(strato).filter((s) => stati.has(s.id)).forEach(rinfresca));
   mappa.on('moveend', () => {
     for (const id of accesi) if (stati.get(id)?.segui) adatta(id, { zitto: true });

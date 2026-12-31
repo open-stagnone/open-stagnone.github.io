@@ -2,6 +2,7 @@
    Sono risultati di un modello, non misure: accanto a ogni numero si vede quanto cambia secondo le ipotesi provate. */
 
 import { $, $$, annuncia, ascolta, avviso, esc, leggi, leggiCompresso, num } from './comuni.js';
+import { sostituto } from './colori.js';
 import { correnti } from './correnti.js';
 import { mesiDelModello, portataOraria } from './grafici.js';
 import { NIENTE, VUOTA, angoliDi, cellaDi, immagineDi, segnoDi, sfuma } from './griglia.js';
@@ -33,7 +34,8 @@ const GRANDEZZE = {
     scrivi: (v) => `${num(v, 1)} psu`,
   },
 };
-const CAMBIO = ['#a93a17', '#dd9d80', '#ecebe6', '#6bb49c', '#08564b'];
+/* Marrone e viola si distinguono anche per chi non vede il rosso o il verde. */
+const CAMBIO = ['#8a4a0b', '#dba45c', '#f1efe9', '#a99acb', '#4b2f83'];
 
 let dati, // numeri, zone, opere e verifiche
   mesi, // giorni e sale di ogni cella, mese per mese
@@ -41,7 +43,7 @@ let dati, // numeri, zone, opere e verifiche
   attiva = false,
   pronta = false, // dati arrivati e indirizzo controllato: prima non si disegna niente
   giro = 0;
-const stato = { mostra: 'giorni', dove: 'atolli', mese: 7, giorno: 'brezza', opera: null };
+const stato = { mostra: 'giorni', dove: 'centro', mese: 7, giorno: 'brezza', opera: null };
 
 export const statoRicambio = () => {
   const { mostra, dove, mese, giorno, opera } = stato,
@@ -84,20 +86,20 @@ async function creaLivelli() {
   aggiungi('mappa', 'raster', 'mappa', { 'raster-opacity': 0.88, 'raster-fade-duration': 0 });
   aggiungi('bordi', 'line', 'zone', { 'line-color': '#ffffff', 'line-width': 1.3, 'line-opacity': 0.85 });
   aggiungi('scelto', 'line', 'zone', { 'line-color': '#ffffff', 'line-width': 4 }, { filter: ['==', ['get', 'id'], ''] });
-  aggiungi('cella', 'line', 'cella', { 'line-color': '#ff7d98', 'line-width': 3.5 });
+  aggiungi('cella', 'line', 'cella', { 'line-color': sostituto('#ff7d98'), 'line-width': 3.5 });
   aggiungi(
     'mirino',
     'circle',
     'cella',
-    { 'circle-radius': 13, 'circle-opacity': 0, 'circle-stroke-color': '#ff7d98', 'circle-stroke-width': 3 },
+    { 'circle-radius': 13, 'circle-opacity': 0, 'circle-stroke-color': sostituto('#ff7d98'), 'circle-stroke-width': 3 },
     { maxzoom: 14, filter: ['==', ['geometry-type'], 'Point'] },
   );
-  aggiungi('opera', 'line', 'opera', { 'line-color': '#ff7d98', 'line-width': 5 }, { layout: { 'line-cap': 'round' } });
+  aggiungi('opera', 'line', 'opera', { 'line-color': sostituto('#ff7d98'), 'line-width': 5 }, { layout: { 'line-cap': 'round' } });
   aggiungi(
     'posto',
     'circle',
     'opera',
-    { 'circle-radius': 8, 'circle-color': '#ff7d98', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5 },
+    { 'circle-radius': 8, 'circle-color': sostituto('#ff7d98'), 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5 },
     { filter: ['==', ['geometry-type'], 'Point'] },
   );
   mappa.addLayer({
@@ -255,11 +257,11 @@ function disegnaOpere() {
   const o = opera(),
     peggio = Math.max(...dati.opere.map((x) => Math.abs(x.basso)));
   $('#w-luogo').textContent = o.testo;
-  $('#w-valore').innerHTML = `<p><b>${num(o.giorni)} giorni</b><span>sugli atolli, luglio e agosto ${dati.anno}</span></p><p>${
+  $('#w-valore').innerHTML = `<p><b>${num(o.giorni)} giorni</b><span>nel Centro, luglio e agosto ${dati.anno}</span></p><p>${
     num(o.basso) === num(o.alto) ? 'Lo stesso in tutte le ipotesi' : `Da ${num(o.alto)} a ${num(o.basso)} secondo le ipotesi`
   }. Oggi l’acqua lì ha ${num(dati.oggi.giorni)} giorni</p>`;
   $('#w-titolo').textContent = 'Le prove a confronto';
-  $('#w-spiega').textContent = `Quanti giorni in meno resterebbe l’acqua sugli atolli. La riga sottile va dal risultato più basso al più alto fra ${dati.ipotesi} ipotesi.`;
+  $('#w-spiega').textContent = `Quanti giorni in meno resterebbe l’acqua nel Centro, dove ristagna di più. La riga sottile va dal risultato più basso al più alto fra ${dati.ipotesi} ipotesi.`;
   $('#w-grafico').innerHTML = `<div class="opere">${dati.opere
     .map(
       (x) => `<button data-opera="${x.id}" aria-pressed="${x === o}"><span>${esc(x.nome)}<small>${esc(x.breve)}</small></span><b>${num(x.giorni)}</b>
@@ -268,7 +270,7 @@ function disegnaOpere() {
     .join('')}</div>`;
   chiave([]);
   $('#w-numeri').innerHTML =
-    voce('Sale', `${num(o.sale, 1)} psu`, `Sugli atolli, luglio e agosto. Oggi ne hanno ${num(dati.oggi.sale, 1)}, il mare ${num(dati.mare, 1)}.`) +
+    voce('Sale', `${num(o.sale, 1)} psu`, `Nel Centro, luglio e agosto. Oggi ne hanno ${num(dati.oggi.sale, 1)}, il mare ${num(dati.mare, 1)}.`) +
     voce('Temperatura', o.temperatura === 0 ? 'Non cambia' : `${num(o.temperatura, 1)} °C`, 'L’acqua bassa prende la temperatura dell’aria in circa un giorno, prima di arrivare al centro.') +
     (o.scavo ? voce('Da togliere', `${num(o.scavo)} m³`, 'Di fondale, solo per aprire il canale.') : '');
 }
@@ -354,8 +356,8 @@ export async function entraRicambio() {
   if (Array.isArray(stato.dove)) {
     const [lng, lat] = stato.dove,
       q = cellaDi(dati.griglia, { lng, lat });
-    stato.dove = q && letto('giorni', 7, q.r * dati.griglia.nx + q.c) !== null ? { ...q, lng, lat } : 'atolli';
-  } else if (!zona()) stato.dove = 'atolli';
+    stato.dove = q && letto('giorni', 7, q.r * dati.griglia.nx + q.c) !== null ? { ...q, lng, lat } : 'centro';
+  } else if (!zona()) stato.dove = 'centro';
   if (!(stato.mese >= 1 && stato.mese <= 12)) stato.mese = 7;
   if (!catalogo.correnti.giorni.some((g) => g.id === stato.giorno)) stato.giorno = catalogo.correnti.giorni[0].id;
   if (!opera()) stato.opera = dati.opere[0]?.id;

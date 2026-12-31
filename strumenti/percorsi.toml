@@ -83,7 +83,7 @@ fonte = [["ECOSTRESS, NASA. Elaborazione Open Stagnone", ""]]
 
 [[percorso.tappa]]
 titolo = "Di notte"
-testo = "Dopo il tramonto le differenze quasi spariscono. I bassi fondali a nord tendono a raffreddarsi di più, ma con <<notte>> passaggi nessuna zona si distingue con certezza dalle altre. Si vede bene invece il mare, circa due gradi più fresco: la laguna resta calda anche di notte, e per le piante la tregua è poca."
+testo = "Dopo il tramonto le differenze quasi spariscono. I bassi fondali a nord tendono a raffreddarsi di più, ma con <<notte>> passaggi l'unica zona della laguna che si distingue con certezza è la Soglia sud, più fresca perché lì entra il mare. Si vede bene invece il mare, circa due gradi più fresco: la laguna resta calda anche di notte, e per le piante la tregua è poca."
 vista = "laguna"
 strati = ["calore_notte"]
 figura = { tipo = "giornata", colonna = 2 }
@@ -201,7 +201,7 @@ fonte = [["ARPA Sicilia, acque di transizione, dati 2024", "https://www.arpa.sic
 
 [[percorso.tappa]]
 titolo = "Da quanti giorni è qui"
-testo = "Nessuno strumento misura da quanto tempo l'acqua è in laguna: si calcola. Fra gli atolli, nell'estate del 2024, erano in media <<ricambio_giorni>> giorni, da <<ricambio_basso>> a <<ricambio_alto>> secondo le ipotesi. Lo stesso calcolo rifà il sale misurato da ARPA con un errore di <<sale_errore>> grammi per chilo."
+testo = "Nessuno strumento misura da quanto tempo l'acqua è in laguna: si calcola. Nel Centro, attorno a Mozia, nell'estate del 2024 erano in media <<ricambio_giorni>> giorni, da <<ricambio_basso>> a <<ricambio_alto>> secondo le ipotesi. Lo stesso calcolo rifà il sale misurato da ARPA con un errore di <<sale_errore>> grammi per chilo."
 vista = "laguna"
 strati = ["ricambio"]
 azione = ["analisi", "Mese per mese", "ricambio:giorni"]
@@ -209,7 +209,7 @@ fonte = [["Modello Open Stagnone", ""], ["Fondale e livelli misurati: Universit�
 
 [[percorso.tappa]]
 titolo = "Se si apre un passaggio"
-testo = "Con il calcolo si può provare. Fra gli atolli un canale di 30 metri al centro di Isola Lunga toglierebbe <<meno_centro_30>> giorni, la riapertura del vecchio canale di Altavilla, oggi chiuso dalla sabbia, <<meno_altavilla_30>>, uno scavo largo 150 metri alla Bocca Nord <<meno_nord_150>>. Il sale scenderebbe; la temperatura quasi per niente, perché l'acqua bassa si scalda in un giorno. Sono prove con misure tonde, non progetti."
+testo = "Con il calcolo si può provare. Nel Centro, dove l'acqua ristagna di più, un canale di 30 metri al centro di Isola Lunga toglierebbe <<meno_centro_30>> giorni, la riapertura del vecchio canale di Altavilla, oggi chiuso dalla sabbia, <<meno_altavilla_30>>, uno scavo largo 150 metri alla Bocca Nord <<meno_nord_150>>. Il sale scenderebbe; la temperatura quasi per niente, perché l'acqua bassa si scalda in un giorno. Sono prove con misure tonde, non progetti."
 vista = "laguna"
 strati = ["ricambio"]
 azione = ["analisi", "Confronta le prove", "ricambio:aperture"]

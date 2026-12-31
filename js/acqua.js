@@ -2,6 +2,7 @@
    2005-2006 cade nello stesso posto si vede anche quella; per la temperatura si vede che cosa legge il satellite. */
 
 import { $, $$, annuncia, avviso, esc, leggi, num } from './comuni.js';
+import { sostituto } from './colori.js';
 import { mesePerMese } from './grafici.js';
 import { VUOTA, sfuma } from './griglia.js';
 import { mappa } from './mappa.js';
@@ -90,7 +91,7 @@ function creaLivelli() {
     type: 'circle',
     source: 'acqua',
     filter: ['==', ['get', 'codice'], ''],
-    paint: { 'circle-radius': secondoZoom(19, 26), 'circle-color': '#ff7d98' },
+    paint: { 'circle-radius': secondoZoom(19, 26), 'circle-color': sostituto('#ff7d98') },
   });
   mappa.addLayer({
     id: 'acqua-punti',

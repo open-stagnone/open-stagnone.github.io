@@ -22,7 +22,7 @@ def landsat(nome):
     q = pd.to_datetime(d["quando"]) + pd.Timedelta(hours=10 if len(d["quando"][0]) <= 10 else 0)
     s = pd.read_csv(OUT / f"{nome}_settori.csv.gz", parse_dates=["utc"]).set_index("utc")
     e = []
-    for z in ("nord", "atolli", "est", "centro", "sud"):
+    for z in ("bocca_nord", "nord", "centro", "soglia", "sud"):
         for u, v in zip(q, d["valori"][z]):
             k = u.round("1h")
             if v is not None and k in s.index:

@@ -29,6 +29,7 @@ La costa e' quella di OpenStreetMap; le saline e le isole sono escluse. Prima se
     python prepara_temperatura.py --soglie    ricalcola prima le soglie: e' una serie diversa, da dichiarare
     python prepara_temperatura.py --fuori     ricalcola solo quelle del mare aggiunto: la laguna non cambia
     python prepara_temperatura.py --bocche    ricalcola solo quelle delle celle alle due bocche
+    python prepara_temperatura.py --settori   rifa' solo le mediane dei settori, dalle celle gia' pubblicate
 
 Per aggiungere solo i passaggi nuovi c'e' aggiorna_temperatura.py.
 
@@ -55,7 +56,7 @@ import shapely
 from affine import Affine
 from netCDF4 import Dataset
 from rasterio.features import geometry_mask
-from shapely.geometry import LineString, Polygon, box
+from shapely.geometry import LineString, box
 
 import raster_web
 from costa import BOCCHE, costa_larga, coste
@@ -81,14 +82,14 @@ ESTREMO = 3.5  # quante volte lo scarto tipico, sotto il ciclo dell'anno, per di
 
 # Punta dello Stagnone e Punta Palermo: la barriera di Posidonia fra i due bacini segue questa linea.
 BARRIERA = ((12.4466, 37.8436), (12.4648, 37.8413))
-NORD, CENTRO, MOZIA = 4196050, 4193550, 277200  # confini fra i settori, coordinate UTM 33N
+DENTRO = ("bocca_nord", "nord", "centro", "soglia", "sud")  # i settori della laguna
 SETTORI = {
     "laguna": ("Tutta la laguna", "I due bacini, senza saline"),
-    "nord": ("Nord", "Dietro la Bocca Nord e San Teodoro"),
-    "atolli": ("Atolli", "Fra Isola Lunga, Santa Maria e Mozia"),
-    "est": ("Est", "Fra Mozia, San Leonardo e le saline"),
-    "centro": ("Centro", "Da Mozia alla barriera di Posidonia"),
-    "sud": ("Bacino sud", "Dalla barriera alla Bocca Sud e a Marsala"),
+    "bocca_nord": ("Bocca Nord", "I bassi fondali dietro la Bocca Nord e San Teodoro"),
+    "nord": ("Nord", "Attorno a Santa Maria, a sud dei bassi fondali della Bocca Nord"),
+    "centro": ("Centro", "Attorno a Mozia, da Santa Maria alla barriera di Posidonia"),
+    "soglia": ("Soglia sud", "Il fondale più alto lungo la Bocca Sud, da Punta dello Stagnone"),
+    "sud": ("Bacino sud", "La conca più profonda, dalla barriera a Marsala"),
     "mare": ("Mare a ovest", "Davanti a Isola Lunga, da 300 metri a 2 chilometri dalla riva"),
     "mare_nord": ("Mare a nord", "Dalla Bocca Nord a Birgi, da 300 metri a 2 chilometri dalla riva"),
     "mare_sud": ("Mare a sud", "Attorno a Capo Lilibeo, da 300 metri a 2 chilometri dalla riva"),
@@ -110,28 +111,23 @@ COLONNE_REGISTRO = [
 # -------------------- DOVE --------------------
 
 
-def confini():
-    """I settori: mezze fasce della laguna fra linee semplici, facili da rifare con qualsiasi programma."""
+def specchio():
+    """Il mare e la laguna, senza saline."""
     mare, laguna = coste().to_crs(UTM)
     saline = gpd.read_file(DATI / "saline.geojson").to_crs(UTM).geometry.buffer(15).union_all()
     # Tolte le saline restano strisce sottili lungo gli argini: si tiene solo lo specchio d'acqua vero.
     laguna = laguna.difference(saline).buffer(-25).buffer(25)
-    laguna = max(getattr(laguna, "geoms", [laguna]), key=lambda g: g.area)
-    a, b = gpd.GeoSeries(gpd.points_from_xy(*zip(*BARRIERA)), crs=4326).to_crs(UTM)
-    pendenza = (b.y - a.y) / (b.x - a.x)
-    basso = Polygon(
-        [(x, a.y + pendenza * (x - a.x)) for x in (270000, 282000)] + [(282000, 4180000), (270000, 4180000)]
-    )
-    alto = laguna.difference(basso)
-    centrale = alto.intersection(box(0, CENTRO, 1e6, NORD))
+    return mare, max(getattr(laguna, "geoms", [laguna]), key=lambda g: g.area)
+
+
+def confini():
+    """I settori. Quelli della laguna vengono dai dati (ricava_settori.py) e si ritagliano qui sulla riva; quelli di mare no."""
+    mare, laguna = specchio()
+    zone = gpd.read_file(QUI / "settori_laguna.geojson").to_crs(UTM).set_index("id").geometry
     return {
         "laguna": laguna,
-        "nord": alto.intersection(box(0, NORD, 1e6, 5e6)),
-        "atolli": centrale.intersection(box(0, 0, MOZIA, 5e6)),
-        "est": centrale.intersection(box(MOZIA, 0, 1e6, 5e6)),
-        "centro": alto.intersection(box(0, 0, 1e6, CENTRO)),
-        "sud": laguna.intersection(basso),
-        "mare": mare.buffer(-300).intersection(box(272500, CENTRO, 275500, NORD)),
+        **{nome: laguna.intersection(zone[nome]) for nome in DENTRO},
+        "mare": mare.buffer(-300).intersection(box(272500, 4193550, 275500, 4196050)),
     }, mare
 
 
@@ -195,7 +191,7 @@ def griglia():
 
     lontane = forme["laguna"].buffer(-SICURA).union(mare.buffer(-SICURA))
     zone = {nome: dentro(forma.intersection(lontane)) for nome, forma in forme.items()}
-    zone["laguna"] = np.any([zone[n] for n in ("nord", "atolli", "est", "centro", "sud")], axis=0)
+    zone["laguna"] = np.any([zone[n] for n in DENTRO], axis=0)
     zone |= {nome: dentro(forma) for nome, forma in fuori.items()}
     zone = {nome: dove & ~bocche for nome, dove in zone.items()}
     laguna = dentro(forme["laguna"])
@@ -577,6 +573,9 @@ def disegna_settori(g):
 
 def main():
     g = griglia()
+    if "--settori" in sys.argv:
+        pubblica(*pubblicata(g), g)
+        return disegna_settori(g)
     file = sorted(LAVORO.glob("L*.npz"))
     if not file:
         raise SystemExit("Nessun ritaglio: lancia prima scarica_landsat.py")

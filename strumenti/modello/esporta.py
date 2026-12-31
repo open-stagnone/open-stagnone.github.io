@@ -240,7 +240,8 @@ def verifica():
 
 RIF = "base"
 ESTATE = ("2024-07", "2024-08")
-ZONE = ("laguna", "nord", "atolli", "est", "centro", "sud")
+ZONE = ("laguna", "bocca_nord", "nord", "centro", "soglia", "sud")
+FERMA = "centro"  # dove l'acqua ristagna di piu': li' si misurano le opere
 
 
 def reggono():
@@ -306,7 +307,7 @@ def ricambio():
     O, om = opere(I, Z, L, t)
     ks = [mesi.index(m) for m in ESTATE]
     oggi = {
-        che: round(float(M[RIF][0][c][ks].mean(0)[Z["atolli"]].mean()), 1)
+        che: round(float(M[RIF][0][c][ks].mean(0)[Z[FERMA]].mean()), 1)
         for che, c in (("giorni", "eta"), ("sale", "sale"))
     }
     testo(
@@ -380,7 +381,7 @@ def opere(I, Z, L, t):
     P = np.load(QUI / "ingressi/praterie_50m.npz") if (QUI / "ingressi/praterie_50m.npz").exists() else None
     R, mm = [], []
     estate = lambda n, c: (lambda q: q[0][c][[q[1].index(m) for m in ESTATE]].mean(0))(mappe(n))
-    w = Z["atolli"]
+    w = Z[FERMA]
     for o, (nome, breve, che, geo) in OPERE.items():
         v = {
             n: {c: estate(f"{o}__{n}", c) - estate(n, c) for c in ("eta", "sale", "temp")}

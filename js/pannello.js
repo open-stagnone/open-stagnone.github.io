@@ -111,6 +111,7 @@ export function avviaPannello() {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.id === 'aspetto') return luce(aspetto() === 'scuro' ? 'chiaro' : 'scuro');
+    if (!b.dataset.sezione) return;
     const stessa = b.dataset.sezione === sezione;
     piega(false);
     if (telefono.matches) alza(stessa && foglio === 'mezzo' ? 'alto' : stessa && foglio === 'alto' ? 'mezzo' : 'mezzo');

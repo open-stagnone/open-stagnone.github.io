@@ -40,7 +40,7 @@ from shapely.ops import unary_union
 
 import scarica_landsat
 from costa import costa_egadi
-from prepara_temperatura import RIVA, SICURA, UTM, confini, confini_fuori
+from prepara_temperatura import RIVA, SICURA, UTM, confini, confini_fuori, DENTRO
 from scarica_landsat import MAPPE
 
 warnings.filterwarnings("ignore")
@@ -83,7 +83,6 @@ LUOGHI = {  # est, nord e raggio in metri: i tre posti che il sito confronta nel
     "atolli": (276500, 4194150, 350),
     "bocca_sud": (276300, 4190500, 600),
 }
-SETTORI = ("nord", "atolli", "est", "centro", "sud")
 ISOLE = 1500  # metri: la fascia di mare attorno a Favignana e Levanzo
 
 
@@ -205,7 +204,7 @@ def zone():
     righe, colonne = np.indices(COSTA.forma)
     est, nord = COSTA.ovest + PASSO * (colonne + 0.5), COSTA.nord - PASSO * (righe + 0.5)
     luoghi = {nome: np.hypot(est - x, nord - y) < raggio for nome, (x, y, raggio) in LUOGHI.items()}
-    luoghi |= {f"settore_{s}": maschera(forme[s], RIVA) for s in SETTORI} | {
+    luoghi |= {f"settore_{s}": maschera(forme[s], RIVA) for s in DENTRO} | {
         "mare": maschera(forme["mare"], RIVA)
     }
     luoghi |= {nome: maschera(fuori[nome]) for nome in ("mare_nord", "mare_sud", "largo")}

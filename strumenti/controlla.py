@@ -61,6 +61,7 @@ CATALOGHI = {
     "dati/specie.json",
     "dati/LICENZE.md",
     "dati/temperatura/serie.json",
+    "dati/temperatura/settori_prove.json",
     "dati/temperatura/celle.bin.gz",
     "dati/temperatura/storica.json",
     "dati/temperatura/celle_storiche.bin.gz",
@@ -123,6 +124,7 @@ def file_di(strato):
         griglia.get("file"),
         dubbio,
         figura.get("file"),
+        (strato.get("daltonici") or {}).get("file"),
     )
     return [f for f in voci if f]
 

@@ -3,6 +3,7 @@
    laser si sceglie il suo profilo, toccando altrove si legge la mappa. */
 
 import { $, $$, annuncia, avviso, esc, leggi, num } from './comuni.js';
+import { sostituto } from './colori.js';
 import { mediana, posto } from './calcoli.js';
 import { profiloDelFondo } from './grafici.js';
 import { mappa } from './mappa.js';
@@ -263,7 +264,7 @@ function creaLivelli() {
     paint: {
       'circle-radius': 11,
       'circle-opacity': 0,
-      'circle-stroke-color': '#ff7d98',
+      'circle-stroke-color': sostituto('#ff7d97'),
       'circle-stroke-width': 3.5,
     },
   });

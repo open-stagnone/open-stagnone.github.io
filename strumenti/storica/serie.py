@@ -18,8 +18,9 @@ SITO = QUI.parents[1]
 sys.path.insert(0, str(QUI.parent))
 import prepara_temperatura as P
 
-SETTORI = ["nord", "atolli", "est", "centro", "sud"]
-Z = ["laguna"] + SETTORI
+# Le zone su cui e' tarata la correzione dell'ora: sono i settori che il sito usava fino alla 0.21. Quelli nuovi raggruppano le celle gia' corrette.
+ZONE_ORA = ["nord", "atolli", "est", "centro", "sud"]
+Z = ["laguna"] + ZONE_ORA
 # Landsat 5 legge circa due gradi in meno dal gennaio 1988 all'ottobre 1999, poi l'errore si riduce: le date sono quelle che spiegano meglio i cinque mari. Fra il 1999 e il 2002 lo stesso calo e' stato misurato con le boe del lago Tahoe (Hook e altri, 2004, https://doi.org/10.1109/TGRS.2004.839092)
 TAGLI = [pd.Timestamp(d) for d in ("1988-01-06", "1999-10-12", "2003-01-01")]
 GRUPPI = [
@@ -74,7 +75,7 @@ def leggi():
     T["gruppo"] = gruppo(T.satellite, t)
     T["dec"] = (t - pd.Timestamp("2005-01-01")).dt.total_seconds() / 86400 / 3652.5
     c = pd.read_csv(QUI / "risultati/colonna_ore.csv.gz", parse_dates=["utc"]).set_index("utc")
-    W = dict(zip(SETTORI, [357, 351, 310, 429, 597]))
+    W = dict(zip(ZONE_ORA, [357, 351, 310, 429, 597]))
     c["laguna"] = sum(c[z] * W[z] for z in W) / sum(W.values())
     T["bilancio"] = c.laguna.reindex(t.dt.round("1h")).to_numpy()
     return T
@@ -151,11 +152,34 @@ def correggi(T, tar):
     return T
 
 
+def zone_ora(g):
+    """I vecchi settori: fasce fra la linea della barriera di Posidonia e tre linee dritte."""
+    from shapely.geometry import Polygon, box
+    import geopandas as gpd
+
+    a, b = gpd.GeoSeries(gpd.points_from_xy(*zip(*P.BARRIERA)), crs=4326).to_crs(P.UTM)
+    k = (b.y - a.y) / (b.x - a.x)
+    laguna = g.forme["laguna"]
+    basso = Polygon(
+        [(x, a.y + k * (x - a.x)) for x in (270000, 282000)] + [(282000, 4180000), (270000, 4180000)]
+    )
+    alto = laguna.difference(basso)
+    mezzo = alto.intersection(box(0, 4193550, 1e6, 4196050))
+    return {
+        "nord": alto.intersection(box(0, 4196050, 1e6, 5e6)),
+        "atolli": mezzo.intersection(box(0, 0, 277200, 5e6)),
+        "est": mezzo.intersection(box(277200, 0, 1e6, 5e6)),
+        "centro": alto.intersection(box(0, 0, 1e6, 4193550)),
+        "sud": laguna.intersection(basso),
+    }
+
+
 def settore_delle_celle(g):
-    """Per ogni cella d'acqua il numero del suo settore; -1 sul mare. Le celle a cavallo di un confine vanno al settore piu' vicino."""
+    """Per ogni cella d'acqua il numero della zona che dice quanto correggere l'ora; -1 sul mare. Le celle a cavallo di un confine vanno alla zona piu' vicina."""
     r, c = np.nonzero(g.piene)
     p = shapely.points(P.X0 + P.CELLA * (c + 0.5), P.Y1 - P.CELLA * (r + 0.5))
-    d = np.array([shapely.distance(p, g.forme[z]) for z in SETTORI])
+    zone = zone_ora(g)
+    d = np.array([shapely.distance(p, zone[z]) for z in ZONE_ORA])
     return np.where(g.in_laguna, d.argmin(0), -1)
 
 
@@ -165,7 +189,7 @@ def celle(U, g):
     posto = {k: i for i, k in enumerate(z["scene"])}
     V = z["valori"][[posto[k] for k in U.scena]]
     s = settore_delle_celle(g)
-    ora = np.c_[U[[f"ora_{k}" for k in SETTORI]].to_numpy(), np.zeros(len(U))].round(3)
+    ora = np.c_[U[[f"ora_{k}" for k in ZONE_ORA]].to_numpy(), np.zeros(len(U))].round(3)
     return np.where(V == P.VUOTO, np.nan, V + np.round(100 * (ora[:, s] - U.scarto.to_numpy()[:, None]))), s
 
 

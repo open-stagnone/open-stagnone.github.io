@@ -103,11 +103,13 @@ def esporta(
     incertezza=None,
     descr_incertezza="",
     soglie=None,
+    altri=None,
 ):
     """Scrive immagine, griglia di valori e GeoTIFF, ma solo se valori, colori o testi sono cambiati.
 
     Con sfuma il bordo in mare aperto, a ovest, a nord e a sud, si dissolve in quel numero di celle. L'incertezza di ogni
     cella, se c'e', diventa la seconda banda del GeoTIFF e un secondo file di valori, un byte per cella (255: manca).
+    Con altri si scrive anche una seconda immagine, con i colori per chi e' daltonico.
     """
     ny, nx = z.shape
     ok = np.isfinite(z)
@@ -120,6 +122,8 @@ def esporta(
     scelte = (pieni.shape, x0, y1, p, colori, vmin, vmax, scala, ingrandisci, sfuma, descr, etichette)
     scelte += (descr_incertezza,) if incertezza is not None else ()
     scelte += (tuple(soglie),) if soglie else ()
+    scelte += (tuple(altri),) if altri else ()
+    seconda = cartella / f"{nome}_daltonici.webp"
     impronta = hashlib.sha1(b"".join(b.tobytes() for b, _ in bande) + repr(scelte).encode()).hexdigest()
     immagine, valori = cartella / f"{nome}.webp", cartella / f"{nome}.bin.gz"
     (DATI / "geotiff").mkdir(exist_ok=True)
@@ -130,9 +134,13 @@ def esporta(
         and valori.exists()
         and _impronta(g) == impronta
         and dubbio.exists() == (len(bande) > 1)
+        and seconda.exists() == bool(altri)
     ):
         im = _colora(z, ok, mappa(colori), vmin, vmax, ingrandisci, sfuma, soglie)
         Image.fromarray(im).save(immagine, quality=92, method=6)
+        if altri:
+            im = _colora(z, ok, mappa(altri), vmin, vmax, ingrandisci, sfuma, soglie)
+            Image.fromarray(im).save(seconda, quality=92, method=6)
         _comprimi(valori, np.where(ok, np.round(np.where(ok, z, 0) / scala), -32768).astype("<i2"))
         dubbio.unlink(missing_ok=True)
         if len(bande) > 1:
@@ -159,6 +167,7 @@ def esporta(
             d.update_tags(**(etichette or {}), impronta=impronta)
     rel = "dati" if cartella == DATI else f"dati/{cartella.name}"
     q = polinomi(x0, y1, p, nx, ny)
+    scala_di = lambda c: c if soglie else [to_hex(mappa(c)(t)) for t in np.linspace(0, 1, 9)]
     return dict(
         file=f"{rel}/{nome}.webp",
         angoli=angoli(x0, y1, nx * p, ny * p),
@@ -177,5 +186,6 @@ def esporta(
                 else {}
             ),
         ),
-        colori=colori if soglie else [to_hex(mappa(colori)(t)) for t in np.linspace(0, 1, 9)],
+        colori=scala_di(colori),
+        **({"daltonici": {"file": f"{rel}/{seconda.name}", "colori": scala_di(altri)}} if altri else {}),
     )

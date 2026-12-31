@@ -9,6 +9,9 @@ import { esci, inCorso, parti } from './percorsi.js';
 import { apri, chiudi, specieAperta } from './specie.js';
 import { accesi, soltanto, strato } from './strati.js';
 
+/* Due settori che c'erano fino alla 0.21: oggi quell'acqua sta nel Centro. */
+const DI_PRIMA = { atolli: 'centro', est: 'centro' };
+
 export function leggiStato() {
   const testo = decodeURIComponent(location.hash.slice(1));
   if (!testo) return {};
@@ -29,7 +32,7 @@ export function leggiStato() {
     specie: q.get('specie') || undefined,
     analisi: Object.fromEntries(
       ['che', 'dal', 'dove', 'misura', 'mesi', 'anno', 'grandezza', 'punto', 'mese', 'mostra', 'giorno', 'opera', 'profilo', 'estate', 'riva', 'taglio'].map(
-        (k) => [k, q.get(k) || undefined],
+        (k) => [k, (k === 'dove' && DI_PRIMA[q.get(k)]) || q.get(k) || undefined],
       ),
     ),
   };

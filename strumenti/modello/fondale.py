@@ -128,7 +128,7 @@ sett = gpd.read_file(SITO / "dati/temperatura/settori.geojson").to_crs(32633).se
 TG = Affine(PASSO, 0, X0, 0, -PASSO, Y1)
 S = {
     f"s_{i}": geometry_mask([sett[i]], (n, m), TG, invert=True) & vivo & lag
-    for i in ("nord", "atolli", "est", "centro", "sud", "laguna")
+    for i in ("bocca_nord", "nord", "centro", "soglia", "sud", "laguna")
 }
 np.savez_compressed(
     QUI / f"ingressi/griglia_50m{'_' + nome if nome else ''}.npz",

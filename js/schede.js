@@ -292,6 +292,7 @@ export function creaSchede() {
   telefono.addEventListener('change', () => ripiega(telefono.matches));
   ripiega(telefono.matches);
   ascolta('strati', aggiorna);
+  ascolta('tavolozza', () => [...accesi].forEach((id) => annuncia('colori', id)));
   ascolta('colori', (id) => {
     const scala = $(`.corpo[data-strato="${id}"] > .scala`);
     if (scala) scala.outerHTML = legenda(strato(id));

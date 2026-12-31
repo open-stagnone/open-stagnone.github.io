@@ -3,6 +3,7 @@
    in riva.js e costa.js. */
 
 import { $, $$, annuncia, ascolta, avviso, esc, leggi, leggiCompresso, num } from './comuni.js';
+import { sostituto } from './colori.js';
 import { avviaAcqua, entraAcqua, esciAcqua, statoAcqua, toccoAcqua } from './acqua.js';
 import { ciclo, fascia, mappaDeiMesi, mediana, ordina, quantile, tendenza } from './calcoli.js';
 import { annoPerAnno, cicloDellAnno } from './grafici.js';
@@ -561,7 +562,7 @@ async function creaLivelli() {
       id: 'analisi-cella',
       type: 'line',
       source: 'analisi-cella',
-      paint: { 'line-color': '#ff7d98', 'line-width': 3.5 },
+      paint: { 'line-color': sostituto('#ff7d98'), 'line-width': 3.5 },
     },
     sotto,
   );
@@ -576,7 +577,7 @@ async function creaLivelli() {
       paint: {
         'circle-radius': 13,
         'circle-opacity': 0,
-        'circle-stroke-color': '#ff7d98',
+        'circle-stroke-color': sostituto('#ff7d98'),
         'circle-stroke-width': 3,
       },
     },
@@ -714,6 +715,19 @@ function esci() {
   prima = null;
 }
 
+/* Cambiando i colori si ridisegna quello che si sta guardando, senza muovere la mappa. */
+function ridisegna() {
+  if (sezione !== 'analisi') return;
+  vedi(false);
+  esciAcqua();
+  esciRicambio();
+  esciProfili();
+  esciRiva();
+  giro++;
+  ferma = true;
+  entra();
+}
+
 /* Fra una linguetta e l'altra la vista sulla mappa resta dov'e'; la riva invece riguarda un posto solo. */
 function passaA(nuovo) {
   if (nuovo === tema) return;
@@ -779,6 +793,7 @@ export function avviaAnalisi(q, vistaDecisa) {
   avviaProfili(q?.profilo);
   avviaRiva(q);
   /* Chi manda qui puo' dire quale linguetta aprire e che cosa mostrare: "ricambio:aperture", "riva:costa", "temperatura:1984:mare_nord". */
+  ascolta('tavolozza', ridisegna);
   ascolta('tema', (t) => {
     const [quale, vista, dove] = t.split(':');
     if (!TEMI.includes(quale)) return;

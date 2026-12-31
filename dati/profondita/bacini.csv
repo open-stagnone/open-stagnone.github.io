@@ -1,7 +1,7 @@
 settore,superficie_km2,profondita_media_m,volume_milioni_m3,quota_0-0.5_m,quota_0.5-1_m,quota_1-1.5_m,quota_1.5-2_m,quota_oltre_2_m
 Tutta la laguna,20.4,1.25,25.5,6,34,32,11,16
-Nord,3.6,0.90,3.2,16,47,24,13,0
-Atolli,3.5,0.93,3.3,5,62,28,5,0
-Est,3.1,1.06,3.3,3,36,55,6,0
-Centro,4.3,1.05,4.5,4,38,51,7,0
-Bacino sud,6.0,1.87,11.2,4,7,16,18,56
+Bocca Nord,1.2,0.53,0.6,41,57,1,1,0
+Nord,4.0,0.93,3.7,6,62,21,11,0
+Centro,9.2,1.07,9.8,3,38,52,7,0
+Soglia sud,1.1,1.32,1.4,3,12,51,33,1
+Bacino sud,5.0,1.96,9.9,4,7,8,14,66

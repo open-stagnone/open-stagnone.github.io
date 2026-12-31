@@ -32,10 +32,10 @@ def netcdf(U, valori, settore, g):
                 "source": "Landsat Collection 2 livello 2, traccia 190/034, U.S. Geological Survey",
                 "license": "CC BY 4.0",
                 "references": "https://open-stagnone.github.io",
-                "comment": "Celle da 90 metri a oltre 100 metri dalla riva. Temperatura della pelle dell'acqua portata alle 9:50 UTC e alla scala di Landsat 8 e 9. Gradi dell'archivio = temperatura - correzione_satellite - correzione_ora del settore della cella (zero sul mare).",
+                "comment": "Celle da 90 metri a oltre 100 metri dalla riva. Temperatura della pelle dell'acqua portata alle 9:50 UTC e alla scala di Landsat 8 e 9. Gradi dell'archivio = temperatura - correzione_satellite - correzione_ora della zona della cella (zona_ora_cella) (zero sul mare).",
             }
         )
-        for n, q in (("time", len(U)), ("y", P.NY), ("x", P.NX), ("settore", len(S.SETTORI))):
+        for n, q in (("time", len(U)), ("y", P.NY), ("x", P.NX), ("zona_ora", len(S.ZONE_ORA))):
             d.createDimension(n, q)
 
         def variabile(nome, tipo, dimensioni, v, attributi, **altro):
@@ -96,19 +96,19 @@ def netcdf(U, valori, settore, g):
         variabile(
             "correzione_ora",
             "f4",
-            ("time", "settore"),
-            U[[f"ora_{z}" for z in S.SETTORI]].round(3).to_numpy("f4"),
-            {"long_name": "Gradi aggiunti per arrivare alle 9:50 UTC, settore per settore", "units": "K"},
+            ("time", "zona_ora"),
+            U[[f"ora_{z}" for z in S.ZONE_ORA]].round(3).to_numpy("f4"),
+            {"long_name": "Gradi aggiunti per arrivare alle 9:50 UTC, zona per zona", "units": "K"},
         )
         variabile(
-            "settore_cella",
+            "zona_ora_cella",
             "i1",
             ("y", "x"),
             dove,
             {
-                "long_name": "Settore di ogni cella",
+                "long_name": "Zona di ogni cella per la correzione dell'ora: non sono i settori del sito",
                 "flag_values": np.arange(-2, 5, dtype="i1"),
-                "flag_meanings": "vuota mare " + " ".join(S.SETTORI),
+                "flag_meanings": "vuota mare " + " ".join(S.ZONE_ORA),
             },
             zlib=True,
         )
@@ -188,9 +188,12 @@ def main():
         filename="", fileobj=f, mode="wb", compresslevel=9, mtime=0
     ) as c:
         c.write(P.decimi(cubo[:, g.mostra]).tobytes())
+    ora = np.c_[U[[f"ora_{k}" for k in S.ZONE_ORA]].to_numpy(), np.zeros(len(U))][
+        :, z["settore"]
+    ]  # la correzione di ogni cella; per un settore vale la media delle sue
     t = U[["data_utc", "satellite", "scena", "quota_laguna_visibile", "incertezza_k"]].assign(
         correzione_satellite_c=-U.scarto,
-        **{f"correzione_ora_{k}_c": U[f"ora_{k}"] for k in S.SETTORI},
+        **{f"correzione_ora_{k}_c": ora[:, g.zone[k]].mean(1) for k in P.DENTRO},
         **{f"{n}_c": m[n] for n in P.SETTORI},
     )
     P.scrivi_tabella(t, "temperatura_storica.csv")

@@ -36,6 +36,7 @@ QUI = Path(__file__).resolve().parent
 DATI = QUI.parent / "dati"
 EDGE = Path("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe")
 BLU, VERDE, ROSSO, INCHIOSTRO, RIGA = "#2b5fc0", "#1c7c5a", "#c23a5a", "#0a2c33", "#d5e1df"
+BORDO = "#6a1f4e"
 IMMAGINI_LAGUNA = 139  # quelle scaricate da scarica_sentinel_laguna.py, prima di scartare i giorni
 
 
@@ -119,18 +120,31 @@ class Grafico:
         return f'<svg viewBox="0 0 {self.largo} {self.alto}" role="img">{"".join(self.pezzi)}</svg>'
 
 
-def quanto_si_spegne(k):
-    g = Grafico(520, 190, (0, 25), (0, 100), (20, 76, 34, 34))
+def quanto_si_spegne(k, in_piu):
+    g = Grafico(520, 150, (0, 25), (0, 100), (20, 76, 34, 34))
     g.assi((0, 5, 10, 15, 20, 25), (0, 25, 50, 75, 100), "Profondità, metri", "Luce rimasta, %")
     z = np.linspace(0, 25, 120)
     for nome, colore in (("blu", BLU), ("verde", VERDE), ("rosso", ROSSO)):
         g.linea(list(zip(z, 100 * np.exp(-k[f"k_{nome}"] * z))), colore, 2)
+    fitto = np.linspace(0, 6, 80)
+    g.linea(list(zip(fitto, 100 * np.exp(-(k["k_rosso"] + in_piu) * fitto))), BORDO, 2, "4 3")
     for nome, colore, x, y in (
         ("B02 blu", BLU, 25, 100 * np.exp(-k["k_blu"] * 25)),
         ("B03 verde", VERDE, 25, 100 * np.exp(-k["k_verde"] * 25)),
-        ("B04 rosso", ROSSO, 1.6, 23),
+        ("B04 rosso", ROSSO, 1.75, 18),
     ):
         g.testo(g.px(x) + 5, g.py(y) + 3, nome, f"fill:{colore};font-weight:650")
+    # Il red edge sta attaccato all'asse: il nome va fuori, con un filo.
+    x, y = g.px(0.7), g.py(100 * np.exp(-(k["k_rosso"] + in_piu) * 0.7))
+    g.pezzi.append(
+        f'<path d="M{x:.1f} {y:.1f}L{g.px(1.9):.1f} {g.py(41):.1f}" stroke="{BORDO}" stroke-width=".8"/>'
+    )
+    g.testo(
+        g.px(2.0),
+        g.py(41) + 3,
+        "B05 red edge",
+        f"fill:{BORDO};font-weight:650;paint-order:stroke;stroke:#fff;stroke-width:3",
+    )
     return g.svg()
 
 
@@ -292,7 +306,7 @@ def batimetria():
         immagini_laguna=IMMAGINI_LAGUNA,
         laser_laguna=leggi("profondita/profili.json")["ripetute"]["mediana_cm"],
         mappa=la_mappa(esempi),
-        spegne=quanto_si_spegne(largo["numeri"]),
+        spegne=quanto_si_spegne(largo["numeri"], esempi["laguna"]["red_edge_in_piu"]),
         ricerca=la_ricerca(esempi["largo"]),
         confronti=confronti(errori),
     )

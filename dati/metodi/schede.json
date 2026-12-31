@@ -11,5 +11,12 @@
   "acqua/acqua.json": "793ae63f04c317e392f222f73e00cd6b",
   "metodi/temperatura.json": "77de26eac4e5d83c049b4a161295266b",
   "temperatura/storica.json": "6a52c007c17239e1b4c9a5dbd395c0b2"
+ },
+ "correnti": {
+  "correnti/correnti.nc": "e77b05f98cc905c657d4617672be7d6c",
+  "correnti/giorni.json": "8f32e50e07e2abdfbf781480053fce76",
+  "correnti/ricambio.json": "a04ed5967cc5a306c51c9eaf6b33a62c",
+  "geotiff/giorni_in_laguna_estate.tif": "016b252be23ea611e3d0d2577ac2885b",
+  "metodi/correnti.json": "fd5caca10209d98b2270ad7385cfffd9"
  }
 }

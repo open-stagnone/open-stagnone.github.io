@@ -21,6 +21,7 @@ from pathlib import Path
 
 import geopandas as gpd
 import jinja2
+import netCDF4
 import numpy as np
 import pandas as pd
 import rasterio as rio
@@ -28,6 +29,7 @@ from matplotlib.colors import LinearSegmentedColormap
 from PIL import Image
 from pyproj import Transformer
 from rasterio.features import geometry_mask
+from rasterio.warp import Resampling, reproject
 
 from costa import costa_egadi
 from prepara_profondita import in_lettere
@@ -494,7 +496,256 @@ def temperatura():
     )
 
 
-SCHEDE = {"batimetria": batimetria, "temperatura": temperatura}
+# -------------------- I GRAFICI DELLE CORRENTI --------------------
+
+SETTORI = ("bocca_nord", "nord", "centro", "soglia", "sud")
+MESI = "G F M A M G L A S O N D".split()
+
+
+def eta_e_correnti():
+    """L'eta' dell'acqua d'estate e, accanto, la corrente media di tre giorni con vento diverso."""
+    stile = tomllib.loads((QUI / "strati.toml").read_text(encoding="utf-8"))
+    scala = next(s for s in stile["strato"] if s["id"] == "ricambio")["mappa"]
+    colori = LinearSegmentedColormap.from_list("e", scala["colori"], 1024)
+    ovest, sud, est, nord = 273400, 4187700, 279700, 4199600
+    largo, pezzi = 122, []
+    alto = largo * (nord - sud) / (est - ovest)
+    dove = lambda x, y: ((x - ovest) / (est - ovest) * largo, (nord - y) / (nord - sud) * alto)
+    settori = gpd.read_file(DATI / "temperatura" / "settori.geojson").to_crs(32633).set_index("id").geometry
+    mare = gpd.GeoSeries([costa_egadi()], crs=3857).to_crs(32633)
+    griglia = rio.transform.from_origin(ovest, nord, 10, 10)
+    forma = (nord - sud) // 10, (est - ovest) // 10
+    fondo = np.full((*forma, 3), (201, 208, 205), "u1")
+    fondo[geometry_mask([*mare, settori["laguna"]], forma, griglia, invert=True)] = (232, 238, 238)
+    usati.update(("geotiff/giorni_in_laguna_estate.tif", "correnti/correnti.nc"))
+
+    def immagine(foto):
+        memoria = io.BytesIO()
+        Image.fromarray(foto).save(memoria, "PNG", optimize=True)
+        return f'<image href="data:image/png;base64,{base64.b64encode(memoria.getvalue()).decode()}" width="{largo}" height="{alto:.1f}" preserveAspectRatio="none"/>'
+
+    def riquadro(i, titolo, sotto, pezzo):
+        testa = f'<text x="0" y="-15" font-size="9" style="fill:{INCHIOSTRO};font-weight:700">{titolo}</text>'
+        testa += f'<text x="0" y="-4.5" font-size="7.8">{sotto}</text>'
+        pezzi.append(f'<g transform="translate({i * (largo + 11)},26)">{testa}{pezzo}</g>')
+
+    with rio.open(DATI / "geotiff" / "giorni_in_laguna_estate.tif") as d:
+        giorni = np.full(forma, np.nan, "f4")
+        reproject(
+            rio.band(d, 1),
+            giorni,
+            dst_transform=griglia,
+            dst_crs=32633,
+            dst_nodata=np.nan,
+            resampling=Resampling.nearest,
+        )
+    foto = fondo.copy()
+    c_e = np.isfinite(giorni)
+    foto[c_e] = (colori(np.clip(giorni[c_e] / scala["massimo"], 0, 1))[:, :3] * 255).astype("u1")
+    linee = []
+    for nome in SETTORI:
+        for forma_ in getattr(settori[nome], "geoms", [settori[nome]]):
+            punti = "L".join("{:.1f} {:.1f}".format(*dove(*c)) for c in forma_.exterior.simplify(20).coords)
+            linee.append(
+                f'<path d="M{punti}Z" fill="none" stroke="{INCHIOSTRO}" stroke-opacity=".6" stroke-width=".5"/>'
+            )
+    x, y = dove(276956, 4194638)
+    linee.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="none" stroke="{ROSSO}" stroke-width="1.5"/>')
+    riquadro(0, "Età dell'acqua", "luglio e agosto 2024", immagine(foto) + "".join(linee))
+
+    metri = 6.5  # lunghezza di una freccia da 1 cm/s, nelle unita' del disegno
+    with netCDF4.Dataset(DATI / "correnti" / "correnti.nc") as d:
+        xs, ys = d["x"][:].data, d["y"][:].data
+        medie = (
+            np.stack(
+                [d["corrente_est"][:].mean(1).filled(np.nan), d["corrente_nord"][:].mean(1).filled(np.nan)], 1
+            )
+            * 100
+        )
+    vuoto = immagine(fondo)
+    for i, (nome, sotto) in enumerate(
+        (("Brezza", "27 luglio 2024"), ("Maestrale", "2 luglio 2024"), ("Scirocco", "6 luglio 2024"))
+    ):
+        frecce = []
+        passo = 11  # una freccia ogni 550 metri, media delle celle attorno
+        for r in range(0, len(ys) - passo + 1, passo):
+            for c in range(0, len(xs) - passo + 1, passo):
+                e, n = medie[i, :, r : r + passo, c : c + passo]
+                if np.isfinite(e).sum() < passo * passo * 0.5:
+                    continue
+                e, n = np.nanmean(e), np.nanmean(n)
+                forza = np.hypot(e, n)
+                if forza < 0.15:
+                    continue
+                x, y = dove(xs[c : c + passo].mean(), ys[r : r + passo].mean())
+                u, w = e / forza, -n / forza
+                lungo = min(forza, 3) * metri / 2 + 1
+                a, b = (x - u * lungo, y - w * lungo), (x + u * lungo, y + w * lungo)
+                p = 2.2
+                frecce.append(
+                    f"M{a[0]:.1f} {a[1]:.1f}L{b[0]:.1f} {b[1]:.1f}M{b[0] - p * (u - 0.6 * w):.1f} {b[1] - p * (w + 0.6 * u):.1f}L{b[0]:.1f} {b[1]:.1f}L{b[0] - p * (u + 0.6 * w):.1f} {b[1] - p * (w - 0.6 * u):.1f}"
+                )
+        riquadro(
+            i + 1,
+            nome,
+            sotto,
+            f'{vuoto}<path clip-path="url(#riquadro)" d="{"".join(frecce)}" fill="none" stroke="{ACQUA}" stroke-width="1" stroke-linecap="round"/>',
+        )
+    y0 = 26 + alto + 10
+    fermate = "".join(
+        f'<stop offset="{k / (len(scala["colori"]) - 1):.2f}" stop-color="{c}"/>'
+        for k, c in enumerate(scala["colori"])
+    )
+    pezzi.append(
+        f'<defs><linearGradient id="eta">{fermate}</linearGradient><clipPath id="riquadro"><rect width="{largo}" height="{alto:.1f}"/></clipPath></defs>'
+    )
+    pezzi.append(f'<rect x="0" y="{y0:.1f}" width="{largo}" height="7" rx="3" fill="url(#eta)"/>')
+    for v, a in ((0, "start"), (25, "middle"), (50, "end")):
+        pezzi.append(
+            f'<text x="{largo * v / 50}" y="{y0 + 17:.1f}" font-size="8" text-anchor="{a}">{v}{" giorni" if v == 50 else ""}</text>'
+        )
+    x0 = largo + 11
+    pezzi.append(
+        f'<path d="M{x0} {y0 + 4:.1f}h{metri + 2}m-2.6 -1.6l2.6 1.6l-2.6 1.6" fill="none" stroke="{ACQUA}" stroke-width="1" stroke-linecap="round"/>'
+    )
+    pezzi.append(
+        f'<text x="{x0 + metri + 8}" y="{y0 + 7:.1f}" font-size="8">1 cm al secondo, media delle 24 ore</text>'
+    )
+    return f'<svg viewBox="0 0 521 {y0 + 21:.1f}" role="img">{"".join(pezzi)}</svg>'
+
+
+def tre_forze(f):
+    """Le spinte sull'acqua di una cella viste dall'alto, con il nord in su."""
+    cx, cy, scala, pezzi = 98, 84, 300, []
+    pezzi.append(f'<rect x="{cx - 24}" y="{cy - 24}" width="48" height="48" rx="3" fill="#e3efed"/>')
+    for nome, chiave, colore, dx, dy, ancora in (
+        ("Vento", "vento_n", "#5a6b72", 5, 9, "start"),
+        ("Pendenza", "pendenza_n", BLU, -3, -5, "middle"),
+        ("Attrito", "attrito_n", ROSSO, 6, 1, "start"),
+    ):
+        e, n = f[chiave]
+        x, y = cx + e * scala, cy - n * scala
+        lungo = np.hypot(x - cx, y - cy)
+        u, w, p = (x - cx) / lungo, (y - cy) / lungo, 5
+        pezzi.append(
+            f'<path d="M{cx} {cy}L{x:.1f} {y:.1f}M{x - p * (u - 0.6 * w):.1f} {y - p * (w + 0.6 * u):.1f}L{x:.1f} {y:.1f}L{x - p * (u + 0.6 * w):.1f} {y - p * (w - 0.6 * u):.1f}" fill="none" stroke="{colore}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+        )
+        pezzi.append(
+            f'<text x="{x + dx:.1f}" y="{y + dy:.1f}" font-size="9.5" text-anchor="{ancora}" style="fill:{colore};font-weight:700">{nome}</text>'
+        )
+    pezzi.append(f'<circle cx="{cx}" cy="{cy}" r="2.6" fill="{INCHIOSTRO}"/>')
+    return f'<svg viewBox="0 0 210 150" role="img">{"".join(pezzi)}</svg>'
+
+
+def otto_giorni(l):
+    g = Grafico(520, 150, (0, 8), (-19, 16), (20, 10, 24, 28))
+    for v in (-10, 0, 10):
+        y = g.py(v)
+        g.pezzi.append(f'<path d="M{g.px(0):.1f} {y:.1f}H{g.px(8):.1f}" stroke="{RIGA}" stroke-width=".7"/>')
+        g.testo(g.sinistra - 5, y + 3, con_segno(v, 0), ancora="end")
+    for k in range(8):
+        g.testo(g.px(k + 0.5), g.alto - 9, f"{k + 2} luglio", ancora="middle")
+    x = g.px(4)
+    g.pezzi.append(
+        f'<path d="M{x:.1f} {g.sopra}V{g.alto - g.sotto}" stroke="{INCHIOSTRO}" stroke-width=".7" stroke-dasharray="3 2"/>'
+    )
+    g.testo(x - 5, g.sopra - 8, "giorni della taratura", ancora="end")
+    g.testo(x + 5, g.sopra - 8, "giorni mai usati")
+    g.testo(0, g.sopra - 8, "cm")
+    inizio = pd.Timestamp("2025-07-02")
+    ore = [(pd.Timestamp(o) - inizio).total_seconds() / 86400 for o in l["ore"]]
+    g.linea(list(zip(ore, l["misurato"])), "#9aa9ae", 3.2)
+    g.linea(list(zip(ore, l["calcolato"])), ROSSO, 1.3)
+    return g.svg()
+
+
+def un_anno_di_eta(zone):
+    g = Grafico(520, 175, (0.6, 12.4), (0, 50), (20, 84, 24, 28))
+    for v in (0, 10, 20, 30, 40, 50):
+        y = g.py(v)
+        g.pezzi.append(
+            f'<path d="M{g.px(0.6):.1f} {y:.1f}H{g.px(12.4):.1f}" stroke="{RIGA}" stroke-width=".7"/>'
+        )
+        g.testo(g.sinistra - 5, y + 3, str(v), ancora="end")
+    for k, mese in enumerate(MESI):
+        g.testo(g.px(k + 1), g.alto - 9, mese, ancora="middle")
+    g.testo(0, g.sopra - 9, "Giorni")
+    z = {q["id"]: q for q in zone}
+    c = z["centro"]
+    giro = [*zip(range(1, 13), c["giorni_alto"]), *reversed([*zip(range(1, 13), c["giorni_basso"])])]
+    g.pezzi.append(
+        f'<path d="M{"L".join(f"{g.px(a):.1f} {g.py(b):.1f}" for a, b in giro)}Z" fill="{ACQUA}" fill-opacity=".16"/>'
+    )
+    for nome, colore, largo, tratto, alza in (
+        ("nord", BLU, 1.4, "", 6),
+        ("sud", "#a8641a", 1.4, "", -4),
+        ("soglia", "#7a8a90", 1.4, "", 2),
+        ("centro", ACQUA, 2.4, "", 0),
+    ):
+        v = z[nome]["giorni"]
+        g.linea(list(zip(range(1, 13), v)), colore, largo, tratto)
+        g.testo(g.px(12) + 14, g.py(v[-1]) + 3 + alza, z[nome]["nome"], f"fill:{colore};font-weight:700")
+    return g.svg()
+
+
+def il_sale(i):
+    """A sinistra tutte le misure, a destra un punto mese per mese con la fascia fra le ipotesi."""
+    g = Grafico(215, 190, (36.5, 51.5), (36.5, 51.5), (30, 6, 34, 28))
+    g.assi((38, 42, 46, 50), (38, 42, 46, 50), "Misurato da ARPA, psu", "Calcolato, psu")
+    g.linea([(36.5, 36.5), (51.5, 51.5)], INCHIOSTRO, 0.8, "3 2")
+    g.punti([c[2] for c in i["coppie"]], [c[3] for c in i["coppie"]], ACQUA, 2.2, 0.55)
+    primo = "".join(g.pezzi)
+    g = Grafico(290, 190, (0.6, 12.4), (36.5, 51.5), (30, 6, 34, 28))
+    for v in (38, 42, 46, 50):
+        y = g.py(v)
+        g.pezzi.append(
+            f'<path d="M{g.px(0.6):.1f} {y:.1f}H{g.px(12.4):.1f}" stroke="{RIGA}" stroke-width=".7"/>'
+        )
+        g.testo(g.sinistra - 5, y + 3, str(v), ancora="end")
+    for k, mese in enumerate(MESI):
+        g.testo(g.px(k + 1), g.alto - 21, mese, ancora="middle")
+    g.testo(g.sinistra - 5, g.sopra - 9, "Punto fra gli atolli (SM05), psu")
+    p, mesi = i["sm05"], range(1, 13)
+    giro = [*zip(mesi, p["alto"]), *reversed([*zip(mesi, p["basso"])])]
+    g.pezzi.append(
+        f'<path d="M{"L".join(f"{g.px(a):.1f} {g.py(b):.1f}" for a, b in giro)}Z" fill="{ACQUA}" fill-opacity=".16"/>'
+    )
+    g.linea(list(zip(mesi, p["calcolato"])), ACQUA, 2)
+    g.punti(mesi, p["misurato"], ROSSO, 3, 1)
+    g.testo(g.px(5), g.py(39.3), "Misure", f"fill:{ROSSO};font-weight:700")
+    g.testo(g.px(5), g.py(38), "Modello, con la fascia", f"fill:{ACQUA};font-weight:700")
+    return f'<svg viewBox="0 0 521 190" role="img">{primo}<g transform="translate(231,0)">{"".join(g.pezzi)}</g></svg>'
+
+
+def correnti():
+    e, r = leggi("metodi/correnti.json"), leggi("correnti/ricambio.json")
+    estate = {
+        z["id"]: [sum(z[k][6:8]) / 2 for k in ("giorni", "giorni_basso", "giorni_alto")] for z in r["zone"]
+    }
+    b, f = e["ipotesi"]["bocche"], e["forze"]
+    al_giorno = (b["nord"]["entra_m3s"] + b["sud"]["entra_m3s"]) * 86400
+    resta = np.add(np.add(f["vento_n"], f["pendenza_n"]), 0)
+    return dict(
+        intero=lambda x: int(np.floor(x + 0.5)),
+        e=e,
+        r=r,
+        estate=estate,
+        giorni=leggi("correnti/giorni.json")["giorni"],
+        milioni=f["acqua_m3"] / 1e6,
+        entra=al_giorno / 1e6,
+        ingenuo=f["acqua_m3"] / al_giorno,
+        resta=resta,
+        a_mano=100
+        * float(np.sqrt(np.hypot(*resta) / (1026 * 9.81) * f["K"] ** 2 * f["profondita"] ** (1 / 3))),
+        mappe=eta_e_correnti(),
+        freccie=tre_forze(f),
+        livelli=otto_giorni(e["livelli"]),
+        anno=un_anno_di_eta(r["zone"]),
+        sale=il_sale(e["ipotesi"]),
+    )
+
+
+SCHEDE = {"batimetria": batimetria, "temperatura": temperatura, "correnti": correnti}
 
 
 def stampa(nome, contenuto):

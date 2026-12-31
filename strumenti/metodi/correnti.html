@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="utf-8" /><title>Water Age and Depth-Averaged Currents: scheda di metodo</title><link rel="stylesheet" href="stile.css" /></head>
+<body>
+<h1 lang="en">Water Age and Currents</h1>
+<p class="sotto">Come si calcola il movimento dell'acqua, e da quanti giorni è in laguna</p>
+<div class="dati-scheda"><span>Open Stagnone {{ versione }}</span><span>{{ oggi }}</span><span>Anno calcolato: {{ r.anno }}</span><span><a href="https://open-stagnone.github.io/#sezione=strati&amp;strati=ricambio">open-stagnone.github.io</a></span><span>CC BY 4.0</span></div>
+
+{% set c = estate.centro %}{% set k = e.sale.zone.centro %}{% set f = e.forze %}{% set b = e.ipotesi.bocche %}
+<p>Da quanti giorni l'acqua è in laguna non si legge su uno strumento: si calcola. Questo è quindi <b>un modello, non una misura</b>. La scheda dice da che cosa parte, quali conti fa, con quali misure è stato messo alla prova e dove non regge. È uno strato esplorativo: serve a capire e a confrontare, non a progettare opere né a navigare.</p>
+<table>
+<tr><th>Prodotto</th><th>Che cosa dice</th><th>Periodo</th></tr>
+<tr><td><span lang="en">Water Age</span>, la mappa</td><td>Da quanti giorni, in media, l'acqua non tocca il mare aperto</td><td>Luglio e agosto {{ r.anno }}</td></tr>
+<tr><td>Età e sale mese per mese</td><td>Gli stessi giorni e la salinità, in ogni cella</td><td>I dodici mesi del {{ r.anno }}</td></tr>
+<tr><td><span lang="en">Depth-Averaged Currents</span></td><td>Velocità e direzione, media dalla superficie al fondo</td><td>Tre giorni di luglio {{ r.anno }}, ora per ora</td></tr>
+<tr><td>Prove di apertura</td><td>Che cosa cambierebbe aprendo un passaggio</td><td>Da marzo ad agosto {{ r.anno }}</td></tr>
+</table>
+<figure>{{ mappe }}<figcaption>A sinistra l'età dell'acqua, con i settori; il cerchio è il punto degli esempi A e B. A destra la corrente media di una giornata: la marea va e viene, quello che resta è il viaggio vero dell'acqua. Oltre i 3 centimetri al secondo le frecce non si allungano più.</figcaption></figure>
+
+<h2>I dati</h2>
+<p>La laguna è divisa in {{ mila(f.celle) }} celle di 50 metri. Ognuna ricorda i 25 quadrati da 10 metri che contiene, così un canale stretto porta comunque la sua acqua. Il mare aperto comincia dove il fondo supera i quattro metri: lì il modello riceve livello, sale e temperatura.</p>
+<table>
+<tr><th>Ingrediente</th><th>Da dove viene</th></tr>
+<tr><td>Fondale</td><td>In laguna la mappa di Open Stagnone, da Sentinel-2 e ICESat-2 (ha una <a href="https://open-stagnone.github.io/dati/metodi/batimetria.pdf">scheda sua</a>); fuori, Università di Palermo</td></tr>
+<tr><td>Livello del mare</td><td>Mareografo di Marettimo, IOC. Lo zero viene dai passaggi del laser ICESat-2</td></tr>
+<tr><td>Vento</td><td>Aeroporto di Birgi (NOAA) ed ECMWF, uniti con i pesi che meglio rifanno il vento misurato in laguna nel luglio 2025</td></tr>
+<tr><td>Pioggia</td><td>Misurata a Birgi. ECMWF da solo ne metterebbe il doppio</td></tr>
+<tr><td>Sole, aria, umidità, temperatura del mare</td><td>ECMWF, attraverso Open-Meteo</td></tr>
+<tr><td>Sale del mare</td><td>{{ v(r.mare, 1) }} psu, media delle boe Argo attorno a Marsala nel {{ r.anno }}</td></tr>
+<tr><td>Misure per il controllo</td><td>Livelli e galleggianti dell'Università di Palermo, luglio 2025; sale e temperatura di ARPA Sicilia, {{ r.anno }}</td></tr>
+</table>
+
+<h2>Come si muove l'acqua</h2>
+<p>Su ogni metro quadrato d'acqua agiscono tre forze: il <b>vento</b> la trascina, la <b>pendenza</b> del livello la spinge verso il basso, l'<b>attrito</b> del fondo la frena. La somma dice di quanto accelera. Per la direzione est, e allo stesso modo per il nord:</p>
+<div class="formula"><math><mi>ρ</mi><mfrac><mrow><mo>∂</mo><mi>q</mi></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac><mo>=</mo><msub><mi>ρ</mi><mi>a</mi></msub><msub><mi>C</mi><mi>v</mi></msub><mi>W</mi><msub><mi>W</mi><mi>x</mi></msub><mo>−</mo><mi>ρ</mi><mi>g</mi><mi>h</mi><mfrac><mrow><mo>∂</mo><mi>η</mi></mrow><mrow><mo>∂</mo><mi>x</mi></mrow></mfrac><mo>−</mo><mi>ρ</mi><mi>g</mi><mfrac><mrow><mi>q</mi><mo stretchy="false">|</mo><mi>q</mi><mo stretchy="false">|</mo></mrow><mrow><msup><mi>K</mi><mn>2</mn></msup><msup><mi>h</mi><mrow><mn>7</mn><mo>/</mo><mn>3</mn></mrow></msup></mrow></mfrac></math></div>
+<p><i>q</i> è l'acqua che passa per ogni metro di larghezza (velocità per profondità <i>h</i>), <i>η</i> il livello, <i>W</i> il vento, <i>ρ</i> e <i>ρ<sub>a</sub></i> le densità di acqua e aria. <i>C<sub>v</sub></i> = 0,0025 dice quanto il vento trascina, <i>K</i> = 10 quanto il fondo lascia scorrere: un fondo di sabbia nuda avrebbe circa 50, qui frenano le praterie. Poi il livello sale dove entra più acqua di quanta ne esce. Il conto si ripete ogni {{ v(f.passo, 1) }} secondi.</p>
+<div class="esempio">
+<h3>Esempio A. Una cella fra gli atolli, maestrale del {{ data(f.quando) }}</h3>
+<p class="nota">Medie dalle {{ f.ora - 1 }}:30 alle {{ f.ora }}:30, l'ora più ventosa: {{ v(f.vento, 1) }} metri al secondo da {{ f.da }}. La cella è quella del punto SM05 di ARPA, con {{ v(f.profondita, 2) }} metri d'acqua.</p>
+<div style="display:grid;grid-template-columns:1fr 58mm;gap:4mm;align-items:center">
+<table>
+<tr><th>Newton per metro quadrato</th><th class="n">Verso est</th><th class="n">Verso nord</th></tr>
+<tr><td>Vento</td><td class="n">{{ s(f.vento_n[0], 3) }}</td><td class="n">{{ s(f.vento_n[1], 3) }}</td></tr>
+<tr><td>Pendenza del livello</td><td class="n">{{ s(f.pendenza_n[0], 3) }}</td><td class="n">{{ s(f.pendenza_n[1], 3) }}</td></tr>
+<tr><td>Attrito del fondo</td><td class="n">{{ s(f.attrito_n[0], 3) }}</td><td class="n">{{ s(f.attrito_n[1], 3) }}</td></tr>
+<tr class="somma"><td>Somma</td><td class="n">{{ s(f.vento_n[0] + f.pendenza_n[0] + f.attrito_n[0], 3) }}</td><td class="n">{{ s(f.vento_n[1] + f.pendenza_n[1] + f.attrito_n[1], 3) }}</td></tr>
+</table>
+{{ freccie }}
+</div>
+<p>Il vento ha già ammassato l'acqua a sud-est, e la pendenza gli si oppone quasi del tutto. Resta una spinta di {{ v((resta[0] ** 2 + resta[1] ** 2) ** 0.5, 3) }} newton, quasi tutta verso sud. La velocità è quella a cui l'attrito la pareggia: <math><mi>v</mi><mo>=</mo><mi>K</mi><msup><mi>h</mi><mrow><mn>1</mn><mo>/</mo><mn>6</mn></mrow></msup><msqrt><mrow><mi>F</mi><mo>/</mo><mi>ρ</mi><mi>g</mi></mrow></msqrt></math>, cioè <b>{{ v(a_mano, 1) }} centimetri al secondo</b>. Il modello ne dà {{ v((f.velocita[0] ** 2 + f.velocita[1] ** 2) ** 0.5, 1) }}: un vento di {{ v(f.vento * 3.6, 0) }} chilometri l'ora muove l'acqua di {{ v((f.velocita[0] ** 2 + f.velocita[1] ** 2) ** 0.5 * 36, 0) }} metri in un'ora.</p>
+</div>
+
+<h2>L'età dell'acqua</h2>
+<p>L'acqua entra dal mare con età zero e invecchia di un giorno al giorno. Quando due acque si mescolano, l'età diventa la loro media, pesata sui volumi:</p>
+<div class="formula"><math><mfrac><mrow><mo>∂</mo><mo>(</mo><mi>h</mi><mi>a</mi><mo>)</mo></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac><mo>+</mo><mo>∇</mo><mo>·</mo><mo>(</mo><mi>q</mi><mi>a</mi><mo>)</mo><mo>=</mo><mo>∇</mo><mo>·</mo><mo>(</mo><msub><mi>K</mi><mi>d</mi></msub><mi>h</mi><mo>∇</mo><mi>a</mi><mo>)</mo><mo>+</mo><mi>h</mi></math></div>
+<p><i>a</i> è l'età, <i>K<sub>d</sub></i> = 1 m²/s il mescolamento. Il sale si sposta con la stessa formula senza l'ultimo pezzo: non nasce e non sparisce, ma si concentra quando l'acqua evapora.</p>
+<p>Perché non basta contare l'acqua che entra? D'estate dalle due bocche ne entrano in media {{ v(b.nord.entra_m3s + b.sud.entra_m3s, 0) }} metri cubi al secondo, {{ v(entra, 1) }} milioni al giorno. La laguna ne contiene circa {{ v(milioni, 0) }}: se tutto si mescolasse subito, basterebbero {{ v(ingenuo, 0) }} giorni. Ma la marea riporta fuori quasi la stessa acqua che ha portato dentro. Il modello segue anche questo, e per tutta la laguna trova <b>{{ v(estate.laguna[0], 0) }} giorni</b>.</p>
+<figure>{{ anno }}<figcaption>L'età nei settori, mese per mese. La fascia attorno al Centro va dalla più bassa alla più alta fra le {{ r.ipotesi }} ipotesi.</figcaption></figure>
+<div class="esempio">
+<h3>Esempio B. Dal sale ai giorni, a mano</h3>
+<p>L'acqua che resta evapora, e il sale rimane. Se una zona perde <i>E</i> millimetri d'acqua al giorno da uno strato di altezza <i>h</i>, e quella che manca la rimpiazza il mare, sale ed età sono legati:</p>
+<div class="formula"><math><mi>a</mi><mo>=</mo><mfrac><mi>h</mi><mi>E</mi></mfrac><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mfrac><msub><mi>S</mi><mtext>mare</mtext></msub><mi>S</mi></mfrac><mo>)</mo></mrow></math></div>
+<table>
+<tr><th>Centro, luglio e agosto {{ r.anno }}</th><th class="n">Con il sale del modello</th><th class="n">Con il sale misurato da ARPA</th></tr>
+<tr><td>Altezza dell'acqua <i>h</i></td><td class="n">{{ v(k.acqua, 2) }} m</td><td class="n">{{ v(k.acqua, 2) }} m</td></tr>
+<tr><td>Evaporazione <i>E</i>, tolta la pioggia</td><td class="n">{{ v(k.evapora_mm, 1) }} mm al giorno</td><td class="n">{{ v(k.evapora_mm, 1) }} mm al giorno</td></tr>
+<tr><td>Sale <i>S</i> (mare: {{ v(r.mare, 1) }})</td><td class="n">{{ v(k.sale, 1) }} psu</td><td class="n">{{ v(e.sale.misure_centro.sale, 1) }} psu, {{ e.sale.misure_centro.quante }} misure</td></tr>
+<tr class="somma"><td>Età a mano</td><td class="n">{{ v(k.a_mano, 0) }} giorni</td><td class="n">{{ v(e.sale.misure_centro.giorni, 0) }} giorni</td></tr>
+</table>
+<p>Il modello, che segue l'acqua minuto per minuto, dà {{ v(k.giorni, 0) }} giorni. Non è una prova del tutto indipendente, perché altezza ed evaporazione vengono dal modello, ma mostra che l'età calcolata e il sale misurato raccontano la stessa cosa. Il conto vale dove l'acqua nuova arriva quasi dritta dal mare: nel Bacino sud, che riceve anche acqua già salata dal Centro, darebbe {{ v(e.sale.zone.sud.a_mano, 0) }} giorni invece di {{ v(e.sale.zone.sud.giorni, 0) }}.</p>
+</div>
+
+<h2>Quanto sbaglia</h2>
+<p><b>Livelli.</b> L'attrito del fondo e la spinta del vento sono tarati sui livelli. Si sono provate {{ e.livelli.prove }} combinazioni di tre leggi diverse, imponendo i livelli misurati alle due bocche e guardando quello che il modello calcola in mezzo, dietro Isola Lunga (Altavilla Est). La scelta usa i primi quattro giorni, il controllo gli altri quattro: l'errore è di {{ v(r.verifica.livelli.taratura, 1) }} centimetri nei primi e di {{ v(r.verifica.livelli.verifica, 1) }} nei secondi. Fra le combinazioni che tornano, il riferimento è quella che va d'accordo anche con il sale e con la profondità pubblicata della Bocca Nord. Partendo dal solo mareografo di Marettimo l'errore sale a {{ v(r.verifica.livelli.intero, 1) }}.</p>
+<figure>{{ livelli }}<figcaption>Livello ad Altavilla Est, luglio 2025: misurato (grigio) e calcolato (rosso), ognuno rispetto alla propria media, perché gli zeri degli strumenti non sono allineati.</figcaption></figure>
+<p><b>Sale.</b> È la prova che conta di più per l'età, perché il sale si accumula con i giorni. Contro le {{ r.verifica.sale.misure }} misure di ARPA l'errore tipico è di {{ v(r.verifica.sale.errore, 1) }} psu, la correlazione {{ v(r.verifica.sale.correlazione, 2) }}. Rispondere sempre con la media delle misure darebbe un errore di 3,3.</p>
+<figure>{{ sale }}<figcaption>A sinistra le {{ e.ipotesi.coppie|length }} coppie, sei punti per dodici mesi. A destra il punto dell'esempio A. Di ARPA si conosce il mese e non il giorno: il modello è la media del mese.</figcaption></figure>
+<p>Quelle misure sono servite anche a scartare le ipotesi sbagliate, quindi non sono una prova del tutto indipendente. Scegliendo su sei mesi a caso e provando sugli altri sei, l'errore è di {{ v(r.verifica.sale.mai_visti, 1) }} psu.</p>
+{% set g = e.ipotesi.galleggianti %}
+<p><b>Correnti.</b> Qui il controllo è debole, e va detto. Trentacinque galleggianti dell'Università di Palermo, seguiti per due giorni, finiscono per metà entro {{ g[0].mediana }} metri da quelli del modello. Ma con il solo vento, senza corrente, si arriva a {{ g[2].mediana }}, e aumentando un poco la spinta del vento a {{ g[3].mediana }}. Seguono il vento: non provano che la corrente sia giusta.</p>
+
+<h2>Le ipotesi, e la fascia</h2>
+<p>Alcune cose non si sanno con precisione: quanto frena il fondo, quanto è bassa la Bocca Nord, se il mare ha lo stesso livello alle due bocche. Invece di scegliere e tacere, il {{ r.anno }} è stato calcolato una volta per ogni combinazione. Reggono le ipotesi che sbagliano il sale di meno di 2 psu, con uno scarto medio sotto 1. Ogni numero del sito porta la fascia fra la più bassa e la più alta.</p>
+<table>
+<tr><th>Ipotesi che reggono</th><th class="n">Errore sul sale, psu</th><th class="n">Giorni nel Centro</th><th class="n">In tutta la laguna</th></tr>
+{% for i in e.ipotesi.ipotesi %}<tr><td>{% if loop.first %}<b>{{ i.nome|replace(' cm', ' cm') }}</b>{% else %}{{ i.nome|replace(' cm', ' cm') }}{% endif %}</td><td class="n">{{ v(i.errore, 1) }}</td><td class="n">{{ v(i.centro, 0) }}</td><td class="n">{{ v(i.laguna, 0) }}</td></tr>
+{% endfor %}
+</table>
+<p class="nota">Luglio e agosto {{ r.anno }}. Nel sito la fascia del Centro va da {{ v(c[1], 0) }} a {{ v(c[2], 0) }}, perché il minimo e il massimo si prendono mese per mese. Le prove su fondale, livello, mescolamento ed evaporazione cambiano una cosa sola rispetto ad «Attrito più forte nei bassifondi». Scartate: mare un centimetro più alto a sud (errore {{ v(e.ipotesi.scartate.sud_piu_1, 1) }}), vento solo da ECMWF ({{ v(e.ipotesi.scartate.vento_ecmwf, 1) }}), Bocca Nord a 30 cm insieme all'attrito più forte nei bassifondi ({{ v(e.ipotesi.scartate.soglia_bassa, 1) }}).</p>
+<p>Un centimetro di differenza fra il livello del mare a nord e a sud sposta l'età nel Centro di 4–6 giorni. È il motivo per cui la <b>forma</b> della mappa, con il massimo lontano dalle bocche, è più sicura dei <b>numeri</b>.</p>
+
+<h2>Se si aprisse un passaggio</h2>
+<p>Ogni opera si prova rifacendo il conto da marzo ad agosto con e senza, per le ipotesi che reggono. In un canale l'acqua corre secondo il dislivello fra mare e laguna (formula di Strickler, con <i>K<sub>c</sub></i> = 30):</p>
+<div class="formula"><math><mi>Q</mi><mo>=</mo><msub><mi>K</mi><mi>c</mi></msub><mi>B</mi><mi>h</mi><msup><mrow><mo>(</mo><mfrac><mrow><mi>B</mi><mi>h</mi></mrow><mrow><mi>B</mi><mo>+</mo><mn>2</mn><mi>h</mi></mrow></mfrac><mo>)</mo></mrow><mrow><mn>2</mn><mo>/</mo><mn>3</mn></mrow></msup><msqrt><mfrac><mrow><mi mathvariant="normal">Δ</mi><mspace width="0.12em"/><mi>η</mi></mrow><mi>L</mi></mfrac></msqrt></math></div>
+{% set q = e.canale %}
+<div class="esempio">
+<h3>Esempio C. Il canale di Altavilla riaperto, {{ data(q.quando) }}</h3>
+<p>Largo <i>B</i> = 30 metri, lungo <i>L</i> = {{ mila(q.lungo) }}, con {{ v(q.acqua, 2) }} metri d'acqua. Alle ore {{ q.ora }} il mare è a {{ s(q.mare_cm, 1) }} centimetri e la laguna a {{ s(q.laguna_cm, 1) }}: passano <b>{{ v(q.a_mano, 1) }} metri cubi al secondo</b>, e tanti ne dà il modello ({{ v(q.modello, 1) }}). In quel giorno di brezza ne entrano {{ v(q.entra_m3 / 1000, 0) }} mila metri cubi e ne escono {{ v(q.esce_m3 / 1000, 0) }} mila: il canale non riempie la laguna, scambia acqua vecchia con acqua nuova.</p>
+</div>
+<table>
+<tr><th>Prova</th><th class="n">Giorni in meno nel Centro</th><th class="n">Fra le ipotesi</th><th class="n">Sale, psu</th></tr>
+{% for o in r.opere %}<tr><td>{{ o.nome }}, {{ o.breve }}</td><td class="n">{{ intero(-o.giorni) }}</td><td class="n">da {{ intero(-o.alto) }} a {{ intero(-o.basso) }}</td><td class="n">{{ s(o.sale, 1) }}</td></tr>
+{% endfor %}
+</table>
+<p>Oggi nel Centro sono {{ v(r.oggi.giorni, 0) }} giorni. Larghezze, profondità e portata della pompa le abbiamo scelte noi. L'ordine fra le prove è quasi lo stesso in tutte le ipotesi e conta più dei singoli numeri. Nessuna rinfresca davvero l'acqua: d'estate la temperatura media del Centro cambia al massimo di un decimo di grado.</p>
+
+<h2>Dove non fidarsi</h2>
+<ul>
+<li><b>La Bocca Nord.</b> La mappa da satellite lì dà 45 centimetri d'acqua, una misura pubblicata 30. Sotto il mezzo metro la mappa non ha controlli, e quella soglia decide quanta acqua entra da nord.</li>
+<li><b>La superficie sotto vento.</b> C'è una velocità sola per tutta la colonna: in superficie l'acqua corre di più, sul fondo può andare al contrario.</li>
+<li><b>Che cosa manca.</b> Onde, scarichi e pioggia che arriva da terra non sono calcolati.</li>
+<li><b>Gli altri anni.</b> È stato calcolato solo il {{ r.anno }}. Un anno più ventoso o più piovoso darebbe numeri diversi.</li>
+<li><b>Le tre giornate di corrente.</b> Sono esempi veri, non medie: servono a vedere come cambia il giro dell'acqua con il vento.</li>
+</ul>
+<p>La misura che servirebbe di più è il livello alle due bocche, nello stesso periodo e con lo stesso zero, anche per pochi giorni.</p>
+
+<h2>Come rifarla</h2>
+<p>Dati e codice sono pubblici: <a href="https://github.com/open-stagnone/open-stagnone.github.io/tree/main/strumenti/modello">github.com/open-stagnone/open-stagnone.github.io</a>, cartella <code>strumenti/modello</code>, con la sua guida. Un anno si calcola in circa cinque minuti su un computer normale.</p>
+<table>
+<tr><th>Script</th><th>Che cosa fa</th></tr>
+<tr><td><code>stagnone2d.py</code></td><td>Il modello</td></tr>
+<tr><td><code>prove_note.py</code></td><td>Undici prove con soluzione nota: si ferma se una non torna</td></tr>
+<tr><td><code>fondale.py</code>, <code>forzanti.py</code>, <code>prepara.py</code></td><td>Scaricano e ordinano i dati</td></tr>
+<tr><td><code>livelli.py</code>, <code>prove.py</code>, <code>confronto.py</code></td><td>Taratura, ipotesi, confronto con le misure</td></tr>
+<tr><td><code>verifiche.py</code>, <code>giorni.py</code>, <code>esporta.py</code></td><td>Galleggianti, le tre giornate, i file del sito</td></tr>
+<tr><td><code>esempi.py</code></td><td>Gli esempi di questa scheda</td></tr>
+</table>
+<h3>Come citarla</h3>
+<p class="cita">Open Stagnone ({{ anno_scheda }}). Water Age and Depth-Averaged Currents. Versione {{ versione }}. https://open-stagnone.github.io. Con dati di: Università di Palermo, NOAA, ECMWF, IOC, Argo, ARPA Sicilia.</p>
+<h3>Riferimenti</h3>
+<ul class="riferimenti">
+<li>Università di Palermo (2026). Fondale, livelli, vento e galleggianti dello Stagnone. Zenodo. <a href="https://doi.org/10.5281/zenodo.25524111">doi.org/10.5281/zenodo.25524111</a></li>
+<li>Ingrassia, Nasello e Ciraolo (2024). Hydrodynamic Modelling in a Mediterranean Coastal Lagoon: The Case of the Stagnone Lagoon, Marsala. <i>Water</i>, 16. <a href="https://doi.org/10.3390/w16182602">doi.org/10.3390/w16182602</a></li>
+<li>Delhez E.J.M., Campin J.M., Hirst A.C. e Deleersnijder E. (1999). Toward a general theory of the age in ocean modelling. <i>Ocean Modelling</i>, 1. <a href="https://doi.org/10.1016/S1463-5003(99)00003-7">doi.org/10.1016/S1463-5003(99)00003-7</a></li>
+<li>Bates P.D., Horritt M.S. e Fewtrell T.J. (2010). A simple inertial formulation of the shallow water equations for efficient two-dimensional flood inundation modelling. <i>Journal of Hydrology</i>, 387. <a href="https://doi.org/10.1016/j.jhydrol.2010.03.027">doi.org/10.1016/j.jhydrol.2010.03.027</a></li>
+<li>Sea Level Station Monitoring Facility, IOC. <a href="https://doi.org/10.14284/482">doi.org/10.14284/482</a></li>
+<li>Argo, dati e metadati dei galleggianti. SEANOE. <a href="https://doi.org/10.17882/42182">doi.org/10.17882/42182</a></li>
+<li>ARPA Sicilia, monitoraggio delle acque di transizione, dati {{ r.anno }}. <a href="https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/">arpa.sicilia.it</a></li>
+</ul>
+</body>
+</html>

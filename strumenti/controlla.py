@@ -78,6 +78,7 @@ CATALOGHI = {
     "dati/profondita/laser_fuori.json",
     "dati/metodi/batimetria.json",
     "dati/metodi/temperatura.json",
+    "dati/metodi/correnti.json",
     "dati/metodi/schede.json",
     "dati/profondita/mappa.json",
     "dati/profondita/mare.json",

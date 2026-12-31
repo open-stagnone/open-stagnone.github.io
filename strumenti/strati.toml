@@ -33,7 +33,7 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.23"
+versione = "0.24"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -49,7 +49,7 @@ mancano = [
     ["fish", "Campionamenti sott'acqua", "In <<vuoti>> quadrati su <<quadrati>> non risulta nessuna specie sommersa; in <<deserti>> nessuna specie d'acqua, nemmeno uccelli."],
 ]
 
-# I colori che cambiano con "Colori per daltonici": quello di sempre e il suo sostituto. Le profondita' vanno dal giallo al viola scuro (viridis),
+# I colori che cambiano con "Colorblind": quello di sempre e il suo sostituto. Le profondita' vanno dal giallo al viola scuro (viridis),
 # con la luminosita' che cala sempre; gli anni della riva dal blu al giallo. Scelti simulando i tre tipi di daltonismo (Machado e altri, 2009).
 [daltonici]
 "#f3b56b" = "#fde725"
@@ -403,6 +403,7 @@ unita = "°C"
 
 [[strato]]
 id = "ricambio"
+scheda = "dati/metodi/correnti.pdf"
 credito = "Modello Open Stagnone"
 titolo = "Water Age"
 breve = "Da quanti giorni, in media, l'acqua non tocca il mare aperto"
@@ -440,6 +441,7 @@ unita = "giorni"
 
 [[strato]]
 id = "correnti"
+scheda = "dati/metodi/correnti.pdf"
 credito = "Modello Open Stagnone"
 titolo = "Depth-Averaged Currents"
 breve = "Come si muove l'acqua, ora per ora, con tre venti"
@@ -1178,6 +1180,7 @@ codice = "storica/serie.py"
 
 [[tabella]]
 id = "ricambio_mesi"
+scheda = "dati/metodi/correnti.pdf"
 titolo = "Ricambio, i dodici mesi del 2024"
 testo = "Un GeoTIFF con dodici bande, una per mese: giorni passati in media dall'ultimo contatto con il mare, cella per cella."
 stato = "esplorativo"
@@ -1191,6 +1194,7 @@ codice = "modello/stagnone2d.py"
 
 [[tabella]]
 id = "sale_mesi"
+scheda = "dati/metodi/correnti.pdf"
 titolo = "Sale calcolato, i dodici mesi del 2024"
 testo = "Un GeoTIFF con dodici bande, una per mese: salinità media in psu, cella per cella, dallo stesso modello."
 stato = "esplorativo"

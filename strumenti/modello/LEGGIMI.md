@@ -42,16 +42,16 @@ Le misure di sale di ARPA sono servite a scartare le ipotesi che non reggono, qu
 
 Ogni numero pubblicato porta una fascia: è il risultato più basso e più alto fra le ipotesi che reggono insieme livelli e sale.
 
-| Ipotesi | Errore sul sale, psu | Giorni in laguna fra gli atolli, luglio e agosto 2024 |
+| Ipotesi | Errore sul sale, psu | Giorni nel settore Centro, luglio e agosto 2024 |
 |---|---|---|
-| **Riferimento:** attrito uguale ovunque, Bocca Nord bassa come nella misura pubblicata (30 cm) | 1,5 | 35 |
-| Attrito che cresce un poco nei bassifondi, Bocca Nord della mappa da satellite (45 cm) | 1,7 | 39 |
-| Attrito uguale ovunque, Bocca Nord della mappa da satellite | 1,9 | 23 |
-| Attrito che cresce molto nei bassifondi | 1,7 | 39 |
-| Fondale di Palermo ovunque | 1,6 | 34 |
-| Mare un centimetro più basso a sud che a nord | 1,6 | 31 |
+| **Riferimento:** attrito uguale ovunque, Bocca Nord bassa come nella misura pubblicata (30 cm) | 1,5 | 40 |
+| Attrito che cresce un poco nei bassifondi, Bocca Nord della mappa da satellite (45 cm) | 1,7 | 43 |
+| Attrito uguale ovunque, Bocca Nord della mappa da satellite | 1,9 | 29 |
+| Attrito che cresce molto nei bassifondi | 1,7 | 40 |
+| Fondale di Palermo ovunque | 1,6 | 38 |
+| Mare un centimetro più basso a sud che a nord | 1,6 | 37 |
 | Mescolamento tre volte più forte | 1,8 | 30 |
-| Evaporazione più bassa | 1,6 | 39 |
+| Evaporazione più bassa | 1,6 | 43 |
 
 Scartate, perché sbagliano il sale di oltre 2 psu: mare un centimetro più alto a sud (2,1); vento solo da ECMWF (2,1); bocca Nord bassa insieme all'attrito che cresce nei bassifondi (4,3).
 
@@ -71,6 +71,7 @@ python prove.py interventi 8
 python verifiche.py livelli base && python verifiche.py galleggianti base
 python giorni.py          # correnti ora per ora di brezza, maestrale e scirocco
 python esporta.py         # scrive dati/correnti e i GeoTIFF
+python esempi.py          # gli esempi svolti della scheda di metodo, dati/metodi/correnti.json
 ```
 
 `ingressi/` e `risultati/` si creano da soli e non stanno nel repository.

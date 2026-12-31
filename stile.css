@@ -1602,7 +1602,9 @@ summary::-webkit-details-marker {
 }
 .linguette {
   display: flex;
-  gap: clamp(8px, 2.6vw, 12px);
+  justify-content: space-between;
+  gap: 7px;
+  container-type: inline-size;
   margin: 10px 0 14px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -1612,7 +1614,9 @@ summary::-webkit-details-marker {
   flex: none;
   min-height: 44px;
   color: var(--tenue);
-  font-size: clamp(0.8125rem, 3.5vw, 0.9rem);
+  /* Le cinque voci insieme sono larghe 22,3 volte il carattere: si stringe quel poco che serve, anche accanto alla barra di
+     scorrimento, perche' l'ultima non resti tagliata. */
+  font-size: clamp(0.6875rem, (100cqw - 28px) / 22.6, 0.9rem);
   font-weight: 650;
   white-space: nowrap;
 }

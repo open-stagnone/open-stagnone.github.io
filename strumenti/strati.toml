@@ -33,7 +33,7 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.19"
+versione = "0.20"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -494,10 +494,10 @@ codice = "prepara_burrasche.py"
 [[strato]]
 id = "batimetria"
 famiglia = "fondo"
-voce = "Laguna"
+voce = "Laguna e costa"
 credito = "Copernicus Sentinel-2 e ICESat-2, NASA"
 titolo = "Satellite-Derived Bathymetry, lagoon and nearshore"
-breve = "Quanto è profonda la laguna e il mare subito fuori, dai colori del satellite"
+breve = "La laguna e il mare vicino a riva, fino a Trapani"
 variabile = "Profondità sotto il livello tipico dell'acqua, m"
 dato = "Sentinel-2 L2A (B02, B03, B04, B05, B08), tarato su ICESat-2 ATL24"
 periodo = "<<mappa_dal>>–<<fuori_al>>, giorni limpidi"
@@ -538,7 +538,7 @@ famiglia = "fondo"
 voce = "Completa"
 credito = "Copernicus Sentinel-2, ICESat-2 ed EMODnet Bathymetry"
 titolo = "Satellite-Derived Bathymetry, lagoon to 25 m"
-breve = "Quanto è profonda l'acqua dalla laguna alle Egadi, fino a 25 metri"
+breve = "Dalla laguna alle Egadi, fino a 25 metri"
 variabile = "Profondità sotto il livello tipico dell'acqua, m"
 dato = "Sentinel-2 L2A, tarato su ICESat-2 e, al largo, sui rilievi in EMODnet"
 periodo = "<<mappa_dal>>–<<largo_al>>, giorni limpidi"

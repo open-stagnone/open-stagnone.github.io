@@ -158,6 +158,8 @@ function aggiorna({ alPosto }) {
     if (v.scelta) {
       $('.scelta', e).hidden = !attivo;
       $$('[data-scelta]', e).forEach((b) => b.setAttribute('aria-pressed', b.dataset.scelta === attivo?.id));
+      /* Il sottotitolo dice che cosa si vede con questa scelta; a scheda spenta, che cosa c'e' in tutta la famiglia. */
+      $('.nome small', e).innerHTML = uniti((attivo || v).breve);
       if (attivo) $('img', e).src = `${cartella(attivo)}/miniature/${attivo.id}.webp`;
     }
     corpo.hidden = !attivo;

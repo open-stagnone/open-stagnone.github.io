@@ -240,7 +240,9 @@ def numeri_schede():
         leggi(DATI / "riva" / "riva.json")["controlli"]["due_metri"],
     )
     regione, ispra = posidonia_in_laguna()
-    fuori, largo = (leggi(DATI / "profondita" / f"{nome}.json") for nome in ("mare", "largo"))
+    fuori, largo, echi = (
+        leggi(DATI / "profondita" / f"{nome}.json") for nome in ("mare", "largo", "laser_fuori")
+    )
     migliaia = lambda v: f"{v:,}".replace(",", ".")
     return {
         "largo_giorni": largo["giorni"],
@@ -270,6 +272,16 @@ def numeri_schede():
         "fuori_laser_primo": giorno(fuori["laser"]["primo"]),
         "fuori_laser_ultimo": giorno(fuori["laser"]["ultimo"]),
         "fuori_date": fuori["laser"]["date"],
+        "echi_tratti": migliaia(echi["tratti"]),
+        "echi_date": echi["date"],
+        "echi_dal": giorno(echi["primo"]),
+        "echi_al": giorno(echi["ultimo"]),
+        "echi_cm": echi["ripetute_cm"],
+        "echi_falsi": echi["falsi"],
+        "echi_massima": round(echi["massima"]),
+        "echi_passaggi": echi["passaggi"],
+        "echi_passaggi_dal": giorno(echi["passaggio_primo"]),
+        "echi_passaggi_al": giorno(echi["passaggio_ultimo"]),
         "estate_pm": virgola(dubbio("estate_mattina")),
         "pomeriggio_pm": virgola(dubbio("estate_pomeriggio")),
         "notte_pm": virgola(dubbio("estate_notte")),

@@ -40,7 +40,7 @@ export async function leggiCatalogo() {
 const TIPI = { fill: ['f', 'l'], line: ['l'], circle: ['c', 't'], punti: ['p'] };
 const livelli = (s) =>
   s.tipo === 'geojson'
-    ? TIPI[s.stile.tipo].map((x) => `${s.id}-${x}`)
+    ? [...(s.linee ? [`${s.id}-linee`] : []), ...TIPI[s.stile.tipo].map((x) => `${s.id}-${x}`)]
     : [s.id, `${s.id}-credito`, ...(s.linee ? [`${s.id}-linee`, `${s.id}-numeri`] : [])];
 /* Le mappe a colori coprono tutta l'acqua: se ne vede una per volta. */
 export const colorata = (s) => s.tipo === 'raster' || s.colorata;
@@ -68,6 +68,9 @@ function sopra(s) {
     .find((id) => mappa.getLayer(id));
   return vicino || primoNome();
 }
+
+const fonda = ['>=', ['get', 'p'], 5];
+const coloreLinee = (quale) => (quale === 'mappa' ? '#0a2c33' : '#ffffff');
 
 function crea(s) {
   if (s.creato || s.tipo === 'correnti') return;
@@ -118,6 +121,20 @@ function crea(s) {
   }
   mappa.addSource(s.id, { type: 'geojson', data: s.file, attribution: esc(s.credito) });
   const q = s.stile;
+  /* Sotto le misure del laser, le linee di dove e' passato. */
+  if (s.linee) {
+    mappa.addSource(`${s.id}-linee`, { type: 'geojson', data: s.linee });
+    aggiungi(
+      'linee',
+      'line',
+      {
+        'line-color': coloreLinee(sfondo),
+        'line-opacity': 0.32,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.6, 14, 1.4],
+      },
+      { source: `${s.id}-linee` },
+    );
+  }
   if (q.tipo === 'fill') {
     aggiungi('f', 'fill', { 'fill-color': tinta(q), 'fill-opacity': opacita(q), 'fill-antialias': !q.contorni });
     const largo = q.spessore ?? 1;
@@ -133,9 +150,10 @@ function crea(s) {
     aggiungi('p', 'circle', {
       'circle-color': tinta(q),
       'circle-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 11, 2, 14, 4.2, 17, 9],
-      'circle-stroke-color': '#0a2c33',
-      'circle-stroke-opacity': 0.45,
-      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 12, 0, 14, 0.8],
+      /* I colori del profondo si perderebbero sul mare scuro: hanno un bordo chiaro. */
+      'circle-stroke-color': ['case', fonda, '#ffffff', '#0a2c33'],
+      'circle-stroke-opacity': ['case', fonda, 0.85, 0.45],
+      'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 12, ['case', fonda, 0.8, 0], 14, 0.8],
     });
   if (q.tipo === 'circle') {
     aggiungi('c', 'circle', {
@@ -314,8 +332,13 @@ async function interroga(e) {
     const punti = ['circle', 'punti'].includes(s.stile.tipo),
       riga = s.stile.tipo === 'line',
       trovati = mappa.queryRenderedFeatures(punti || riga ? riquadro : e.point, {
-        layers: livelli(s).filter((id) => mappa.getLayer(id) && (riga || !id.endsWith('-l'))),
+        layers: livelli(s).filter((id) => mappa.getLayer(id) && (riga || !/-(l|linee)$/.test(id))),
       });
+    /* Lontano dalle misure si puo' toccare la linea del passaggio. */
+    if (!trovati.length && s.popup_linee) {
+      const [passo] = mappa.queryRenderedFeatures(riquadro, { layers: [`${s.id}-linee`] });
+      if (passo) voci.push(`<div class="voce"><p>${s.popup_linee.replace('{data}', esc(passo.properties.data))}</p></div>`);
+    }
     if (!trovati.length || visti.has(s.id)) continue;
     if (punti) trovati.sort((a, b) => lontano(a) - lontano(b));
     visti.add(s.id);
@@ -345,5 +368,7 @@ export function avviaStrati() {
       mappa.setPaintProperty(`${s.id}-t`, 'text-color', colore);
       mappa.setPaintProperty(`${s.id}-t`, 'text-halo-color', alone);
     }
+    for (const s of catalogo.strati.filter((x) => x.creato && x.popup_linee))
+      mappa.setPaintProperty(`${s.id}-linee`, 'line-color', coloreLinee(nuovo));
   });
 }

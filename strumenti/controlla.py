@@ -72,6 +72,8 @@ CATALOGHI = {
     "dati/correnti/maestrale.bin.gz",
     "dati/correnti/scirocco.bin.gz",
     "dati/profondita/profili.json",
+    "dati/profondita/profondita_laser.geojson",  # per i profili della sezione Analisi
+    "dati/profondita/laser_fuori.json",
     "dati/profondita/mappa.json",
     "dati/profondita/mare.json",
     "dati/profondita/largo.json",
@@ -424,6 +426,25 @@ def controlla_profondita():
     verifica(
         len({p["id"] for p in profili["profili"]}) == len(profili["profili"]), "profondita': profili doppi"
     )
+
+
+def controlla_laser_fuori():
+    """La mappa del laser contiene tutta la laguna e tutto il mare, con gli stessi valori delle due tabelle."""
+    cartella = DATI / "profondita"
+    scheda, valori = leggi(cartella / "laser_fuori.json"), []
+    for nome in ("profondita_laser", "laser_fuori"):
+        with open(cartella / f"{nome}.csv", encoding="utf-8") as f:
+            valori += [float(r["profondita_m"]) for r in csv.DictReader(f)]
+    punti = [f["properties"]["p"] for f in leggi(cartella / "laser_tutti.geojson")["features"]]
+    verifica(punti == valori, "laser: tabelle e mappa non coincidono, lancia prepara_laser_fuori.py")
+    dentro = leggi(cartella / "profili.json")["tratti"]
+    verifica(len(valori) - dentro == scheda["tratti"], "laser fuori: numero di tratti sbagliato")
+    verifica(max(punti) < 25, "laser fuori: profondita' impossibili")
+    linee = leggi(cartella / "laser_passaggi.geojson")["features"]
+    date = {f["properties"]["data"] for f in linee}
+    verifica(len(date) == scheda["passaggi"], "laser: date dei passaggi diverse")
+    con_misure = {f["properties"]["data"] for f in leggi(cartella / "laser_tutti.geojson")["features"]}
+    verifica(con_misure <= date, "laser: misure in date senza passaggio")
 
 
 def controlla_batimetria():
@@ -798,6 +819,7 @@ def main():
     controlla_acqua()
     controlla_correnti()
     controlla_profondita()
+    controlla_laser_fuori()
     controlla_batimetria()
     controlla_batimetria_mare()
     controlla_batimetria_largo()

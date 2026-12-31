@@ -33,7 +33,7 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.18"
+versione = "0.19"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -578,39 +578,43 @@ unita = "m"
 id = "profondita"
 credito = "ICESat-2, NASA"
 titolo = "Lidar Bathymetry"
-breve = "La profondità misurata dal laser di un satellite"
+breve = "La profondità misurata dal laser di un satellite, in laguna e fuori"
 variabile = "Profondità sotto il livello tipico dell'acqua, m"
 dato = "ICESat-2 ATL24 v3, NASA"
-periodo = "Dal <<laser_primo>> al <<laser_ultimo>>"
-campione = "<<laser_tratti>> tratti in <<laser_date>> date"
+periodo = "Dal <<laser_primo>> al <<echi_al>>"
+campione = "<<laser_tratti>> tratti in laguna, <<echi_tratti>> fuori; <<echi_passaggi>> date di passaggio"
 risoluzione = "10 m lungo la traccia; impronta di circa 11 m"
-incertezza = "<<laser_cm>> cm fra date diverse (mediana di <<laser_confronti>> confronti)"
+incertezza = "Fra date diverse <<laser_cm>> cm in laguna, <<echi_cm>> fuori (mediane)"
 stato = "validato"
-testo = "Il laser verde di un satellite della NASA attraversa l'acqua e misura il fondo lungo linee sottili. È la misura con cui è tarata la mappa continua. Si riconosce lo scalino fra il bacino sud, profondo più di due metri, e quello nord, attorno a un metro: è la barriera di Posidonia."
+testo = "Il laser verde di un satellite della NASA attraversa l'acqua e misura il fondo lungo linee sottili. I punti colorati sono le misure; le linee chiare sono i passaggi. Dove c'è la linea ma non i punti il laser ha visto la superficie e non il fondo, perché l'acqua era torbida, troppo profonda o troppo bassa. Sono le misure con cui sono tarate o controllate le mappe continue. In laguna si riconosce lo scalino fra il bacino sud, profondo più di due metri, e quello nord, attorno a un metro: è la barriera di Posidonia. Fuori il laser legge bene i primi metri vicino a riva, e più giù quasi solo la sabbia: la misura più profonda è a <<echi_massima>> metri."
 gruppo = "fondale"
 analisi = "profondita"
 tipo = "geojson"
 ordine = 64
-file = "dati/profondita/profondita_laser.geojson"
+file = "dati/profondita/laser_tutti.geojson"
+linee = "dati/profondita/laser_passaggi.geojson"      # dove il laser e' passato, anche senza leggere il fondo
+inquadra = "laguna"
 scarica = "dati/profondita/profondita_laser.csv"
 popup = "Profondità<b>{metri}</b>{data}"
+popup_linee = "Passaggio del laser<b>{data}</b>qui il fondo non è stato letto"
 fonte = "ICESat-2 ATL24 versione 3, NASA NSIDC DAAC. Elaborazione Open Stagnone"
 licenza = "CC BY 4.0, da dati pubblici"
-metodo = "Mediana di almeno tre echi del fondo ogni 10 metri, ad almeno 20 metri dalla riva. Con l'acqua a specchio lo strumento vede due falsi fondi, sempre a 0,70 e 1,10 metri: quegli echi sono stati tolti. Le profondità sono riferite al livello mediano dell'acqua in tutte le date, così giorni diversi si possono confrontare."
+metodo = "Mediana di almeno tre echi del fondo ogni 10 metri, ad almeno 20 metri dalla riva. Con l'acqua a specchio lo strumento vede due falsi fondi, sempre a 0,70 e 1,10 metri: quegli echi sono stati tolti. Le profondità sono riferite al livello mediano dell'acqua in tutte le date, così giorni diversi si possono confrontare. Fuori si scartano anche i tratti con gli echi sparsi su più di un metro, quelli che non somigliano ai vicini, e <<echi_falsi>> falsi fondi: mezzo metro d'acqua in mare aperto, dove il fondo è molto più giù. Le linee uniscono i punti in cui il laser ha visto la superficie, con il cielo sereno."
 limite = "Dentro le praterie può misurare la cima delle foglie. Mancano le zone più basse di mezzo metro e tutto quello che sta fra le tracce. Non usare per la navigazione."
 riferimenti = [["ICESat-2 L3A Along Track Coastal and Nearshore Bathymetry, versione 3", "https://doi.org/10.5067/ATLAS/ATL24.003"]]
-codice = "prepara_profondita.py"
+codice = "prepara_laser_fuori.py"
 
 [strato.stile]
 tipo = "punti"
 campo = "p"
-gradi = [[0, "#f3b56b"], [0.5, "#fff4c2"], [1.0, "#8fe0cf"], [1.5, "#3fb2e8"], [2.0, "#4789e7"], [2.5, "#5c65e0"], [3.0, "#7a45d6"]]
+gradi = [[0, "#f3b56b"], [0.5, "#fff4c2"], [1.0, "#8fe0cf"], [1.5, "#3fb2e8"], [2.0, "#4789e7"], [2.5, "#5c65e0"], [3.0, "#7a45d6"], [5, "#5b38b8"], [10, "#3f3098"], [15, "#2a2b78"], [20, "#18275c"]]
 
 [strato.legenda]
-titolo = "Metri sotto il livello tipico dell'acqua"
-colori = ["#f3b56b", "#fff4c2", "#8fe0cf", "#3fb2e8", "#4789e7", "#5c65e0", "#7a45d6"]
-intervallo = [0, 3]
-tacche = [[0, "0"], [0.5, "0,5"], [1, "1"], [1.5, "1,5"], [2, "2"], [3, "3 m"]]
+titolo = "Metri sotto il livello tipico dell'acqua; le linee chiare sono i passaggi"
+colori = ["#f3b56b", "#fff4c2", "#8fe0cf", "#3fb2e8", "#4789e7", "#5c65e0", "#7a45d6", "#5b38b8", "#3f3098", "#2a2b78", "#18275c"]
+soglie = [0, 0.5, 1, 1.5, 2, 2.5, 3, 5, 10, 15, 20]      # gli stessi colori della batimetria completa
+intervallo = [0, 20]
+tacche = [[0, "0"], [1, "1"], [2, "2"], [3, "3"], [5, "5"], [10, "10"], [20, "20 m"]]
 
 
 [[strato]]
@@ -1309,8 +1313,22 @@ riferimenti = [["EMODnet Digital Bathymetry, DTM 2024", "https://doi.org/10.1277
 codice = "prepara_batimetria_largo.py"
 
 [[tabella]]
+id = "laser_fuori"
+titolo = "Profondità misurata dal laser fuori dalla laguna, tutti i tratti"
+testo = "Ogni misura buona del fondo fuori dalla laguna, da Capo Lilibeo a Trapani e alle Egadi: data, posizione, profondità, quota del fondo, livello dell'acqua. Comprende anche i punti in cui le mappe non arrivano."
+gruppo = "fondale"
+scarica = "dati/profondita/laser_fuori.csv"
+stato = "validato"
+fonte = "ICESat-2 ATL24 versione 3, NASA NSIDC DAAC. Elaborazione Open Stagnone"
+periodo = "Dal <<echi_dal>> al <<echi_al>>, <<echi_date>> date"
+licenza = "CC BY 4.0"
+metodo = "Come in laguna, ma si scartano anche i tratti con gli echi sparsi su più di un metro, quelli che non somigliano ai vicini lungo la traccia e i falsi fondi poco sotto la superficie in mare aperto (<<echi_falsi>> tratti)."
+limite = "Fra date diverse, negli stessi punti, la differenza tipica è di <<echi_cm>> centimetri. Oltre i 5 metri il laser vede quasi solo la sabbia chiara. Dentro le praterie può misurare la cima delle foglie."
+codice = "prepara_laser_fuori.py"
+
+[[tabella]]
 id = "laser_mare"
-titolo = "Profondità misurata dal laser in mare"
+titolo = "Profondità del laser in mare, confronto con la mappa vicino a riva"
 testo = "I tratti di laser usati per la mappa del mare vicino a riva, da Capo Lilibeo a Trapani e alle isole: data, posizione, profondità, quota del fondo e la stima dal satellite fatta senza conoscere quel punto."
 gruppo = "fondale"
 scarica = "dati/profondita/laser_mare.csv"

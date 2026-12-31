@@ -25,6 +25,7 @@ from PIL import Image
 import prepara_acqua
 import prepara_burrasche
 import prepara_temperatura
+import zone_mare
 
 SITO = Path(__file__).resolve().parents[1]
 DATI = SITO / "dati"
@@ -63,6 +64,8 @@ CATALOGHI = {
     "dati/temperatura/serie.json",
     "dati/temperatura/settori_prove.json",
     "dati/temperatura/celle.bin.gz",
+    "dati/temperatura/celle_mare.bin.gz",
+    "dati/temperatura/celle_mare_storiche.bin.gz",
     "dati/temperatura/storica.json",
     "dati/temperatura/celle_storiche.bin.gz",
     "dati/acqua/acqua.json",
@@ -79,6 +82,7 @@ CATALOGHI = {
     "dati/metodi/batimetria.json",
     "dati/metodi/temperatura.json",
     "dati/metodi/correnti.json",
+    "dati/temperatura/zone_mare_prove.json",
     "dati/metodi/schede.json",
     "dati/profondita/mappa.json",
     "dati/profondita/mare.json",
@@ -215,7 +219,49 @@ def controlla_celle(cartella, serie):
     if len(quando) == len(serie["quando"]):
         rifatte = prepara_temperatura.mediane(gradi, g)
         for nome, valori in serie["valori"].items():
-            verifica(rifatte[nome] == valori, f"temperatura: le mediane di {nome} non tornano con le celle")
+            if nome not in prepara_temperatura.FUORI:
+                verifica(
+                    rifatte[nome] == valori, f"temperatura: le mediane di {nome} non tornano con le celle"
+                )
+        # Le zone di mare si leggono dai ritagli larghi, che qui non ci sono: si guarda che stiano vicine al riquadro di controllo.
+        for nome in prepara_temperatura.FUORI:
+            scarti = [
+                abs(a - b)
+                for a, b in zip(serie["valori"][nome], rifatte["mare"])
+                if a is not None and b is not None
+            ]
+            verifica(
+                np.median(scarti) < 2 and max(scarti) < 8,
+                f"temperatura: {nome} troppo diverso dal mare vicino",
+            )
+
+
+def controlla_mare_largo(cartella, serie):
+    """I quadrati del mare fino alle Egadi: stessi passaggi della serie, e i file del sito uguali ai NetCDF."""
+    griglia, atteso = serie["griglia_mare"], zone_mare.griglia()
+    verifica(
+        griglia["celle"] == atteso["celle"] and griglia["forza"] == atteso["forza"],
+        "mare largo: quadrati diversi da quelli del codice",
+    )
+    storica = leggi(cartella / "storica.json")
+    for nome, sito, s in (
+        ("temperatura_mare_celle", "celle_mare", serie),
+        ("temperatura_storica_mare_celle", "celle_mare_storiche", storica),
+    ):
+        with Dataset(cartella / f"{nome}.nc") as d:
+            tempo = d["time"]
+            quando = [f"{q:%Y-%m-%d}" for q in num2date(tempo[:], tempo.units)]
+        verifica(quando == s["quando"], f"mare largo: date diverse fra {nome}.nc e la serie")
+        valori = zone_mare.leggi_quadrati(cartella / f"{nome}.nc")
+        with gzip.open(cartella / f"{sito}.bin.gz") as f:
+            letti = np.frombuffer(f.read(), "<i2").reshape(valori.shape)
+        decimi = np.where(np.isfinite(valori), np.round(valori / 10), zone_mare.VUOTO)
+        verifica(np.array_equal(letti, decimi), f"mare largo: {sito}.bin.gz diverso dal NetCDF")
+        # Dentro una zona la mediana dei quadrati e quella delle celle da 90 metri, fatta altrove, devono somigliarsi.
+        centro = [c for c, v in s["valori"].items() if c == "egadi"][0]
+        dentro = np.nanmedian(valori[:, zone_mare.quadrati_di(centro)], 1) / 100
+        scarti = [abs(a - b) for a, b in zip(dentro, s["valori"][centro]) if b is not None and a == a]
+        verifica(np.median(scarti) < 0.1, f"mare largo: {nome} non torna con il {centro}")
 
 
 def controlla_valori(strato):
@@ -256,6 +302,7 @@ def controlla_temperatura():
         verifica(len(valori) == passaggi, f"temperatura: {nome} ha un numero di passaggi diverso")
         verifica(all(v is None or 0 < v < 45 for v in valori), f"temperatura: {nome} ha valori impossibili")
     controlla_celle(cartella, serie)
+    controlla_mare_largo(cartella, serie)
     with open(cartella / "temperatura_settori.csv", encoding="utf-8") as f:
         righe = list(csv.DictReader(f))
     verifica(
@@ -297,8 +344,9 @@ def controlla_storica():
     with gzip.open(cartella / "celle_storiche.bin.gz") as f:
         attese = prepara_temperatura.decimi(gradi[:, g.mostra]).tobytes()
         verifica(f.read() == attese, "storica: celle diverse dal NetCDF")
+    rifatte = prepara_temperatura.mediane(gradi, g)
     verifica(
-        prepara_temperatura.mediane(gradi, g) == storica["valori"],
+        all(rifatte[n] == v for n, v in storica["valori"].items() if n not in prepara_temperatura.FUORI),
         "storica: le mediane non tornano con le celle",
     )
 

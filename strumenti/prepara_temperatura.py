@@ -15,6 +15,9 @@ Se un passaggio e' buono lo decidono soltanto la laguna e il mare davanti a Isol
 e Capo Lilibeo e' stato aggiunto con la versione 0.14 attorno a quello che c'era: le celle di prima non sono cambiate. Anche
 li' si scartano le celle molto piu' fredde del loro solito scarto, ma dal mare di confronto.
 
+Dalla 0.25 le zone di mare vengono dai dati e arrivano alle Egadi: i loro valori si leggono a parte, dai ritagli larghi, con
+zone_mare.py. Il riquadro davanti a Isola Lunga resta soltanto per giudicare i passaggi, ed e' la colonna mare_c della tabella.
+
 Le soglie dei punti 3 e 5 si calcolano una volta e restano ferme in soglie_temperatura.json. Cosi' ogni passaggio si
 giudica da solo, e quelli gia' pubblicati non cambiano quando ne arriva uno nuovo. Gli errori trovati a mano si tolgono
 scrivendoli in esclusioni_temperatura.csv.
@@ -30,6 +33,8 @@ La costa e' quella di OpenStreetMap; le saline e le isole sono escluse. Prima se
     python prepara_temperatura.py --fuori     ricalcola solo quelle del mare aggiunto: la laguna non cambia
     python prepara_temperatura.py --bocche    ricalcola solo quelle delle celle alle due bocche
     python prepara_temperatura.py --settori   rifa' solo le mediane dei settori, dalle celle gia' pubblicate
+    python prepara_temperatura.py --mare      rifa' solo quelle delle zone di mare, dai ritagli larghi di tutti i passaggi
+    python prepara_temperatura.py --soglie-mare   ricalcola prima le soglie dei quadrati larghi: e' una mappa diversa, da dichiarare
 
 Per aggiungere solo i passaggi nuovi c'e' aggiorna_temperatura.py.
 
@@ -37,7 +42,8 @@ Scrive in dati/temperatura/:
     passaggi.csv            tutti i passaggi, anche quelli scartati, con il motivo
     temperatura_celle.nc    i passaggi usati, cella per cella. Tutto il resto si ricava da qui
     temperatura_settori.csv le mediane dei settori
-    serie.json, celle.bin.gz e settori.geojson, per la sezione Analisi del sito
+    temperatura_mare_celle.nc   il mare fino alle Egadi, su quadrati da 270 metri
+    serie.json, celle.bin.gz, celle_mare.bin.gz e settori.geojson, per la sezione Analisi del sito
 """
 
 import csv
@@ -59,6 +65,7 @@ from rasterio.features import geometry_mask
 from shapely.geometry import LineString, box
 
 import raster_web
+import zone_mare
 from costa import BOCCHE, costa_larga, coste
 from scarica_landsat import COLONNE, ELENCO, LAVORO, PASSO, RIGHE, X0, Y1
 
@@ -90,12 +97,10 @@ SETTORI = {
     "centro": ("Centro", "Attorno a Mozia, da Santa Maria alla barriera di Posidonia"),
     "soglia": ("Soglia sud", "Il fondale più alto lungo la Bocca Sud, da Punta dello Stagnone"),
     "sud": ("Bacino sud", "La conca più profonda, dalla barriera a Marsala"),
-    "mare": ("Mare a ovest", "Davanti a Isola Lunga, da 300 metri a 2 chilometri dalla riva"),
-    "mare_nord": ("Mare a nord", "Dalla Bocca Nord a Birgi, da 300 metri a 2 chilometri dalla riva"),
-    "mare_sud": ("Mare a sud", "Attorno a Capo Lilibeo, da 300 metri a 2 chilometri dalla riva"),
-    "largo": ("Largo", "Davanti a Isola Lunga, da 3 a 5 chilometri dalla riva"),
+    **zone_mare.ZONE,
 }
-FUORI = ("mare_nord", "mare_sud", "largo")  # aggiunti dopo: non decidono se un passaggio e' buono
+FUORI = tuple(zone_mare.ZONE)  # si leggono dai ritagli larghi e non decidono se un passaggio e' buono
+DALLE_CELLE = ("laguna", *DENTRO, "mare")  # "mare" e' il riquadro di controllo davanti a Isola Lunga
 COLONNE_REGISTRO = [
     "data_utc",
     "satellite",
@@ -121,7 +126,7 @@ def specchio():
 
 
 def confini():
-    """I settori. Quelli della laguna vengono dai dati (ricava_settori.py) e si ritagliano qui sulla riva; quelli di mare no."""
+    """I settori della laguna, dai dati (ricava_settori.py) e ritagliati qui sulla riva, e il riquadro di mare che fa da controllo."""
     mare, laguna = specchio()
     zone = gpd.read_file(QUI / "settori_laguna.geojson").to_crs(UTM).set_index("id").geometry
     return {
@@ -131,22 +136,13 @@ def confini():
     }, mare
 
 
-def confini_fuori(mare):
-    """I settori di mare aggiunti dopo e la fascia attorno alla costa, da Birgi a oltre Capo Lilibeo."""
+def confini_fuori():
+    """Il mare attorno alla laguna e la sua fascia lungo la costa, da Birgi a oltre Capo Lilibeo."""
     tutto = gpd.GeoSeries([costa_larga()], crs=3857).to_crs(UTM).iloc[0]
     # Al largo il riquadro di mare finisce con linee dritte: quelle non sono costa, e si lasciano fuori dal conto.
     ovest, sud, est, nord = tutto.bounds
     costa = box(ovest + 3000, sud + 600, est, nord - 600).difference(tutto)
-    vicino = tutto.buffer(-300).intersection(costa.buffer(2000))
-    return (
-        {
-            "mare_nord": vicino.intersection(box(0, 4198700, 1e6, Y1 - SFUMA)),
-            "mare_sud": vicino.intersection(box(0, Y1 - RIGHE * PASSO + SFUMA, 1e6, 4187700)),
-            "largo": mare.intersection(box(270000, 4190500, 272000, 4198000)),
-        },
-        tutto,
-        tutto.intersection(costa.buffer(FASCIA)),
-    )
+    return tutto, tutto.intersection(costa.buffer(FASCIA))
 
 
 def a_blocchi(valori, buoni):
@@ -160,7 +156,7 @@ def a_blocchi(valori, buoni):
 def griglia():
     """Le celle d'acqua (piene) e, fra queste, quali stanno in laguna, quali in ogni settore e quali si vedono nel sito."""
     forme, mare = confini()
-    fuori, tutto, fascia = confini_fuori(mare)
+    tutto, fascia = confini_fuori()
     fine, larga = Affine(PASSO, 0, X0, 0, -PASSO, Y1), Affine(CELLA, 0, X0, 0, -CELLA, Y1)
     # Dove la griglia c'era gia' vale la costa di prima, pixel per pixel; attorno quella larga.
     rive = [forme["laguna"].buffer(-RIVA), mare.buffer(-RIVA)]
@@ -192,7 +188,6 @@ def griglia():
     lontane = forme["laguna"].buffer(-SICURA).union(mare.buffer(-SICURA))
     zone = {nome: dentro(forma.intersection(lontane)) for nome, forma in forme.items()}
     zone["laguna"] = np.any([zone[n] for n in DENTRO], axis=0)
-    zone |= {nome: dentro(forma) for nome, forma in fuori.items()}
     zone = {nome: dove & ~bocche for nome, dove in zone.items()}
     laguna = dentro(forme["laguna"])
     # Il mare lontano dalla costa resta nel NetCDF ma nel sito non si disegna: sfuma verso il bordo della fascia.
@@ -202,7 +197,7 @@ def griglia():
     alto_basso = np.minimum(r, NY - 1 - r) * CELLA
     sfuma = np.clip(np.minimum(margine, np.where(laguna, np.inf, alto_basso)) / SFUMA, 0, 1)
     return SimpleNamespace(
-        forme=forme | fuori,
+        forme=forme,
         acqua=acqua,
         vicine=vicine,
         piene=piene,
@@ -387,10 +382,34 @@ def pubblicata(g):
         cubo = d["temperatura"][:][:, g.piene]
     usate = registro.scena[registro.esito == "usato"]
     assert len(usate) == len(cubo), "passaggi.csv e temperatura_celle.nc non coincidono"
-    return registro, dict(zip(usate, np.where(cubo == VUOTO, np.nan, cubo)))
+    tabella = pd.read_csv(USCITA / "temperatura_settori.csv").set_index("scena")
+    if (USCITA / "temperatura_mare_celle.nc").exists():
+        quadrati = zone_mare.leggi_quadrati(USCITA / "temperatura_mare_celle.nc")
+        assert len(quadrati) == len(
+            tabella
+        ), "temperatura_settori.csv e temperatura_mare_celle.nc non coincidono"
+        mare = {
+            scena: {n: r[f"{n}_c"] for n in FUORI} | {"quadrati": q}
+            for (scena, r), q in zip(tabella.iterrows(), quadrati)
+        }
+    else:
+        mare = {}
+    return registro, dict(zip(usate, np.where(cubo == VUOTO, np.nan, cubo))), mare
 
 
-def escludi(registro, celle, g):
+def leggi_mare(scene):
+    """Le zone di mare dai ritagli larghi, passaggio per passaggio."""
+    zone_mare.zone()
+    file = [zone_mare.MAPPE / f"{scena}_02_T1.npz" for scena in scene]
+    if (
+        len(file) < 10
+    ):  # i pochi della settimana: dopo aver usato la rete, su Windows aprire altri thread a volte blocca GDAL
+        return {scena: zone_mare.passaggio(f) for scena, f in zip(scene, file)}
+    with ThreadPoolExecutor(6) as gruppo:
+        return dict(zip(scene, gruppo.map(zone_mare.passaggio, file)))
+
+
+def escludi(registro, celle, mare, g):
     """Toglie i valori che un controllo a mano ha trovato sbagliati: tutto il passaggio oppure solo il mare."""
     with open(ESCLUSIONI, encoding="utf-8") as f:
         for riga in csv.DictReader(f):
@@ -404,6 +423,8 @@ def escludi(registro, celle, g):
             elif riga["che_cosa"] == "mare":
                 if riga["scena"] in celle:
                     celle[riga["scena"]] = np.where(g.in_laguna, celle[riga["scena"]], np.nan)
+                    vuoti = np.full(zone_mare.quadrati().sum(), np.nan)
+                    mare[riga["scena"]] = dict.fromkeys(FUORI, np.nan) | {"quadrati": vuoti}
             else:
                 raise SystemExit(f"{ESCLUSIONI.name}: si puo' togliere solo 'passaggio' o 'mare'")
 
@@ -503,23 +524,37 @@ def scrivi_netcdf(usati, cubo, g):
         variabile("crs", "i4", (), 0, proiezione)
 
 
-def pubblica(registro, celle, g):
-    """Scrive tutti i file che dipendono dai passaggi. celle: i valori di ogni passaggio usato, per nome."""
+def pubblica(registro, celle, mare, g):
+    """Scrive tutti i file che dipendono dai passaggi. celle e mare: i valori di ogni passaggio usato, per nome."""
     USCITA.mkdir(exist_ok=True)
     registro = registro.reindex(columns=COLONNE_REGISTRO).sort_values(
         ["data_utc", "scena"], ignore_index=True
     )
     registro["nota"] = registro.nota.astype(object)
-    escludi(registro, celle, g)
+    escludi(registro, celle, mare, g)
     usati = registro[registro.esito == "usato"].reset_index(drop=True)
     cubo = np.stack([celle[scena] for scena in usati.scena])
     valori = mediane(cubo, g)
+    for n in FUORI:
+        valori[n] = [None if np.isnan(mare[scena][n]) else mare[scena][n] for scena in usati.scena]
 
     scrivi_tabella(registro, "passaggi.csv")
     settori = usati[["data_utc", "satellite", "scena", "quota_laguna_visibile", "incertezza_k"]]
-    scrivi_tabella(settori.assign(**{f"{n}_c": valori[n] for n in SETTORI}), "temperatura_settori.csv")
+    scrivi_tabella(
+        settori.assign(**{f"{n}_c": valori[n] for n in (*DALLE_CELLE, *FUORI)}), "temperatura_settori.csv"
+    )
     scrivi_netcdf(usati, cubo, g)
     scrivi_celle(cubo[:, g.mostra])
+    quadrati = np.stack([mare[scena]["quadrati"] for scena in usati.scena])
+    zone_mare.scrivi_quadrati(USCITA, "celle_mare", quadrati)
+    zone_mare.scrivi_netcdf(
+        USCITA / "temperatura_mare_celle.nc",
+        usati,
+        quadrati,
+        "2013-01-01",
+        "Temperatura superficiale del mare da Marsala alle Egadi, Landsat 8 e 9",
+        "Quadrati da 270 metri a oltre 100 metri dalla riva. Temperatura della pelle dell'acqua, ore 11:45 circa.",
+    )
     contenuto = {
         "ultimo": f"{usati.data_utc.max():%Y-%m-%d}",
         "controllato": date.today().isoformat(),
@@ -536,8 +571,11 @@ def pubblica(registro, celle, g):
                 for dentro, v in zip(g.in_laguna[g.mostra], np.round(g.sfuma[g.mostra] * 9).astype(int))
             ),
         },
+        # "fitta": a quante celle da 90 metri dall'angolo del mare largo comincia la griglia di sopra.
+        "griglia_mare": zone_mare.griglia()
+        | {"fitta": [round((X0 - zone_mare.OVEST) / CELLA, 4), round((zone_mare.NORD - Y1) / CELLA, 4)]},
         "settori": [
-            {"id": n, "nome": nome, "dove": dove, "celle": int(g.zone[n].sum())}
+            {"id": n, "nome": nome, "dove": dove, "celle": int((g.zone | zone_mare.zone())[n].sum())}
             for n, (nome, dove) in SETTORI.items()
         ],
         "quando": usati.data_utc.dt.strftime("%Y-%m-%d").tolist(),
@@ -552,7 +590,8 @@ def pubblica(registro, celle, g):
 
 def disegna_settori(g):
     """I confini per la mappa. Il nome di un settore va nel punto piu' lontano dai suoi bordi."""
-    forme = [g.forme[n] for n in SETTORI]
+    fuori = gpd.read_file(zone_mare.FORME).to_crs(UTM).set_index("id").geometry
+    forme = [g.forme[n] if n in g.forme else fuori[n] for n in SETTORI]
     centri = shapely.get_point(shapely.maximum_inscribed_circle(forme, 20), 0)
     nomi = gpd.GeoSeries(centri, crs=UTM).to_crs(4326)
     mappa = gpd.GeoDataFrame(
@@ -573,8 +612,13 @@ def disegna_settori(g):
 
 def main():
     g = griglia()
-    if "--settori" in sys.argv:
-        pubblica(*pubblicata(g), g)
+    if {"--settori", "--mare", "--soglie-mare"} & set(sys.argv):
+        if "--settori" not in sys.argv:  # il mare si rilegge tutto: quello pubblicato non serve
+            (USCITA / "temperatura_mare_celle.nc").unlink(missing_ok=True)
+        registro, celle, mare = pubblicata(g)
+        if "--soglie-mare" in sys.argv:
+            zone_mare.calcola_soglie([zone_mare.MAPPE / f"{scena}_02_T1.npz" for scena in celle])
+        pubblica(registro, celle, mare or leggi_mare(list(celle)), g)
         return disegna_settori(g)
     file = sorted(LAVORO.glob("L*.npz"))
     if not file:
@@ -596,7 +640,8 @@ def main():
         if scena not in presenti
     ]
     registro = pd.DataFrame([riga for riga, _ in letti] + rotti)
-    pubblica(registro, {r["scena"]: v for r, v in letti if r["esito"] == "usato"}, g)
+    celle = {r["scena"]: v for r, v in letti if r["esito"] == "usato"}
+    pubblica(registro, celle, leggi_mare(list(celle)), g)
     disegna_settori(g)
     for f in sorted(USCITA.iterdir()):
         print(f"{f.name}: {f.stat().st_size / 1e3:.0f} kB")

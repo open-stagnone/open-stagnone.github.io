@@ -31,6 +31,7 @@ from pyproj import Transformer
 from rasterio.features import geometry_mask
 from rasterio.warp import Resampling, reproject
 
+import zone_mare
 from costa import costa_egadi
 from prepara_profondita import in_lettere
 
@@ -389,6 +390,76 @@ def quattro_mappe(e):
     return f'<svg viewBox="0 0 521 {y0 + 22:.1f}" role="img">{"".join(pezzi)}</svg>'
 
 
+def zone_di_mare():
+    """Le cinque zone di mare, da sole e sopra la temperatura d'estate."""
+    ovest, sud, est, nord = 257200, 4183600, 281000, 4214800
+    largo, pezzi = 252, []
+    alto = largo * (nord - sud) / (est - ovest)
+    dove = lambda x, y: ((x - ovest) / (est - ovest) * largo, (nord - y) / (nord - sud) * alto)
+    forme = gpd.read_file(zone_mare.FORME).to_crs(32633).set_index("id").geometry
+    usati.add("geotiff/temperatura_estate_mattina.tif")
+    with rio.open(DATI / "geotiff" / "temperatura_estate_mattina.tif") as d:
+        finestra = rio.windows.from_bounds(ovest, sud, est, nord, d.transform).round_offsets().round_lengths()
+        gradi, griglia = d.read(1, window=finestra, masked=True).filled(np.nan), d.window_transform(finestra)
+    mare, _ = zone_mare.costa()
+    laguna = (
+        gpd.read_file(DATI / "temperatura" / "settori.geojson")
+        .to_crs(32633)
+        .set_index("id")
+        .geometry["laguna"]
+    )
+    fondo = np.full((*gradi.shape, 3), (201, 208, 205), "u1")
+    fondo[geometry_mask([mare, laguna], gradi.shape, griglia, invert=True)] = (240, 244, 243)
+    caldo = fondo.copy()
+    fuori = geometry_mask([mare], gradi.shape, griglia, invert=True) & np.isfinite(gradi)
+    scala = LinearSegmentedColormap.from_list(
+        "m", ["#0a3a75", "#5b9bcf", "#f0eee8", "#e39a6b", "#a93a17"], 512
+    )
+    scarto = np.nan_to_num(gradi - np.nanmedian(gradi[fuori]))
+    caldo[fuori] = (scala(np.clip((scarto + 1.8) / 3.6, 0, 1))[fuori, :3] * 255).astype("u1")
+    TINTE = {
+        "bassi": "#b8325a",
+        "costiera": "#e39a2d",
+        "nord_fuori": "#3f9d6e",
+        "lingua": "#2a68b0",
+        "egadi": "#8a6bbf",
+    }
+
+    def tratto(forma):
+        anelli = [a for p in getattr(forma, "geoms", [forma]) for a in (p.exterior, *p.interiors)]
+        return "".join(
+            "M" + "L".join("{:.1f} {:.1f}".format(*dove(*c)) for c in a.simplify(40).coords) + "Z"
+            for a in anelli
+        )
+
+    for i, foto in enumerate((fondo, caldo)):
+        memoria = io.BytesIO()
+        Image.fromarray(foto).save(memoria, "JPEG", quality=88)
+        pezzo = [
+            f'<image href="data:image/jpeg;base64,{base64.b64encode(memoria.getvalue()).decode()}" width="{largo}" height="{alto:.1f}" preserveAspectRatio="none"/>'
+        ]
+        for nome, forma in forme.items():
+            stile = (
+                f'fill="{TINTE[nome]}" fill-rule="evenodd"'
+                if i == 0
+                else f'fill="none" stroke="{INCHIOSTRO}" stroke-width="1" stroke-dasharray="3 2"'
+            )
+            pezzo.append(f'<path d="{tratto(forma)}" {stile}/>')
+        for nome, x, y in (
+            ("nord_fuori", 273600, 4204600),
+            ("lingua", 269500, 4187600),
+            ("egadi", 266800, 4212700),
+            ("costiera", 275200, 4198600),
+            ("bassi", 277800, 4192300),
+        ):
+            a, b = dove(x, y)
+            pezzo.append(
+                f'<text x="{a:.1f}" y="{b:.1f}" font-size="8.5" text-anchor="middle" style="fill:{TINTE[nome] if i else INCHIOSTRO};font-weight:750;paint-order:stroke;stroke:#fff;stroke-width:3;stroke-linejoin:round">{zone_mare.ZONE[nome][0]}</text>'
+            )
+        pezzi.append(f'<g transform="translate({i * (largo + 16)},0)">{"".join(pezzo)}</g>')
+    return f'<svg viewBox="0 0 520 {alto:.1f}" role="img" style="width:78%;margin:0 auto">{"".join(pezzi)}</svg>'
+
+
 def gli_scarti(m):
     """Le differenze di tutti i passaggi in fila: ogni pallino uno, impilati dove si somigliano."""
     g = Grafico(480, 86, (-0.5, 0.7), (0, 1), (8, 10, 34, 10))
@@ -486,9 +557,15 @@ def temperatura():
             ("settore_centro", "Centro"),
             ("settore_soglia", "Soglia sud"),
             ("settore_sud", "Bacino sud"),
-            ("mare", "Mare davanti a Isola Lunga"),
+            ("costiera", "Fascia costiera"),
+            ("nord_fuori", "Mare a nord"),
+            ("lingua", "Lingua fredda"),
+            ("egadi", "Mare delle Egadi"),
         ),
         mappe=quattro_mappe(e),
+        mare=zone_di_mare(),
+        z=leggi("temperatura/zone_mare_prove.json"),
+        nomi={n: nome for n, (nome, _) in zone_mare.ZONE.items()},
         scarti=gli_scarti(e["mappa"]),
         anno=nell_anno(e["anno"]),
         lunga=quarant_anni(e["lunga"]["tendenze"]),

@@ -145,8 +145,11 @@ def correggi(T, tar):
     T["tolto"] = np.select(
         [vecchi & (T.ora < PRESTO), vecchi & (T.velo < VELO)], ["troppo presto", "velo di nubi"], ""
     )
-    for z in Z:
-        T[f"{z}_ok"] = np.where(vecchi, T[f"{z}_c"] + T[f"ora_{z}"] - T.scarto, T[f"{z}_c"]).round(2)
+    T["laguna_ok"] = np.where(vecchi, T.laguna_c + T.ora_laguna - T.scarto, T.laguna_c).round(2)
+    for z in P.DENTRO:
+        T[f"{z}_ok"] = T[f"{z}_c"].where(
+            ~vecchi
+        )  # per i vecchi si calcolano dopo, dalle celle: ognuna ha la correzione dell'ora della sua zona
     for z in ("mare", *P.FUORI):
         T[f"{z}_ok"] = np.where(vecchi, T[f"{z}_c"] - T.scarto, T[f"{z}_c"]).round(2)
     return T
@@ -227,7 +230,7 @@ def main():
     cubo, dove = celle(T[v], g)
     m = P.mediane(cubo, g)
     prima = T.loc[v, "laguna_ok"].to_numpy()
-    for z in P.SETTORI:
+    for z in P.DALLE_CELLE:
         T.loc[v, f"{z}_ok"] = np.array(m[z], float)
     print(
         "scarti da Landsat 8 e 9:",
@@ -269,11 +272,15 @@ def main():
     voce = lambda dove, quando, x: R.append(
         dict(dove=dove, quando=quando, per_decennio=x[0], basso=x[1], alto=x[2], passaggi=x[3])
     )
-    for z in P.SETTORI:
+    for z in (*P.DALLE_CELLE, *P.FUORI):
         for n, mesi in STAGIONI.items():
             if z in ("laguna", "mare", "atolli", *P.FUORI) or not mesi:
                 voce(z, n, tendenza(U, U[f"{z}_ok"].to_numpy(float), mesi, D, 600))
-    voce("laguna meno mare", "tutto l'anno", tendenza(U, (U.laguna_ok - U.mare_ok).to_numpy(float)))
+    voce(
+        "laguna meno mare delle Egadi",
+        "tutto l'anno",
+        tendenza(U, (U.laguna_ok - U.egadi_ok).to_numpy(float)),
+    )
     for n, mesi in STAGIONI.items():
         voce("bilancio di calore, stessi giorni", n, tendenza(U, U.bilancio.to_numpy(float), mesi, giri=300))
     R = pd.DataFrame(R)

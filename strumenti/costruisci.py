@@ -20,7 +20,7 @@ from rasterio.features import geometry_mask
 
 import prepara_burrasche
 import raster_web
-from prepara_temperatura import onde
+from prepara_temperatura import FUORI, onde
 
 QUI = Path(__file__).resolve().parent
 SITO = QUI.parent
@@ -300,11 +300,11 @@ def numeri_schede():
                 ("inverno", "inverno_mattina"),
             )
         },
-        "mare_mattina": virgola(giorno_["mare"][0]),
+        "mare_mattina": virgola(giorno_["lingua"][0]),
         "egadi_mattina": virgola(giorno_["egadi"][0]),
         "egadi_notte": virgola(notte["egadi"][0]),
         "egadi_inverno": virgola(inverno["egadi"][0]),
-        "mare_notte": virgola(notte["mare"][0]),
+        "mare_notte": virgola(notte["lingua"][0]),
         "nord_mattina": virgola(giorno_["bocca_nord"][0]),
         "soglia_mattina": virgola(giorno_["settore_soglia"][0]),
         "sud_mattina": virgola(giorno_["settore_sud"][0]),
@@ -322,7 +322,7 @@ def numeri_schede():
         "nord_notte_al": segno(notte["bocca_nord"][2]),
         "sud_inverno": virgola(inverno["settore_sud"][0]),
         "atolli_inverno": virgola(inverno["atolli"][0]),
-        "mare_inverno_caldo": virgola(inverno["mare"][0]),
+        "mare_inverno_caldo": virgola(inverno["lingua"][0]),
         "sonde_coppie": leggi(DATI / "acqua" / "acqua.json")["confronti"]["coppie"],
         "modello_misure": modello["sale"]["misure"],
         "sale_scarto": segno(modello["sale"]["scarto"]),
@@ -378,7 +378,6 @@ def numeri():
     storica, lunga = leggi(DATI / "temperatura" / "storica.json"), serie_lunga()
     salita = lambda t: np.polyfit(t.decenni, t.scarto, 1)[0]  # gradi ogni dieci anni
     caldo = lambda t: virgola(salita(t))
-    mare, fuori = [salita(serie_lunga(s)) for s in ("mare_nord", "mare", "mare_sud", "largo")], valori_fuori()
     return {
         **opere,
         **numeri_schede(),
@@ -388,10 +387,7 @@ def numeri():
         "storici_ultimo": giorno(storica["quando"][-1]),
         "lunga": len(lunga),
         "caldo_anno": caldo(lunga),
-        "caldo_mare_dal": virgola(min(mare)),
-        "caldo_mare_al": virgola(max(mare)),
-        "nord_estate": virgola(max(fuori["nord"][4:8])),
-        "sud_agosto": virgola(abs(fuori["sud"][7])),
+        **numeri_mare(),
         "caldo_estate": caldo(lunga[lunga.quando.dt.month.isin([7, 8])]),
         "ricambio_giorni": estate("giorni"),
         "ricambio_basso": estate("giorni_basso"),
@@ -478,10 +474,10 @@ def leggi_testi(nome):
 
 
 def valori_annata():
-    """Temperatura mediana della laguna e del mare, mese per mese, dalla serie Landsat."""
+    """Temperatura mediana della laguna e del Mare delle Egadi, mese per mese, dalla serie Landsat."""
     serie = pd.read_csv(DATI / "temperatura" / "temperatura_settori.csv", parse_dates=["data_utc"])
-    mesi = serie.groupby(serie.data_utc.dt.month)[["laguna_c", "mare_c"]].median().round(1)
-    return {"laguna": mesi.laguna_c.tolist(), "mare": mesi.mare_c.tolist()}
+    mesi = serie.groupby(serie.data_utc.dt.month)[["laguna_c", "egadi_c"]].median().round(1)
+    return {"laguna": mesi.laguna_c.tolist(), "mare": mesi.egadi_c.tolist()}
 
 
 def serie_lunga(settore="laguna"):
@@ -500,17 +496,51 @@ def serie_lunga(settore="laguna"):
     return t
 
 
-def valori_fuori():
-    """Il mare a nord e quello a sud rispetto al largo, mese per mese dal 1984: mediana delle differenze nello stesso
-    passaggio."""
+def dal_1984():
+    """Le due tabelle della temperatura una sotto l'altra."""
     tabelle = [
         DATI / "temperatura" / f"{nome}.csv" for nome in ("temperatura_storica", "temperatura_settori")
     ]
-    t = pd.concat([pd.read_csv(f, parse_dates=["data_utc"]) for f in tabelle])
+    return pd.concat([pd.read_csv(f, parse_dates=["data_utc"]) for f in tabelle], ignore_index=True)
+
+
+def valori_fuori():
+    """Il mare a nord e la lingua fredda rispetto alle Egadi, mese per mese dal 1984: mediana delle differenze nello stesso
+    passaggio."""
+    t = dal_1984()
     mesi = (
-        t[["mare_nord_c", "mare_sud_c"]].sub(t.largo_c, axis=0).groupby(t.data_utc.dt.month).median().round(1)
+        t[["nord_fuori_c", "lingua_c"]].sub(t.egadi_c, axis=0).groupby(t.data_utc.dt.month).median().round(1)
     )
-    return {"nord": mesi.mare_nord_c.tolist(), "sud": mesi.mare_sud_c.tolist()}
+    mesi += 0.0  # niente meno zero
+    return {"nord": mesi.nord_fuori_c.tolist(), "lingua": mesi.lingua_c.tolist()}
+
+
+def numeri_mare():
+    """Quello che i testi dicono delle zone di mare."""
+    t, z = dal_1984(), leggi(DATI / "temperatura" / "zone_mare_prove.json")
+    virgola = lambda v, n=1: f"{abs(v):.{n}f}".replace(".", ",")
+    estate = t[t.data_utc.dt.month.isin([7, 8])]
+    per_anno = (estate.lingua_c - estate.egadi_c).groupby(estate.data_utc.dt.year).median().dropna()
+    assert (per_anno < 0).all(), "un'estate senza lingua fredda: il testo del percorso va riscritto"
+    salite = [
+        np.polyfit(s.decenni, s.scarto, 1)[0]
+        for s in map(serie_lunga, ("costiera", "nord_fuori", "lingua", "egadi"))
+    ]
+    assert (
+        max(salite) - min(salite) < 0.1
+    ), "i mari non si scaldano piu' allo stesso modo: il testo va riscritto"
+    return {
+        "lingua_estate": virgola((estate.lingua_c - estate.egadi_c).median()),
+        "nord_estate": virgola((estate.nord_fuori_c - estate.egadi_c).median()),
+        "lingua_estati": len(per_anno),
+        "caldo_mare": virgola(np.mean(salite)),
+        "zone_mare_prove": z["prove"],
+        "zone_mare_passaggi": z["passaggi"],
+        "zone_mare_giudici": z["giudici"],
+        "zone_mare_spiegata": round(100 * z["spiegata"]["zone"]),
+        "zone_mare_giudicata": round(100 * z["spiegata"]["zone_giudici"]),
+        "zone_mare_resta": round(100 * min(v["resta"] for v in z["zone"].values())),
+    }
 
 
 def valori_decenni():
@@ -577,9 +607,7 @@ def settori():
     tutti = leggi(DATI / "temperatura" / "settori.geojson")
     mostra = [s for s in tutti["features"] if s["properties"]["id"] != "laguna"]
     for s in mostra:
-        s["properties"]["dove"] = (
-            "mare" if s["properties"]["id"] in ("mare", "mare_nord", "mare_sud", "largo") else "laguna"
-        )
+        s["properties"]["dove"] = "mare" if s["properties"]["id"] in FUORI else "laguna"
     scrivi(DATI / "temperatura" / "settori_mappa.geojson", tutti | {"features": mostra})
 
 

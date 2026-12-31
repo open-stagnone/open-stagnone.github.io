@@ -9,8 +9,15 @@ import { esci, inCorso, parti } from './percorsi.js';
 import { apri, chiudi, specieAperta } from './specie.js';
 import { accesi, soltanto, strato } from './strati.js';
 
-/* Due settori che c'erano fino alla 0.21: oggi quell'acqua sta nel Centro. */
-const DI_PRIMA = { atolli: 'centro', est: 'centro' };
+/* I settori di prima: due in laguna fino alla 0.21, oggi nel Centro; quattro in mare fino alla 0.24. */
+const DI_PRIMA = {
+  atolli: 'centro',
+  est: 'centro',
+  mare: 'lingua',
+  mare_nord: 'nord_fuori',
+  mare_sud: 'lingua',
+  largo: 'lingua',
+};
 
 export function leggiStato() {
   const testo = decodeURIComponent(location.hash.slice(1));

@@ -228,7 +228,7 @@ export const correnti = {
     $('#orario').hidden = !acceso;
     document.body.classList.toggle('con-orario', acceso);
     if (!campo) return;
-    if (!acceso) return pulisci();
+    if (!acceso) return tela && pulisci(); // spente prima di finire di caricarsi: niente da pulire
     pulsante();
     scrivi();
     if (!prima) {

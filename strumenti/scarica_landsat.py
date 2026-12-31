@@ -119,18 +119,21 @@ def scarica(passaggio, chiave, mappe=False):
     return True
 
 
-def prendi(passaggi, mappe=False):
-    """Scarica i ritagli che non ci sono ancora. Restituisce i nomi di quelli che l'archivio non riesce a dare."""
-    cartella = MAPPE if mappe else LAVORO
-    cartella.mkdir(parents=True, exist_ok=True)
-    mancano = [p for p in passaggi if not (cartella / f"{p['id']}.npz").exists()]
+def prendi(passaggi, mappe=False, tutti=False):
+    """Scarica i ritagli che non ci sono ancora: quelli della serie, quelli larghi delle mappe, o con `tutti` gli uni e gli altri insieme.
+    Restituisce i nomi di quelli che l'archivio non riesce a dare."""
+    mancano = []
+    for larghi in (False, True) if tutti else (mappe,):
+        cartella = MAPPE if larghi else LAVORO
+        cartella.mkdir(parents=True, exist_ok=True)
+        mancano += [(p, larghi) for p in passaggi if not (cartella / f"{p['id']}.npz").exists()]
     if not mancano:
         return []
     print(f"passaggi {len(passaggi)}, da scaricare {len(mancano)}", flush=True)
     chiave = chiedi(f"{ARCHIVIO}/sas/v1/token/landsat-c2-l2")["token"]
     with ThreadPoolExecutor(6) as gruppo:
-        esiti = list(gruppo.map(lambda p: scarica(p, chiave, mappe), mancano))
-    return [p["id"] for p, riuscito in zip(mancano, esiti) if not riuscito]
+        esiti = list(gruppo.map(lambda m: scarica(m[0], chiave, m[1]), mancano))
+    return sorted({p["id"] for (p, _), riuscito in zip(mancano, esiti) if not riuscito})
 
 
 def esegui(principale):

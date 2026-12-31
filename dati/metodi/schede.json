@@ -9,8 +9,10 @@
  },
  "temperatura": {
   "acqua/acqua.json": "793ae63f04c317e392f222f73e00cd6b",
-  "metodi/temperatura.json": "77de26eac4e5d83c049b4a161295266b",
-  "temperatura/storica.json": "6a52c007c17239e1b4c9a5dbd395c0b2"
+  "geotiff/temperatura_estate_mattina.tif": "0b7fb5ad908ffa68d32291a151e5680d",
+  "metodi/temperatura.json": "f95e073c47bfaef4af783adbf8101e24",
+  "temperatura/storica.json": "361b9b92c849ce7ce4f6f14eda76b86e",
+  "temperatura/zone_mare_prove.json": "adf1726afb4e7a9ada1d51b8bd7e214c"
  },
  "correnti": {
   "correnti/correnti.nc": "e77b05f98cc905c657d4617672be7d6c",

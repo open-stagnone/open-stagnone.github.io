@@ -130,7 +130,7 @@ def main():
 
     with ThreadPoolExecutor(8) as e:
         Q = pd.DataFrame(list(e.map(uno, T.itertuples())))
-    for k in P.SETTORI:
+    for k in P.DALLE_CELLE:
         Q.loc[T[f"{k}_c"].isna().to_numpy(), f"{k}_n"] = np.nan
     T = pd.concat([T, Q], axis=1)
     T.round(4).to_csv(QUI / "risultati/ricalcolo.csv", index=False)

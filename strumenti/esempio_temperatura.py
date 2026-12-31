@@ -238,7 +238,7 @@ def main():
     USCITA.mkdir(exist_ok=True)
     g = serie.griglia()
     soglie = serie.leggi_soglie(g)
-    registro, celle = serie.pubblicata(g)
+    registro, celle, _ = serie.pubblicata(g)
     arpa = next(p for p in leggi_json("acqua/acqua.json")["punti"] if p["codice"] == PUNTO)
     posto = Posto(g, arpa["lon"], arpa["lat"])
     mappe = {}

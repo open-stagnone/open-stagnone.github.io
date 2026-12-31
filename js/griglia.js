@@ -45,9 +45,10 @@ export function sfuma(colori, quanto) {
 
 /* Immagine di una griglia: `pixel(cella)` restituisce rosso, verde, blu e opacita', oppure niente. Si ingrandisce sei volte,
    quattro se la griglia e' grande, con una sfocatura di mezza cella, che toglie i gradini lungo la riva. */
-export function immagineDi({ nx, ny }, pixel) {
-  const volte = nx * ny > 2e4 ? 4 : 6,
-    piccola = new OffscreenCanvas(nx, ny),
+export const immagineDi = (g, pixel) => telaDi(g, pixel, g.nx * g.ny > 2e4 ? 4 : 6).toDataURL();
+
+function telaDi({ nx, ny }, pixel, volte) {
+  const piccola = new OffscreenCanvas(nx, ny),
     p = piccola.getContext('2d'),
     dati = p.createImageData(nx, ny);
   for (let k = 0; k < nx * ny; k++) {
@@ -61,7 +62,18 @@ export function immagineDi({ nx, ny }, pixel) {
   g.imageSmoothingQuality = 'high';
   g.filter = `blur(${volte / 2}px)`;
   g.drawImage(piccola, 0, 0, grande.width, grande.height);
-  return grande.toDataURL();
+  return grande;
+}
+
+/* Due griglie in un'immagine sola: quella larga, con le celle piu' grandi, e sopra quella fitta. Le due stanno sulla stessa proiezione:
+   `dove` dice a quante celle fitte dall'angolo della larga comincia l'altra. La fitta svanisce ai bordi e sotto si vede la larga. */
+export function immagineDoppia(larga, pixelLarga, fitta, pixelFitta, dove) {
+  const volte = 4,
+    quante = larga.lato / fitta.lato,
+    tela = telaDi(larga, pixelLarga, volte * quante),
+    sopra = telaDi(fitta, pixelFitta, volte);
+  tela.getContext('2d').drawImage(sopra, dove[0] * volte, dove[1] * volte);
+  return tela.toDataURL();
 }
 
 /* Un'immagine trasparente di un punto: tiene il posto finche' non arriva quella vera. */

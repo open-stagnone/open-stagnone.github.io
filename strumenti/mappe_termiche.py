@@ -39,8 +39,9 @@ from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
 import scarica_landsat
+import zone_mare
 from costa import costa_egadi
-from prepara_temperatura import RIVA, SICURA, UTM, confini, confini_fuori, DENTRO
+from prepara_temperatura import RIVA, SICURA, UTM, confini, DENTRO
 from scarica_landsat import MAPPE
 
 warnings.filterwarnings("ignore")
@@ -198,7 +199,7 @@ def temperatura_tipica(nome, file, leggi, zone, copertura, descrizione):
 def zone():
     """La laguna su cui si calcola la mediana, tutta l'acqua che si disegna e le zone di cui il sito scrive i valori."""
     forme, mare = confini()
-    fuori = confini_fuori(mare)[0]
+    fuori = gpd.read_file(zone_mare.FORME).to_crs(UTM).set_index("id").geometry
     egadi = gpd.GeoSeries([costa_egadi()], crs=3857).to_crs(UTM).iloc[0]
     acqua = maschera(forme["laguna"].buffer(5).union(egadi.buffer(5)), 5 + RIVA)
     righe, colonne = np.indices(COSTA.forma)
@@ -207,9 +208,9 @@ def zone():
     luoghi |= {f"settore_{s}": maschera(forme[s], RIVA) for s in DENTRO} | {
         "mare": maschera(forme["mare"], RIVA)
     }
-    luoghi |= {nome: maschera(fuori[nome]) for nome in ("mare_nord", "mare_sud", "largo")}
+    luoghi |= {nome: maschera(fuori[nome]) for nome in zone_mare.ZONE}
     grandi = [Polygon(i) for i in egadi.interiors if Polygon(i).area > 1e6]
-    luoghi |= {"egadi": maschera(unary_union(grandi).buffer(ISOLE))}
+    luoghi |= {"isole": maschera(unary_union(grandi).buffer(ISOLE))}
     return maschera(forme["laguna"], SICURA), acqua, {nome: dove & acqua for nome, dove in luoghi.items()}
 
 

@@ -83,19 +83,19 @@ const FIGURE = {
     </svg>${didascalia('Temperatura superficiale mediana di ogni mese, in gradi, a metà mattina.')}`;
   },
 
-  /* Il mare a nord e quello a sud mese per mese: lo zero e' il largo. */
-  fuori: ({ valori: { nord, sud } }) => {
+  /* Il mare a nord e la lingua fredda mese per mese: lo zero e' il Mare delle Egadi. */
+  fuori: ({ valori: { nord, lingua } }) => {
     const x = (i) => 40 + i * 27,
-      y = (v) => 82 - v * 68,
+      y = (v) => 34 - v * 64,
       linea = (v) => v.map((t, i) => `${x(i).toFixed(1)} ${y(t).toFixed(1)}`).join('L'),
       mesi = ['G', 'F', 'M', 'A', 'M', 'G', 'L', 'A', 'S', 'O', 'N', 'D'],
       detti = (v) => v.map((t) => num(t, 1)).join(', ');
-    return `<svg viewBox="0 0 360 166" role="img" aria-label="Gradi in più o in meno del largo, mese per mese. Mare a nord: ${detti(nord)}. Mare a sud: ${detti(sud)}">
-      ${[0.5, 0, -0.5].map((v) => `<path class="asse" d="M36 ${y(v)}H346" /><text class="piccolo" x="30" y="${y(v) + 4.5}" text-anchor="end">${v > 0 ? '+' : ''}${num(v, v ? 1 : 0)}</text>`).join('')}
-      <path class="linea laguna" d="M${linea(nord)}" /><path class="linea mare" d="M${linea(sud)}" />
-      <text class="di-laguna" x="${x(5)}" y="${y(Math.max(...nord)) - 9}" text-anchor="middle">Mare a nord</text><text class="di-mare" x="${x(7)}" y="${y(Math.min(...sud)) + 19}" text-anchor="middle">Mare a sud</text>
-      ${mesi.map((m, i) => `<text class="piccolo" x="${x(i)}" y="162" text-anchor="middle">${m}</text>`).join('')}
-    </svg>${didascalia('Gradi in più o in meno rispetto al mare al largo, a metà mattina. Mediana di ogni mese dal 1984.')}`;
+    return `<svg viewBox="0 0 360 172" role="img" aria-label="Gradi in più o in meno del Mare delle Egadi, mese per mese. Mare a nord: ${detti(nord)}. Lingua fredda: ${detti(lingua)}">
+      ${[0, -0.5, -1, -1.5].map((v) => `<path class="asse" d="M36 ${y(v)}H346" /><text class="piccolo" x="30" y="${y(v) + 4.5}" text-anchor="end">${num(v, v ? 1 : 0)}</text>`).join('')}
+      <path class="linea laguna" d="M${linea(nord)}" /><path class="linea mare" d="M${linea(lingua)}" />
+      <text class="di-laguna" x="${x(9) - 4}" y="${y(0) - 9}" text-anchor="middle">Mare a nord</text><text class="di-mare" x="${x(4) + 12}" y="${y(-1.25)}" text-anchor="end">Lingua fredda</text>
+      ${mesi.map((m, i) => `<text class="piccolo" x="${x(i)}" y="168" text-anchor="middle">${m}</text>`).join('')}
+    </svg>${didascalia('Gradi in più o in meno rispetto al Mare delle Egadi, a metà mattina. Mediana di ogni mese dal 1984.')}`;
   },
 
   /* Due immagini dello stesso posto, una sull'altra: il cursore sposta il confine. Lo muove percorsi.js. */

@@ -2,7 +2,7 @@
 Scrive risultati/passaggi_storici.csv (tutti, con il motivo degli scarti) e risultati/celle_storiche.npz (i valori cella per cella di quelli buoni). Uso: python leggi.py
 """
 
-import json, sys, warnings
+import importlib, json, sys, warnings
 
 warnings.filterwarnings("ignore")
 from concurrent.futures import ThreadPoolExecutor
@@ -11,7 +11,7 @@ from pathlib import Path
 QUI = Path(__file__).resolve().parent
 SITO = QUI.parents[1]
 sys.path.insert(0, str(QUI.parent))
-import numpy as np, pandas as pd, prepara_temperatura as P
+import numpy as np, pandas as pd, prepara_temperatura as P, zone_mare as zm
 
 
 def main():
@@ -29,7 +29,19 @@ def main():
     r = pd.DataFrame([a for a, _ in R])
     cubo = np.stack([v for _, v in R])
     m = P.mediane(cubo, g)
-    T = pd.concat([r, pd.DataFrame({f"{n}_c": m[n] for n in P.SETTORI})], axis=1).sort_values("data_utc")
+    usate = r.scena[r.esito == "usato"].tolist()
+    sys.path.insert(0, str(QUI))
+    cartella = importlib.import_module("scarica").larghi(usate)
+    zm.zone()
+    with ThreadPoolExecutor(6) as e:
+        fuori = (
+            pd.DataFrame(dict(zip(usate, e.map(lambda s: zm.mediane(cartella / f"{s}_02_T1.npz"), usate))))
+            .T.reindex(r.scena)
+            .reset_index(drop=True)
+        )  # le zone di mare, dai ritagli larghi
+    T = pd.concat(
+        [r, pd.DataFrame({f"{n}_c": m[n] for n in P.DALLE_CELLE}), fuori.add_suffix("_c")], axis=1
+    ).sort_values("data_utc")
     T.round(3).to_csv(QUI / "risultati/passaggi_storici.csv", index=False)
     ok = (r.esito == "usato").to_numpy()
     np.savez_compressed(

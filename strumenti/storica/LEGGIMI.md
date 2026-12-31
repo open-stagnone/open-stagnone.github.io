@@ -15,8 +15,9 @@ Fra il 1984 e il 2026, su 610 passaggi, la laguna si è scaldata di **0,28 °C p
 | Laguna, da settembre a novembre | +0,17 | da −0,05 a 0,36 |
 | Laguna, da dicembre a febbraio | +0,15 | da −0,18 a 0,53 |
 | Laguna, da marzo a maggio | +0,06 | da −0,20 a 0,31 |
-| Mare a ovest, tutto l'anno | +0,14 | da 0,03 a 0,25 |
-| Laguna meno mare (vedi sotto: non regge alla prova più severa) | +0,14 | da 0,05 a 0,23 |
+| Mare delle Egadi, tutto l'anno | +0,22 | da 0,09 a 0,34 |
+| Lingua fredda, tutto l'anno | +0,18 | da 0,07 a 0,28 |
+| Laguna meno Mare delle Egadi (vedi sotto: non regge alla prova più severa) | +0,10 | da 0,03 a 0,16 |
 | Bilancio di calore senza satelliti, stessi giorni | +0,33 | da 0,19 a 0,47 |
 
 Il bilancio di calore è un testimone indipendente: calcola quanto si sarebbe scaldata una colonna d'acqua profonda come la laguna, solo con aria, sole, vento e umidità di ERA5. Non entra in nessuna correzione.
@@ -68,10 +69,12 @@ La taratura toglie a ogni satellite lo stesso scarto in laguna e in mare. Ma se 
 
 | | Come sopra | Con lo scarto libero |
 |---|---|---|
-| Laguna meno mare a ovest | +0,14 (da 0,05 a 0,23) | −0,01 (da −0,13 a 0,14) |
-| Laguna meno mare a nord | +0,12 (da 0,04 a 0,20) | +0,09 (da −0,03 a 0,23) |
-| Laguna meno mare a sud | +0,10 (da 0,00 a 0,19) | −0,03 (da −0,18 a 0,13) |
-| Laguna: mare tarato più differenza libera | +0,28 (da 0,14 a 0,43) | +0,14 (da −0,03 a 0,31) |
+| Laguna meno fascia costiera | +0,10 (da 0,03 a 0,17) | +0,07 (da −0,04 a 0,20) |
+| Laguna meno mare a nord | +0,15 (da 0,06 a 0,23) | +0,09 (da −0,03 a 0,23) |
+| Laguna meno lingua fredda | +0,12 (da 0,03 a 0,21) | −0,01 (da −0,16 a 0,15) |
+| Laguna meno Mare delle Egadi | +0,10 (da 0,03 a 0,16) | +0,03 (da −0,10 a 0,16) |
+
+La stessa prova rifà anche la tendenza della laguna: quella tarata del mare più la differenza libera. Con il Mare delle Egadi viene +0,24 (da 0,07 a 0,40), con la lingua fredda +0,16 (da −0,01 a 0,36), con il riquadro davanti a Isola Lunga, usato fino alla 0.24, +0,14 (da −0,03 a 0,31).
 
 Quindi non si può dire che il mare si scaldi meno della laguna, e la tendenza della laguna letta solo dai satelliti è meno sicura di quanto dica il primo intervallo. A sostenere il valore più alto resta il bilancio di calore, che dai satelliti non dipende. Il codice è in `scarto_libero.py` e usa soltanto le tabelle pubblicate.
 

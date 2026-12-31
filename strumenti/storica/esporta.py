@@ -181,7 +181,9 @@ def main():
     assert list(z["scene"]) == list(U.scena)
     valori = z["valori"]
     cubo = np.where(valori == P.VUOTO, np.nan, valori.astype(float))
-    m = P.mediane(cubo, g)
+    m = P.mediane(cubo, g) | {
+        n: [None if np.isnan(x) else round(float(x), 2) for x in U[f"{n}_ok"]] for n in P.FUORI
+    }
     tar = json.loads((QUI / "risultati/taratura.json").read_text(encoding="utf-8"))
     netcdf(U, valori, z["settore"], g)
     with open(FUORI / "celle_storiche.bin.gz", "wb") as f, gzip.GzipFile(
@@ -194,7 +196,7 @@ def main():
     t = U[["data_utc", "satellite", "scena", "quota_laguna_visibile", "incertezza_k"]].assign(
         correzione_satellite_c=-U.scarto,
         **{f"correzione_ora_{k}_c": ora[:, g.zone[k]].mean(1) for k in P.DENTRO},
-        **{f"{n}_c": m[n] for n in P.SETTORI},
+        **{f"{n}_c": m[n] for n in (*P.DALLE_CELLE, *P.FUORI)},
     )
     P.scrivi_tabella(t, "temperatura_storica.csv")
     r = registro(T)

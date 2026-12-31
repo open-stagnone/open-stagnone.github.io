@@ -66,7 +66,7 @@ breve = "Dal giorno alla notte, dal 1984 a oggi"
 
 [[percorso.tappa]]
 titolo = "Al mattino"
-testo = "Questa mappa riassume <<estate>> passaggi di Landsat 8 e 9, in luglio e agosto dal 2013 al <<anno_estate>>. Il bianco è la mediana della laguna, <<calore_mattina_rif>>: i colori caldi segnano i punti che di solito la superano, i blu quelli che restano sotto. Il mare è circa <<mare_mattina>> °C più fresco."
+testo = "Questa mappa riassume <<estate>> passaggi di Landsat 8 e 9, in luglio e agosto dal 2013 al <<anno_estate>>. Il bianco è la mediana della laguna, <<calore_mattina_rif>>: i colori caldi segnano i punti che di solito la superano, i blu quelli che restano sotto. Il mare è più fresco: di circa <<mare_mattina>> °C davanti a Isola Lunga, di <<egadi_mattina>> alle Egadi."
 vista = "laguna"
 strati = ["calore_mattina"]
 figura = { tipo = "giornata", colonna = 0 }
@@ -91,7 +91,7 @@ fonte = [["ECOSTRESS, NASA. Elaborazione Open Stagnone", ""]]
 
 [[percorso.tappa]]
 titolo = "Lungo l'anno"
-testo = "Poco profonda, la laguna amplifica le stagioni. A giugno supera il mare di circa cinque gradi; a dicembre è più fredda di due e mezzo. La mappa mostra l'inverno: vicino alle bocche l'acqua resta un poco più calda che al centro."
+testo = "Poco profonda, la laguna amplifica le stagioni. A giugno supera il Mare delle Egadi di circa quattro gradi; a dicembre è più fredda di quasi tre. La mappa mostra l'inverno: vicino alle bocche l'acqua resta un poco più calda che al centro."
 vista = "laguna"
 strati = ["calore_inverno"]
 figura = { tipo = "annata" }
@@ -108,12 +108,12 @@ fonte = [["Landsat 5, 7, 8 e 9, USGS, <<lunga>> passaggi. Elaborazione Open Stag
 azione = ["analisi", "Apri la serie dal 1984", "temperatura:1984"]
 
 [[percorso.tappa]]
-titolo = "Subito fuori"
-testo = "Le due bocche si aprono su due mari diversi. A nord, lungo la costa bassa fino a Birgi, d'estate l'acqua è più calda del largo, fino a <<nord_estate>> °C. Attorno a Capo Lilibeo ad agosto è più fredda di <<sud_agosto>>; succede di più dopo il maestrale, forse perché risale acqua profonda. Sulla mappa è la lingua blu scuro che passa davanti a Isola Lunga; attorno a Levanzo il mare torna più caldo. Dal 1984 si è scaldato anche il mare, da <<caldo_mare_dal>> a <<caldo_mare_al>> °C ogni dieci anni. Se meno della laguna non si può dire: la differenza cambia secondo come si uniscono i satelliti."
+titolo = "La lingua fredda"
+testo = "D'estate il mare davanti a Isola Lunga è diverso da quello delle Egadi. Da Capo Lilibeo sale una lingua d'acqua fredda: fra luglio e agosto sta di solito <<lingua_estate>> °C sotto, e si ritrova in tutte le <<lingua_estati>> estati misurate dal 1984. È più fredda dopo il maestrale, probabilmente perché risale acqua profonda. Quando è più forte, anche la Soglia sud tende a essere più fresca del resto della laguna: è un segno che quell'acqua entra dalla Bocca Sud. Verso Trapani la differenza è circa la metà. Dal 1984 si è scaldato anche il mare, di circa <<caldo_mare>> °C ogni dieci anni. Se meno della laguna non si può dire: la differenza cambia secondo come si uniscono i satelliti."
 vista = [[12.2900, 37.7750], [12.5050, 38.0350]]
 strati = ["calore_mattina"]
 figura = { tipo = "fuori" }
-azione = ["analisi", "Confronta i mari", "temperatura:1984:mare_nord"]
+azione = ["analisi", "Apri la lingua fredda", "temperatura:1984:lingua"]
 fonte = [["Landsat 5, 7, 8 e 9, USGS, <<lunga>> passaggi. Elaborazione Open Stagnone", ""], ["Vento misurato all'aeroporto di Birgi: NOAA", "https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database"]]
 
 [[percorso.tappa]]

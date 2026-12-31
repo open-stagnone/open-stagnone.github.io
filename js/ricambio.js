@@ -70,7 +70,8 @@ async function creaLivelli() {
   const zone = await leggi('dati/temperatura/settori.geojson'),
     sotto = primoNome();
   if (mappa.getSource('ricambio-zone')) return;
-  zone.features = zone.features.filter((f) => !['laguna', 'mare'].includes(f.properties.id));
+  /* Solo i settori della laguna: il modello si ferma alle bocche. */
+  zone.features = zone.features.filter((f) => f.properties.id !== 'laguna' && dati.zone.some((z) => z.id === f.properties.id));
   const nomi = zone.features.map(({ properties: p }) => ({
     type: 'Feature',
     properties: { nome: p.nome },

@@ -22,7 +22,7 @@ def main():
     a = a[a.esito == "usato"]
     b = pd.read_csv(SITO / "dati/temperatura/temperatura_settori.csv", parse_dates=["data_utc"])
     c = ["data_utc", "satellite", "scena", "quota_laguna_visibile", "incertezza_k"] + [
-        f"{z}_c" for z in [*Z, "mare", *P.FUORI]
+        f"{z}_c" for z in (*P.DALLE_CELLE, *P.FUORI)
     ]
     T = pd.concat([a[c], b[c]]).sort_values("data_utc", ignore_index=True)
     t = T.data_utc

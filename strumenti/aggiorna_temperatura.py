@@ -48,9 +48,9 @@ def da_leggere(trovati, registro):
     return nuovi
 
 
-def aggiungi(nuovi, registro, celle, g):
+def aggiungi(nuovi, registro, celle, mare, g):
     """Legge e giudica i passaggi nuovi, poi riscrive la serie. Restituisce le righe aggiunte al registro."""
-    soglie, falliti, aggiunte = serie.leggi_soglie(g), prendi(list(nuovi.values())), []
+    soglie, falliti, aggiunte = serie.leggi_soglie(g), prendi(list(nuovi.values()), tutti=True), []
     for scena, p in nuovi.items():
         if p["id"] in falliti:
             riga = serie.illeggibile(p["id"], p["properties"]["datetime"], p["properties"]["platform"][-1])
@@ -58,10 +58,11 @@ def aggiungi(nuovi, registro, celle, g):
             riga, valori = serie.giudica(*serie.leggi(LAVORO / f"{p['id']}.npz", g), g, soglie)
             if riga["esito"] == "usato":
                 celle[scena] = valori
+                mare |= serie.leggi_mare([scena])
         aggiunte.append(riga)
     if aggiunte:
         registro = pd.concat([registro[~registro.scena.isin(nuovi)], pd.DataFrame(aggiunte)])
-    serie.pubblica(registro, celle, g)
+    serie.pubblica(registro, celle, mare, g)
     return aggiunte
 
 
@@ -87,7 +88,7 @@ def racconta(aggiunte):
         return f"Temperatura: archivio controllato, nessun passaggio da aggiungere{coda}"
     gradi = lambda v: f"{v:.1f} °C".replace(".", ",") if v == v else "coperto"
     voci = [
-        f"{r.data_utc:%d/%m/%Y}, laguna {gradi(r.laguna_c)}, mare {gradi(r.mare_c)}"
+        f"{r.data_utc:%d/%m/%Y}, laguna {gradi(r.laguna_c)}, mare delle Egadi {gradi(r.egadi_c)}"
         for r in nuove.itertuples()
     ]
     return f"Temperatura: {'; '.join(voci)}{coda}"
@@ -97,12 +98,12 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--rileggi", type=int, default=0, metavar="N")
     g, prima, rileggi = serie.griglia(), righe(), a.parse_args().rileggi
-    registro, celle = serie.pubblicata(g)
+    registro, celle, mare = serie.pubblicata(g)
     if rileggi:
         registro = registro[:-rileggi]
         celle = {scena: valori for scena, valori in celle.items() if scena in set(registro.scena)}
     trovati = {p["id"].removesuffix("_02_T1"): p for p in archivio().values()}
-    aggiunte = aggiungi(da_leggere(trovati, registro), registro, celle, g)
+    aggiunte = aggiungi(da_leggere(trovati, registro), registro, celle, mare, g)
 
     # Una riga gia' pubblicata puo' cambiare solo se qualcuno l'ha messa fra le esclusioni.
     dopo = righe()

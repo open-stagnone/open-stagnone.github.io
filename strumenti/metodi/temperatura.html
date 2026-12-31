@@ -45,7 +45,7 @@
 </div>
 
 <h2>Quali passaggi si tengono</h2>
-<p>Dal {{ data(e.dal) }} al {{ data(e.al) }} l'archivio ha {{ e.passaggi }} passaggi. Uno entra nella serie se si vede almeno il 70% della laguna e metà del mare di confronto.</p>
+<p>Dal {{ data(e.dal) }} al {{ data(e.al) }} l'archivio ha {{ e.passaggi }} passaggi. Uno entra nella serie se si vede almeno il 70% della laguna e metà di un riquadro di mare davanti a Isola Lunga, che serve solo a questo.</p>
 <table>
 <tr><th>Esito</th><th class="n">Passaggi</th><th>Perché</th></tr>
 <tr><td>Usati</td><td class="n">{{ e.esiti.usato }}</td><td></td></tr>
@@ -84,6 +84,17 @@
 </table>
 <p class="nota">Sotto ogni valore, l'intervallo al 95%. In grassetto quelli che si distinguono da zero. Di notte e nel pomeriggio i passaggi sono pochi, e gli intervalli molto più larghi.</p>
 
+<h2>Le zone di mare</h2>
+<p>Il mare non si divide a occhio. Da ognuno dei {{ z.passaggi }} passaggi di Landsat 8 e 9 si toglie la mediana di tutto il mare, su {{ z.mare_km2 }} chilometri quadrati da Marsala alle Egadi. Per ogni punto restano quattro numeri: di quanto si scosta di solito in inverno, primavera, estate e autunno. Poi si uniscono a due a due i pezzi vicini più simili (metodo di Ward). Il calcolo si rifà {{ z.prove }} volte ripescando gli anni a caso, e in una zona resta solo l'acqua che ci torna almeno una volta su due.</p>
+<figure>{{ mare }}<figcaption>Le cinque zone, e gli stessi confini sulla temperatura delle mattine d'estate, rispetto alla mediana del mare. L'acqua fuori dai confini è di passaggio e non è usata.</figcaption></figure>
+<table>
+<tr><th>Scarto dalla mediana del mare, °C</th><th class="n">km²</th><th class="n">Inverno</th><th class="n">Primavera</th><th class="n">Estate</th><th class="n">Autunno</th><th class="n">Estate, Landsat 5 e 7</th><th class="n">Resta nella zona</th></tr>
+{% for id, q in z.zone.items() %}<tr><td>{{ nomi[id] }}</td><td class="n">{{ v(q.km2, 0) }}</td><td class="n">{{ s(q.inverno, 1) }}</td><td class="n">{{ s(q.primavera, 1) }}</td><td class="n">{{ s(q.estate, 1) }}</td><td class="n">{{ s(q.autunno, 1) }}</td><td class="n">{{ s(q.estate_prima, 1) }}</td><td class="n">{{ v(100 * q.resta, 0) }}%</td></tr>
+{% endfor %}
+</table>
+<p>A giudicare sono i {{ z.giudici }} passaggi di Landsat 5 e 7, altri satelliti e altri anni, che non hanno deciso niente: le zone spiegano l'{{ v(100 * z.spiegata.zone_giudici, 0) }}% delle loro differenze fra un posto e l'altro. Il valore di una zona è la mediana delle sue celle ad almeno 200 metri dalla riva. Se in una zona aperta i gradi sono sparsi su più di 3,5 ci sono nubi sfuggite alla maschera, e il valore manca. Nella sezione Analisi la mappa dei mesi arriva fin qui: celle da 90 metri in laguna e fino a tre chilometri dalla costa, quadrati da 270 più al largo.</p>
+<p>Il <b>Mare delle Egadi</b> è il riferimento lontano. La <b>lingua fredda</b> davanti a Isola Lunga sta sotto di lui in tutte le estati dal 1984, di più dopo il maestrale: probabilmente è acqua profonda che risale, ma qui non è dimostrato.</p>
+
 <h2>Che cosa è normale, e la tendenza</h2>
 <p>Per dire se un passaggio è caldo o freddo serve sapere che cosa ci si aspetta in quel giorno dell'anno. La curva attesa ha due onde: una per estate e inverno, l'altra perché l'acqua si scalda e si raffredda con ritmi diversi.</p>
 <div class="formula"><math><mi>C</mi><mo>(</mo><mi>g</mi><mo>)</mo><mo>=</mo><msub><mi>c</mi><mn>0</mn></msub><mo>+</mo><msub><mi>c</mi><mn>1</mn></msub><mi>cos</mi><mi>w</mi><mo>+</mo><msub><mi>c</mi><mn>2</mn></msub><mi>sin</mi><mi>w</mi><mo>+</mo><msub><mi>c</mi><mn>3</mn></msub><mi>cos</mi><mn>2</mn><mi>w</mi><mo>+</mo><msub><mi>c</mi><mn>4</mn></msub><mi>sin</mi><mn>2</mn><mi>w</mi><mspace width="2em"/><mi>w</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>g</mi></mrow><mn>365,25</mn></mfrac></math></div>
@@ -110,11 +121,11 @@
 <figure>{{ lunga }}<figcaption>Media degli scarti di ogni anno, da {{ e.lunga.passaggi }} passaggi. Unendo i satelliti così come sono si vedrebbe un riscaldamento quasi triplo, e falso.</figcaption></figure>
 {% set t = e.lunga.tendenze %}
 <p>Con le correzioni la laguna si è scaldata di <b>{{ s(t.corretta.stima, 2) }} °C ogni dieci anni</b> (intervallo al 95%: da {{ v(t.corretta.basso, 1) }} a {{ v(t.corretta.alto, 1) }}, compreso l'errore della taratura), in estate di {{ s(t.estate.stima, 2) }} (da {{ v(t.estate.basso, 1) }} a {{ v(t.estate.alto, 1) }}). Un bilancio di calore che non usa satelliti, solo aria, sole, vento e umidità, dà +0,33 negli stessi giorni.</p>
-<p>C'è una prova che questo risultato supera solo in parte. Se si lascia che ogni satellite veda a modo suo anche la differenza fra laguna e mare, la tendenza della laguna scende a +0,14 e il suo intervallo tocca lo zero (da −0,03 a +0,31). A sostenere il valore più alto resta il bilancio di calore. Per lo stesso motivo <b>non si può dire</b> se il mare si scaldi meno della laguna, e non pubblichiamo una mappa del riscaldamento punto per punto.</p>
+<p>C'è una prova che questo risultato supera solo in parte. Se si lascia che ogni satellite veda a modo suo anche la differenza fra laguna e mare, la tendenza della laguna scende: a +0,24 confrontandola con il Mare delle Egadi (da 0,07 a 0,40), a +0,14 con il mare davanti a Isola Lunga, e allora l'intervallo tocca lo zero (da −0,03 a +0,31). A sostenere il valore più alto resta il bilancio di calore. Per lo stesso motivo <b>non si può dire</b> se il mare si scaldi meno della laguna, e non pubblichiamo una mappa del riscaldamento punto per punto.</p>
 
 <h2>Quanto sbaglia</h2>
 <figure>{{ sonde }}<figcaption>Le {{ e.sonde|length }} coppie fra satellite e sonde di ARPA nei sei punti di misura del {{ a.anno }}. Il satellite è la media dei passaggi di quel mese.</figcaption></figure>
-<p>Contro le sonde Landsat legge in media {{ s(a.confronti.medio, 1) }} °C, e la differenza tipica è di {{ v(a.confronti.tipico, 1) }} °C. Una parte viene dal fatto che di quelle misure si conosce il mese e non il giorno: a maggio l'acqua si scalda di diversi gradi in poche settimane. Pomeriggio, notte e mare aperto non hanno misure in acqua con cui confrontarli.</p>
+<p>Contro le sonde Landsat legge in media {{ s(a.confronti.medio, 1) }} °C, e la differenza tipica è di {{ v(a.confronti.tipico, 1) }} °C. Una parte viene dal fatto che di quelle misure si conosce il mese e non il giorno: a maggio l'acqua si scalda di diversi gradi in poche settimane. Pomeriggio, notte e mare non hanno misure in acqua con cui confrontarli. Il Mare delle Egadi segue però una serie della NOAA che non usa Landsat, con mezzo grado di differenza tipica.</p>
 <p>L'USGS dichiara 2–4 gradi di incertezza per ogni pixel. Una buona parte, come l'errore nel togliere l'effetto dell'atmosfera, è però simile in tutta la scena: per questo <b>le differenze fra due punti dello stesso passaggio sono molto più sicure dei gradi</b>, e le mappe si basano su quelle.</p>
 
 <h2>Dove non fidarsi</h2>
@@ -133,6 +144,7 @@
 <tr><td><code>scarica_landsat.py</code>, <code>prepara_temperatura.py</code></td><td>I passaggi e la serie dal 2013</td></tr>
 <tr><td><code>aggiorna_temperatura.py</code></td><td>Aggiunge i passaggi nuovi; GitHub lo lancia ogni lunedì</td></tr>
 <tr><td><code>scarica_ecostress.py</code>, <code>mappe_termiche.py</code></td><td>Le quattro mappe</td></tr>
+<tr><td><code>ricava_mare.py</code>, <code>zone_mare.py</code></td><td>I confini delle zone di mare e i loro valori</td></tr>
 <tr><td><code>storica/</code></td><td>La serie dal 1984, con tutte le prove</td></tr>
 <tr><td><code>esempio_temperatura.py</code>, <code>schede_metodo.py</code></td><td>Gli esempi e questa scheda</td></tr>
 </table>

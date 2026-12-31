@@ -87,6 +87,44 @@ def uno(p, chiave):
     return p["id"], ""
 
 
+def larghi(scene):
+    """I ritagli fino alle Egadi, per le zone di mare: solo temperatura e maschera, dei passaggi chiesti."""
+    from zone_mare import STORICHE
+
+    STORICHE.mkdir(parents=True, exist_ok=True)
+    m = [
+        p
+        for p in elenco()
+        if p["id"].removesuffix("_02_T1") in set(scene) and not (STORICHE / f"{p['id']}.npz").exists()
+    ]
+    male = []
+    print("ritagli larghi da scaricare", len(m), flush=True)
+
+    def prendi(p, chiave):
+        for k in range(4):
+            try:
+                d = {
+                    n: s.leggi(f"{p[c]}?{chiave}", mappe=True)
+                    for n, c in (("temperatura", "termico"), ("maschera", "maschera"))
+                }
+                break
+            except Exception:
+                if k == 3:
+                    return p["id"]
+                time.sleep(2 * (k + 1))
+        t = STORICHE / f"{p['id']}.tmp.npz"
+        np.savez_compressed(t, quando=p["datetime"], satellite=p["platform"][-1], **d)
+        t.replace(STORICHE / f"{p['id']}.npz")
+
+    for i in range(0, len(m), 60):
+        chiave = s.chiedi(f"{s.ARCHIVIO}/sas/v1/token/landsat-c2-l2")["token"]
+        with ThreadPoolExecutor(8) as g:
+            male += [r for r in g.map(lambda p: prendi(p, chiave), m[i : i + 60]) if r]
+    if male:
+        raise SystemExit(f"ritagli larghi non riusciti: {male}")
+    return STORICHE
+
+
 def main():
     A = [p for p in elenco() if p["landsat:wrs_path"] == "190" and p["landsat:wrs_row"] == "034"]
     m = [p for p in A if not (FUORI / f"{p['id']}.npz").exists()]

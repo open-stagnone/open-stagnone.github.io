@@ -7,7 +7,7 @@ import { sostituto } from './colori.js';
 import { avviaAcqua, entraAcqua, esciAcqua, statoAcqua, toccoAcqua } from './acqua.js';
 import { ciclo, fascia, mappaDeiMesi, mediana, ordina, quantile, tendenza } from './calcoli.js';
 import { annoPerAnno, cicloDellAnno } from './grafici.js';
-import { NIENTE, VUOTA, angoliDi, cellaDi, immagineDi, segnoDi, sfuma } from './griglia.js';
+import { NIENTE, VUOTA, angoliDi, cellaDi, immagineDoppia, segnoDi, sfuma } from './griglia.js';
 import { inquadra, mappa, siVede } from './mappa.js';
 import { sezione } from './pannello.js';
 import { avviaProfili, entraProfili, esciProfili, statoProfili, toccoProfili } from './profili.js';
@@ -40,9 +40,9 @@ const MISURE = {
   ],
   mare: [
     'ΔT dal mare',
-    'Differenza dal mare a ovest',
+    'Differenza dal Mare delle Egadi',
     ['Nella norma', 'Sopra il solito', 'Sotto il solito'],
-    ' rispetto al mare a ovest',
+    ' rispetto al Mare delle Egadi',
   ],
   laguna: [
     'ΔT dalla laguna',
@@ -51,6 +51,7 @@ const MISURE = {
     ' rispetto a tutta la laguna',
   ],
 };
+const RIFERIMENTO = { mare: 'egadi', laguna: 'laguna' }; // da quale zona si misura la differenza
 const COLORI = ['#1c5a9c', '#7fb0d8', '#ecebe6', '#e39a6b', '#a93a17'];
 const ESTREMO = 2; // gradi: oltre, il colore non cambia piu'
 
@@ -93,7 +94,8 @@ function prepara(s) {
   s.mese = s.quando.map((d) => +d.slice(5, 7));
   s.decenni = s.quando.map((d) => (Date.parse(d) - Date.parse('2020-01-01')) / 864e5 / 3652.5);
   s.anni = [...new Set(s.anno)];
-  s.posto = new Map(s.griglia.celle.map((cella, k) => [cella, k]));
+  /* Due griglie: celle da 90 metri in laguna e vicino a riva, da 270 nel mare fino alle Egadi. */
+  for (const n of ['griglia', 'griglia_mare']) s[n] = { ...s[n], posto: new Map(s[n].celle.map((cella, k) => [cella, k])) };
   return s;
 }
 
@@ -136,10 +138,10 @@ async function carica(opzioni) {
 }
 
 /* Un numero per cella e per passaggio, nell'ordine della serie. Null se la serie e le celle non hanno gli stessi passaggi. */
-async function leggiCelle(s, opzioni) {
-  const quante = s.griglia.celle.length,
+async function leggiGriglia(s, griglia, nome, opzioni) {
+  const quante = griglia.celle.length,
     apri = async (nome) => new Int16Array(await leggiCompresso(`${CARTELLA}${nome}.bin.gz`, opzioni)),
-    [nuove, vecchie] = await Promise.all([apri('celle'), s.ordine ? apri('celle_storiche') : new Int16Array()]),
+    [nuove, vecchie] = await Promise.all([apri(nome), s.ordine ? apri(`${nome}_storiche`) : new Int16Array()]),
     storici = s.storici || 0;
   if (vecchie.length !== storici * quante || nuove.length !== (s.quando.length - storici) * quante) return null;
   if (!s.ordine) return nuove;
@@ -151,18 +153,28 @@ async function leggiCelle(s, opzioni) {
   return fila;
 }
 
-/* Le celle pesano da uno a tre megabyte: si scaricano solo quando servono. Se nel frattempo il sito e' stato aggiornato,
+async function leggiCelle(s, opzioni) {
+  const cubi = await Promise.all([
+    leggiGriglia(s, s.griglia, 'celle', opzioni),
+    leggiGriglia(s, s.griglia_mare, 'celle_mare', opzioni),
+  ]);
+  if (!cubi.every(Boolean)) return false;
+  [s.griglia.cubo, s.griglia_mare.cubo] = cubi;
+  return true;
+}
+
+/* Le celle pesano da due a sei megabyte: si scaricano solo quando servono. Se nel frattempo il sito e' stato aggiornato,
    serie e celle hanno un numero di passaggi diverso e i valori finirebbero nelle date sbagliate: allora si rilegge tutto. */
 function caricaCelle() {
   const s = serie;
   s.attesa ||= leggiCelle(s)
     .then(async (celle) => {
-      s.cubo = celle;
+      s.pronta = celle;
       if (celle) return;
       await carica({ cache: 'reload' });
       const nuova = serie;
-      nuova.cubo = await leggiCelle(nuova, { cache: 'reload' });
-      if (!nuova.cubo) throw new Error('Serie e celle non combaciano');
+      nuova.pronta = await leggiCelle(nuova, { cache: 'reload' });
+      if (!nuova.pronta) throw new Error('Serie e celle non combaciano');
       nuova.attesa = Promise.resolve();
       controllo();
       disegna();
@@ -176,7 +188,7 @@ function caricaCelle() {
 
 /* Con la rete lenta le celle tardano parecchi secondi: dopo un momento lo si dice. */
 async function celleConAvviso() {
-  if (serie.cubo) return;
+  if (serie.pronta) return;
   let detto = false;
   const tra = setTimeout(() => {
     detto = true;
@@ -191,13 +203,15 @@ async function celleConAvviso() {
 }
 
 const eSettore = (dove) => typeof dove === 'string';
+const grigliaDi = (dove) => (dove.larga ? serie.griglia_mare : serie.griglia);
 const settore = (id) => serie.settori.find((s) => s.id === id);
 
 function grezzi(dove) {
   if (eSettore(dove)) return serie.valori[dove];
-  const quante = serie.griglia.celle.length;
+  const { celle, cubo } = grigliaDi(dove),
+    quante = celle.length;
   return serie.quando.map((_, i) => {
-    const v = serie.cubo[i * quante + dove.k];
+    const v = cubo[i * quante + dove.k];
     return v === VUOTO ? null : v / 10;
   });
 }
@@ -205,7 +219,7 @@ function grezzi(dove) {
 /* La serie da guardare: solo i passaggi con un valore, con la misura scelta gia' applicata. */
 function scelta() {
   const v = grezzi(stato.dove),
-    meno = stato.misura === 'valore' ? null : serie.valori[stato.misura],
+    meno = stato.misura === 'valore' ? null : serie.valori[RIFERIMENTO[stato.misura]],
     righe = [];
   v.forEach((x, i) => {
     if (x === null || (meno && meno[i] === null)) return;
@@ -327,7 +341,7 @@ function disegna() {
     !serie ||
     sezione !== 'analisi' ||
     tema !== 'temperatura' ||
-    !(eSettore(stato.dove) || (serie.cubo && 'k' in stato.dove))
+    !(eSettore(stato.dove) || (serie.pronta && 'k' in stato.dove))
   )
     return;
   const q = scelta(),
@@ -341,14 +355,14 @@ function disegna() {
   $('#a-punto').hidden = eSettore(stato.dove);
   $$('#a-misura button').forEach((b) => {
     b.setAttribute('aria-pressed', b.dataset.misura === stato.misura);
-    b.disabled = b.dataset.misura === stato.dove;
+    b.disabled = RIFERIMENTO[b.dataset.misura] === stato.dove;
   });
   $('#a-anno').value = stato.anno;
   $('#a-mesi').value = stato.mesi;
   $('#a-colora').setAttribute('aria-checked', stato.colora);
   $('#a-luogo').textContent = eSettore(stato.dove)
     ? `${settore(stato.dove).nome}. ${settore(stato.dove).dove}.`
-    : `${nome(stato.dove)}, larga ${serie.griglia.lato} metri`;
+    : `${nome(stato.dove)}, larga ${grigliaDi(stato.dove).lato} metri`;
   ultimo(q);
   cicloDellAnno($('#a-ciclo'), {
     punti: q.righe.map((r) => ({ ...r, testo: `${data(r.i)}: ${gradi(r.v)}` })),
@@ -416,7 +430,7 @@ async function daQuando(dal) {
 
 async function cambia(nuovo) {
   Object.assign(stato, nuovo);
-  if (stato.misura === stato.dove) stato.misura = 'valore';
+  if (RIFERIMENTO[stato.misura] === stato.dove) stato.misura = 'valore';
   if (!eSettore(stato.dove)) {
     try {
       await celleConAvviso();
@@ -450,30 +464,38 @@ function csv() {
 
 /* ---------- mappa ---------- */
 
+/* La cella sotto un punto: quella fitta se c'e', altrimenti quella larga del mare. */
 function cellaIn({ lng, lat }) {
-  const q = cellaDi(serie.griglia, { lng, lat }),
-    k = q && serie.posto.get(q.r * serie.griglia.nx + q.c);
-  return q && k !== undefined ? { ...q, k, lng, lat } : null;
+  for (const g of [serie.griglia, serie.griglia_mare]) {
+    const q = cellaDi(g, { lng, lat }),
+      k = q && g.posto.get(q.r * g.nx + q.c);
+    if (q && k !== undefined) return { ...q, k, lng, lat, larga: g === serie.griglia_mare };
+  }
+  return null;
 }
 
-/* Guardando la laguna i colori dicono lo scarto dalla laguna; guardando il mare, lo scarto dal largo. Rispetto alla laguna
+/* Guardando la laguna i colori dicono lo scarto dalla laguna; guardando il mare, lo scarto dalle Egadi, il
+   riferimento lontano. Rispetto alla laguna
    d'estate il mare sarebbe tutto dello stesso blu. */
-const MARI = ['mare', 'mare_nord', 'mare_sud', 'largo'];
-const inMare = () => (eSettore(stato.dove) ? MARI.includes(stato.dove) : serie.griglia.forza[stato.dove.k] !== 'L');
+const MARI = ['bassi', 'costiera', 'nord_fuori', 'lingua', 'egadi'];
+const inMare = () => (eSettore(stato.dove) ? MARI.includes(stato.dove) : stato.dove.larga || serie.griglia.forza[stato.dove.k] !== 'L');
 
 function immagine() {
-  const { celle, forza } = serie.griglia,
-    confronto = serie.valori[inMare() ? 'largo' : 'laguna'],
+  const { griglia, griglia_mare: larga } = serie,
+    confronto = serie.valori[inMare() ? 'egadi' : 'laguna'],
     mesi = PERIODI[stato.mesi][1],
     scelti = serie.mese.flatMap((m, i) => (mesi.includes(m) ? [i] : [])),
-    valori = mappaDeiMesi(serie.cubo, celle.length, scelti, confronto, VUOTO);
-  const url = immagineDi(serie.griglia, (cella) => {
-    const k = serie.posto.get(cella),
-      v = valori[k];
-    /* Verso il largo la mappa si dissolve: quanto, lo dice una cifra per cella. */
-    if (!Number.isFinite(v)) return null;
-    return [...sfuma(COLORI, (v / ESTREMO + 1) / 2), forza[k] === 'L' ? 255 : (forza[k] / 9) * 255];
-  });
+    /* Verso il bordo ogni griglia si dissolve: quanto, lo dice una cifra per cella. */
+    pixel = (g) => {
+      const valori = mappaDeiMesi(g.cubo, g.celle.length, scelti, confronto, VUOTO);
+      return (cella) => {
+        const k = g.posto.get(cella),
+          v = valori[k];
+        if (!Number.isFinite(v)) return null;
+        return [...sfuma(COLORI, (v / ESTREMO + 1) / 2), g.forza[k] === 'L' ? 255 : (g.forza[k] / 9) * 255];
+      };
+    },
+    url = immagineDoppia(larga, pixel(larga), griglia, pixel(griglia), larga.fitta);
   return { url, quanti: scelti.filter((i) => confronto[i] !== null).length };
 }
 
@@ -483,7 +505,10 @@ const LIVELLI = ['analisi-mappa', 'analisi-bordi', 'analisi-scelto', 'analisi-ce
 const riquadri = {};
 function vistaDi(id) {
   const [[o, s], [e, n]] = catalogo.vista,
-    [a, b] = (MARI.includes(id) && riquadri[id]) || catalogo.vista;
+    /* Una cella al largo sta fuori dall'inquadratura della laguna, come le zone di mare. */
+    [a, b] = eSettore(id)
+      ? (MARI.includes(id) && riquadri[id]) || catalogo.vista
+      : [[id.lng - 0.02, id.lat - 0.015], [id.lng + 0.02, id.lat + 0.015]];
   return [
     [Math.min(o, a[0]), Math.min(s, a[1])],
     [Math.max(e, b[0]), Math.max(n, b[1])],
@@ -524,7 +549,7 @@ async function creaLivelli() {
   mappa.addSource('analisi-mappa', {
     type: 'image',
     url: NIENTE,
-    coordinates: angoliDi(serie.griglia),
+    coordinates: angoliDi(serie.griglia_mare),
   });
   mappa.addSource('analisi-settori', { type: 'geojson', data: settori, attribution: 'Landsat, USGS' });
   mappa.addSource('analisi-cella', { type: 'geojson', data: VUOTA });
@@ -609,13 +634,13 @@ async function sullaMappa() {
   if (sezione !== 'analisi' || tema !== 'temperatura') return;
   vedi(true);
   mappa.setFilter('analisi-scelto', ['==', ['get', 'id'], eSettore(stato.dove) ? stato.dove : '']);
-  mappa.getSource('analisi-cella').setData(eSettore(stato.dove) ? VUOTA : segnoDi(serie.griglia, stato.dove));
+  mappa.getSource('analisi-cella').setData(eSettore(stato.dove) ? VUOTA : segnoDi(grigliaDi(stato.dove), stato.dove));
   mappa.setLayoutProperty('analisi-mappa', 'visibility', stato.colora ? 'visible' : 'none');
   if (!stato.colora) return altraLegenda('analisi', '');
   const titolo = `<h2>Temperatura, ${esc(PERIODI[stato.mesi][0].toLowerCase())}</h2>`,
     spiega = (testo) => altraLegenda('analisi', `<section>${titolo}${testo}</section>`),
     superata = () => mio !== giro || sezione !== 'analisi' || tema !== 'temperatura';
-  if (!serie.cubo) spiega('<p>Sto scaricando la mappa…</p>');
+  if (!serie.pronta) spiega('<p>Sto scaricando la mappa…</p>');
   try {
     await caricaCelle();
   } catch (errore) {
@@ -632,7 +657,7 @@ async function sullaMappa() {
       legenda: {
         colori: COLORI,
         intervallo: [-ESTREMO, ESTREMO],
-        titolo: `Scarto ${inMare() ? 'dal mare al largo' : 'dal valore mediano della laguna'}, ${quanti} passaggi`,
+        titolo: `Scarto ${inMare() ? 'dal Mare delle Egadi' : 'dal valore mediano della laguna'}, ${quanti} passaggi`,
         tacche: [
           [-2, '−2'],
           [-1, '−1'],
@@ -695,7 +720,7 @@ async function entra() {
   } else if (eSettore(stato.dove) && !settore(stato.dove)) stato.dove = 'laguna';
   /* I confini dei settori arrivano dopo: per il mare si aspettano, ma i grafici intanto si disegnano. */
   if (!ferma) {
-    if (MARI.includes(stato.dove)) creaLivelli().then(() => inquadra(vistaDi(stato.dove)));
+    if (MARI.includes(stato.dove) || stato.dove.larga) creaLivelli().then(() => inquadra(vistaDi(stato.dove)));
     else inquadra(catalogo.vista);
   }
   ferma = false;
@@ -792,7 +817,7 @@ export function avviaAnalisi(q, vistaDecisa) {
   avviaRicambio(q);
   avviaProfili(q?.profilo);
   avviaRiva(q);
-  /* Chi manda qui puo' dire quale linguetta aprire e che cosa mostrare: "ricambio:aperture", "riva:costa", "temperatura:1984:mare_nord". */
+  /* Chi manda qui puo' dire quale linguetta aprire e che cosa mostrare: "ricambio:aperture", "riva:costa", "temperatura:1984:lingua". */
   ascolta('tavolozza', ridisegna);
   ascolta('tema', (t) => {
     const [quale, vista, dove] = t.split(':');

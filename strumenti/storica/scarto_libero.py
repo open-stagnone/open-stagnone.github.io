@@ -20,10 +20,11 @@ from prepara_temperatura import DATI, onde  # noqa: E402
 
 VOLTE = 800
 MARI = {
-    "mare_c": "mare a ovest",
-    "mare_nord_c": "mare a nord",
-    "mare_sud_c": "mare a sud",
-    "largo_c": "largo",
+    "mare_c": "riquadro davanti a Isola Lunga",
+    "costiera_c": "fascia costiera",
+    "nord_fuori_c": "mare a nord",
+    "lingua_c": "lingua fredda",
+    "egadi_c": "mare delle Egadi",
 }
 
 

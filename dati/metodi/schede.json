@@ -6,5 +6,10 @@
   "profondita/mappa.json": "354cbc000a4858994f8ec8790a5d107f",
   "profondita/mare.json": "1d7e2ab58d773548be154de52fc5d543",
   "profondita/profili.json": "f0bfcef059893f58164dd2a381ee0231"
+ },
+ "temperatura": {
+  "acqua/acqua.json": "793ae63f04c317e392f222f73e00cd6b",
+  "metodi/temperatura.json": "77de26eac4e5d83c049b4a161295266b",
+  "temperatura/storica.json": "6a52c007c17239e1b4c9a5dbd395c0b2"
  }
 }

@@ -312,7 +312,189 @@ def batimetria():
     )
 
 
-SCHEDE = {"batimetria": batimetria}
+# -------------------- I GRAFICI DELLA TEMPERATURA --------------------
+
+ACQUA = "#0e6e78"
+MOMENTI = (
+    ("mattina", "Mattina d'estate", "temperatura_estate_mattina"),
+    ("pomeriggio", "Pomeriggio d'estate", "temperatura_estate_pomeriggio"),
+    ("notte", "Notte d'estate", "temperatura_estate_notte"),
+    ("inverno", "Mattina d'inverno", "temperatura_inverno_mattina"),
+)
+RITAGLIO = 270600, 4184700, 279700, 4200400  # UTM 33N: la laguna e il mare vicino
+
+
+def quattro_mappe(e):
+    """Le quattro mappe affiancate, con una scala sola: la differenza dalla laguna."""
+    stile = tomllib.loads((QUI / "strati.toml").read_text(encoding="utf-8"))
+    scala = next(s for s in stile["strato"] if s["id"] == "calore_mattina")["mappa"]
+    colori = LinearSegmentedColormap.from_list("t", scala["colori"], 1024)
+    ovest, sud, est, nord = RITAGLIO
+    settori = gpd.read_file(DATI / "temperatura" / "settori.geojson").to_crs(32633).set_index("id").geometry
+    mare = gpd.GeoSeries([costa_egadi()], crs=3857).to_crs(32633)
+    qui = Transformer.from_crs(4326, 32633, always_xy=True).transform(e["punto"]["lon"], e["punto"]["lat"])
+    largo, pezzi = 122, []
+    alto = largo * (nord - sud) / (est - ovest)
+    dove = lambda x, y: ((x - ovest) / (est - ovest) * largo, (nord - y) / (nord - sud) * alto)
+    for i, (chiave, titolo, file) in enumerate(MOMENTI):
+        with rio.open(DATI / "geotiff" / f"{file}.tif") as d:
+            finestra = rio.windows.from_bounds(*RITAGLIO, d.transform).round_offsets().round_lengths()
+            gradi, griglia = d.read(1, window=finestra, masked=True).filled(np.nan), d.window_transform(
+                finestra
+            )
+        scarto = gradi - e["mappe"][chiave]["riferimento"]
+        posto = (np.nan_to_num(scarto) - scala["minimo"]) / (scala["massimo"] - scala["minimo"])
+        foto = (colori(np.clip(posto, 0, 1))[..., :3] * 255).astype("u1")
+        bagnata = geometry_mask([*mare, settori["laguna"]], gradi.shape, griglia, invert=True)
+        foto[np.isnan(gradi)] = (201, 208, 205)
+        foto[np.isnan(gradi) & bagnata] = (232, 238, 238)
+        memoria = io.BytesIO()
+        Image.fromarray(foto).resize((foto.shape[1] * 2, foto.shape[0] * 2), Image.BICUBIC).save(
+            memoria, "JPEG", quality=90
+        )
+        pezzo = [
+            f'<image href="data:image/jpeg;base64,{base64.b64encode(memoria.getvalue()).decode()}" width="{largo}" height="{alto:.1f}" preserveAspectRatio="none"/>'
+        ]
+        for nome in ("bocca_nord", "nord", "centro", "soglia", "sud"):
+            for forma in getattr(settori[nome], "geoms", [settori[nome]]):
+                punti = "L".join(
+                    "{:.1f} {:.1f}".format(*dove(*c)) for c in forma.exterior.simplify(20).coords
+                )
+                pezzo.append(
+                    f'<path d="M{punti}Z" fill="none" stroke="{INCHIOSTRO}" stroke-opacity=".55" stroke-width=".5"/>'
+                )
+        x, y = dove(*qui)
+        pezzo.append(
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="none" stroke="{INCHIOSTRO}" stroke-width="1.3"/>'
+        )
+        m = e["mappe"][chiave]
+        testa = f'<text x="0" y="-15" font-size="9" style="fill:{INCHIOSTRO};font-weight:700">{titolo}</text>'
+        testa += f'<text x="0" y="-4.5" font-size="7.8">laguna {numero(m["riferimento"])} °C, {m["passaggi"]} passaggi</text>'
+        pezzi.append(f'<g transform="translate({i * (largo + 11)},26)">{testa}{"".join(pezzo)}</g>')
+    fermate = "".join(
+        f'<stop offset="{k / (len(scala["colori"]) - 1):.3f}" stop-color="{c}"/>'
+        for k, c in enumerate(scala["colori"])
+    )
+    y0, x0, lungo = 26 + alto + 12, 120, 280
+    pezzi.append(f'<defs><linearGradient id="calore">{fermate}</linearGradient></defs>')
+    pezzi.append(f'<rect x="{x0}" y="{y0:.1f}" width="{lungo}" height="8" rx="3" fill="url(#calore)"/>')
+    for v in range(-5, 3):
+        x = x0 + lungo * (v - scala["minimo"]) / (scala["massimo"] - scala["minimo"])
+        pezzi.append(
+            f'<text x="{x:.1f}" y="{y0 + 18:.1f}" font-size="8" text-anchor="middle">{con_segno(v, 0)}</text>'
+        )
+    pezzi.append(f'<text x="{x0 + lungo + 10}" y="{y0 + 7.5:.1f}" font-size="8">°C dalla laguna</text>')
+    return f'<svg viewBox="0 0 521 {y0 + 22:.1f}" role="img">{"".join(pezzi)}</svg>'
+
+
+def gli_scarti(m):
+    """Le differenze di tutti i passaggi in fila: ogni pallino uno, impilati dove si somigliano."""
+    g = Grafico(480, 86, (-0.5, 0.7), (0, 1), (8, 10, 34, 10))
+    base, impilati = g.alto - g.sotto, {}
+    basso, alto = (g.px(v) for v in m["intervallo"])
+    g.pezzi.append(
+        f'<rect x="{basso:.1f}" y="6" width="{alto - basso:.1f}" height="{base - 6}" fill="{ACQUA}" fill-opacity=".14"/>'
+    )
+    g.pezzi.append(
+        f'<path d="M{g.px(-0.5):.1f} {base}H{g.px(0.7):.1f}" stroke="{INCHIOSTRO}" stroke-width=".8"/>'
+    )
+    for v in m["scarti"]:
+        cesta = round(v / 0.02)
+        impilati[cesta] = impilati.get(cesta, 0) + 1
+        g.pezzi.append(
+            f'<circle cx="{g.px(cesta * 0.02):.1f}" cy="{base + 1 - 6 * impilati[cesta]:.1f}" r="2.7" fill="{ACQUA}"/>'
+        )
+    x = g.px(m["mediana"])
+    g.pezzi.append(f'<path d="M{x:.1f} 4V{base}" stroke="{ROSSO}" stroke-width="1.6"/>')
+    for v in (-0.4, -0.2, 0, 0.2, 0.4, 0.6):
+        g.testo(g.px(v), base + 13, con_segno(v, 1), ancora="middle")
+    g.testo(g.px(0.1), base + 27, "Differenza dalla laguna, °C", ancora="middle")
+    return g.svg()
+
+
+def nell_anno(a):
+    g = Grafico(520, 165, (1, 365), (5, 35), (20, 10, 24, 28))
+    for v in (5, 15, 25, 35):
+        y = g.py(v)
+        g.pezzi.append(
+            f'<path d="M{g.px(1):.1f} {y:.1f}H{g.px(365):.1f}" stroke="{RIGA}" stroke-width=".7"/>'
+        )
+        g.testo(g.sinistra - 5, y + 3, str(v), ancora="end")
+    for k, mese in enumerate("G F M A M G L A S O N D".split()):
+        g.testo(g.px(15 + 30.4 * k), g.alto - 9, mese, ancora="middle")
+    g.testo(g.sinistra - 5, g.sopra - 9, "°C")
+    g.punti(a["giorni"], a["gradi"], ACQUA, 1.9, 0.5)
+    g.linea(a["curva"], ROSSO, 1.8)
+    return g.svg()
+
+
+def quarant_anni(t):
+    """Gli anni come li danno i satelliti e come sono dopo le correzioni, con le due rette."""
+    g = Grafico(520, 185, (1983, 2027), (-4, 2), (20, 92, 24, 28))
+    for v in (-4, -2, 0, 2):
+        y = g.py(v)
+        g.pezzi.append(
+            f'<path d="M{g.px(1983):.1f} {y:.1f}H{g.px(2027):.1f}" stroke="{RIGA}" stroke-width=".7"/>'
+        )
+        g.testo(g.sinistra - 5, y + 3, con_segno(v, 0), ancora="end")
+    for v in (1985, 1995, 2005, 2015, 2025):
+        g.testo(g.px(v), g.alto - 9, str(v), ancora="middle")
+    g.testo(g.sinistra - 5, g.sopra - 9, "Scarto dal valore tipico, °C")
+    grigio = "#8b9aa0"
+    for nome, colore, tratto in (("grezza", grigio, "4 3"), ("corretta", ACQUA, "")):
+        s = t[nome]
+        for anno, v in s["anni"]:
+            if (
+                nome == "grezza" and anno >= 2022
+            ):  # da qui ci sono solo Landsat 8 e 9: i due valori coincidono
+                continue
+            pieno = "#fff" if nome == "grezza" else colore
+            g.pezzi.append(
+                f'<circle cx="{g.px(anno + 0.5):.1f}" cy="{g.py(max(v, -4)):.1f}" r="2.3" fill="{pieno}" stroke="{colore}" stroke-width="1"/>'
+            )
+        retta = lambda anno: s["zero"] + s["stima"] * (anno - 2020) / 10
+        g.linea([(1984, retta(1984)), (2027, retta(2027))], colore, 1.8, tratto)
+    c, r = t["corretta"], t["grezza"]
+    x = g.px(2027) + 6
+    alto = g.py(c["zero"] + c["stima"] * 0.7)
+    g.testo(x, alto + 14, "Corretti", f"fill:{ACQUA};font-weight:700")
+    g.testo(x, alto + 25, f"{con_segno(c['stima'], 2)} °C in 10 anni", f"fill:{ACQUA}", grandezza=8)
+    g.testo(x, alto - 16, "Come sono", "fill:#5a6b72;font-weight:700")
+    g.testo(x, alto - 5, f"{con_segno(r['stima'], 2)} °C in 10 anni", "fill:#5a6b72", grandezza=8)
+    return g.svg()
+
+
+def contro_le_sonde(coppie):
+    g = Grafico(250, 200, (8, 34), (8, 34), (20, 8, 34, 28))
+    g.assi((10, 15, 20, 25, 30), (10, 15, 20, 25, 30), "Sonda di ARPA, °C", "Satellite, °C")
+    g.linea([(8, 8), (34, 34)], INCHIOSTRO, 0.8, "3 2")
+    g.punti([a for a, _ in coppie], [b for _, b in coppie], ACQUA, 2.2, 0.55)
+    return g.svg().replace("<svg ", '<svg style="width:52%;margin:0 auto" ', 1)
+
+
+def temperatura():
+    e = leggi("metodi/temperatura.json")
+    return dict(
+        e=e,
+        h=leggi("temperatura/storica.json"),
+        a=leggi("acqua/acqua.json"),
+        luoghi=(
+            ("settore_bocca_nord", "Bocca Nord"),
+            ("settore_nord", "Nord"),
+            ("settore_centro", "Centro"),
+            ("settore_soglia", "Soglia sud"),
+            ("settore_sud", "Bacino sud"),
+            ("mare", "Mare davanti a Isola Lunga"),
+        ),
+        mappe=quattro_mappe(e),
+        scarti=gli_scarti(e["mappa"]),
+        anno=nell_anno(e["anno"]),
+        lunga=quarant_anni(e["lunga"]["tendenze"]),
+        sonde=contro_le_sonde(e["sonde"]),
+    )
+
+
+SCHEDE = {"batimetria": batimetria, "temperatura": temperatura}
 
 
 def stampa(nome, contenuto):
@@ -331,7 +513,7 @@ def stampa(nome, contenuto):
         cm=lambda a, b: round(abs(a - b) * 100),
         versione=versione,
         oggi=in_lettere(oggi),
-        anno=oggi[:4],
+        anno_scheda=oggi[:4],
         **contenuto,
     )
     # Il file va accanto al modello, perche' trovi stile e caratteri.

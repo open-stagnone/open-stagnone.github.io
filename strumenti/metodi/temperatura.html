@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="utf-8" /><title>Sea Surface Temperature: scheda di metodo</title><link rel="stylesheet" href="stile.css" /></head>
+<body>
+<h1 lang="en">Sea Surface Temperature</h1>
+<p class="sotto">Come si misurano dallo spazio i gradi dell'acqua, dal 1984 a oggi</p>
+<div class="dati-scheda"><span>Open Stagnone {{ versione }}</span><span>{{ oggi }}</span><span>Dati fino al {{ data(e.al) }}</span><span><a href="https://open-stagnone.github.io/#sezione=strati&amp;strati=calore_mattina">open-stagnone.github.io</a></span><span>CC BY 4.0</span></div>
+
+<p>Alcuni satelliti misurano il calore che la superficie dell'acqua emette nell'infrarosso. Da lì vengono due cose diverse: le <b>mappe</b>, che dicono quanti gradi ha di solito l'acqua in ogni punto, e le <b>serie</b>, che dicono come cambia nel tempo. Questa scheda spiega come nascono, con quali errori, e rifà i conti su misure vere.</p>
+<table>
+<tr><th>Prodotto</th><th>Satellite e ora</th><th>Periodo</th><th class="n">Passaggi usati</th></tr>
+<tr><td>Mappa, mattina d'estate</td><td>Landsat 8 e 9, verso le 9:50 UTC</td><td>Luglio e agosto dal 2013</td><td class="n">{{ e.mappe.mattina.passaggi }}</td></tr>
+<tr><td>Mappa, mattina d'inverno</td><td>Landsat 8 e 9, verso le 9:50 UTC</td><td>Da dicembre a febbraio dal 2013</td><td class="n">{{ e.mappe.inverno.passaggi }}</td></tr>
+<tr><td>Mappe, pomeriggio e notte d'estate</td><td>ECOSTRESS, sulla Stazione Spaziale: passa a ore sempre diverse</td><td>Luglio e agosto 2023–2026</td><td class="n">{{ e.mappe.pomeriggio.passaggi }} e {{ e.mappe.notte.passaggi }}</td></tr>
+<tr><td>Serie recente, aggiornata ogni settimana</td><td>Landsat 8 e 9</td><td>Dal {{ data(e.dal) }}</td><td class="n">{{ e.esiti.usato }}</td></tr>
+<tr><td>Serie storica, ferma</td><td>Landsat 5 e 7, portati alla scala degli altri</td><td>{{ h.quando[0][:4] }}–{{ h.quando[-1][:4] }}</td><td class="n">{{ e.lunga.vecchi }}</td></tr>
+</table>
+
+<h2>I dati</h2>
+<ul>
+<li><b>Landsat, Collection 2 livello 2</b>, traccia 190/034, dall'archivio pubblico Microsoft Planetary Computer. La temperatura è già calcolata dall'agenzia americana USGS, che corregge l'effetto dell'atmosfera e di come la superficie emette calore. I file hanno pixel da 30 metri, ma il sensore termico ne vede quadrati di 100 (120 per Landsat 5).</li>
+<li><b>ECOSTRESS L2T LSTE, versione 2</b>, NASA. Pixel da 70 metri. Si tengono solo i dati di buona qualità, senza nubi e sull'acqua.</li>
+<li><b>La costa</b> è quella di OpenStreetMap; saline e isole sono escluse.</li>
+</ul>
+<p>Il satellite misura la <b>pelle</b> dell'acqua, meno di un millimetro. Non è la temperatura del fondo, dove vivono le piante.</p>
+
+<h2>Dal file ai gradi</h2>
+<p>Ogni pixel del file è un numero intero <i>n</i>. Per avere i gradi si usa la formula dell'USGS:</p>
+<div class="formula"><math><mi>T</mi><mo>=</mo><mn>0,00341802</mn><mo>·</mo><mi>n</mi><mo>+</mo><mn>149</mn><mo>−</mo><mn>273,15</mn></math></div>
+<ol>
+<li>Si tolgono i pixel che il prodotto segna come nubi, ombre o cirri, e quelli a meno di 100 metri dalla riva, dove il sensore mescola acqua e terra.</li>
+<li>I pixel si uniscono a nove a nove in <b>celle da 90 metri</b>, vicine a quello che il sensore vede davvero. Servono almeno cinque pixel buoni.</li>
+<li>Il valore di un <b>settore</b>, o di tutta la laguna, è la mediana delle sue celle ad almeno 200 metri dalla riva.</li>
+</ol>
+{% set p = e.passaggio %}
+<div class="esempio">
+<h3>Esempio A. Una cella in mezzo agli atolli, {{ data(p.quando) }}</h3>
+<p class="nota">Landsat {{ p.satellite }}, ore {{ p.ora }} UTC. La cella è quella in cui ARPA Sicilia misura l'acqua, a ovest di Mozia ({{ v(e.punto.lat, 4) }} N, {{ v(e.punto.lon, 4) }} E).</p>
+<table>
+<tr><th colspan="3">Numeri nel file</th><th></th><th colspan="3">Gradi</th></tr>
+{% for i in range(3) %}<tr>{% for n in p.numeri[i] %}<td>{{ mila(n) }}</td>{% endfor %}<td></td>{% for t in p.gradi[i] %}<td>{{ v(t, 2) }}</td>{% endfor %}</tr>{% endfor %}
+</table>
+<p>Il primo: 0,00341802 · {{ mila(p.numeri[0][0]) }} + 149 − 273,15 = {{ v(p.gradi[0][0], 2) }} °C. La media dei nove è <b>{{ v(p.cella, 2) }} °C</b>, il valore della cella. Nello stesso momento la mediana di tutta la laguna, su {{ mila(p.celle_laguna) }} celle, era {{ v(p.laguna, 2) }} °C, e il mare davanti a Isola Lunga {{ v(p.mare, 1) }} °C.</p>
+<p>L'USGS dichiara per questi pixel un'incertezza di circa {{ v(p.dubbio, 0) }} gradi. La sonda calata da ARPA nello stesso punto e nello stesso mese ha letto <b>{{ v(p.sonda, 1) }} °C</b>: del giorno esatto non si sa niente, perché la relazione dà solo il mese.</p>
+</div>
+
+<h2>Quali passaggi si tengono</h2>
+<p>Dal {{ data(e.dal) }} al {{ data(e.al) }} l'archivio ha {{ e.passaggi }} passaggi. Uno entra nella serie se si vede almeno il 70% della laguna e metà del mare di confronto.</p>
+<table>
+<tr><th>Esito</th><th class="n">Passaggi</th><th>Perché</th></tr>
+<tr><td>Usati</td><td class="n">{{ e.esiti.usato }}</td><td></td></tr>
+<tr><td>Laguna o mare coperti</td><td class="n">{{ e.esiti['laguna coperta'] + e.esiti['mare coperto'] }}</td><td>Troppe nubi</td></tr>
+<tr><td>Nubi sottili</td><td class="n">{{ e.esiti['nubi sottili'] }}</td><td>Il prodotto non le aveva viste: ce ne si accorge dal freddo (esempio B)</td></tr>
+<tr><td>Escluso a mano, o file rotto</td><td class="n">{{ e.esiti['escluso a mano'] + e.esiti['illeggibile'] }}</td><td>Il motivo è scritto nel registro dei passaggi</td></tr>
+</table>
+{% set b = e.scartato %}
+<div class="esempio">
+<h3>Esempio B. Un passaggio scartato, {{ data(b.quando) }}</h3>
+<p>Le nubi sottili non si vedono bene ma sono fredde, e abbassano la misura. Un passaggio si scarta se laguna <i>e</i> mare sono insieme troppo freddi per il periodo, cioè oltre {{ v(e.estremo, 1) }} volte lo scarto abituale. Il caldo eccezionale invece resta sempre: nessuna nube scalda la misura.</p>
+<table>
+<tr><th></th><th class="n">Di solito in quei giorni</th><th class="n">Limite</th><th class="n">Misurato</th></tr>
+<tr><td>Laguna</td><td class="n">{{ v(b.laguna.atteso, 1) }} °C</td><td class="n">{{ v(b.laguna.limite, 1) }} °C</td><td class="n"><b>{{ v(b.laguna.letto, 1) }} °C</b></td></tr>
+<tr><td>Mare davanti a Isola Lunga</td><td class="n">{{ v(b.mare.atteso, 1) }} °C</td><td class="n">{{ v(b.mare.limite, 1) }} °C</td><td class="n"><b>{{ v(b.mare.letto, 1) }} °C</b></td></tr>
+</table>
+<p>Eppure la maschera delle nubi dava libero il {{ b.vista }}% della laguna.</p>
+</div>
+<p>Le soglie sono state calcolate una volta sola sui passaggi dal 2013 al 2026 e stanno ferme. Così ogni passaggio si giudica da solo, e uno nuovo non cambia quelli già pubblicati.</p>
+
+<h2>Le mappe</h2>
+<p>I gradi di un giorno dipendono dal giorno. Quello che resta simile è <b>quanto un punto è più caldo o più freddo della laguna</b>. Per questo la mappa si costruisce sulle differenze:</p>
+<div class="formula"><math><mi>M</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><munder><mtext>mediana</mtext><mi>i</mi></munder><mo>[</mo><msub><mi>T</mi><mi>i</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>−</mo><msub><mi>L</mi><mi>i</mi></msub><mo>]</mo><mo>+</mo><munder><mtext>mediana</mtext><mi>i</mi></munder><msub><mi>L</mi><mi>i</mi></msub></math></div>
+<p><i>T</i><sub>i</sub>(<i>x</i>) sono i gradi del punto nel passaggio <i>i</i>, <i>L</i><sub>i</sub> la mediana della laguna nello stesso passaggio. Il secondo termine rimette la temperatura tipica. La mappa dice quindi quanti gradi ha <i>di solito</i> l'acqua, non quanti ne aveva un certo giorno.</p>
+<figure>{{ mappe }}<figcaption>Differenza dalla mediana della laguna, che sta scritta sotto ogni titolo. Le linee sono i settori; il cerchio è il punto degli esempi A e C.</figcaption></figure>
+{% set m = e.mappa %}
+<div class="esempio">
+<h3>Esempio C. Un punto della mappa estiva</h3>
+{{ scarti }}
+<p>Ogni pallino è la differenza dalla laguna in uno dei {{ m.scarti|length }} passaggi di luglio e agosto in cui la cella dell'esempio A si vede. Quella di mezzo è <b>{{ s(m.mediana, 2) }} °C</b>. L'intervallo al 95% si legge direttamente fra i valori messi in fila, dal {{ m.posti[0] }}º al {{ m.posti[1] }}º: da {{ s(m.intervallo[0], 2) }} a {{ s(m.intervallo[1], 2) }}. La laguna di solito sta a {{ v(m.riferimento, 1) }} °C, quindi il punto a {{ v(m.riferimento + m.mediana, 1) }}. La mappa, che lavora su pixel da 30 metri, dà {{ v(m.mappa, 1) }} °C con un'incertezza di {{ v(m.dubbio, 2) }}.</p>
+</div>
+<table>
+<tr><th>Differenza dalla laguna, °C</th><th class="n">Mattina d'estate</th><th class="n">Pomeriggio</th><th class="n">Notte</th><th class="n">Mattina d'inverno</th></tr>
+{% for id, nome in luoghi %}<tr><td>{{ nome }}</td>{% for q in ('mattina', 'pomeriggio', 'notte', 'inverno') %}{% set z = e.mappe[q].zone[id] %}<td class="n">{% if z[1] * z[2] > 0 %}<b>{{ s(z[0], 1) }}</b>{% else %}{{ s(z[0], 1) }}{% endif %}<br /><small>{{ s(z[1], 2) }} / {{ s(z[2], 2) }}</small></td>{% endfor %}</tr>
+{% endfor %}
+</table>
+<p class="nota">Sotto ogni valore, l'intervallo al 95%. In grassetto quelli che si distinguono da zero. Di notte e nel pomeriggio i passaggi sono pochi, e gli intervalli molto più larghi.</p>
+
+<h2>Che cosa è normale, e la tendenza</h2>
+<p>Per dire se un passaggio è caldo o freddo serve sapere che cosa ci si aspetta in quel giorno dell'anno. La curva attesa ha due onde: una per estate e inverno, l'altra perché l'acqua si scalda e si raffredda con ritmi diversi.</p>
+<div class="formula"><math><mi>C</mi><mo>(</mo><mi>g</mi><mo>)</mo><mo>=</mo><msub><mi>c</mi><mn>0</mn></msub><mo>+</mo><msub><mi>c</mi><mn>1</mn></msub><mi>cos</mi><mi>w</mi><mo>+</mo><msub><mi>c</mi><mn>2</mn></msub><mi>sin</mi><mi>w</mi><mo>+</mo><msub><mi>c</mi><mn>3</mn></msub><mi>cos</mi><mn>2</mn><mi>w</mi><mo>+</mo><msub><mi>c</mi><mn>4</mn></msub><mi>sin</mi><mn>2</mn><mi>w</mi><mspace width="2em"/><mi>w</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>g</mi></mrow><mn>365,25</mn></mfrac></math></div>
+<figure>{{ anno }}<figcaption>Tutti i valori della laguna dal 2013 nel loro giorno dell'anno, e la curva attesa.</figcaption></figure>
+<p>La <b>tendenza</b> è una retta sugli scarti da quella curva: così non conta in che giorni è passato il satellite. L'intervallo al 95% si ottiene ripescando a caso gli anni, interi, duemila volte: i passaggi dello stesso anno si somigliano, e contarli come indipendenti darebbe un intervallo troppo stretto.</p>
+
+<h2>La serie dal 1984</h2>
+<p>Landsat 5 e 7 non leggono gli stessi gradi di Landsat 8 e 9. Il termometro di riferimento è una serie europea della temperatura del mare (ESA SST CCI) che non usa Landsat, letta in cinque mari: Marsala, Palermo, Catania, Ancona e Maiorca. Gli scarti trovati sono questi:</p>
+<table>
+<tr><th>Satellite e periodo</th><th class="n">Scarto da Landsat 8 e 9</th><th class="n">Passaggi usati</th></tr>
+{% for g in h.taratura.gruppi %}<tr><td>{{ g.nome }}</td><td class="n">{{ s(g.scarto, 1) }} ± {{ v(g.errore, 1) }} °C</td><td class="n">{{ g.passaggi }}</td></tr>
+{% endfor %}</table>
+<p>Il salto più grande, fra il 1988 e il 1999, non ha ancora una causa nota. Quello subito dopo era già stato misurato con le boe del lago Tahoe. I vecchi satelliti passavano anche prima, quando l'acqua era un poco più fresca: si aggiunge il calore che manca per arrivare alle 9:50 UTC, con la curva del mattino del nostro modello della laguna.</p>
+{% set x = e.lunga.esempio %}
+<div class="esempio">
+<h3>Esempio D. Un passaggio di Landsat 5, {{ data(x.quando) }}</h3>
+<table>
+<tr><td>Laguna nell'archivio, ore {{ x.ora }} UTC</td><td class="n">{{ v(x.archivio, 1) }} °C</td></tr>
+<tr><td>Per arrivare alle 9:50 UTC</td><td class="n">{{ s(x.per_ora, 1) }}</td></tr>
+<tr><td>Per lo scarto del satellite, che cambia un poco con la stagione</td><td class="n">{{ s(x.per_satellite, 1) }}</td></tr>
+<tr class="somma"><td>Valore nella serie</td><td class="n">{{ v(x.corretto, 1) }} °C</td></tr>
+</table>
+</div>
+<figure>{{ lunga }}<figcaption>Media degli scarti di ogni anno, da {{ e.lunga.passaggi }} passaggi. Unendo i satelliti così come sono si vedrebbe un riscaldamento quasi triplo, e falso.</figcaption></figure>
+{% set t = e.lunga.tendenze %}
+<p>Con le correzioni la laguna si è scaldata di <b>{{ s(t.corretta.stima, 2) }} °C ogni dieci anni</b> (intervallo al 95%: da {{ v(t.corretta.basso, 1) }} a {{ v(t.corretta.alto, 1) }}, compreso l'errore della taratura), in estate di {{ s(t.estate.stima, 2) }} (da {{ v(t.estate.basso, 1) }} a {{ v(t.estate.alto, 1) }}). Un bilancio di calore che non usa satelliti, solo aria, sole, vento e umidità, dà +0,33 negli stessi giorni.</p>
+<p>C'è una prova che questo risultato supera solo in parte. Se si lascia che ogni satellite veda a modo suo anche la differenza fra laguna e mare, la tendenza della laguna scende a +0,14 e il suo intervallo tocca lo zero (da −0,03 a +0,31). A sostenere il valore più alto resta il bilancio di calore. Per lo stesso motivo <b>non si può dire</b> se il mare si scaldi meno della laguna, e non pubblichiamo una mappa del riscaldamento punto per punto.</p>
+
+<h2>Quanto sbaglia</h2>
+<figure>{{ sonde }}<figcaption>Le {{ e.sonde|length }} coppie fra satellite e sonde di ARPA nei sei punti di misura del {{ a.anno }}. Il satellite è la media dei passaggi di quel mese.</figcaption></figure>
+<p>Contro le sonde Landsat legge in media {{ s(a.confronti.medio, 1) }} °C, e la differenza tipica è di {{ v(a.confronti.tipico, 1) }} °C. Una parte viene dal fatto che di quelle misure si conosce il mese e non il giorno: a maggio l'acqua si scalda di diversi gradi in poche settimane. Pomeriggio, notte e mare aperto non hanno misure in acqua con cui confrontarli.</p>
+<p>L'USGS dichiara 2–4 gradi di incertezza per ogni pixel. Una buona parte, come l'errore nel togliere l'effetto dell'atmosfera, è però simile in tutta la scena: per questo <b>le differenze fra due punti dello stesso passaggio sono molto più sicure dei gradi</b>, e le mappe si basano su quelle.</p>
+
+<h2>Dove non fidarsi</h2>
+<ul>
+<li><b>Vicino a riva.</b> I primi 100 metri sono esclusi, ma fra 100 e 300 una parte del caldo può venire dalla terra.</li>
+<li><b>Un singolo passaggio.</b> Un velo sottile può sfuggire ai controlli e abbassare la misura di un paio di gradi.</li>
+<li><b>Di notte.</b> Dentro la laguna quasi tutte le differenze stanno sotto l'incertezza.</li>
+<li><b>Tendenze su pochi anni.</b> Dal 2013 la serie è troppo corta. Anche quella dal 1984 risente degli ultimi anni, molto caldi: fermandosi al 2019 si avrebbe +0,16.</li>
+<li><b>Le ondate di calore.</b> Landsat passa al massimo ogni otto giorni, e sempre di mattina: il picco del pomeriggio non lo vede.</li>
+</ul>
+
+<h2>Come rifarla</h2>
+<p>Dati e codice sono pubblici: <a href="https://github.com/open-stagnone/open-stagnone.github.io/tree/main/strumenti">github.com/open-stagnone/open-stagnone.github.io</a>, cartella <code>strumenti</code>. Solo per ECOSTRESS serve un account gratuito NASA Earthdata.</p>
+<table>
+<tr><th>Script</th><th>Che cosa fa</th></tr>
+<tr><td><code>scarica_landsat.py</code>, <code>prepara_temperatura.py</code></td><td>I passaggi e la serie dal 2013</td></tr>
+<tr><td><code>aggiorna_temperatura.py</code></td><td>Aggiunge i passaggi nuovi; GitHub lo lancia ogni lunedì</td></tr>
+<tr><td><code>scarica_ecostress.py</code>, <code>mappe_termiche.py</code></td><td>Le quattro mappe</td></tr>
+<tr><td><code>storica/</code></td><td>La serie dal 1984, con tutte le prove</td></tr>
+<tr><td><code>esempio_temperatura.py</code>, <code>schede_metodo.py</code></td><td>Gli esempi e questa scheda</td></tr>
+</table>
+<h3>Come citarla</h3>
+<p class="cita">Open Stagnone ({{ anno_scheda }}). Sea Surface Temperature. Versione {{ versione }}. https://open-stagnone.github.io. Landsat Collection 2 livello 2, U.S. Geological Survey; ECOSTRESS L2T LSTE versione 2, NASA LP DAAC.</p>
+<h3>Riferimenti</h3>
+<ul class="riferimenti">
+<li>Landsat Collection 2 Surface Temperature. U.S. Geological Survey. <a href="https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature">usgs.gov/landsat-missions/landsat-collection-2-surface-temperature</a></li>
+<li>ECOSTRESS L2T LSTE, versione 2. NASA LP DAAC. <a href="https://doi.org/10.5067/ECOSTRESS/ECO_L2T_LSTE.002">doi.org/10.5067/ECOSTRESS/ECO_L2T_LSTE.002</a></li>
+<li>Embury O. e altri (2024). Satellite-based time-series of sea-surface temperature since 1980 for climate applications. <i>Scientific Data</i>, 11. <a href="https://doi.org/10.1038/s41597-024-03147-w">doi.org/10.1038/s41597-024-03147-w</a></li>
+<li>Hook S.J. e altri (2004). In-flight validation and recovery of water surface temperature with Landsat-5 thermal infrared data using an automated high-altitude lake validation site at Lake Tahoe. <i>IEEE Transactions on Geoscience and Remote Sensing</i>, 42. <a href="https://doi.org/10.1109/TGRS.2004.839092">doi.org/10.1109/TGRS.2004.839092</a></li>
+<li>ARPA Sicilia, monitoraggio delle acque di transizione, dati {{ a.anno }}. <a href="https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/">arpa.sicilia.it</a></li>
+</ul>
+</body>
+</html>

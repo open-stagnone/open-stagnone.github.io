@@ -33,7 +33,7 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.22"
+versione = "0.23"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -240,6 +240,7 @@ nota = "Correlazione <<costa_foto_r>>. Sulla costa rocciosa, che non si muove, n
 
 [[strato]]
 id = "calore_mattina"
+scheda = "dati/metodi/temperatura.pdf"
 famiglia = "calore"
 voce = "Mattina"
 titolo = "Sea Surface Temperature, summer morning"
@@ -280,6 +281,7 @@ unita = "°C"
 
 [[strato]]
 id = "calore_pomeriggio"
+scheda = "dati/metodi/temperatura.pdf"
 famiglia = "calore"
 voce = "Pomeriggio"
 titolo = "Sea Surface Temperature, summer afternoon"
@@ -319,6 +321,7 @@ unita = "°C"
 
 [[strato]]
 id = "calore_notte"
+scheda = "dati/metodi/temperatura.pdf"
 famiglia = "calore"
 voce = "Notte"
 titolo = "Sea Surface Temperature, summer night"
@@ -358,6 +361,7 @@ unita = "°C"
 
 [[strato]]
 id = "calore_inverno"
+scheda = "dati/metodi/temperatura.pdf"
 famiglia = "calore"
 voce = "Inverno"
 titolo = "Sea Surface Temperature, winter morning"
@@ -1113,6 +1117,7 @@ voci = [["#2f9be0", "Canali e fossi"]]
 
 [[tabella]]
 id = "temperatura_settori"
+scheda = "dati/metodi/temperatura.pdf"
 titolo = "Serie di temperatura per settore"
 testo = "Una riga per ogni passaggio Landsat 8 o 9 dal 2013, con la temperatura mediana di tutta la laguna, di cinque settori e di quattro zone di mare. Dalla versione 0.22 i settori della laguna vengono dai dati e i loro valori non si confrontano con quelli scaricati prima; laguna intera e mare sono rimasti uguali. È la serie della sezione Analisi e si aggiorna ogni settimana. Gli anni prima sono nella serie storica."
 gruppo = "temperatura"
@@ -1127,6 +1132,7 @@ codice = "prepara_temperatura.py"
 
 [[tabella]]
 id = "temperatura_celle"
+scheda = "dati/metodi/temperatura.pdf"
 titolo = "Temperatura cella per cella"
 testo = "Gli stessi passaggi su una griglia di 90 metri, per la laguna e il mare vicino. File NetCDF secondo le convenzioni CF: si apre con QGIS, Python, R, MATLAB o Panoply."
 gruppo = "temperatura"
@@ -1141,6 +1147,7 @@ codice = "prepara_temperatura.py"
 
 [[tabella]]
 id = "temperatura_storica"
+scheda = "dati/metodi/temperatura.pdf"
 titolo = "Serie storica di temperatura, 1984–2021"
 testo = "I passaggi di Landsat 5 e 7 portati alla scala e all'ora di Landsat 8 e 9: insieme alla serie per settore fanno più di quarant'anni. Le correzioni stanno in colonne a parte: quella dell'ora, per ogni settore, è la media delle sue celle. Cella per cella sono nel NetCDF."
 gruppo = "temperatura"
@@ -1156,6 +1163,7 @@ codice = "storica/serie.py"
 
 [[tabella]]
 id = "temperatura_storica_celle"
+scheda = "dati/metodi/temperatura.pdf"
 titolo = "Serie storica, cella per cella"
 testo = "Gli stessi passaggi di Landsat 5 e 7 sulla griglia di 90 metri della serie dal 2013, già corretti, con le due correzioni in variabili a parte. File NetCDF secondo le convenzioni CF."
 gruppo = "temperatura"
@@ -1211,6 +1219,7 @@ codice = "prepara_acqua.py"
 
 [[tabella]]
 id = "passaggi"
+scheda = "dati/metodi/temperatura.pdf"
 titolo = "Registro dei passaggi"
 testo = "Tutti i passaggi di Landsat 8 e 9 dal 2013, anche quelli scartati, con la quota di laguna e di mare visibile e il motivo dello scarto."
 gruppo = "temperatura"
@@ -1225,6 +1234,7 @@ codice = "prepara_temperatura.py"
 
 [[tabella]]
 id = "passaggi_storici"
+scheda = "dati/metodi/temperatura.pdf"
 titolo = "Registro dei passaggi storici"
 testo = "Tutti i passaggi di Landsat 5 e 7 sulla laguna dal 1984, anche quelli scartati, con la quota di laguna e di mare visibile e il motivo dello scarto."
 gruppo = "temperatura"

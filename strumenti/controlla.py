@@ -77,6 +77,7 @@ CATALOGHI = {
     "dati/profondita/profondita_laser.geojson",  # per i profili della sezione Analisi
     "dati/profondita/laser_fuori.json",
     "dati/metodi/batimetria.json",
+    "dati/metodi/temperatura.json",
     "dati/metodi/schede.json",
     "dati/profondita/mappa.json",
     "dati/profondita/mare.json",

@@ -84,6 +84,7 @@ PRIMA = (57, 130, 102)  # il pezzo di griglia che c'era gia': comincia alla riga
 FASCIA = 3000  # metri dalla costa: oltre, il mare aggiunto non serve
 SFUMA = 900  # metri: verso il largo e ai due capi la mappa si dissolve
 VUOTO = -32768
+TEMP_MIN = 500  # centesimi di grado (5,00 °C): sotto e' una nube non mascherata, mai acqua marina a Marsala
 LAGUNA_MINIMA, MARE_MINIMO = 0.7, 0.5
 ESTREMO = 3.5  # quante volte lo scarto tipico, sotto il ciclo dell'anno, per dire che sono nubi
 
@@ -241,6 +242,7 @@ def onde(quando):
 
 def giudica(riga, valori, g, soglie):
     """Toglie i bordi di nube e scrive nella riga se il passaggio entra nella serie. Conta solo questo passaggio."""
+    valori = np.where(valori < TEMP_MIN, np.nan, valori)
     laguna = valori[g.laguna]
     fredde = laguna - mediana(laguna) < soglie["celle"]
     valori[g.laguna] = np.where(fredde, np.nan, laguna)
@@ -333,7 +335,7 @@ def calcola_soglie_fuori(letti, g):
     ampiezza = np.array([1.4826 * mediana(np.abs(c)) for c in (scarto - solito).T])
     contenuto = json.loads(SOGLIE.read_text(encoding="utf-8"))
     contenuto["fuori_posti"] = np.flatnonzero(g.piene)[g.aggiunte].tolist()
-    contenuto["fuori"] = np.round(solito - np.maximum(180, 5 * ampiezza)).astype(int).tolist()
+    contenuto["fuori"] = np.maximum(np.round(solito - np.maximum(180, 5 * ampiezza)).astype(int), -600).tolist()
     SOGLIE.write_text(json.dumps(contenuto, separators=(",", ":")), encoding="utf-8")
     print("soglie del mare aggiunto da", len(puliti), "passaggi")
 

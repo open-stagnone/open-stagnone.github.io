@@ -41,8 +41,6 @@ def unisci(pezzi):
     for nome in pezzi:
         with rio.open(DATI / "geotiff" / f"{nome}.tif") as d:
             bordi.append(d.bounds)
-    if pezzi == COMPLETA:
-        bordi = bordi[:1]  # il largo copre gia' tutto
     ovest, sud = (min(b[k] for b in bordi) for k in (0, 1))
     est, nord = (max(b[k] for b in bordi) for k in (2, 3))
     griglia = Affine(CELLA, 0, ovest, 0, -CELLA, nord)
@@ -67,11 +65,13 @@ def unisci(pezzi):
             pezzo = np.round(pezzo / TONDO) * TONDO
         buone = np.isfinite(pezzo[0])
         unite[:, buone] = pezzo[:, buone]
+    valide = np.isfinite(unite[0])
+    unite[0, valide] = np.maximum(unite[0, valide], 0.05)
     return unite, griglia
 
 
 def isobate(mappa, griglia):
-    """Linee sulla mappa lisciata. Dove la mappa manca si finge un fondo a 40 metri: la linea si chiude invece di spezzarsi."""
+    """Linee sulla mappa lisciata con filtro gaussiano pesato sui soli punti validi (dove il peso supera 0,5)."""
     c_e = np.isfinite(mappa)
     peso = gaussian_filter(c_e.astype("f4"), LISCIA)
     liscia = gaussian_filter(np.where(c_e, mappa, 0), LISCIA) / np.maximum(peso, 1e-3)

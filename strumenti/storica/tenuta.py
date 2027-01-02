@@ -51,7 +51,8 @@ def main():
     prova("senza Landsat 7", togli=lambda T: T.satellite == 7)
     # la temperatura rifatta dalla radiazione con un altro metodo (ricalcolo.py): la taratura si rifa' sul solo mare di Marsala, l'unico ricalcolato
     N = pd.read_csv(QUI / "risultati/ricalcolo.csv").set_index("scena")
-    A = T0.assign(**{f"{z}_c": N[f"{z}_n"].reindex(T0.scena).to_numpy() for z in S.Z + ["mare"]})
+    col_n = [c[:-2] for c in N.columns if c.endswith("_n") and f"{c[:-2]}_c" in T0.columns]
+    A = T0.assign(**{f"{z}_c": N[f"{z}_n"].reindex(T0.scena).to_numpy() for z in col_n})
     qa = S.mari(A)
     prova("altro metodo per l'atmosfera (Ermida e altri, 2020)", A, S.taratura(qa[qa.posto == "Marsala"]))
     prova("fino al 2023", togli=lambda T: T.anno > 2023)

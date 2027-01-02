@@ -33,7 +33,7 @@
 # I numeri fra doppie parentesi angolari, come <<passaggi>>, li conta costruisci.py sui dati.
 
 titolo = "Open Stagnone"
-versione = "0.26"
+versione = "0.27"
 centro = [12.455, 37.86]
 vista = [[12.428, 37.818], [12.492, 37.915]]
 sfondo = "satellite"
@@ -856,7 +856,7 @@ breve = "Quante specie sommerse sono state osservate, per quadrati di 500 metri"
 variabile = "Numero di specie sommerse diverse per quadrato"
 dato = "GBIF, <<raccolte>> raccolte; ambienti da WoRMS"
 periodo = "Tutte le osservazioni fino al 2026"
-campione = "<<sommerse>> specie in <<quadrati>> quadrati, <<vuoti>> vuoti"
+campione = "<<sommerse>> specie in <<quadrati>> quadrati, <<vuoti>> senza sommerse (<<deserti>> vuoti)"
 risoluzione = "500 m"
 stato = "collaborativo"
 testo = "Quante specie di pesci, invertebrati, alghe e piante sommerse risultano in ogni quadrato. Un quadrato vuoto vuol dire che nessuno ha registrato osservazioni aperte, non che lì non viva niente: la mappa serve soprattutto a capire dove campionare."

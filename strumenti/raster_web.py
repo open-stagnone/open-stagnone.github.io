@@ -115,12 +115,14 @@ def esporta(
     ok = np.isfinite(z)
     pieni = np.where(ok, z, -9999).astype("f4")
     bande = [(pieni, descr)]
+    scala_inc = SCALA_INCERTEZZA
     if incertezza is not None:
-        bande.append(
-            (np.where(ok & np.isfinite(incertezza), incertezza, -9999).astype("f4"), descr_incertezza)
-        )
+        val_inc = np.where(ok & np.isfinite(incertezza), incertezza, -9999).astype("f4")
+        if (val_inc != -9999).any() and float(val_inc[val_inc != -9999].max()) > 254 * SCALA_INCERTEZZA:
+            scala_inc = 0.05
+        bande.append((val_inc, descr_incertezza))
     scelte = (pieni.shape, x0, y1, p, colori, vmin, vmax, scala, ingrandisci, sfuma, descr, etichette)
-    scelte += (descr_incertezza,) if incertezza is not None else ()
+    scelte += (descr_incertezza, scala_inc) if incertezza is not None else ()
     scelte += (tuple(soglie),) if soglie else ()
     scelte += (tuple(altri),) if altri else ()
     seconda = cartella / f"{nome}_daltonici.webp"
@@ -145,7 +147,7 @@ def esporta(
         dubbio.unlink(missing_ok=True)
         if len(bande) > 1:
             b = bande[1][0]
-            quanti = np.clip(np.round(b / SCALA_INCERTEZZA), 0, 254)
+            quanti = np.clip(np.round(b / scala_inc), 0, 254)
             _comprimi(dubbio, np.where(b == -9999, 255, quanti).astype("u1"))
         with rio.open(
             g,
@@ -181,7 +183,7 @@ def esporta(
             col=q["col"],
             riga=q["riga"],
             **(
-                {"incertezza": [f"{rel}/{nome}_incertezza.bin.gz", SCALA_INCERTEZZA]}
+                {"incertezza": [f"{rel}/{nome}_incertezza.bin.gz", scala_inc]}
                 if len(bande) > 1
                 else {}
             ),

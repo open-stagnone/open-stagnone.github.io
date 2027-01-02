@@ -141,7 +141,9 @@ def errori(stima, vera):
 def incertezza(stima, vera, dove):
     """Di quanto puo' sbagliare la mappa in ogni punto: l'errore che 95 stime alla cieca su 100 non superano, fra quelle con una
     profondita' simile. Cresce con la profondita', e non scende mai."""
-    gradini = np.arange(0.25, np.percentile(stima, 99.5), 0.25)
+    inizio = max(0.25, float(np.floor(np.percentile(stima, 2) * 4) / 4))
+    fine = max(inizio + 0.25, float(np.percentile(stima, 99.5)))
+    gradini = np.arange(inizio, fine, 0.25)
     vicine = [np.argsort(np.abs(stima - g))[: min(300, len(stima) // 6)] for g in gradini]
     curva = np.maximum.accumulate([np.percentile(np.abs(stima - vera)[v], 95) for v in vicine])
     return np.where(np.isfinite(dove), np.interp(np.nan_to_num(dove), gradini, curva), np.nan)

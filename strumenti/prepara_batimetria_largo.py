@@ -361,7 +361,7 @@ def pulisci(mappa):
     pezzi, _ = label(tieni)
     grandi = np.bincount(pezzi.ravel()) * CELLA**2 / 1e4 >= MACCHIA
     grandi[0] = False
-    return np.where(grandi[pezzi], np.minimum(mappa, LIMITE), np.nan)
+    return np.where(grandi[pezzi], np.clip(mappa, 0.05, LIMITE), np.nan)
 
 
 def scrivi(mappa, dubbio, giorni):
@@ -486,6 +486,7 @@ def main():
             "medio_cm": round(float(e.abs().mean()) * 100),
             "tipico_cm": round(float(e.abs().median()) * 100),
             "scarto_cm": round(float(e.median()) * 100),
+            "scarto_medio_cm": round(float(e.mean()) * 100),
             "emodnet_medio_cm": round(float((t.emodnet - t.profondita).abs().mean()) * 100),
         },
     }

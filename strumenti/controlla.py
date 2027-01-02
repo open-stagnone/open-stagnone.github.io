@@ -216,6 +216,7 @@ def controlla_celle(cartella, serie):
     griglia, viste = serie["griglia"], np.flatnonzero(g.piene)[g.mostra].tolist()
     verifica(viste == griglia["celle"] and len(viste) == len(griglia["forza"]), "temperatura: celle diverse")
     gradi = np.where(cubo == prepara_temperatura.VUOTO, np.nan, cubo)
+    verifica(float(np.nanmin(gradi)) >= 500, f"temperatura: celle sotto 5 °C nel NetCDF ({np.nanmin(gradi)/100:.2f} °C)")
     with gzip.open(cartella / "celle.bin.gz") as f:
         verifica(
             f.read() == prepara_temperatura.decimi(gradi[:, g.mostra]).tobytes(),
@@ -262,11 +263,14 @@ def controlla_mare_largo(cartella, serie):
             letti = np.frombuffer(f.read(), "<i2").reshape(valori.shape)
         decimi = np.where(np.isfinite(valori), np.round(valori / 10), zone_mare.VUOTO)
         verifica(np.array_equal(letti, decimi), f"mare largo: {sito}.bin.gz diverso dal NetCDF")
-        # Dentro una zona la mediana dei quadrati e quella delle celle da 90 metri, fatta altrove, devono somigliarsi.
-        centro = [c for c, v in s["valori"].items() if c == "egadi"][0]
-        dentro = np.nanmedian(valori[:, zone_mare.quadrati_di(centro)], 1) / 100
-        scarti = [abs(a - b) for a, b in zip(dentro, s["valori"][centro]) if b is not None and a == a]
-        verifica(np.median(scarti) < 0.1, f"mare largo: {nome} non torna con il {centro}")
+        # Dentro ogni zona di mare la mediana dei quadrati e quella delle celle da 90 metri devono somigliarsi.
+        for centro in zone_mare.ZONE:
+            dentro = np.nanmedian(valori[:, zone_mare.quadrati_di(centro)], 1) / 100
+            scarti = [abs(a - b) for a, b in zip(dentro, s["valori"][centro]) if b is not None and a == a]
+            verifica(
+                scarti and np.median(scarti) < 0.15,
+                f"mare largo: {nome} non torna con {centro} (mediana {np.median(scarti) if scarti else 'vuota'})",
+            )
 
 
 def controlla_valori(strato):
@@ -291,8 +295,13 @@ def controlla_valori(strato):
         letta = valori_di(file, "u1").astype(float).reshape(vero.shape)
         letta[letta == 255] = np.nan
         verifica((np.isnan(letta) == np.isnan(vero)).all(), f"{nome}: punti senza incertezza")
-        diversa = np.abs(letta * scala - np.minimum(resto[0], 254 * scala))
-        verifica(np.nanmax(diversa) <= scala, f"{nome}: incertezza diversa fra mappa e GeoTIFF")
+        valide_u = np.isfinite(letta)
+        verifica(
+            (letta[valide_u] == 254).mean() < 0.05,
+            f"{nome}: incertezza saturata al tetto uint8 ({(letta[valide_u] == 254).mean()*100:.1f}%)",
+        )
+        diversa = np.abs(letta * scala - resto[0])
+        verifica(np.nanmax(diversa) <= scala + 1e-6, f"{nome}: incertezza diversa fra mappa e GeoTIFF")
 
 
 def controlla_temperatura():
@@ -346,6 +355,7 @@ def controlla_storica():
     )
     verifica(satelliti == storica["satellite"] and set(satelliti) == {5, 7}, "storica: satelliti sbagliati")
     gradi = np.where(cubo == prepara_temperatura.VUOTO, np.nan, cubo)
+    verifica(float(np.nanmin(gradi)) >= 500, f"storica: celle sotto 5 °C nel NetCDF ({np.nanmin(gradi)/100:.2f} °C)")
     with gzip.open(cartella / "celle_storiche.bin.gz") as f:
         attese = prepara_temperatura.decimi(gradi[:, g.mostra]).tobytes()
         verifica(f.read() == attese, "storica: celle diverse dal NetCDF")
@@ -609,11 +619,17 @@ def controlla_batimetria_largo():
     )
     with rasterio.open(DATI / "geotiff" / "profondita_largo.tif") as d:
         mappa = d.read(1, masked=True).compressed()
+        dubbio = d.read(2, masked=True).compressed()
         km2 = mappa.size * d.res[0] ** 2 / 1e6
     verifica(
         abs(km2 - scheda["km2_file"]) < 0.1, "batimetria al largo: superficie diversa da quella dichiarata"
     )
+    verifica(mappa.min() >= 0.049, f"batimetria al largo: profondita' negative o nulle ({mappa.min():.3f} m)")
     verifica(mappa.max() <= 25.01, "batimetria al largo: oltre i 25 metri non si pubblica")
+    verifica(
+        float(dubbio.std()) > 0.05 and float(dubbio.max()) < 15.0,
+        f"batimetria al largo: banda incertezza degenere (min={dubbio.min():.2f}, max={dubbio.max():.2f})",
+    )
 
 
 def controlla_batimetria_completa():
@@ -621,6 +637,15 @@ def controlla_batimetria_completa():
     for unita in ("profondita_costa", "profondita_completa"):
         with rasterio.open(DATI / "geotiff" / f"{unita}.tif") as d:
             tutta, griglia = np.where(d.read(1) == d.nodata, np.nan, d.read(1)), d.transform
+            dubbio_u = np.where(d.read(2) == d.nodata, np.nan, d.read(2))
+            verifica(
+                float(np.nanmin(tutta)) >= 0.049,
+                f"{unita}: profondita' negative o nulle ({np.nanmin(tutta):.3f} m)",
+            )
+            verifica(
+                float(np.nanmax(dubbio_u)) < 15.0,
+                f"{unita}: incertezza fuori scala ({np.nanmax(dubbio_u):.2f} m)",
+            )
             for nome in ("profondita_mare", "profondita_laguna"):
                 with rasterio.open(DATI / "geotiff" / f"{nome}.tif") as p:
                     pezzo = np.where(p.read(1) == p.nodata, np.nan, p.read(1))

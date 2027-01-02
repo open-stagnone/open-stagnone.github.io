@@ -1,15 +1,15 @@
 {
  "batimetria": {
   "metodi/batimetria.json": "0041501b4ac1bdf50bd3617cb2803682",
-  "profondita/isobate.geojson": "ae0cf4f08f906c333c6381d636382aa4",
-  "profondita/largo.json": "0559cdff730322ff28993fd7dd223b9f",
+  "profondita/isobate.geojson": "4d66937da1e420096d06e263aad301ec",
+  "profondita/largo.json": "8ad161118fd3ad872588ce5c9b486ce7",
   "profondita/mappa.json": "354cbc000a4858994f8ec8790a5d107f",
   "profondita/mare.json": "1d7e2ab58d773548be154de52fc5d543",
   "profondita/profili.json": "f0bfcef059893f58164dd2a381ee0231"
  },
  "temperatura": {
   "acqua/acqua.json": "793ae63f04c317e392f222f73e00cd6b",
-  "geotiff/temperatura_estate_mattina.tif": "0b7fb5ad908ffa68d32291a151e5680d",
+  "geotiff/temperatura_estate_mattina.tif": "dbd824ecc4c34d93724bdbab2357d241",
   "metodi/temperatura.json": "f95e073c47bfaef4af783adbf8101e24",
   "temperatura/storica.json": "361b9b92c849ce7ce4f6f14eda76b86e",
   "temperatura/zone_mare_prove.json": "adf1726afb4e7a9ada1d51b8bd7e214c"

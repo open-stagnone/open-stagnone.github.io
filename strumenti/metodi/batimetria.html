@@ -121,7 +121,7 @@
 <tr><td>Errore medio, m</td>{% for f in g.riquadri_3km %}<td class="n">{{ v(f[2], 1) }}</td>{% endfor %}</tr>
 <tr><td>Scarto medio, m</td>{% for f in g.riquadri_3km %}<td class="n">{{ s(f[3], 1) }}</td>{% endfor %}</tr>
 </table>
-<p>Uno scarto negativo vuol dire che la mappa dà meno acqua di quella vera. Al largo c'è un secondo giudice: su {{ g.laser.tratti }} tratti oltre i 3 metri il laser differisce dalla mappa in media di {{ g.laser.medio_cm }} centimetri, con uno scarto medio di {{ s(g.laser.scarto_cm, 0) }}.</p>
+<p>Uno scarto negativo vuol dire che la mappa dà meno acqua di quella vera. Al largo c'è un secondo giudice: su {{ g.laser.tratti }} tratti oltre i 3 metri il laser differisce dalla mappa in media di {{ g.laser.medio_cm }} centimetri, con uno scarto mediano di {{ s(g.laser.scarto_cm, 0) }} (medio {{ s(g.laser.scarto_medio_cm, 0) }}).</p>
 <p>Il laser stesso non è perfetto: fra due date diverse, nello stesso punto, cambia di solito di {{ laser_laguna }} centimetri in laguna e {{ r.laser.ripetute_cm }} vicino a riva. Usando solo metà delle immagini la mappa cambia di {{ m.meta_cm }} centimetri in laguna e {{ r.meta_cm }} vicino a riva: il risultato dipende poco dai giorni scelti.</p>
 <p>Ogni punto della mappa porta la sua <b>incertezza</b>, nella seconda banda dei GeoTIFF: è l'errore che 95 stime alla cieca su 100 non superano, fra quelle con una profondità simile.</p>
 <p class="nota">Fino alla versione 0.20 i rilievi correggevano il satellite nel raggio di un chilometro. Attorno a Favignana, dove i rilievi più vicini stanno in acqua molto più fonda, la correzione peggiorava la stima: ce ne siamo accorti dal laser. Il nuovo raggio, 500 metri, è scelto però guardando solo i rilievi.</p>

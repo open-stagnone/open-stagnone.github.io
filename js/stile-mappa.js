@@ -1,5 +1,7 @@
 /* Lo stile della mappa: satellite dell'estate 2026, foto aerea da vicino, mappa chiara, nomi dei luoghi. */
 
+import { inInglese } from './lingua.js';
+
 const RADICE = new URL('.', document.baseURI).href;
 const FOTO = 'https://map.sitr.regione.sicilia.it/gis/rest/services/ortofoto/ortofoto_2013_25cm_sicilia/MapServer/tile';
 /* La maschera dice dove la foto finisce: li' diventa trasparente e sotto resta il satellite. */
@@ -14,8 +16,35 @@ const SENZA_FOTO = [
   [12.43, 37.84],
 ];
 const CC = '<a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a>';
+const CC_EN = '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>';
 const ORTOFOTO =
   '<a href="https://www.sitr.regione.sicilia.it/geoportale/it/metadata/details/608">ortofoto ATA 2012-2013</a>';
+const ORTOFOTO_EN =
+  '<a href="https://www.sitr.regione.sicilia.it/geoportale/it/metadata/details/608">ATA 2012–2013 orthophoto</a>';
+
+export const testoNomeToponimo = () =>
+  inInglese() ? ['coalesce', ['get', 'nome_en'], ['get', 'nome']] : ['get', 'nome'];
+
+export const testoSenzaFoto = () =>
+  inInglese()
+    ? 'Regional aerial photo missing here: this is the satellite'
+    : 'Qui manca la foto della Regione: questo è il satellite';
+
+export function fontiStile() {
+  return inInglese()
+    ? {
+        lontano: `<a href="https://cloudless.eox.at">EOxCloudless</a> by EOX (Copernicus Sentinel data 2016), ${CC_EN}`,
+        satellite: 'Contains modified Copernicus Sentinel data, summer 2026',
+        foto: `Aerial photo: ${ORTOFOTO_EN}, <a href="https://www.sitr.regione.sicilia.it/licenza-duso/">Regione Siciliana</a>, ${CC_EN}`,
+        fondale: `Seabed: Open Stagnone, from ${ORTOFOTO_EN}, <a href="https://www.sitr.regione.sicilia.it/licenza-duso/">Regione Siciliana</a>, ${CC_EN}. At Bocca Sud contains modified Copernicus Sentinel data, summer 2026`,
+      }
+    : {
+        lontano: `<a href="https://cloudless.eox.at">EOxCloudless</a> di EOX (dati Copernicus Sentinel 2016), ${CC}`,
+        satellite: 'Contiene dati Copernicus Sentinel modificati, estate 2026',
+        foto: `Foto aerea: ${ORTOFOTO}, <a href="https://www.sitr.regione.sicilia.it/licenza-duso/">Regione Siciliana</a>, ${CC}`,
+        fondale: `Fondale: Open Stagnone, da ${ORTOFOTO}, <a href="https://www.sitr.regione.sicilia.it/licenza-duso/">Regione Siciliana</a>, ${CC}. A Bocca Sud contiene dati Copernicus Sentinel modificati, estate 2026`,
+      };
+}
 
 const immagine = async (indirizzo, opzioni) => {
   const risposta = await fetch(indirizzo, opzioni);
@@ -281,7 +310,7 @@ function livelliNomi(toponimi) {
             id: `nomi-${k}`,
             type: 'symbol',
             layout: {
-              'text-field': ['get', 'nome'],
+              'text-field': testoNomeToponimo(),
               'text-font': [carattere],
               'text-size': dalla(11, misura[0], 16, misura[1]),
               'text-letter-spacing': tipo === 'acqua' ? 0.06 : 0,
@@ -313,22 +342,22 @@ function livelliNomi(toponimi) {
 }
 
 /* A Bocca Sud l'aereo e' passato, ma la foto pubblicata ha un vuoto: meglio dirlo che lasciare un riquadro sfocato. */
-const buco = {
+const buco = () => ({
   id: 'senza-foto',
   type: 'symbol',
   source: 'senza-foto',
   minzoom: 14,
   layout: {
-    'text-field': 'Qui manca la foto della Regione: questo è il satellite',
+    'text-field': testoSenzaFoto(),
     'text-font': ['Stagnone Italic'],
     'text-size': 13,
     'text-max-width': 11,
     'text-line-height': 1.25,
   },
   paint: { 'text-color': '#d7ebea', 'text-halo-color': 'rgba(6, 30, 38, 0.72)', 'text-halo-width': 1.2 },
-};
+});
 
-const sottoTutto = [...aerea, ombra, buco].map((s) => s.id);
+const sottoTutto = [...aerea.map((s) => s.id), ombra.id, 'senza-foto'];
 export const SFONDI = {
   satellite: [...sottoTutto, 'acqua-calma'],
   fondale: [...sottoTutto, 'fondale'],
@@ -337,38 +366,66 @@ export const SFONDI = {
 
 /* Che cosa si sta guardando, detto a parole. Il satellite, da vicino, lascia il posto alla foto aerea. */
 const PAROLE = {
-  satellite: {
-    titolo: 'Satellite, estate 2026',
-    credito: 'Copernicus Sentinel-2',
-    testo:
-      'Ogni punto è largo dieci metri. È il valore tipico di quindici passaggi limpidi fra agosto e settembre. Attorno alla laguna abbiamo schiarito l’acqua, per far vedere canali e bassifondi.',
+  it: {
+    satellite: {
+      titolo: 'Satellite, estate 2026',
+      credito: 'Copernicus Sentinel-2',
+      testo:
+        'Ogni punto è largo dieci metri. È il valore tipico di quindici passaggi limpidi fra agosto e settembre. Attorno alla laguna abbiamo schiarito l’acqua, per far vedere canali e bassifondi.',
+    },
+    foto: {
+      titolo: 'Foto aerea, autunno 2013',
+      credito: 'Regione Siciliana',
+      testo:
+        'Ogni punto è largo venticinque centimetri. Gli scatti sono del 13 ottobre (a nord), del 21 ottobre (al centro) e del 5 dicembre 2013 (a sud). Da vicino prendono il posto del satellite, che qui sarebbe sfocato. Case, campi e saline sono quelli di allora. Abbiamo scaldato un poco i colori e, nell’acqua, tolto le giunture fra uno scatto e l’altro.',
+    },
+    fondale: {
+      titolo: 'Fondale, autunno 2013',
+      credito: 'Foto della Regione, ritoccata',
+      testo:
+        'È la foto aerea della Regione Siciliana: una trentina di scatti del 13 ottobre (a nord), del 21 ottobre (al centro, con Mozia e gli atolli) e del 5 dicembre 2013 (a sud). Li abbiamo ricuciti, abbiamo pareggiato la luce e aumentato il contrasto. Il chiaro è di solito sabbia, o prateria che arriva quasi in superficie. A Bocca Sud la foto pubblicata ha un vuoto: lì ci sono i colori del satellite, meno nitidi. Serve a guardare, non a misurare.',
+    },
+    mappa: {
+      titolo: 'Mappa',
+      credito: 'OpenStreetMap',
+      testo: 'Strade, case e acqua disegnate dai volontari di OpenStreetMap.',
+    },
   },
-  foto: {
-    titolo: 'Foto aerea, autunno 2013',
-    credito: 'Regione Siciliana',
-    testo:
-      'Ogni punto è largo venticinque centimetri. Gli scatti sono del 13 ottobre (a nord), del 21 ottobre (al centro) e del 5 dicembre 2013 (a sud). Da vicino prendono il posto del satellite, che qui sarebbe sfocato. Case, campi e saline sono quelli di allora. Abbiamo scaldato un poco i colori e, nell’acqua, tolto le giunture fra uno scatto e l’altro.',
-  },
-  fondale: {
-    titolo: 'Fondale, autunno 2013',
-    credito: 'Foto della Regione, ritoccata',
-    testo:
-      'È la foto aerea della Regione Siciliana: una trentina di scatti del 13 ottobre (a nord), del 21 ottobre (al centro, con Mozia e gli atolli) e del 5 dicembre 2013 (a sud). Li abbiamo ricuciti, abbiamo pareggiato la luce e aumentato il contrasto. Il chiaro è di solito sabbia, o prateria che arriva quasi in superficie. A Bocca Sud la foto pubblicata ha un vuoto: lì ci sono i colori del satellite, meno nitidi. Serve a guardare, non a misurare.',
-  },
-  mappa: {
-    titolo: 'Mappa',
-    credito: 'OpenStreetMap',
-    testo: 'Strade, case e acqua disegnate dai volontari di OpenStreetMap.',
+  en: {
+    satellite: {
+      titolo: 'Satellite, summer 2026',
+      credito: 'Copernicus Sentinel-2',
+      testo:
+        'Each pixel is ten metres across. It is the median of fifteen clear passes between August and September. Around the lagoon we brightened the water to reveal channels and shallows.',
+    },
+    foto: {
+      titolo: 'Aerial photo, autumn 2013',
+      credito: 'Regione Siciliana',
+      testo:
+        'Each pixel is twenty-five centimetres across. The frames were taken on 13 October (north), 21 October (centre), and 5 December 2013 (south). Up close they replace the satellite, which would be blurred here. Houses, fields, and saltworks are as they were then. We warmed the colours slightly and blended out the seams between frames in the water.',
+    },
+    fondale: {
+      titolo: 'Seabed, autumn 2013',
+      credito: 'Regional photo, enhanced',
+      testo:
+        'Aerial survey by Regione Siciliana: about thirty frames from 13 October (north), 21 October (centre, with Mozia and the atolls), and 5 December 2013 (south). We stitched them together, balanced exposure, and increased contrast. Bright patches are usually sand or seagrass reaching near the surface. At Bocca Sud the published survey has a gap filled with less sharp satellite colours. For viewing, not measuring.',
+    },
+    mappa: {
+      titolo: 'Map',
+      credito: 'OpenStreetMap',
+      testo: 'Roads, buildings, and water mapped by OpenStreetMap contributors.',
+    },
   },
 };
 export const VICINO = 13.9;
 export function descrivi(sfondo, zoom) {
   const id = sfondo === 'satellite' && zoom >= VICINO ? 'foto' : sfondo;
-  return { id, ...PAROLE[id] };
+  return { id, ...PAROLE[inInglese() ? 'en' : 'it'][id] };
 }
 
 export function creaStile(toponimi) {
   const visibile = (si) => (s) => ({ ...s, layout: { ...s.layout, visibility: si ? 'visible' : 'none' } });
+  const fonti = fontiStile();
   return {
     version: 8,
     glyphs: `${RADICE}grafica/glifi/{fontstack}/{range}.pbf`,
@@ -382,7 +439,7 @@ export function creaStile(toponimi) {
         tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'],
         tileSize: 256,
         maxzoom: 13,
-        attribution: `<a href="https://cloudless.eox.at">EOxCloudless</a> di EOX (dati Copernicus Sentinel 2016), ${CC}`,
+        attribution: fonti.lontano,
       },
       satellite: {
         type: 'raster',
@@ -391,7 +448,7 @@ export function creaStile(toponimi) {
         minzoom: 9,
         maxzoom: 13,
         bounds: [12.28, 37.69, 12.65, 38.03],
-        attribution: 'Contiene dati Copernicus Sentinel modificati, estate 2026',
+        attribution: fonti.satellite,
       },
       foto: {
         type: 'raster',
@@ -400,7 +457,7 @@ export function creaStile(toponimi) {
         minzoom: 15,
         maxzoom: 19,
         bounds: [12.405, 37.786, 12.522, 37.927],
-        attribution: `Foto aerea: ${ORTOFOTO}, <a href="https://www.sitr.regione.sicilia.it/licenza-duso/">Regione Siciliana</a>, ${CC}`,
+        attribution: fonti.foto,
       },
       fondale: {
         type: 'raster',
@@ -409,7 +466,7 @@ export function creaStile(toponimi) {
         minzoom: 12,
         maxzoom: 18,
         bounds: [12.4406, 37.8109, 12.4873, 37.9117],
-        attribution: `Fondale: Open Stagnone, da ${ORTOFOTO}, <a href="https://www.sitr.regione.sicilia.it/licenza-duso/">Regione Siciliana</a>, ${CC}. A Bocca Sud contiene dati Copernicus Sentinel modificati, estate 2026`,
+        attribution: fonti.fondale,
       },
       ombra: {
         type: 'image',
@@ -433,7 +490,7 @@ export function creaStile(toponimi) {
       visibile(true)(calma),
       visibile(true)(ombra),
       visibile(false)(fondale),
-      visibile(true)(buco),
+      visibile(true)(buco()),
       ...livelliNomi(toponimi),
     ],
   };

@@ -197,9 +197,9 @@ h1:focus,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   width: var(--guida);
-  padding: 16px 0 12px;
+  padding: 12px 0 10px;
   border-radius: var(--tondo) 0 0 var(--tondo);
   background: var(--guida-fondo);
   color: #bcd5d5;
@@ -210,14 +210,15 @@ h1:focus,
   border-radius: var(--tondo);
 }
 #guida .segno {
-  margin-bottom: 14px;
+  margin-bottom: 8px;
 }
 #guida button {
   display: grid;
   justify-items: center;
-  gap: 5px;
+  gap: 4px;
   width: 72px;
-  padding: 10px 0 8px;
+  min-height: 40px;
+  padding: 8px 0 6px;
   border-radius: 16px;
   font-size: 0.8125rem;
   font-weight: 560;
@@ -250,8 +251,15 @@ h1:focus,
   color: var(--secca);
   background: rgb(255 255 255 / 0.1);
 }
+#guida #lingua {
+  place-content: center;
+  padding: 6px 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
 #guida #aspetto {
-  padding: 11px 0;
+  padding: 9px 0;
 }
 #guida :focus-visible {
   outline-color: #ffffff;
@@ -2977,12 +2985,17 @@ canvas.correnti {
   }
   #guida button {
     flex: 1 1 auto;
+    min-width: 0;
     gap: 3px;
     width: auto;
     max-width: 92px;
+    min-height: 40px;
     height: 54px;
-    padding: 7px 0 0;
+    padding: 7px 1px 0;
     border-radius: 12px;
+  }
+  #guida button span {
+    white-space: nowrap;
   }
   #guida button[aria-current] {
     background: none;
@@ -2995,8 +3008,9 @@ canvas.correnti {
   .occhio {
     display: flex;
   }
+  #guida #lingua,
   #guida #aspetto {
-    flex: 0 0 44px;
+    flex: 0 0 38px;
     margin: 0;
     padding: 0;
     place-content: center;
@@ -3183,12 +3197,30 @@ canvas.correnti {
     width: max-content;
   }
 }
-@media (max-width: 379px) {
-  #guida button {
-    font-size: 0.75rem;
+@media (max-width: 440px) {
+  #guida {
+    padding-inline: 2px;
   }
+  #guida button {
+    font-size: 0.6875rem;
+    padding: 6px 1px 0;
+  }
+  #guida button .icona {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+  #guida #lingua,
   #guida #aspetto {
-    flex-basis: 38px;
+    flex-basis: 34px;
+  }
+}
+@media (max-width: 360px) {
+  #guida button {
+    font-size: 0.625rem;
+  }
+  #guida #lingua,
+  #guida #aspetto {
+    flex-basis: 32px;
   }
 }
 

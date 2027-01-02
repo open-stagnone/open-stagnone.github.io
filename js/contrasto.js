@@ -7,6 +7,7 @@
 import { posto } from './calcoli.js';
 import { $, $$, annuncia, ascolta, avviso, icona, num } from './comuni.js';
 import { sfuma } from './griglia.js';
+import { campo, inInglese } from './lingua.js';
 import { mappa, margini } from './mappa.js';
 import { accesi, catalogo, dipingi, numeriDi, polinomio, strato } from './strati.js';
 
@@ -143,7 +144,9 @@ const cifre = (ampiezza) => (ampiezza < 1.5 ? 2 : ampiezza < 30 ? 1 : 0);
 function scala(s) {
   const st = stati.get(s.id),
     k = s.griglia.scala,
-    { colori, titolo, riferimento, unita } = s.legenda;
+    { colori, riferimento } = s.legenda,
+    titolo = campo(s.legenda, 'titolo'),
+    unita = campo(s.legenda, 'unita');
   let soglie;
   if (st.modo === 'equalizzata' && st.zona.totale) {
     const quote = colori.map((_, i) => i / (colori.length - 1));
@@ -159,13 +162,20 @@ function scala(s) {
         i = Math.min(valori.length - 2, Math.floor(x)),
         v = valori[i] + (valori[i + 1] - valori[i]) * (x - i);
       return [v, `${num(v, d)}${q === 1 ? ` ${unita}` : ''}`];
-    });
+    }),
+    titoloAdattato = inInglese()
+      ? `${titolo.split(';')[0]}; colours fitted to view${riferimento ? ', white is no longer the lagoon median' : ''}`
+      : `${titolo.split(';')[0]}; colori adattati alla zona${riferimento ? ', il bianco non è più la mediana della laguna' : ''}`;
   s.adattata = {
     ...s.legenda,
-    titolo: `${titolo.split(';')[0]}; colori adattati alla zona${riferimento ? ', il bianco non è più la mediana della laguna' : ''}`,
+    titolo: titoloAdattato,
+    titolo_en: titoloAdattato,
+    unita,
+    unita_en: unita,
     intervallo: [valori[0], valori.at(-1)],
     soglie,
     tacche,
+    tacche_en: tacche,
   };
 }
 
@@ -190,7 +200,12 @@ export async function adatta(id, come = {}) {
       zona = guarda(s, pronto),
       prima = stati.get(s.id);
     if (zona.totale < POCHI && come.basso === undefined) {
-      if (!come.zitto) avviso('Qui la mappa ha troppo pochi valori: spostati o allontanati un poco.');
+      if (!come.zitto)
+        avviso(
+          inInglese()
+            ? 'Too few values in view here: pan or zoom out slightly.'
+            : 'Qui la mappa ha troppo pochi valori: spostati o allontanati un poco.',
+        );
       return;
     }
     const st = { modo: 'lineare', segui: false, ...prima, ...come, pronto, zona },
@@ -206,7 +221,11 @@ export async function adatta(id, come = {}) {
     applica(s);
   } catch (errore) {
     console.error(errore);
-    avviso('Non riesco a leggere i valori di questa mappa. Riprova fra poco.');
+    avviso(
+      inInglese()
+        ? 'Could not read the values for this map. Try again shortly.'
+        : 'Non riesco a leggere i valori di questa mappa. Riprova fra poco.',
+    );
   }
 }
 
@@ -240,45 +259,48 @@ export function leggiColori(testo) {
 export const comandi = (s) => (siPuo(s) ? `<div class="contrasto" data-contrasto="${s.id}">${dentro(s)}</div>` : '');
 
 function dentro(s) {
-  const st = stati.get(s.id);
+  const st = stati.get(s.id),
+    en = inInglese();
   if (!st)
-    return `<button class="pulsante piccolo" data-tira="zona">${icona('contrast')}Adatta i colori alla zona</button>`;
+    return `<button class="pulsante piccolo" data-tira="zona">${icona('contrast')}${en ? 'Fit colours to view' : 'Adatta i colori alla zona'}</button>`;
   const scegli = (modo, testo) =>
-    `<button data-tira="${modo}" aria-pressed="${st.modo === modo}">${testo}</button>`;
-  return `<h3>Contrasto</h3>
+    `<button data-tira="${modo}" aria-pressed="${st.modo === modo}">${testo}</button>`,
+    unita = campo(s.legenda, 'unita');
+  return `<h3>${en ? 'Contrast' : 'Contrasto'}</h3>
     <div class="istogramma">
-      <svg viewBox="0 0 ${BARRE} 40" preserveAspectRatio="none" role="img" aria-label="Quante celle ha ogni valore, nella zona inquadrata"></svg>
-      <input type="range" data-estremo="basso" aria-label="Valore del primo colore" />
-      <input type="range" data-estremo="alto" aria-label="Valore dell’ultimo colore" />
+      <svg viewBox="0 0 ${BARRE} 40" preserveAspectRatio="none" role="img" aria-label="${en ? 'Cell count per value in the current view' : 'Quante celle ha ogni valore, nella zona inquadrata'}"></svg>
+      <input type="range" data-estremo="basso" aria-label="${en ? 'First colour value' : 'Valore del primo colore'}" />
+      <input type="range" data-estremo="alto" aria-label="${en ? 'Last colour value' : 'Valore dell’ultimo colore'}" />
     </div>
     <div class="estremi">
-      <label>Da <input type="text" inputmode="decimal" data-numero="basso" /></label>
-      <label>a <input type="text" inputmode="decimal" data-numero="alto" /> ${s.legenda.unita}</label>
+      <label>${en ? 'From' : 'Da'} <input type="text" inputmode="decimal" data-numero="basso" /></label>
+      <label>${en ? 'to' : 'a'} <input type="text" inputmode="decimal" data-numero="alto" /> ${unita}</label>
     </div>
-    <div class="scelta" role="group" aria-label="Come distribuire i colori">${scegli('lineare', 'Lineare')}${scegli('equalizzata', 'Equalizzata')}</div>
-    <label class="spunta"><input type="checkbox" data-segui ${st.segui ? 'checked' : ''} /> Segui la mappa mentre mi sposto</label>
+    <div class="scelta" role="group" aria-label="${en ? 'Colour distribution' : 'Come distribuire i colori'}">${scegli('lineare', en ? 'Linear' : 'Lineare')}${scegli('equalizzata', en ? 'Equalised' : 'Equalizzata')}</div>
+    <label class="spunta"><input type="checkbox" data-segui ${st.segui ? 'checked' : ''} /> ${en ? 'Follow map while panning' : 'Segui la mappa mentre mi sposto'}</label>
     <div class="azioni">
-      <button class="pulsante piccolo" data-tira="zona">${icona('contrast')}Riadatta</button>
-      <button class="pulsante piccolo" data-tira="via">${icona('x')}Ripristina</button>
+      <button class="pulsante piccolo" data-tira="zona">${icona('contrast')}${en ? 'Refit' : 'Riadatta'}</button>
+      <button class="pulsante piccolo" data-tira="via">${icona('x')}${en ? 'Reset' : 'Ripristina'}</button>
     </div>`;
 }
 
 const blocco = (s) => $(`#strati [data-contrasto="${s.id}"]`);
 
 /* Aggiorna i comandi senza rifarli: rifacendoli si perderebbe il cursore che si sta trascinando. */
-function rinfresca(s) {
+function rinfresca(s, forza = false) {
   const b = blocco(s),
     st = stati.get(s.id);
   if (!b) return;
-  if (!st || !$('.istogramma', b)) b.innerHTML = dentro(s);
+  if (forza || !st || !$('.istogramma', b)) b.innerHTML = dentro(s);
   if (!st) return;
   $$('[data-tira][aria-pressed]', b).forEach((x) => x.setAttribute('aria-pressed', x.dataset.tira === st.modo));
   $('[data-segui]', b).checked = st.segui;
-  const d = cifre(st.a - st.da);
+  const d = cifre(st.a - st.da),
+    unita = campo(s.legenda, 'unita');
   for (const x of $$('[data-estremo]', b)) {
     [x.min, x.max, x.step] = [st.da, st.a, 'any'];
     if (x !== document.activeElement || Math.abs(x.value - st[x.dataset.estremo]) > 1e-6) x.value = st[x.dataset.estremo];
-    x.setAttribute('aria-valuetext', `${num(st[x.dataset.estremo], d)} ${s.legenda.unita}`);
+    x.setAttribute('aria-valuetext', `${num(st[x.dataset.estremo], d)} ${unita}`);
   }
   for (const x of $$('[data-numero]', b))
     if (x !== document.activeElement) x.value = num(st[x.dataset.numero], Math.max(1, d));
@@ -343,7 +365,16 @@ export function avviaContrasto() {
   ascoltaComandi($('#accese'));
   /* Riaccendendo una mappa adattata, o cambiando scheda, i comandi tornano come si erano lasciati. */
   ascolta('tavolozza', () => [...stati.keys()].map(strato).forEach(applica));
-  ascolta('strati', () => [...accesi].map(strato).filter((s) => stati.has(s.id)).forEach(rinfresca));
+  ascolta('strati', () => [...accesi].map(strato).filter((s) => stati.has(s.id)).forEach((s) => rinfresca(s)));
+  ascolta('lingua', () => {
+    for (const id of stati.keys()) {
+      const s = strato(id);
+      if (!s) continue;
+      scala(s);
+      annuncia('colori', s.id);
+      rinfresca(s, true);
+    }
+  });
   mappa.on('moveend', () => {
     for (const id of accesi) if (stati.get(id)?.segui) adatta(id, { zitto: true });
   });

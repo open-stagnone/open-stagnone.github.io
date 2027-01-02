@@ -1,8 +1,9 @@
 /* I grafici dell'analisi: temperatura, profilo del fondo e riva. SVG disegnati sulla larghezza del pannello. */
 
 import { num } from './comuni.js';
+import { INIZIALI_MESI, INIZIALI_MESI_EN, inInglese } from './lingua.js';
 
-const MESI = ['G', 'F', 'M', 'A', 'M', 'G', 'L', 'A', 'S', 'O', 'N', 'D'];
+const MESI = () => (inInglese() ? INIZIALI_MESI_EN : INIZIALI_MESI);
 const INIZI = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365]; // primo giorno di ogni mese
 const MARGINI = { sinistra: 34, destra: 6, alto: 10, basso: 24 };
 
@@ -98,7 +99,7 @@ export function cicloDellAnno(dove, { punti, fascia, mesi, anno, segno, etichett
   dove.innerHTML = `<svg viewBox="0 0 ${c.larghezza} 216" height="216" role="img" tabindex="0" aria-label="${etichetta}">
     ${scelti.map((m) => `<rect class="mesi-scelti" x="${x(INIZI[m - 1]).toFixed(1)}" y="${MARGINI.alto}" width="${(x(INIZI[m]) - x(INIZI[m - 1])).toFixed(1)}" height="${c.fondo - MARGINI.alto}"/>`).join('')}
     ${c.righe}
-    ${MESI.map((m, i) => `<text x="${((x(INIZI[i]) + x(INIZI[i + 1])) / 2).toFixed(1)}" y="208" text-anchor="middle"${scelti.includes(i + 1) ? ' class="forte"' : ''}>${m}</text>`).join('')}
+    ${MESI().map((m, i) => `<text x="${((x(INIZI[i]) + x(INIZI[i + 1])) / 2).toFixed(1)}" y="208" text-anchor="middle"${scelti.includes(i + 1) ? ' class="forte"' : ''}>${m}</text>`).join('')}
     <path class="banda" d="M${fascia.map((f) => posto(f.giorno, f.alto)).join('L')}L${[...fascia]
       .reverse()
       .map((f) => posto(f.giorno, f.basso))
@@ -126,7 +127,7 @@ export function mesePerMese(
   dove.innerHTML = `<svg viewBox="0 0 ${c.larghezza} 226" height="226" role="img" tabindex="0" aria-label="${etichetta}">
     <rect class="mesi-scelti" x="${x(INIZI[mese - 1]).toFixed(1)}" y="${MARGINI.alto}" width="${(x(INIZI[mese]) - x(INIZI[mese - 1])).toFixed(1)}" height="${c.fondo - MARGINI.alto}"/>
     ${c.righe}
-    ${MESI.map((m, i) => `<text x="${centro(i).toFixed(1)}" y="218" text-anchor="middle"${i + 1 === mese ? ' class="forte"' : ''}>${m}</text>`).join('')}
+    ${MESI().map((m, i) => `<text x="${centro(i).toFixed(1)}" y="218" text-anchor="middle"${i + 1 === mese ? ' class="forte"' : ''}>${m}</text>`).join('')}
     ${riferimento ? `<path class="riferimento" d="M${MARGINI.sinistra} ${c.y(riferimento).toFixed(1)}H${c.larghezza - MARGINI.destra}"/>` : ''}
     ${tutti.map((v) => v.map((n, i) => `<circle class="singolo" cx="${centro(i).toFixed(1)}" cy="${c.y(n).toFixed(1)}" r="2.8"/>`).join('')).join('')}
     ${prima ? `<path class="prima" d="${linea(prima)}"/>` : ''}
@@ -153,7 +154,7 @@ export function mesiDelModello(dove, { valori, basso, alto, misure, riferimento,
   dove.innerHTML = `<svg viewBox="0 0 ${c.larghezza} 226" height="226" role="img" tabindex="0" aria-label="${etichetta}">
     <rect class="mesi-scelti" x="${x(INIZI[mese - 1]).toFixed(1)}" y="${MARGINI.alto}" width="${(x(INIZI[mese]) - x(INIZI[mese - 1])).toFixed(1)}" height="${c.fondo - MARGINI.alto}"/>
     ${c.righe}
-    ${MESI.map((m, i) => `<text x="${centro(i).toFixed(1)}" y="218" text-anchor="middle"${i + 1 === mese ? ' class="forte"' : ''}>${m}</text>`).join('')}
+    ${MESI().map((m, i) => `<text x="${centro(i).toFixed(1)}" y="218" text-anchor="middle"${i + 1 === mese ? ' class="forte"' : ''}>${m}</text>`).join('')}
     ${basso ? `<path class="banda" d="M${posti(alto).join('L')}L${posti(basso).reverse().join('L')}Z"/>` : ''}
     ${riferimento ? `<path class="riferimento" d="M${MARGINI.sinistra} ${c.y(riferimento).toFixed(1)}H${c.larghezza - MARGINI.destra}"/>` : ''}
     <path class="serie" d="M${posti(valori).join('L')}"/>
@@ -165,14 +166,17 @@ export function mesiDelModello(dove, { valori, basso, alto, misure, riferimento,
 
 /* Quanta acqua passa da una bocca in un giorno: una barra per ora, sopra lo zero se entra e sotto se esce. */
 export function portataOraria(dove, { valori, etichetta }, scegli) {
-  const c = cornice(dove, 196, [...valori, 0], true),
+  const en = inInglese(),
+    c = cornice(dove, 196, [...valori, 0], true),
     largo = c.dentro / 24,
     x = (h) => MARGINI.sinistra + (h + 0.5) * largo,
     suoi = valori.map((v, ora) => ({
       ora,
       x: x(ora),
       y: c.y(v),
-      testo: `Ore ${ora}: ${num(Math.abs(v))} m³/s ${v >= 0 ? 'in entrata' : 'in uscita'}`,
+      testo: en
+        ? `${String(ora).padStart(2, '0')}:00: ${num(Math.abs(v))} m³/s ${v >= 0 ? 'inflow' : 'outflow'}`
+        : `Ore ${ora}: ${num(Math.abs(v))} m³/s ${v >= 0 ? 'in entrata' : 'in uscita'}`,
     }));
   dove.innerHTML = `<svg viewBox="0 0 ${c.larghezza} 196" height="196" role="img" tabindex="0" aria-label="${etichetta}">
     ${c.righe}
@@ -223,7 +227,8 @@ function linea(punti, x, y) {
 /* Il fondo lungo un passaggio del laser, da sud a nord. Lo zero e' la barriera di Posidonia fra i due bacini: cosi' tutti i
    profili si leggono con lo stesso metro. */
 export function profiloDelFondo(dove, { punti, altri, etichetta }, guarda) {
-  const larghezza = dove.clientWidth || 360,
+  const en = inInglese(),
+    larghezza = dove.clientWidth || 360,
     alto = 24,
     fondo = 190,
     da = Math.min(punti[0].da, -200) / 1000,
@@ -238,13 +243,13 @@ export function profiloDelFondo(dove, { punti, altri, etichetta }, guarda) {
     <rect class="acqua" x="30" y="${alto}" width="${larghezza - 38}" height="${fondo - alto}"/>
     ${[1, 2, 3].map((v) => `<path class="griglia" d="M30 ${y(v).toFixed(1)}H${larghezza - 8}"/><text x="22" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${v}</text>`).join('')}
     <text x="22" y="${alto + 4}" text-anchor="end">0</text>
-    <path class="barriera" d="M${x(0).toFixed(1)} ${alto - 6}V${fondo}"/><text class="forte" x="${x(0).toFixed(1)}" y="12" text-anchor="middle">Barriera</text>
+    <path class="barriera" d="M${x(0).toFixed(1)} ${alto - 6}V${fondo}"/><text class="forte" x="${x(0).toFixed(1)}" y="12" text-anchor="middle">${en ? 'Barrier' : 'Barriera'}</text>
     ${altri.map((p) => `<circle class="singolo" cx="${x(p.da).toFixed(1)}" cy="${y(p.p).toFixed(1)}" r="1.5"/>`).join('')}
     <path class="stima" d="${linea(punti, x, y)}"/>
     ${suoi.map((p) => `<circle class="misura" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="1.9"/>`).join('')}
     <path class="superficie" d="M30 ${alto}H${larghezza - 8}"/>
     ${chilometri.map((k) => `<text x="${x(k * 1000).toFixed(1)}" y="${fondo + 17}" text-anchor="middle">${num(Math.abs(k))}</text>`).join('')}
-    <text x="30" y="224">Sud, km</text><text x="${larghezza - 8}" y="224" text-anchor="end">Nord, km</text>
+    <text x="30" y="224">${en ? 'South, km' : 'Sud, km'}</text><text x="${larghezza - 8}" y="224" text-anchor="end">${en ? 'North, km' : 'Nord, km'}</text>
   </svg>`;
   leggibile(dove, suoi, null, guarda);
 }
@@ -252,7 +257,8 @@ export function profiloDelFondo(dove, { punti, altri, etichetta }, guarda) {
 /* La riva in un punto della costa: in alto il mare, in basso la terra; lo zero sono le prime cinque estati. La linea e'
    Landsat, i punti Sentinel-2, i rombi le rive tracciate sulle foto aeree. */
 export function costaNelTempo(dove, { primo, serie, sentinel, dal, foto, anno, etichetta }, scegli) {
-  const larghezza = dove.clientWidth || 360,
+  const en = inInglese(),
+    larghezza = dove.clientWidth || 360,
     alto = 26,
     fondo = 196,
     valori = [...serie, ...sentinel, ...foto.map((f) => f[1]), -24, 24].filter((v) => v !== null),
@@ -273,7 +279,7 @@ export function costaNelTempo(dove, { primo, serie, sentinel, dal, foto, anno, e
     scelta = serie[anno - primo] ?? null;
   dove.innerHTML = `<svg viewBox="0 0 ${larghezza} 226" height="226" role="img" tabindex="0" aria-label="${etichetta}">
     ${segni.map((v) => `<path class="griglia${v ? '' : ' zero'}" d="M44 ${y(v).toFixed(1)}H${larghezza - 14}"/><text x="37" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${conSegno(v, true, 0)}</text>`).join('')}
-    <text x="44" y="14">Verso il mare</text><text class="sopra" x="48" y="${fondo - 5}">Verso terra</text>
+    <text x="44" y="14">${en ? 'Seaward' : 'Verso il mare'}</text><text class="sopra" x="48" y="${fondo - 5}">${en ? 'Landward' : 'Verso terra'}</text>
     <path class="ora" d="M${x(anno).toFixed(1)} ${alto}V${fondo}"/>
     ${tratti
       .filter((t) => t.length)
@@ -290,7 +296,7 @@ export function costaNelTempo(dove, { primo, serie, sentinel, dal, foto, anno, e
       anno: a,
       x: x(a),
       y: v === null ? (alto + fondo) / 2 : y(v),
-      testo: v === null ? `${a}: non si vede` : `${a}: ${conSegno(v, true, 0)} m`,
+      testo: v === null ? `${a}: ${en ? 'not visible' : 'non si vede'}` : `${a}: ${conSegno(v, true, 0)} m`,
     })),
     (p) => scegli(p.anno),
   );
@@ -299,7 +305,8 @@ export function costaNelTempo(dove, { primo, serie, sentinel, dal, foto, anno, e
 /* La lingua di sabbia vista di lato nel tempo: in alto il mare aperto, in basso la laguna. La fascia va da una riva
    all'altra; dove manca, la lingua era interrotta. I rombi sono le rive tracciate sulle foto aeree, i punti le misure a 2 metri. */
 export function rivaNelTempo(dove, { estati, foto, fini, interrotta, anno, etichetta }, scegli) {
-  const larghezza = dove.clientWidth || 360,
+  const en = inInglese(),
+    larghezza = dove.clientWidth || 360,
     alto = 26,
     fondo = 196,
     con = estati.filter((e) => e.spostamento !== null),
@@ -321,9 +328,9 @@ export function rivaNelTempo(dove, { estati, foto, fini, interrotta, anno, etich
   dove.innerHTML = `<svg viewBox="0 0 ${larghezza} 226" height="226" role="img" tabindex="0" aria-label="${etichetta}">
     ${segni.map((v) => `<path class="griglia${v ? '' : ' zero'}" d="M44 ${y(v).toFixed(1)}H${larghezza - 14}"/><text x="37" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${conSegno(v, true, 0)}</text>`).join('')}
     <rect class="vuoto" x="${vuoto[0].toFixed(1)}" y="${alto}" width="${(vuoto[1] - vuoto[0]).toFixed(1)}" height="${fondo - alto}"/>
-    <text x="44" y="14">Verso il mare aperto</text><text x="44" y="${fondo - 5}">Verso la laguna</text>
+    <text x="44" y="14">${en ? 'Towards open sea' : 'Verso il mare aperto'}</text><text x="44" y="${fondo - 5}">${en ? 'Towards lagoon' : 'Verso la laguna'}</text>
     <path class="ora" d="M${x(anno).toFixed(1)} ${alto}V${fondo}"/>
-    <text${anno >= interrotta[0] && anno <= interrotta[1] ? ' class="sopra"' : ''} x="${((vuoto[0] + vuoto[1]) / 2).toFixed(1)}" y="${((alto + fondo) / 2 + 4).toFixed(1)}" text-anchor="middle">Interrotta</text>
+    <text${anno >= interrotta[0] && anno <= interrotta[1] ? ' class="sopra"' : ''} x="${((vuoto[0] + vuoto[1]) / 2).toFixed(1)}" y="${((alto + fondo) / 2 + 4).toFixed(1)}" text-anchor="middle">${en ? 'Breached' : 'Interrotta'}</text>
     ${tratti
       .map(
         (t) =>
@@ -346,8 +353,8 @@ export function rivaNelTempo(dove, { estati, foto, fini, interrotta, anno, etich
       y: e.spostamento === null ? (alto + fondo) / 2 : y(e.spostamento),
       testo:
         e.spostamento === null
-          ? `${e.anno}: interrotta`
-          : `${e.anno}: ${conSegno(e.spostamento, true, 0)} m, larga ${num(e.larghezza)}`,
+          ? `${e.anno}: ${en ? 'breached' : 'interrotta'}`
+          : `${e.anno}: ${conSegno(e.spostamento, true, 0)} m, ${en ? 'width' : 'larga'} ${num(e.larghezza)}`,
     })),
     (p) => scegli(p.anno),
   );

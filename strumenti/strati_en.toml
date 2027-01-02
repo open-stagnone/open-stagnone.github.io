@@ -1,0 +1,966 @@
+# English catalog for Open Stagnone.
+# Matches strati.toml 1-to-1 by id (or order for [[verifica]] and mancano).
+# Placeholder tokens are computed by costruisci.py using English formatting.
+
+mancano = [
+    ["Bottom temperature", "Fixed loggers recording day and night, even for a single summer: ARPA samples once a month."],
+    ["Currents and water levels", "Simultaneous measurements at both inlets, even for a few days: this is the least certain part of the current model."],
+    ["Continuous salinity and oxygen", "Especially dissolved oxygen at night and on the hottest days: official sampling is twelve times a year."],
+    ["In-water depth measurements", "To validate the satellite bathymetry map: deeper than two metres, across the shallows, and at both inlets."],
+    ["Posidonia maps after 2017", "Including survey year, mapping method, and field validation."],
+    ["Underwater sampling", "In <<vuoti>> out of <<quadrati>> grid cells no submerged species are recorded; in <<deserti>> no aquatic species at all, not even birds."],
+]
+
+[[gruppi]]
+id = "temperatura"
+titolo = "Temperature"
+testo = ""
+
+[[gruppi]]
+id = "circolazione"
+titolo = "Circulation and water quality"
+testo = ""
+
+[[gruppi]]
+id = "fondale"
+titolo = "Seabed and shoreline"
+testo = ""
+
+[[gruppi]]
+id = "natura"
+titolo = "Habitats and species"
+testo = ""
+
+[[gruppi]]
+id = "contributi"
+titolo = "Contributed data"
+testo = "Measurements shared by researchers studying the lagoon."
+
+[[gruppi]]
+id = "riferimenti"
+titolo = "Reference layers"
+testo = ""
+
+[[gruppi]]
+id = "immagini"
+titolo = "Basemap imagery"
+testo = ""
+
+[[famiglia]]
+id = "calore"
+breve = "Typical water temperature, from the lagoon out to the Egadi Islands"
+
+[[famiglia]]
+id = "burrasche"
+breve = "Turbid water after strong winds, and a clear day for comparison"
+
+[[famiglia]]
+id = "fondo"
+breve = "Water depth down to 25 metres, derived from satellite colours"
+
+[[famiglia]]
+id = "riva"
+breve = "How the shoreline has shifted since 1984"
+
+[[famiglia]]
+id = "vegetazione"
+breve = "Posidonia meadows and protected habitats, from two public maps"
+
+[[famiglia]]
+id = "specie"
+breve = "How many aquatic species have been recorded, and where"
+
+[[famiglia]]
+id = "tutele"
+breve = "Regional nature reserve and Natura 2000 sites"
+
+[[famiglia]]
+id = "contesto"
+breve = "Salt pans, channels, and drainage ditches"
+
+
+# "Data" page: independent checks against observations.
+[[verifica]]
+che = "Surface temperature, Landsat 8 and 9"
+contro = "<<sonde_coppie>> ARPA probe measurements, <<sonde_anno>>"
+scarto = "<<sonde_medio>> °C"
+errore = "<<sonde_tipico>> °C"
+nota = "Only the month of each probe measurement is reported, not the day: part of the error comes from that."
+
+[[verifica]]
+che = "Salinity, model"
+contro = "<<modello_misure>> ARPA probe measurements, 2024"
+scarto = "<<sale_scarto>> psu"
+errore = "<<sale_errore>> psu"
+nota = "Correlation <<sale_r>>. Fitting assumptions on half the months and testing on the rest gives <<sale_cieco>> psu."
+
+[[verifica]]
+che = "Temperature, model"
+contro = "<<modello_misure>> ARPA probe measurements, 2024"
+scarto = "<<calore_scarto>> °C"
+errore = "<<calore_errore>> °C"
+
+[[verifica]]
+che = "Water level, model"
+contro = "Three University of Palermo tide gauges, July 2025"
+scarto = ""
+errore = "<<livelli_cm>> cm"
+nota = "Evaluated on days never used for calibration."
+
+[[verifica]]
+che = "Currents, model"
+contro = "<<galleggianti>> University of Palermo drifters, July 2025"
+scarto = ""
+errore = "<<galleggianti_m>> m"
+nota = "End-of-track separation. With wind alone and no current it is <<galleggianti_vento_m>> m: currents add little, so this is the least verified part."
+
+[[verifica]]
+che = "Lagoon depth, satellite"
+contro = "<<mappa_tratti>> ICESat-2 laser segments, in held-out zones"
+scarto = "<<mappa_scarto>> cm"
+errore = "<<mappa_cm>> cm"
+nota = "Root mean square error <<mappa_rmse>> cm, correlation <<mappa_r>>."
+
+[[verifica]]
+che = "Nearshore sea depth, satellite"
+contro = "<<fuori_tratti>> ICESat-2 laser segments, in held-out zones"
+scarto = "<<fuori_scarto>> cm"
+errore = "<<fuori_cm>> cm"
+nota = "Root mean square error <<fuori_rmse>> cm, correlation <<fuori_r>>. Holding out entire laser tracks gives <<fuori_passaggi_cm>> cm."
+
+[[verifica]]
+che = "Offshore depth to 25 metres, satellite"
+contro = "<<largo_laser>> ICESat-2 laser segments deeper than 3 m, never used in fitting"
+scarto = "<<largo_scarto>> cm"
+errore = "<<largo_laser_cm>> cm"
+nota = "Against soundings in held-out 3 km blocks: <<largo_fino>> m between 5 and 20 metres, <<largo_oltre>> m between 20 and 25 m."
+
+[[verifica]]
+che = "Depth, laser"
+contro = "<<laser_confronti>> crossovers with other dates of the same laser"
+scarto = ""
+errore = "<<laser_cm>> cm"
+nota = "Nine out of ten crossovers agree within <<laser_p90>> cm."
+
+[[verifica]]
+che = "Punta d'Alga, summer shoreline"
+contro = "<<punta_fini>> 2 m satellite images, <<punta_fini_dal>>–<<punta_fini_al>>"
+scarto = ""
+errore = "<<punta_fini_m>> m"
+nota = "Maximum <<punta_fini_max>> m. Against the 2005 and 2008 aerial photos, <<punta_foto_2005>> m and <<punta_foto_2008>> m."
+
+[[verifica]]
+che = "Outer coast, 1999–2019 shift"
+contro = "<<costa_foto_n>> points along ISPRA digitized shorelines"
+scarto = ""
+errore = "<<costa_foto_m>> m"
+nota = "Correlation <<costa_foto_r>>. On rocky coast, which does not move, nine points out of ten stay within <<costa_roccia_m>> m."
+
+
+# -------------------- BURRASCHE (FROM burrasche.csv) --------------------
+
+[burrasche.limpida]
+voce = "Clear"
+titolo = "Clear Water Reference"
+breve = "A clear day after two days of light wind: the bed is visible"
+testo = "The clearest view of the lagoon bed among all cloud-free overpasses from 2019 to 2026. Posidonia ribbons, channels, and the submerged road between Mozia and the shore are visible, as well as the shallow shelf off Isola Lunga. Serves as a baseline: on windy days all of this disappears under turbid water."
+
+[burrasche.maestrale]
+voce = "Mistral"
+titolo = "Sediment Resuspension, northwesterly wind"
+breve = "After the mistral: northwesterly wind, 12 m/s for six hours"
+testo = "Turbid from shore to shore, and across the open sea outside as well. It is the most turbid image found between 2017 and 2026."
+
+[burrasche.ponente]
+voce = "Westerly"
+titolo = "Sediment Resuspension, westerly wind"
+breve = "After the westerly: westerly wind, 11 m/s for six hours"
+testo = "In the lee of Isola Lunga a clear strip remains, and likewise just east of Santa Maria and Mozia. Farther east the waves had enough fetch to grow and stir up the seabed."
+
+[burrasche.tramontana]
+voce = "Northerly"
+titolo = "Sediment Resuspension, northerly wind"
+breve = "After the northerly: northerly wind, 10 m/s for six hours"
+testo = "In both basins the water is clearer on the north side, where the wind blows from, and more turbid to the south, where waves arrive fully grown. Outside, sediment wraps around Isola Lunga and drifts southward."
+
+[burrasche.scirocco]
+voce = "Scirocco"
+titolo = "Sediment Resuspension, southeasterly wind"
+breve = "With the scirocco: southeasterly wind, 11 m/s for six hours"
+testo = "The Marsala shore and the salt pans stay clear on the upwind side. Sediment builds up toward Isola Lunga and Bocca Nord, where a plume of turbid water flows out to sea: the same direction calculated by the current model under this wind. Dark patches beside clouds are cloud shadows."
+
+[burrasche.ostro]
+voce = "Southerly"
+titolo = "Sediment Resuspension, southerly wind"
+breve = "With the southerly: southerly wind, 11 m/s for six hours"
+testo = "Clear only at the southern end along the Marsala shore, and immediately north of Mozia and Santa Maria in the shelter of the islands. Coverage to the west is missing because the satellite swath ended there."
+
+
+# -------------------- TEMPERATURE --------------------
+
+[[strato]]
+id = "calore_mattina"
+voce = "Morning"
+credito = "Landsat, USGS"
+breve = "Typical summer morning surface temperature"
+variabile = "Typical surface temperature, °C"
+dato = "Landsat 8 and 9 TIRS, Collection 2 L2"
+periodo = "July and August 2013–<<anno_estate>>, 9:50 UTC"
+campione = "<<estate>> overpasses, median"
+risoluzione = "30 m; native thermal band is 100 m"
+incertezza = "±<<estate_pm>> °C across the lagoon (95%)"
+verifica = "<<sonde_coppie>> ARPA measurements in <<sonde_anno>>: mean bias <<sonde_medio>> °C"
+testo = "Typical mid-morning surface water temperature in the lagoon and out to Favignana, Levanzo, and Trapani. White marks the lagoon median: red is warmer, blue is cooler. The Egadi Sea is about <<egadi_mattina>> °C cooler than the lagoon; off Isola Lunga the difference reaches <<mare_mattina>> °C, because a cold tongue of water rises northward from Capo Lilibeo, likely deeper water upwelled to the surface. Through Bocca Sud cooler seawater clearly enters: along the Southern Sill the water is <<soglia_mattina>> °C below the median, and <<sud_mattina>> °C below in the Southern Basin. Behind Bocca Nord, where it is very shallow, the water is <<nord_mattina>> °C warmer. This is the typical pattern of all summers since 2013 rather than a single day; individual dates are in Analysis."
+licenza = "CC BY 4.0, from public data"
+fonte = "Landsat 8 and 9, Collection 2 Level 2, U.S. Geological Survey. Open Stagnone processing"
+metodo = "Clouds, cloud shadows, and cirrus are masked out on every overpass. The lagoon median of that same scene is subtracted from every pixel so warm and cool days can be compared. The median of all differences is taken, and the typical lagoon temperature is added back at the end. The same reference applies to both lagoon and sea. Uncertainty is half the 95% interval of the difference, readable by clicking the map and stored in the second band of the GeoTIFF."
+limite = "The satellite senses only the skin of the water, less than one millimetre thick, not the bottom where seagrasses grow. Spatial differences are more reliable than absolute degrees. The first 100 m from shore are excluded; between 100 and 300 m land adjacency may warm the pixels. No in-situ measurements are available offshore."
+riferimenti = [["Landsat Collection 2 Surface Temperature, USGS", "https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature"]]
+
+[strato.legenda]
+titolo = "°C; white is the lagoon median, <<calore_mattina_rif>>"
+unita = "°C"
+
+
+[[strato]]
+id = "calore_pomeriggio"
+voce = "Afternoon"
+credito = "ECOSTRESS, NASA"
+breve = "Typical summer afternoon surface temperature"
+variabile = "Typical surface temperature, °C"
+dato = "ECOSTRESS L2T LSTE v2, NASA"
+periodo = "July and August 2023–2026, 13:00–18:00"
+campione = "<<pomeriggio>> overpasses, median"
+risoluzione = "70 m, on a 30 m grid"
+incertezza = "±<<pomeriggio_pm>> °C across the lagoon (95%)"
+testo = "The same comparison during the hottest hours of the day, when differences between zones stand out most clearly. Behind Bocca Nord, where the water is only a few decimetres deep, it reaches about <<nord_pomeriggio>> °C above the lagoon median (between <<nord_pomeriggio_dal>> and <<nord_pomeriggio_al>> °C). To the south, where the open sea enters broadly, it stays cooler: <<soglia_pomeriggio>> °C below along the Southern Sill, and <<sud_pomeriggio>> °C below in the Southern Basin."
+licenza = "CC BY 4.0, from public data"
+fonte = "ECOSTRESS L2T LSTE version 2, NASA LP DAAC. Open Stagnone processing"
+metodo = "Same calculation as the morning map, using overpasses between 13:00 and 18:00 local time. ECOSTRESS rides on the International Space Station and overpasses at varying hours, which is why it captures afternoon and night. Only best-quality water pixels are used."
+limite = "Few overpasses, so uncertainty is much larger than in the morning. Near shore, part of the heat may come from adjacent land. Not compared against in-water probes."
+riferimenti = [["ECOSTRESS L2T LSTE, version 2, NASA LP DAAC", "https://doi.org/10.5067/ECOSTRESS/ECO_L2T_LSTE.002"]]
+
+[strato.legenda]
+titolo = "°C; white is the lagoon median, <<calore_pomeriggio_rif>>"
+unita = "°C"
+
+
+[[strato]]
+id = "calore_notte"
+voce = "Night"
+credito = "ECOSTRESS, NASA"
+breve = "Typical summer night surface temperature"
+variabile = "Typical surface temperature, °C"
+dato = "ECOSTRESS L2T LSTE v2, NASA"
+periodo = "July and August 2023–2026, night"
+campione = "<<notte>> overpasses, median"
+risoluzione = "70 m, on a 30 m grid"
+incertezza = "±<<notte_pm>> °C across the lagoon (95%)"
+testo = "At night the lagoon is nearly uniform. The shallow flats behind Bocca Nord, which are warmest by day, tend to cool more (around <<nord_notte>> °C), though with <<notte>> overpasses the interval spans <<nord_notte_dal>> to <<nord_notte_al>> °C. The only zone clearly distinct within the lagoon is the Southern Sill where seawater enters: <<soglia_notte>> °C, between <<soglia_notte_dal>> and <<soglia_notte_al>> °C. The open sea remains cooler: about <<mare_notte>> °C in the cold tongue off Isola Lunga and <<egadi_notte>> °C at the Egadi."
+licenza = "CC BY 4.0, from public data"
+fonte = "ECOSTRESS L2T LSTE version 2, NASA LP DAAC. Open Stagnone processing"
+metodo = "Same calculation as the morning map, using nighttime ECOSTRESS overpasses. Only best-quality water pixels are retained."
+limite = "Differences inside the lagoon are smaller than the uncertainty: the map shows a tendency rather than an established difference. Not compared against in-water probes."
+riferimenti = [["ECOSTRESS L2T LSTE, version 2, NASA LP DAAC", "https://doi.org/10.5067/ECOSTRESS/ECO_L2T_LSTE.002"]]
+
+[strato.legenda]
+titolo = "°C; white is the lagoon median, <<calore_notte_rif>>"
+unita = "°C"
+
+
+[[strato]]
+id = "calore_inverno"
+voce = "Winter"
+credito = "Landsat, USGS"
+breve = "Typical winter morning surface temperature"
+variabile = "Typical surface temperature, °C"
+dato = "Landsat 8 and 9 TIRS, Collection 2 L2"
+periodo = "December–February 2013–<<anno_inverno>>, 9:50 UTC"
+campione = "<<inverno>> overpasses, median"
+risoluzione = "30 m; native thermal band is 100 m"
+incertezza = "±<<inverno_pm>> °C across the lagoon (95%)"
+testo = "In winter the pattern reverses: the shallow lagoon cools more than the sea, which stays about <<mare_inverno_caldo>> °C warmer off Isola Lunga and <<egadi_inverno>> °C warmer near the Egadi. Nearshore seawater is also cooler than offshore. Inside the lagoon differences are small yet consistent: along the Southern Sill water is <<soglia_inverno>> °C above the median and <<sud_inverno>> °C above in the Southern Basin, while around the atolls it is <<atolli_inverno>> °C below. The most likely explanation is warmer seawater entering through Bocca Sud."
+licenza = "CC BY 4.0, from public data"
+fonte = "Landsat 8 and 9, Collection 2 Level 2, U.S. Geological Survey. Open Stagnone processing"
+metodo = "Same calculation as the summer morning map, using December, January, and February overpasses."
+limite = "Differences inside the lagoon are a few tenths of a degree, close to what the sensor can resolve. Not compared against in-water probes."
+riferimenti = [["Landsat Collection 2 Surface Temperature, USGS", "https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature"]]
+
+[strato.legenda]
+titolo = "°C; white is the lagoon median, <<calore_inverno_rif>>"
+unita = "°C"
+
+
+# -------------------- CIRCULATION AND WATER QUALITY --------------------
+
+[[strato]]
+id = "ricambio"
+credito = "Open Stagnone model"
+breve = "Average days since water last touched the open sea"
+variabile = "Water age: days since last contact with open sea"
+dato = "Open Stagnone 2D hydrodynamic model"
+periodo = "July and August 2024 mean"
+campione = "<<ricambio_ipotesi>> simulations, one per hypothesis"
+risoluzione = "50 m grid cells, 1-minute time step"
+incertezza = "Central sector <<ricambio_giorni>> days, range <<ricambio_basso>>–<<ricambio_alto>>"
+verifica = "Salinity vs <<modello_misure>> ARPA probes: error <<sale_errore>> psu, r <<sale_r>>"
+testo = "Average days since water at each point last touched the open sea: in literature this is called water age. The map stops at the two inlets because that is where the model exchanges with the sea. The longer water stays inside, the more it evaporates, warms, and concentrates salt. Behind Bocca Nord it is about <<ricambio_bocca>> days; in the Central sector, around Mozia and among many of the atolls, about <<ricambio_giorni>> days. The spatial pattern, with the maximum far from both openings, is more robust than the exact day count."
+fonte = "Open Stagnone model. Bathymetry: Open Stagnone and University of Palermo. Wind and rain: NOAA and ECMWF. Sea level: Marettimo tide gauge, IOC. Open-sea salinity: Argo floats"
+licenza = "CC BY 4.0, from public data"
+metodo = "A 50-metre grid model computes water levels and currents minute by minute from tides, wind, and bottom friction. Water age starts at zero in the open sea and increases by one day per day inside. Friction is calibrated against water levels measured in July 2025, with an error of <<livelli_cm>> centimetres. ARPA salinity measurements were used only to discard unviable parameter sets; the range spans the lowest to highest remaining hypotheses."
+limite = "This is a simulation, not a direct measurement. Values depend on bottom friction and on how shallow Bocca Nord is: a one-centimetre sea-level difference between the two inlets shifts Central water age by 4–6 days."
+riferimenti = [["Measured bathymetry, levels, and wind: University of Palermo, 2026", "https://doi.org/10.5281/zenodo.25524111"], ["Friction and inlets: Ingrassia, Nasello and Ciraolo, 2024", "https://doi.org/10.3390/w16182602"]]
+
+[strato.legenda]
+titolo = "Days since last contact with the sea"
+tacche = [[0, "0"], [25, "25"], [50, "50 days"]]
+unita = "days"
+
+
+[[strato]]
+id = "correnti"
+credito = "Open Stagnone model"
+breve = "How water moves hour by hour under three wind regimes"
+variabile = "Speed and direction, depth-averaged"
+dato = "Open Stagnone 2D hydrodynamic model"
+periodo = "2, 6, and 27 July 2024, hourly"
+risoluzione = "50 m grid cells"
+verifica = "<<galleggianti>> drifters: <<galleggianti_m>> m final separation, <<galleggianti_vento_m>> m wind-only"
+testo = "Particles trace the modelled currents over three real days in July 2024. Nearly everywhere water moves at roughly 2 centimetres per second. With a summer breeze it oscillates back and forth; with a mistral it crosses the lagoon from north to south; with a scirocco it flows back northward. Choose the day and hour in the bottom bar."
+fonte = "Open Stagnone model. Bathymetry: Open Stagnone and University of Palermo. Wind: NOAA and ECMWF. Sea level: Marettimo tide gauge, IOC"
+licenza = "CC BY 4.0, from public data"
+metodo = "Same hydrodynamic model as Water Age. The three days are real summer cases: the breeze day has wind and tide closest to the summer average, while the other two have steady winds of typical strength."
+limite = "There is only one velocity for the entire water column: near the surface under wind, water moves faster. This is the least verified part of the model: drifters mostly track the wind and confirm currents only partially. Useful for understanding and comparing, not for navigation or engineering."
+riferimenti = [["Measured drifters, water levels, and wind: University of Palermo, 2026", "https://doi.org/10.5281/zenodo.25524111"]]
+
+
+[[strato]]
+id = "acqua_misurata"
+credito = "ARPA Sicilia"
+breve = "Salinity, temperature, and oxygen measured by ARPA at six stations"
+variabile = "Salinity (psu), temperature (°C), oxygen (% sat.), pH"
+dato = "Boat-deployed multiparameter probes, ARPA Sicilia"
+periodo = "January–December <<sonde_anno>>, monthly"
+campione = "<<sonde_punti>> stations, <<modello_misure>> measurements"
+testo = "The most recent official in-water measurements. In January salinity is around 37 at all stations, matching the open sea. In summer it stays around 42 near Bocca Nord and reaches <<sale_luglio>> among the atolls west of Mozia, where water exchange is weakest. Click a point to read values; month-by-month series and the comparison with 2005 are in Analysis."
+popup = "{nome}<b>{misura}</b>{altro}"
+fonte = "ARPA Sicilia, Transitional Water Monitoring of the Sicily River Basin District, 2024"
+licenza = "Public data, citing ARPA Sicilia"
+metodo = "Values transcribed from the tables in Figure 10.4.1 of the report. Annual mean salinity matches the value reported by ARPA. Station coordinates come from Table 5.1.1.3."
+limite = "One measurement per month; the report does not specify day, hour, or depth. One oxygen value, 18.6% in April at Barriera, is likely an error and is flagged in the file."
+riferimenti = [["ARPA Sicilia report, 2024 data", "https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/"]]
+
+[strato.legenda]
+voci = [["#2b5fc0", "In-water sampling stations"]]
+
+
+[[strato]]
+id = "burrasca"
+variabile = "True-colour water: beige is suspended sediment, dark is clear"
+dato = "Sentinel-2 L2A, bands B04, B03, and B02"
+campione = "One day per wind direction, all on the same colour scale"
+risoluzione = "10 m"
+licenza = "CC BY 4.0, from public data"
+metodo = "The lagoon bed is shallow, and after hours of strong wind waves stir up sediment: this is resuspension. Only water is rendered, using a colour stretch tuned for water and identical across all days so differences between scenes reflect changes in water turbidity. Surface sunglint estimated from B11 has been removed. Wind is the highest 6-hour mean in the preceding three days at Birgi airport (NOAA). The clear day is the one where the bed shows best among 112 cloud-free days."
+limite = "This is imagery for visual inspection, not a quantitative turbidity measurement. The satellite sees only cloud-free days, so many storms are missing. White patches are clouds or foam."
+riferimenti = [["Sentinel-2 Level 2A", "https://doi.org/10.5270/S2_-znk9xsj"], ["Wind: NOAA Integrated Surface Database", "https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database"]]
+
+
+# -------------------- SEABED AND SHORELINE --------------------
+
+[[strato]]
+id = "batimetria"
+voce = "Lagoon and coast"
+credito = "Copernicus Sentinel-2 and ICESat-2, NASA"
+breve = "The lagoon and nearshore sea, up to Trapani"
+variabile = "Depth below typical water level, m"
+dato = "Sentinel-2 L2A (B02, B03, B04, B05, B08), calibrated on ICESat-2"
+periodo = "<<mappa_dal>>–<<fuori_al>>, cloud-free days"
+campione = "<<mappa_giorni>> days in lagoon, <<fuori_giorni>> outside; median"
+risoluzione = "10 m; B05 (most informative) has 20 m resolution"
+incertezza = "Mean error <<mappa_cm>> cm in lagoon, <<fuori_cm>> cm outside"
+verifica = "<<mappa_tratti>> laser segments inside, <<fuori_tratti>> outside; 2 km blocks"
+testo = "Water depth at each location under typical lagoon level. The two basins stand out—north around one metre, south around two—divided by the Posidonia barrier, along with a northwest depression. Mean depth is <<mappa_media>> metres, for roughly <<mappa_volume>> million cubic metres of water. Outside, the nearshore strip is visible: off Isola Lunga a shelf up to nearly a kilometre wide sits one to two metres deep. Farther offshore, the full map continues."
+fonte = "Contains modified Copernicus Sentinel data, <<mappa_dal>>–<<mappa_al>>. Calibrated on ICESat-2 ATL24 version 3, NASA NSIDC DAAC. Open Stagnone processing"
+licenza = "CC BY 4.0, from public data"
+metodo = "Inside the lagoon and outside, the method is the same using two different Sentinel-2 orbits blended at Bocca Sud. Deeper water appears darker as each wavelength attenuates at its own rate. Surface reflection is removed from each scene before taking the multi-day median. A five-band regression converts colours to metres, weighted by ICESat-2 lidar measurements along narrow tracks. Band B05 (red edge, 705 nm) is the most informative: each metre of water halves its signal. Error is measured on held-out 2 km zones; clicking the map displays the 95% uncertainty interval."
+limite = "Shallower than half a metre the laser does not resolve the bottom, so validation is lacking there. Beyond two metres in the lagoon, mean error rises to <<mappa_fonda_cm>> centimetres. Over seagrass meadows, depth refers to water above the canopy. The first 20 metres from shore are masked out. Outside, where sandbars shift, the map is a multi-year average. Year 2022 is absent in the lagoon due to archive gaps, and direct acoustic ground-truthing is lacking. Do not use for navigation."
+riferimenti = [["ICESat-2 L3A Along Track Coastal and Nearshore Bathymetry, v3", "https://doi.org/10.5067/ATLAS/ATL24.003"], ["Sentinel-2 Level 2A, Collection 1", "https://doi.org/10.5270/S2_-znk9xsj"], ["Method: Lyzenga, Malinas and Tanis, 2006", "https://doi.org/10.1109/TGRS.2006.872909"]]
+
+[strato.legenda]
+titolo = "Metres below typical water level"
+tacche = [[0, "0"], [0.5, "0.5"], [1, "1"], [1.5, "1.5"], [2, "2"], [2.5, "2.5"], [3, "3+ m"]]
+unita = "m"
+
+
+[[strato]]
+id = "batimetria_completa"
+voce = "Full extent"
+credito = "Copernicus Sentinel-2, ICESat-2, and EMODnet Bathymetry"
+breve = "From the lagoon to the Egadi Islands, down to 25 metres"
+variabile = "Depth below typical water level, m"
+dato = "Sentinel-2 L2A calibrated on ICESat-2 and offshore EMODnet"
+periodo = "<<mappa_dal>>–<<largo_al>>, cloud-free days"
+campione = "<<mappa_giorni>> days lagoon, <<fuori_giorni>> nearshore, <<largo_giorni>> offshore"
+risoluzione = "10 m in lagoon and nearshore, 20 m offshore"
+incertezza = "Mean error <<mappa_cm>> cm lagoon, <<fuori_cm>> cm coast; <<largo_fino>> m offshore"
+verifica = "Held-out 2–3 km blocks; offshore laser gives <<largo_laser_cm>> cm"
+testo = "Three maps merged seamlessly, from the lagoon to Favignana, Levanzo, and Trapani. Inside the lagoon water is shallow, averaging <<mappa_media>> metres. Off Isola Lunga a shelf up to nearly a kilometre wide lies one to two metres deep. Beyond it the seabed slopes gently: between Stagnone and Favignana a broad plateau lies mostly between 10 and 25 metres, whereas around the islands depth drops steeply. Off Levanzo the Formica and Maraone shoals appear clearly. Contour lines show 5-metre isobaths. Beyond 25 metres the seabed fades into deep-water darkness."
+fonte = "Contains modified Copernicus Sentinel data, <<mappa_dal>>–<<largo_al>>. Calibrated on ICESat-2 ATL24 version 3, NASA NSIDC DAAC, and EMODnet Digital Bathymetry (DTM 2024), surveys by Istituto Idrografico della Marina, CoNISMa, and University of Palermo. Open Stagnone processing"
+licenza = "CC BY 4.0, from public data"
+metodo = "In shallow water red light dominates and fades within a few metres: in the lagoon and nearshore a five-band regression calibrated on ICESat-2 translates colours into metres. Beyond 4 metres only blue and green remain, which also vary with seabed type: seagrass looks darker than deep water, sand looks brighter. There, a simple radiative-transfer water model jointly solves for depth, sand fraction, and turbidity, fitting its twelve parameters to true EMODnet survey soundings only. The three zones blend across a few hundred metres so the most accurate estimate applies everywhere. Clicking the map shows local 95% uncertainty. Each component can also be downloaded separately on the Data page."
+limite = "Offshore accuracy is much lower than nearshore: between 20 and 25 metres mean error reaches <<largo_oltre>> metres. Around Levanzo and southwest of Favignana survey soundings are absent for bias adjustment. Offshore features smaller than about 100 metres may reflect seabed type changes rather than depth. Harbours and the first 20 metres from shore are excluded. In-water soundings are still needed inside the lagoon. Do not use for navigation."
+riferimenti = [["ICESat-2 L3A Along Track Coastal and Nearshore Bathymetry, v3", "https://doi.org/10.5067/ATLAS/ATL24.003"], ["EMODnet Digital Bathymetry, DTM 2024", "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1"], ["Sentinel-2 Level 2A, Collection 1", "https://doi.org/10.5270/S2_-znk9xsj"], ["Nearshore: Lyzenga, Malinas and Tanis, 2006", "https://doi.org/10.1109/TGRS.2006.872909"], ["Offshore basis: Lee, Carder, Mobley, Steward and Patch, 1999", "https://doi.org/10.1364/AO.38.003831"]]
+
+[strato.legenda]
+titolo = "Metres below typical water level; 5 m contours"
+tacche = [[0, "0"], [1, "1"], [2, "2"], [3, "3"], [5, "5"], [10, "10"], [15, "15"], [25, "25 m"]]
+unita = "m"
+
+
+[[strato]]
+id = "profondita"
+credito = "ICESat-2, NASA"
+breve = "Water depth measured by satellite laser, inside and outside the lagoon"
+variabile = "Depth below typical water level, m"
+dato = "ICESat-2 ATL24 v3, NASA"
+periodo = "From <<laser_primo>> to <<echi_al>>"
+campione = "<<laser_tratti>> lagoon segments, <<echi_tratti>> outside; <<echi_passaggi>> dates"
+risoluzione = "10 m along track; ~11 m footprint"
+incertezza = "Between dates <<laser_cm>> cm lagoon, <<echi_cm>> cm outside (medians)"
+testo = "A NASA satellite green laser penetrates water to measure the seabed along narrow tracks. Coloured dots show valid depth measurements; faint lines show overpass ground tracks. Where a line has no dots, the laser saw the water surface but not the bottom because the water was too turbid, too deep, or too shallow. These measurements calibrate and validate the continuous bathymetry maps. Inside the lagoon the step between the Southern Basin (>2 m) and Northern Basin (~1 m) stands out at the Posidonia barrier. Outside, the laser resolves the nearshore meters well and mostly sandy beds deeper down: the deepest valid measurement is at <<echi_massima>> metres."
+popup = "Depth<b>{metri}</b>{data}"
+popup_linee = "Laser track<b>{data}</b>bottom not detected here"
+fonte = "ICESat-2 ATL24 version 3, NASA NSIDC DAAC. Open Stagnone processing"
+licenza = "CC BY 4.0, from public data"
+metodo = "Median of at least three bottom photons per 10-metre along-track segment, at least 20 metres from shore. Under flat-calm water specular reflection produces two false bottoms at 0.70 and 1.10 metres: those echoes are filtered out. Depths are referenced to the median water level across all dates so different days can be compared. Outside the lagoon, segments with photons scattered over more than one metre, outliers relative to neighbours, and <<echi_falsi>> shallow false returns over deep open water are removed. Track lines connect cloud-free surface detections."
+limite = "Inside seagrass meadows the laser may measure the top of the canopy rather than the sediment. Areas shallower than half a metre and everything between tracks are missing. Do not use for navigation."
+riferimenti = [["ICESat-2 L3A Along Track Coastal and Nearshore Bathymetry, v3", "https://doi.org/10.5067/ATLAS/ATL24.003"]]
+
+[strato.legenda]
+titolo = "Metres below typical water level; faint lines are tracks"
+tacche = [[0, "0"], [1, "1"], [2, "2"], [3, "3"], [5, "5"], [10, "10"], [20, "20 m"]]
+
+
+[[strato]]
+id = "punta"
+voce = "Punta d'Alga"
+credito = "Landsat and Copernicus Sentinel-2"
+breve = "The shoreline of Punta d'Alga, summer by summer since 1984"
+variabile = "Water–sand boundary, one per summer"
+dato = "Landsat 5, 7, and 8; Sentinel-2 from 2016"
+periodo = "June–September 1984–<<punta_al>>"
+campione = "<<punta_estati>> summers, cloud-free median"
+risoluzione = "30 m Landsat, 10 m Sentinel-2, sub-pixel interpolated"
+incertezza = "<<punta_fini_m>> m, typical difference"
+verifica = "<<punta_fini>> 2 m images and three aerial photos"
+testo = "Punta d'Alga is the sandspit enclosing the southern lagoon, migrating steadily toward the open sea: <<punta_metri>> metres between <<punta_dal>> and <<punta_al>>, at roughly <<punta_prima>> m/yr until around <<punta_svolta>> and <<punta_poi>> m/yr thereafter. Between <<punta_rotta_dal>> and <<punta_rotta_al>> its northern half was submerged. Colours run from purple in 1984 to yellow today; individual summer imagery can be stepped through in Analysis."
+popup = "Summer shoreline<b>{anno}</b>{satelliti}"
+fonte = "Landsat 5, 7, and 8, U.S. Geological Survey. Contains modified Copernicus Sentinel data, 2016–<<punta_al>>. Open Stagnone processing"
+licenza = "CC BY 4.0, from public data"
+metodo = "For each summer the median of cloud-free days is computed. The shoreline is placed where near-infrared reflectance crosses a threshold, as water absorbs it and dry sand reflects it. The Sentinel-2 threshold reproduces the shoreline on the 3 July 2019 aerial orthophoto; the Landsat threshold matches Sentinel-2 during overlapping summers."
+limite = "Against shorelines digitized manually on aerial photos, the difference is <<punta_foto_2005>> metres in 2005 and <<punta_foto_2008>> metres in 2008. On the lagoon side the boundary is less sharp due to wet sand and dead seagrass wrack. Daily water-level variations are damped by the summer median, not eliminated."
+riferimenti = [["Aerial photos 1999, 2005, and 2019: ISPRA Coastal Setting", "https://sinacloud.isprambiente.it/arcgisadv/rest/services/coste"], ["Aerial photos 2007–2008: Sicilian Region shoreline", "https://map.sitr.regione.sicilia.it/gis/rest/services/tematismi/linea_di_costa_sicilia_2008/MapServer"]]
+
+[strato.legenda]
+titolo = "Summer"
+tacche = [[1984, "1984"], [1998, "1998"], [2012, "2012"], [2026, "2026"]]
+
+
+[[strato]]
+id = "costa"
+voce = "Outer coast"
+credito = "Landsat and Copernicus Sentinel-2"
+breve = "Where the outer coast has advanced or retreated since 1984"
+variabile = "Shoreline shift, m, 1984–1988 to present"
+dato = "Landsat 5, 7, 8, and 9; Sentinel-2 check"
+periodo = "June–September 1984–<<punta_al>>"
+campione = "Median of seven transects and five summers"
+risoluzione = "One transect every 50 m"
+incertezza = "Changes under 10 m are not resolved"
+verifica = "ISPRA aerial photos: <<costa_foto_m>> m, r <<costa_foto_r>>"
+testo = "Today's shoreline, coloured by net shift since 1984. Most of the outer coast is stable. The seaward side of Isola Lunga is dynamic: in the northwest a sandspit breached in <<cordone_sparito>> and later reformed, while farther south the beach keeps advancing. Overall this adds about <<costa_ettari>> hectares of beach."
+popup = "{luogo}<b>{detto}</b>1984–1988 to present"
+fonte = "Landsat 5, 7, 8, and 9, U.S. Geological Survey. Contains modified Copernicus Sentinel data, 2016–<<punta_al>>. Open Stagnone processing"
+licenza = "CC BY 4.0, from public data"
+metodo = "Shore-normal transects are spaced every 50 metres. Each summer uses the cloud-free median; the shoreline is placed halfway in near-infrared reflectance between water and beach at each transect. Scene-wide offsets are measured on rocky coast and removed. Net shift is the median across seven adjacent transects between the first five summers and the last five. Advance or retreat is reported only when shift is at least 10 metres, the trend differs from zero, and aerial photos agree on direction."
+limite = "On rocky coast, which cannot move, nine points out of ten stay within <<costa_roccia_m>> metres. Satellites cannot distinguish sand from dead Posidonia wrack. Harbours and jetties are excluded."
+riferimenti = [["Aerial photos 1999, 2005, and 2019: ISPRA Coastal Setting", "https://sinacloud.isprambiente.it/arcgisadv/rest/services/coste"], ["Shoreline uncertainty at Marsala: Manno, Lo Re and Ciraolo, 2017", "https://doi.org/10.5194/os-13-661-2017"]]
+
+[strato.legenda]
+voci = [["#4a9bff", "Advancing seaward"], ["#e8633a", "Retreating"], ["#e0b030", "Breached and reformed"], ["#e9ece8", "Stable"], ["#8b9aa0", "Inconclusive"]]
+
+
+# -------------------- HABITATS AND SPECIES --------------------
+
+[[strato]]
+id = "habitat"
+voce = "EU Habitats"
+breve = "Habitats protected under the European Habitats Directive"
+variabile = "Habitat type, Habitats Directive 92/43/EEC codes"
+dato = "Habitat map, Sicilian Region"
+periodo = "Natura 2000 management plan map"
+campione = "Twelve classes grouped into six categories"
+verifica = "Posidonia in lagoon: <<posidonia_regione>> km² here, <<posidonia_ispra>> in ISPRA map"
+testo = "The official habitat map used for conservation regulations. Three habitats are EU priority types: coastal lagoons (code 1150), Posidonia beds (1120), and Mediterranean salt steppes (1510)."
+popup = "{nome}<b>{voce}</b>EU code {codice}"
+credito = "Sicilian Region"
+fonte = "Sicilian Region, Regional Biodiversity Observatory: Saline di Trapani and Marsala management plan"
+licenza = "CC BY 4.0"
+metodo = "The twelve regional habitat classes are aggregated into six broader categories. Geometries are simplified by a few metres."
+limite = "Meadows are mapped as continuous polygons, whereas in reality they form a mosaic of patches, ribbons, and atolls. The two public Posidonia maps report very different areas because they map different things: meadow envelope here versus individual patches in ISPRA."
+riferimenti = [["Sicilian Region map service", "https://map.sitr.regione.sicilia.it/orbs/rest/services/natura2000/habitat_pianidigestione_natura2000/MapServer"], ["Habitats Directive 92/43/EEC", "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:31992L0043"]]
+
+[strato.legenda]
+voci = [
+    ["#8fd0dc", "Coastal lagoon"],
+    ["#1aa574", "Posidonia meadows"],
+    ["#a57be8", "Salt steppes"],
+    ["#7a1230", "Glassworts and rushes"],
+    ["#7d6a15", "Maquis, dry grasslands, and ponds"],
+    ["#ffc04d", "Beaches, dunes, and cliffs"],
+]
+
+
+[[strato]]
+id = "praterie"
+voce = "Posidonia"
+breve = "Where the national map records Posidonia seagrass"
+variabile = "Presence of Posidonia oceanica, living and dead matte"
+dato = "ISPRA national map, via EMODnet Seabed Habitats"
+periodo = "2017 compilation, from earlier surveys"
+risoluzione = "National scale"
+verifica = "Posidonia in lagoon: <<posidonia_ispra>> km² here, <<posidonia_regione>> in Regional map"
+testo = "Where the national benthic map records Posidonia. Inside the Stagnone it depicts a mosaic of living and dead matte patches, ribbons, and atolls. Outside, beyond a narrow nearshore strip, it maps an almost continuous offshore meadow."
+popup = "{nome}"
+credito = "ISPRA, EMODnet"
+fonte = "ISPRA, distributed by EMODnet Seabed Habitats (Seagrass cover, 2025)"
+licenza = "CC BY 4.0"
+metodo = "Polygons from the national compilation clipped to the study area and simplified by a few metres. ISPRA merged surveys from multiple years and methods."
+limite = "Does not match recent imagery in fine detail and does not show how much remains today. Inside the lagoon, separating Posidonia from other submerged vegetation by satellite alone is unreliable and requires field surveys."
+riferimenti = [["EMODnet Seabed Habitats", "https://emodnet.ec.europa.eu/en/seabed-habitats"]]
+
+[strato.legenda]
+voci = [["#35d39a", "Lagoon mosaic, living and dead"], ["#2fc48e55", "Offshore meadows"]]
+
+
+[[strato]]
+id = "specie_sommerse"
+voce = "Underwater"
+breve = "Recorded submerged species per 500-metre grid cell"
+variabile = "Number of distinct submerged species per cell"
+dato = "GBIF, <<raccolte>> datasets; habitats from WoRMS"
+periodo = "All observations through 2026"
+campione = "<<sommerse>> species in <<quadrati>> cells, <<vuoti>> without (<<deserti>> empty)"
+risoluzione = "500 m"
+testo = "How many species of fish, invertebrates, algae, and submerged seagrasses are recorded in each cell. An empty cell means no open observations have been logged there, not that nothing lives there: this map mainly shows where underwater sampling is needed."
+popup = "Submerged species in this cell<b>{sommerse}</b>{osservazioni} total observations, birds included"
+credito = "GBIF"
+fonte = "GBIF, <<raccolte>> datasets (list downloadable under Data)"
+licenza = "CC BY 4.0"
+metodo = "CC0 or CC BY observations of species listed as marine or brackish in WoRMS, counted on a 500-metre UTM 33N grid clipped to the lagoon and salt pans. Gridding also avoids exposing exact coordinates."
+limite = "Reflects observer effort as much as actual presence: this does not measure biodiversity and is not effort-corrected."
+riferimenti = [["GBIF", "https://www.gbif.org"], ["WoRMS, World Register of Marine Species", "https://www.marinespecies.org"]]
+
+[strato.legenda]
+titolo = "Distinct species per cell"
+
+
+[[strato]]
+id = "specie_uccelli"
+voce = "Waterbirds"
+breve = "Waterbird species per 500-metre grid cell"
+variabile = "Number of waterbird species per cell"
+dato = "GBIF, <<raccolte>> datasets"
+periodo = "All observations through 2026"
+campione = "<<uccelli>> species in <<quadrati>> cells"
+risoluzione = "500 m"
+testo = "How many waterbird species are recorded in each cell. Nearly all records come from the shore and the salt pans, where birdwatching access is easiest."
+popup = "Waterbirds in this cell<b>{uccelli} species</b>{osservazioni} total observations"
+credito = "GBIF"
+fonte = "GBIF, <<raccolte>> datasets (list downloadable under Data)"
+licenza = "CC BY 4.0"
+metodo = "CC0 or CC BY observations of families considered waterbirds in the Wetlands International global census, counted on the same 500-metre grid."
+limite = "More visited sites appear richer: this is not a standardized census."
+riferimenti = [["GBIF", "https://www.gbif.org"], ["Wetlands International, waterbird counting protocol", "https://europe.wetlands.org/wp-content/uploads/sites/6/2016/08/Protocol_for_waterbird_counting_En_.pdf"]]
+
+[strato.legenda]
+titolo = "Distinct species per cell"
+
+
+# -------------------- REFERENCE LAYERS --------------------
+
+[[strato]]
+id = "settori"
+breve = "The zones used for analysis: five in the lagoon, five in the sea"
+variabile = "Boundaries of five lagoon and five sea sectors"
+dato = "Depth and water age in lagoon; Landsat temperature offshore"
+periodo = "2026"
+risoluzione = "50 m cells in lagoon, 180 m at sea, smoothed borders"
+verifica = "Re-clustered <<settori_prove>> times inside, <<zone_mare_prove>> at sea; tested on held-out data"
+testo = "Data-driven analysis sectors across the study area. Inside the lagoon, depth and water age are as uniform as possible within each sector: Bocca Nord is shallow and flushes in days; North retains water about three weeks, Centre six weeks; the Southern Sill is the shallow inlet threshold; Southern Basin is the deepest trough. The boundary between Centre and Southern Basin emerges naturally along the Posidonia barrier. At sea, seasonality defines five zones of water that warms and cools coherently through the year: coastal shallows off Isola Lunga, coastal strip up to Trapani, northern sea, the summer cold tongue rising from Capo Lilibeo, and the Egadi Sea reference. Transitional waters between zones are excluded."
+popup = "Analysis sector<b>{nome}</b>{ettari} ha"
+credito = "© OpenStreetMap"
+fonte = "Open Stagnone, from coastline by © OpenStreetMap contributors"
+licenza = "ODbL 1.0"
+metodo = "In the lagoon, 50 m cells carrying satellite depth and summer water age are agglomeratively merged into five stable sectors. Temperature is held out as an independent judge: the sectors explain <<settori_inverno>>% of winter variance and <<settori_notte>>% at night, versus 39% and 28% for earlier straight-line boxes; summer daytime varies less. At sea, the same clustering is run on seasonal anomalies from the sea median across <<zone_mare_passaggi>> Landsat 8 and 9 scenes on 180 m cells, retaining only pixels assigned to their sector in over half of bootstrap years. Evaluated against <<zone_mare_giudici>> Landsat 5 and 7 scenes since 1984, the zones explain <<zone_mare_giudicata>>% of their variance."
+limite = "Across <<settori_prove>> perturbations of months and input errors, cells stay in their sector nearly always in Bocca Nord, Centre, and Southern Basin, <<settori_nord>>% of the time in North, and <<settori_soglia>>% on the Southern Sill. True transitions are gradual, and water age is modelled rather than measured. At sea, assignment stability is typically >= <<zone_mare_resta>>%; shallow nearshore pixels may include land thermal adjacency. No legal or administrative boundary."
+
+[strato.legenda]
+voci = [["#7ee6d8", "Lagoon sectors"], ["#8fb7ff", "Sea sectors"]]
+
+
+[[strato]]
+id = "riserva"
+voce = "Reserve"
+breve = "Boundary of the regional nature reserve, Zones A and B"
+variabile = "Official reserve perimeter, Zones A and B"
+dato = "Regional Biodiversity Observatory, Sicilian Region"
+periodo = "Reserve established in 1984"
+risoluzione = "1:10,000 technical map"
+testo = "Official boundary of the regional nature reserve. Zone A is the strict reserve core; Zone B is the surrounding buffer zone."
+popup = "{nome}<b>{ettari} ha</b>Isole dello Stagnone di Marsala"
+credito = "Sicilian Region"
+fonte = "Sicilian Region, Regional Biodiversity Observatory"
+licenza = "CC BY 4.0"
+limite = "For legal and administrative purposes, the regional decree is authoritative."
+riferimenti = [["Sicilian Region map service", "https://map.sitr.regione.sicilia.it/orbs/rest/services/aree_protette/riserve_naturali/MapServer"]]
+
+[strato.legenda]
+voci = [["#f7bd0a", "Zone A, strict reserve"], ["#fff4d0", "Zone B, buffer zone"]]
+
+
+[[strato]]
+id = "natura2000"
+voce = "Natura 2000"
+breve = "The four sites protected by the European Union"
+variabile = "Perimeters under Habitats and Birds Directives"
+dato = "European Environment Agency, via EMODnet Human Activities"
+periodo = "2019 and 2023 editions"
+testo = "The four EU Natura 2000 sites covering the area: three Special Areas of Conservation for habitats and one Special Protection Area for birds. They overlap because they protect different features."
+popup = "{nome}<b>{codice}</b>{tipo}, {ettari} ha"
+credito = "EEA, EMODnet"
+fonte = "European Environment Agency, via EMODnet Human Activities"
+licenza = "CC BY 4.0"
+limite = "Boundaries simplified by a few metres for map performance."
+riferimenti = [["EMODnet Human Activities", "https://emodnet.ec.europa.eu/en/human-activities"]]
+
+[strato.legenda]
+voci = [["#f5804a", "Natura 2000 boundaries"]]
+
+
+[[strato]]
+id = "saline"
+voce = "Saltworks"
+breve = "Active and abandoned salt-pan evaporation basins"
+variabile = "Basin perimeters, active or abandoned"
+dato = "OpenStreetMap"
+periodo = "December 2026"
+campione = "216 basins"
+testo = "The salt-pan basins surrounding the lagoon. Water passes sequentially from pan to pan, evaporating in the sun to crystallize sea salt."
+credito = "© OpenStreetMap"
+fonte = "© OpenStreetMap contributors"
+licenza = "ODbL 1.0"
+limite = "Collaborative mapping; verify before technical use."
+
+[strato.legenda]
+voci = [["#f08aa4", "Salt-pan basins"]]
+
+
+[[strato]]
+id = "canali"
+voce = "Channels"
+breve = "Channels, ditches, and drains feeding into the lagoon"
+variabile = "Mapped channels, ditches, and drains"
+dato = "OpenStreetMap"
+periodo = "December 2026"
+testo = "Channels, ditches, and drains already mapped in OpenStreetMap: relevant for tracking freshwater inflows. Missing features can be added directly there."
+credito = "© OpenStreetMap"
+fonte = "© OpenStreetMap contributors"
+licenza = "ODbL 1.0"
+limite = "Collaborative and incomplete mapping; verify before technical use."
+
+[strato.legenda]
+voci = [["#2f9be0", "Channels and ditches"]]
+
+
+# -------------------- DOWNLOADABLE TABLES (NOT MAP LAYERS) --------------------
+
+[[tabella]]
+id = "temperatura_settori"
+titolo = "Temperature time series by sector"
+testo = "One row per Landsat 8 or 9 overpass since 2013, giving median temperature for the whole lagoon, five lagoon sectors, and five sea zones. Data-driven lagoon sectors start at v0.22 and sea zones at v0.25, so their values are not comparable with earlier downloads; the whole-lagoon series is unchanged. Column mare_c is the control box off Isola Lunga used for cloud screening. This is the series plotted in Analysis and updated weekly. Earlier years are in the historical series."
+fonte = "Landsat 8 and 9, Collection 2 Level 2, U.S. Geological Survey. Open Stagnone processing"
+periodo = "From <<primo>> to <<ultimo>>, <<passaggi>> overpasses"
+licenza = "CC BY 4.0"
+metodo = "Cloud-, shadow-, and cirrus-free 90 m cells at least 200 m from shore. An overpass is included if at least 70% of the lagoon is visible. Offshore zones use wide scene crops extending to the Egadi; if a zone shows excessive spread due to clouds, its value is omitted. Cloud thresholds are fixed so adding new scenes never alters published rows."
+limite = "Skin temperature around 9:50 UTC. Per-pixel uncertainty (~3 °C) is stored in column incertezza_k. Thin cirrus can slip past masks and lower readings by a couple of degrees, especially offshore. Against ARPA probes at six stations in <<sonde_anno>>, the satellite reads <<sonde_medio>> °C on average; monthly typical difference is <<sonde_tipico>> °C, partly because probe sampling days are unreported."
+
+[[tabella]]
+id = "temperatura_celle"
+titolo = "Gridded temperature, 90 m cells"
+testo = "The same overpasses on a 90-metre grid covering the lagoon and nearshore sea. CF-compliant NetCDF file readable in QGIS, Python, R, MATLAB, or Panoply."
+fonte = "Landsat 8 and 9, Collection 2 Level 2, U.S. Geological Survey. Open Stagnone processing"
+periodo = "From <<primo>> to <<ultimo>>, <<passaggi>> overpasses"
+licenza = "CC BY 4.0"
+metodo = "Mean of valid 30 m pixels aggregated to 90 m cells, at least 100 m from shore. UTM 33N, EPSG:32633."
+limite = "Between 100 and 200 m from shore during daytime, warm adjacent land can bias readings upward by a few tenths of a degree."
+
+[[tabella]]
+id = "temperatura_mare_celle"
+titolo = "Offshore sea temperature to the Egadi"
+testo = "The same overpasses across the sea from Marsala to Trapani, Favignana, and Levanzo on 270 m cells. This is the offshore map shown in Analysis. CF-compliant NetCDF file."
+fonte = "Landsat 8 and 9, Collection 2 Level 2, U.S. Geological Survey. Open Stagnone processing"
+periodo = "From <<primo>> to <<ultimo>>, <<passaggi>> overpasses"
+licenza = "CC BY 4.0"
+metodo = "Mean of 90 m cells aggregated to 270 m squares, at least 100 m from shore. Squares much colder than their usual offset from the sea median are flagged as cloud edges and masked. UTM 33N, EPSG:32633."
+limite = "Scene acceptance is decided over the lagoon and nearshore sea, so thin offshore haze may persist. No in-water validation measurements exist offshore."
+
+[[tabella]]
+id = "temperatura_storica_mare_celle"
+titolo = "Offshore sea to the Egadi, 1984–2021"
+testo = "Landsat 5 and 7 overpasses on the same 270 m grid, intercalibrated to the Landsat 8 and 9 scale with the applied offset stored as a separate variable."
+fonte = "Landsat 5 and 7, Collection 2 Level 2, U.S. Geological Survey. Intercalibrated against ESA SST CCI. Open Stagnone processing"
+periodo = "From <<storici_primo>> to <<storici_ultimo>>, <<storici>> overpasses"
+licenza = "CC BY 4.0"
+metodo = "Same processing as the 2013–present sea grid. Each satellite's seasonal bias relative to ESA SST CCI is removed; overpass time is not adjusted because open-sea temperature changes little over an hour."
+limite = "Between 1988 and 1999 the Landsat 5 bias correction is large (2.2 °C), and its physical cause is unknown."
+
+[[tabella]]
+id = "temperatura_storica"
+titolo = "Historical temperature series, 1984–2021"
+testo = "Landsat 5 and 7 overpasses harmonized to the scale and overpass time of Landsat 8 and 9: combined with the modern sector series they span over forty years. Adjustments are stored in separate columns; the time-of-day shift for each sector is the mean across its cells. Per-cell values are in the NetCDF."
+fonte = "Landsat 5 and 7, Collection 2 Level 2, U.S. Geological Survey. Intercalibrated against ESA SST CCI. Open Stagnone processing"
+periodo = "From <<storici_primo>> to <<storici_ultimo>>, <<storici>> overpasses"
+licenza = "CC BY 4.0"
+metodo = "Same grid cells, shore buffer, and cloud thresholds as the 2013–present series. Each scene removes its satellite's period- and season-specific offset against ESA SST CCI across five Mediterranean basins, and adds the warming needed to reach 9:50 UTC from the hydrodynamic model."
+limite = "Between 1988 and 1999 the Landsat 5 correction is large (2.2 °C), and its cause is unknown. Each bias term carries ~0.1 °C uncertainty, affecting the long-term trend rather than spatial patterns. After 2021 Landsat 7 drifted too early to cross-calibrate."
+riferimenti = [["Embury et al., 2024. ESA SST CCI dataset. Scientific Data 11, 326", "https://doi.org/10.1038/s41597-024-03147-w"], ["Hook et al., 2004. Landsat 5 and Lake Tahoe buoys. IEEE TGRS 42, 2767-2776", "https://doi.org/10.1109/TGRS.2004.839092"]]
+
+[[tabella]]
+id = "temperatura_storica_celle"
+titolo = "Historical temperature, gridded"
+testo = "The same Landsat 5 and 7 scenes on the 90 m grid of the modern series, already harmonized, with both bias and time-of-day corrections stored as separate variables. CF-compliant NetCDF file."
+fonte = "Landsat 5 and 7, Collection 2 Level 2, U.S. Geological Survey. Intercalibrated against ESA SST CCI. Open Stagnone processing"
+periodo = "From <<storici_primo>> to <<storici_ultimo>>, <<storici>> overpasses"
+licenza = "CC BY 4.0"
+metodo = "Mean of valid 30 m pixels in 90 m cells, >= 100 m from shore. UTM 33N, EPSG:32633. Time-of-day adjustment varies by zone using the five sectors used through v0.21, stored in the file."
+limite = "Landsat 5's thermal sensor had a 120 m footprint, coarser than a 90 m cell, so spatial detail is lower than from 2013 onward. Checked: nearshore cells do not show warmer bias than later sensors."
+
+[[tabella]]
+id = "ricambio_mesi"
+titolo = "Water age, twelve months of 2024"
+testo = "Twelve-band GeoTIFF, one band per month: mean days since last contact with the open sea, cell by cell."
+fonte = "Open Stagnone model. Bathymetry: Open Stagnone and University of Palermo. Wind and rain: NOAA and ECMWF. Sea level: Marettimo tide gauge, IOC"
+periodo = "2024 monthly means"
+licenza = "CC BY 4.0, from public data"
+limite = "Computed under the baseline parameter set. The full range across parameter hypotheses per sector is available in Analysis under Turnover."
+
+[[tabella]]
+id = "sale_mesi"
+titolo = "Modelled salinity, twelve months of 2024"
+testo = "Twelve-band GeoTIFF, one band per month: mean salinity in psu, cell by cell, from the same hydrodynamic model."
+fonte = "Open Stagnone model, checked against 2024 ARPA Sicilia probes. Open-sea salinity: Argo floats"
+periodo = "2024 monthly means"
+licenza = "CC BY 4.0, from public data"
+limite = "Against 72 ARPA probe measurements, error is <<sale_errore>> psu. Spatial gradients are more reliable than absolute values."
+
+[[tabella]]
+id = "acqua_2005"
+titolo = "In-water measurements, 2005–2006"
+testo = "Temperature, salinity, dissolved oxygen, pH, transparency, chlorophyll, and nutrients at three lagoon stations, monthly from July 2005 to June 2006, at one to three depths."
+fonte = "Sicilian Region, First Characterization of Transitional Waters, Annex II"
+periodo = "29 July 2005 to 20 June 2006, twelve dates"
+licenza = "Non-commercial reuse, citing Sicilian Region"
+metodo = "Values transcribed from report tables and double-checked individually. Coordinates transformed from ED50 to WGS84. Chlorophyll and nutrients are listed once per date on the shallowest row."
+limite = "The source report contains a few typos: two dates, one temperature, and the coordinates of the Southern station (hence omitted from the map). Corrections are documented in column nota."
+riferimenti = [["Sicilian Region report, pages 69–76", "https://www.regione.sicilia.it/system/files/2021-07/allegato%20ii_transizioni.pdf"]]
+
+[[tabella]]
+id = "passaggi"
+titolo = "Overpass log"
+testo = "All Landsat 8 and 9 overpasses since 2013, including discarded ones, with visible lagoon and sea fractions and the reason for exclusion."
+fonte = "Landsat 8 and 9, Collection 2 Level 2, U.S. Geological Survey. Open Stagnone processing"
+periodo = "Since 2013, <<registrati>> scenes, <<passaggi>> used"
+licenza = "CC BY 4.0"
+metodo = "Clouded lagoon: <70% visible. Clouded sea: <50% visible. Thin clouds: lagoon and sea both far below seasonal expectation. Unreadable: corrupted archive file. Column nota records manual overrides."
+limite = "Visible fraction relies on the Landsat cloud mask, which occasionally misclassifies."
+
+[[tabella]]
+id = "passaggi_storici"
+titolo = "Historical overpass log"
+testo = "All Landsat 5 and 7 overpasses over the lagoon since 1984, including discarded ones, with visible lagoon and sea fractions and exclusion reasons."
+fonte = "Landsat 5 and 7, Collection 2 Level 2, U.S. Geological Survey. Open Stagnone processing"
+periodo = "Since 1984, <<storici_registrati>> scenes, <<storici>> used"
+licenza = "CC BY 4.0"
+metodo = "Same criteria as the 2013–present log, plus two additional filters: too early (>70 min before Landsat 8/9) and haze veil (open sea >2.5 °C colder than ESA SST CCI that day)."
+limite = "Visible fraction relies on the Landsat cloud mask, which occasionally misclassifies."
+
+[[tabella]]
+id = "punta_misure"
+titolo = "Punta d'Alga, summer by summer"
+testo = "One row per summer since 1984: seaward shoreline shift in metres, dry sand width, northernmost tip latitude, satellites used, and image count."
+fonte = "Landsat 5, 7, and 8, U.S. Geological Survey. Contains modified Copernicus Sentinel data, 2016–<<punta_al>>. Open Stagnone processing"
+periodo = "Summers 1984 to <<punta_al>>, June–September"
+licenza = "CC BY 4.0"
+metodo = "Shoreline shift is measured on the seaward edge across seven transects spaced 50 m apart, taking the median relative to 1984. When dry sand emerges in fewer than four transects the spit is flagged as breached and values are omitted."
+limite = "Against <<punta_fini>> independently measured 2 m satellite images, typical difference is <<punta_fini_m>> m; against aerial photos, <<punta_foto_2005>> m in 2005 and <<punta_foto_2008>> m in 2008. Lagoon-side boundaries are blurred by wet sand and wrack, and summer medians damp but do not remove daily water-level shifts."
+
+[[tabella]]
+id = "costa_misure"
+titolo = "Outer coast, transect by transect"
+testo = "One row every 50 metres of coastline from Birgi to Capo Lilibeo: location, status, net shift, rate, aerial photo positions, and summer positions since 1984."
+fonte = "Landsat 5, 7, 8, and 9, U.S. Geological Survey. Open Stagnone processing"
+periodo = "Summers 1984 to <<punta_al>>, June–September"
+licenza = "CC BY 4.0"
+metodo = "Metres seaward relative to 1984–1988 summers, median of seven adjacent transects. Advance or retreat is assigned only if shift >= 10 m, trend is significant, and aerial photos agree."
+limite = "Against manually digitized aerial photos, the 1999–2019 shift differs typically by <<costa_foto_m>> m. Missing summer values indicate obscured coastline."
+
+[[tabella]]
+id = "punta_controllo"
+titolo = "Punta d'Alga, 2 m validation measurements"
+testo = "The same measurements on <<punta_fini>> higher-resolution commercial satellite images between <<punta_fini_dal>> and <<punta_fini_al>>: date, shoreline shift since 1984, dry sand width, and northern tip. Used to validate the summer time series. Imagery is commercially licensed; only derived measurements are published here."
+fonte = "Measurements on QuickBird, GeoEye-1, WorldView, WorldView Legion (Vantor, formerly Maxar), SPOT 6, and Pléiades (CNES, Airbus DS). Open Stagnone processing"
+periodo = "<<punta_fini>> dates between <<punta_fini_dal>> and <<punta_fini_al>>, all seasons"
+licenza = "CC BY 4.0, measurements only"
+metodo = "Each image is coregistered to the 2019 aerial photo using mainland roads and buildings. The shoreline sits where near-infrared crosses 30% of the range between sea and dry sand along the same seven transects as the summer series. The linked script performs the comparison, not the digitization itself, which requires the imagery."
+limite = "Single-day snapshots: water level shifts the shoreline by a few metres and width by more. Varying the threshold between 20% and 40% changes position by 1–2 metres. The 2015 image has 6 m pixels."
+
+[[tabella]]
+id = "batimetria_laguna"
+titolo = "Lagoon-only bathymetry"
+variabile = "Depth below typical water level, m"
+dato = "Sentinel-2 L2A (B02, B03, B04, B05, B08), calibrated on ICESat-2"
+periodo = "May–October <<mappa_dal>>–<<mappa_al>>"
+campione = "<<mappa_giorni>> clear days, median"
+risoluzione = "10 m; B05 has 20 m native resolution"
+incertezza = "Mean error <<mappa_cm>> cm, RMSE <<mappa_rmse>> cm, r <<mappa_r>>"
+verifica = "<<mappa_tratti>> laser segments, 2 km blocks held out"
+testo = "Water depth across the lagoon under typical level. The northern (~1 m) and southern (~2 m) basins stand out, separated by the Posidonia barrier, along with a northwest depression. Mean depth is <<mappa_media>> metres, for roughly <<mappa_volume>> million cubic metres of water."
+fonte = "Contains modified Copernicus Sentinel data, <<mappa_dal>>–<<mappa_al>>. Calibrated on ICESat-2 ATL24 version 3, NASA NSIDC DAAC. Open Stagnone processing"
+licenza = "CC BY 4.0, from public data"
+metodo = "Deeper water appears darker as wavelengths attenuate differently. Surface reflection is removed from each scene before taking the median. A five-band regression calibrated on ICESat-2 laser depths converts colours to metres; B05 (red edge, 705 nm) contributes most, halving every metre. Error is evaluated on held-out 2 km zones; pixel-level 95% uncertainty is stored in the second band."
+limite = "Shallower than 0.5 m the laser does not detect the bed. Beyond 2 m mean error rises to <<mappa_fonda_cm>> cm. Over seagrass meadows, depth refers to canopy top. The first 20 m from shore are masked out. Year 2022 is missing in the archive used, and in-water soundings are lacking. Do not use for navigation."
+riferimenti = [["ICESat-2 L3A Along Track Coastal and Nearshore Bathymetry, v3", "https://doi.org/10.5067/ATLAS/ATL24.003"], ["Sentinel-2 Level 2A, Collection 1", "https://doi.org/10.5270/S2_-znk9xsj"], ["Method: Lyzenga, Malinas and Tanis, 2006", "https://doi.org/10.1109/TGRS.2006.872909"]]
+
+[[tabella]]
+id = "batimetria_mare"
+titolo = "Nearshore sea bathymetry"
+variabile = "Depth below typical water level, m"
+dato = "Sentinel-2 L2A (B02, B03, B04, B05, B08), calibrated on ICESat-2"
+periodo = "March–December <<fuori_dal>>–<<fuori_al>>"
+campione = "<<fuori_giorni>> clear days, median"
+risoluzione = "10 m; B05 has 20 m resolution"
+incertezza = "Mean error <<fuori_cm>> cm, RMSE <<fuori_rmse>> cm, r <<fuori_r>>"
+verifica = "<<fuori_tratti>> laser segments, 2 km blocks held out"
+testo = "Nearshore seabed from Capo Lilibeo to Trapani as far out as red light returns from the bottom: <<fuori_km2>> square kilometres, mostly shallower than <<fuori_massima>> metres. Off Isola Lunga a shelf up to nearly a kilometre wide sits 1–2 metres deep; north of the island the sandy bed drops faster. Farther out, the offshore map takes over using blue and green light."
+fonte = "Contains modified Copernicus Sentinel data, <<fuori_dal>>–<<fuori_al>>. Calibrated on ICESat-2 ATL24 version 3, NASA NSIDC DAAC. Open Stagnone processing"
+licenza = "CC BY 4.0, from public data"
+metodo = "Same approach as inside the lagoon using the adjacent Sentinel-2 orbit covering the open coast. Sunglint (from B11, 1,610 nm) and haze (from offshore water) are removed on each day. A colour-dependent correction accounts for alternating sand and seagrass patches, reducing error from 23 to <<fuori_cm>> cm. Only areas with sufficient red bottom return are kept; scattered turbid echoes are filtered from the laser. At Bocca Sud the map enters the lagoon for 400 m and blends smoothly."
+limite = "The laser itself repeats within <<fuori_laser_cm>> cm between dates. Most calibration points lie between 0.5 and 3 m, and very few lie south of Capo Lilibeo. Where sand shifts, the map averages multiple years. Harbours and the first 20 m from shore are excluded. Do not use for navigation."
+riferimenti = [["ICESat-2 L3A Along Track Coastal and Nearshore Bathymetry, v3", "https://doi.org/10.5067/ATLAS/ATL24.003"], ["Sentinel-2 Level 2A, Collection 1", "https://doi.org/10.5270/S2_-znk9xsj"], ["Method: Lyzenga, Malinas and Tanis, 2006", "https://doi.org/10.1109/TGRS.2006.872909"]]
+
+[[tabella]]
+id = "batimetria_largo"
+titolo = "Offshore bathymetry to 25 metres"
+variabile = "Depth below typical water level, m"
+dato = "Sentinel-2 L2A (B02, B03, B04, B08), calibrated on EMODnet DTM 2024"
+periodo = "March–December <<largo_dal>>–<<largo_al>>"
+campione = "<<largo_giorni>> clear days, median"
+risoluzione = "20 m, colours smoothed over 60 m; fit on 100 m"
+incertezza = "Mean error <<largo_fino>> m for 5–20 m, <<largo_oltre>> m for 20–25 m"
+verifica = "Soundings in 3 km held-out blocks; laser: <<largo_laser_cm>> cm on <<largo_laser>> segs"
+testo = "The seabed where red light no longer penetrates, from 4 to 25 metres: <<largo_km2>> square kilometres between Capo Lilibeo, Favignana, Levanzo, and Trapani. Between Stagnone and Favignana lies a broad shallow plateau mostly 10 to 25 metres deep, while depth drops sharply around the islands. Off Levanzo the Formica and Maraone shoals appear clearly. Where the map ends the bottom exceeds 25 metres."
+fonte = "Contains modified Copernicus Sentinel data, <<largo_dal>>–<<largo_al>>. Calibrated on EMODnet Digital Bathymetry (DTM 2024), surveys by Istituto Idrografico della Marina, CoNISMa, and University of Palermo. Open Stagnone processing"
+licenza = "CC BY 4.0, from public data"
+metodo = "Blue and green penetrate to 25 m, but vary with seabed reflectance: seagrass is darker than deep water and sand is brighter. A simple radiative-transfer model jointly estimates depth, sand cover, and water turbidity; its twelve global parameters are fitted solely to true EMODnet soundings (excluding global-model fill gaps). Beyond 5 m, local bias relative to soundings within 500 m is added. Shoreward it blends smoothly into the laser-calibrated map."
+limite = "An estimate much less accurate than nearshore bathymetry. Beyond 20 m signal is weak. Around Levanzo and southwest of Favignana, soundings for bias adjustment are missing, leaving satellite-only values. Features under ~100 m may reflect seabed changes rather than depth. Harbours are excluded. Do not use for navigation."
+riferimenti = [["EMODnet Digital Bathymetry, DTM 2024", "https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1"], ["Sentinel-2 Level 2A, Collection 1", "https://doi.org/10.5270/S2_-znk9xsj"], ["Original method: Lee, Carder, Mobley, Steward and Patch, 1999", "https://doi.org/10.1364/AO.38.003831"]]
+
+[[tabella]]
+id = "laser_fuori"
+titolo = "Offshore laser bathymetry, all segments"
+testo = "Every valid seabed measurement outside the lagoon, from Capo Lilibeo to Trapani and the Egadi Islands: date, coordinates, depth, bed elevation, and water level, including deeper points beyond the map extents."
+fonte = "ICESat-2 ATL24 version 3, NASA NSIDC DAAC. Open Stagnone processing"
+periodo = "From <<echi_dal>> to <<echi_al>>, <<echi_date>> dates"
+licenza = "CC BY 4.0"
+metodo = "Same processing as inside the lagoon, also removing segments with echoes scattered over more than one metre, along-track outliers, and shallow false returns over deep open water (<<echi_falsi>> segments)."
+limite = "Between dates at the same locations, typical difference is <<echi_cm>> centimetres. Beyond 5 m the laser detects mostly bright sand; inside meadows it may track canopy tops."
+
+[[tabella]]
+id = "laser_mare"
+titolo = "Nearshore laser bathymetry, validation table"
+testo = "Laser segments used for the nearshore sea map from Capo Lilibeo to Trapani and the islands: date, coordinates, depth, bed elevation, and cross-validated satellite estimate."
+fonte = "ICESat-2 ATL24 version 3, NASA NSIDC DAAC. Open Stagnone processing"
+periodo = "From <<fuori_laser_primo>> to <<fuori_laser_ultimo>>, <<fuori_date>> dates"
+licenza = "CC BY 4.0"
+metodo = "Same as the lagoon laser table plus filtering scattered echoes (>1 m spread) and along-track outliers. Includes only points where the satellite resolves the bottom."
+limite = "Between dates at the same locations, typical difference is <<fuori_laser_cm>> centimetres. Inside seagrass meadows it may measure canopy height."
+
+[[tabella]]
+id = "laser_largo"
+titolo = "Offshore bathymetry, comparison with laser"
+testo = "Laser segments deeper than 3 metres used to evaluate the offshore map: date, coordinates, measured depth, satellite estimate, and EMODnet value at the same point."
+fonte = "ICESat-2 ATL24 version 3, NASA NSIDC DAAC; EMODnet Digital Bathymetry (DTM 2024). Open Stagnone processing"
+periodo = "<<largo_date>> dates between 2019 and 2026"
+licenza = "CC BY 4.0"
+metodo = "Same filtering as nearshore laser. None of these segments enter offshore model fitting. EMODnet values are shifted by the fixed offset between its datum and typical water level."
+limite = "Beyond 5 m the laser mostly detects bright sand; deep seagrass beds lack independent checks."
+
+[[tabella]]
+id = "bacini"
+titolo = "Water volume and depth by sector"
+testo = "Area, mean depth, and water volume of the lagoon and its five sectors, plus the percentage share in each depth class."
+fonte = "Contains modified Copernicus Sentinel data, <<mappa_dal>>–<<mappa_al>>. Calibrated on ICESat-2 ATL24 version 3, NASA NSIDC DAAC. Open Stagnone processing"
+periodo = "From <<mappa_dal>> to <<mappa_al>>, excluding 2022"
+licenza = "CC BY 4.0"
+metodo = "Mean estimated depth within each sector multiplied by its area, including the first 20 m from shore masked in the raster. Sectors match the temperature time-series zones."
+limite = "Refers to typical water level: a 10 cm change shifts total volume by roughly two million cubic metres. Sector mean uncertainty can reach about ten centimetres."
+
+[[tabella]]
+id = "specie"
+titolo = "Aquatic species checklist"
+testo = "The <<specie>> aquatic species confirmed in the Stagnone, with Italian, English, and scientific names, group, observation count, latest year, IUCN Red List category, GBIF and WoRMS IDs, and documented Stagnone sources."
+fonte = "GBIF, <<raccolte>> datasets; WoRMS for habitats and IDs; scientific checklists"
+periodo = "Through 2026"
+licenza = "CC BY 4.0"
+limite = "Only CC0 or CC BY observations are counted (about half of all records), audited against Stagnone scientific literature. Identifications follow their source datasets."
+
+[[tabella]]
+id = "fonti_specie"
+titolo = "GBIF datasets to cite for species"
+testo = "The GBIF datasets contributing species observations, with license, DOI, and recommended citation."
+fonte = "GBIF"
+periodo = "Retrieved 25 December 2026"
+licenza = "CC0"
+limite = "Anyone reusing the observation counts must cite these source datasets."
+
+[[tabella]]
+id = "satellite"
+titolo = "Summer 2026 satellite basemap"
+testo = "The basemap image behind the maps: 10 m resolution, cloud-free and glint-free. It is the median of fifteen Sentinel-2 overpasses with water brightness stretched to reveal shallow features."
+fonte = "Contains modified Copernicus Sentinel data. Open Stagnone processing"
+periodo = "1 August to 8 September 2026"
+licenza = "CC BY 4.0"
+risoluzione = "10 metres"
+limite = "Colours are enhanced for visual clarity; quantitative analysis requires original Sentinel-2 reflectance."
+
+[[tabella]]
+id = "fondale"
+titolo = "Seabed aerial orthophoto, 2013"
+testo = "Autumn 2013 aerial orthophoto at 2 m resolution, mosaicked, tone-balanced, and contrast-enhanced to highlight seagrass atolls, ribbons, channels, and shoals."
+fonte = "ATA 2012–2013 orthophoto, Sicilian Region. At Bocca Sud, contains modified Copernicus Sentinel data, 2026. Open Stagnone processing"
+periodo = "13 October, 21 October, and 5 December 2013"
+licenza = "CC BY 4.0"
+risoluzione = "2 metres"
+limite = "Brightness is not depth: pale patches can be sand or shallow seagrass near the surface. A missing tile at Bocca Sud is filled with lower-detail satellite imagery."
+riferimenti = [["Orthophoto metadata sheet", "https://www.sitr.regione.sicilia.it/geoportale/it/metadata/details/608"]]
+
+[[tabella]]
+id = "isole"
+titolo = "Islands"
+testo = "Isola Lunga, Mozia, Santa Maria, and La Scuola: used to mask land out of water calculations."
+fonte = "© OpenStreetMap contributors"
+periodo = "December 2026"
+licenza = "ODbL 1.0"
+limite = "Collaborative mapping; verify before technical use."

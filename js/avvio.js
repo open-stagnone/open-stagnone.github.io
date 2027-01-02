@@ -6,6 +6,7 @@ import { avviaColori } from './colori.js';
 import { avviaContrasto, azzera, leggiColori } from './contrasto.js';
 import { correnti } from './correnti.js';
 import { creaDati } from './dati.js';
+import { avviaLingua, inInglese } from './lingua.js';
 import { cambiaSfondo, creaMappa } from './mappa.js';
 import { avviaPannello, vai } from './pannello.js';
 import { creaElenco, inCorso, leggiPercorsi, parti } from './percorsi.js';
@@ -15,6 +16,7 @@ import { leggiStato, seguiStato } from './stato.js';
 import { accendi, avviaStrati, leggiCatalogo, soltanto, strato } from './strati.js';
 
 async function avvia() {
+  avviaLingua();
   avviaPannello();
   avviaSpecie();
   let catalogo;
@@ -22,7 +24,11 @@ async function avvia() {
     [catalogo] = await Promise.all([leggiCatalogo(), leggiPercorsi()]);
   } catch (errore) {
     console.error(errore);
-    avviso('Non trovo i dati. Apri il sito con avvia.cmd oppure da un indirizzo web.');
+    avviso(
+      inInglese()
+        ? 'Data files not found. Open the site with avvia.cmd or from a web server.'
+        : 'Non trovo i dati. Apri il sito con avvia.cmd oppure da un indirizzo web.',
+    );
     return;
   }
   avviaColori();

@@ -1,7 +1,7 @@
 """Assembla Open Stagnone: disegna le mappe a colori e scrive i cataloghi che il sito legge.
 
-    dati/strati.json         strati.toml, le mappe a colori e i dati aggiunti con aggiungi_misure.py
-    dati/percorsi.json       percorsi.toml
+    dati/strati.json         strati.toml, strati_en.toml, le mappe a colori e i dati aggiunti con aggiungi_misure.py
+    dati/percorsi.json       percorsi.toml, percorsi_en.toml
     dati/toponimi.geojson    toponimi.csv
 
 Si rilancia ogni volta che cambia un dato o un testo. Poi vanno lanciati miniature.py e controlla.py.
@@ -28,8 +28,34 @@ DATI = SITO / "dati"
 CONTRIBUTI = SITO / "contributi"
 LOCALI = DATI / "da_autorizzare"  # strati in preparazione: si vedono solo in locale e sono esclusi da git
 MESI = "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split()
+MESI_EN = "January February March April May June July August September October November December".split()
 CASA = "https://open-stagnone.github.io/"
 FORMATI = {".geojson": "GeoJSON", ".tif": "GeoTIFF", ".csv": "CSV", ".json": "JSON", ".nc": "NetCDF"}
+
+LUOGHI_GIORNATA_EN = {
+    "Dietro la Bocca Nord": "Behind Bocca Nord",
+    "Atolli": "Atolls",
+    "Bocca Sud": "Bocca Sud",
+}
+PUNTI_ACQUA_EN = {
+    "Nord-ovest": "North-west",
+    "Nord-est": "North-east",
+    "Atolli": "Atolls",
+    "Riva est": "East shore",
+    "La Scuola": "La Scuola",
+    "Barriera": "Barrier",
+}
+GRUPPI_SPECIE_EN = {
+    "Uccelli acquatici": "Waterbirds",
+    "Pesci": "Fish",
+    "Crostacei": "Crustaceans",
+    "Molluschi": "Molluscs",
+    "Meduse e spugne": "Jellyfish and sponges",
+    "Piante sommerse": "Submerged plants",
+    "Alghe": "Algae",
+    "Microrganismi": "Microorganisms",
+    "Altri invertebrati": "Other invertebrates",
+}
 
 
 def leggi(percorso):
@@ -58,6 +84,7 @@ def disegna(strato, daltonici):
         interi = range(int(np.ceil(estremi[0])), int(np.floor(estremi[1])) + 1)
         gradi = [g for g in interi if g % 2 == interi[-1] % 2]
         legenda["tacche"] = [[g, f"{g} °C" if g == gradi[-1] else str(g)] for g in gradi]
+        legenda["tacche_en"] = [[g, f"{g} °C" if g == gradi[-1] else str(g)] for g in gradi]
         legenda["riferimento"] = centro
     fatto = raster_web.esporta(
         mappa["sorgente"],
@@ -85,28 +112,41 @@ def disegna(strato, daltonici):
     strato.update(fatto)
 
 
-def giorno(testo):
-    """2019-12-22 diventa 22 dicembre 2019."""
+def giorno(testo, lang="it"):
+    """2019-12-22 diventa 22 dicembre 2019 (o 22 December 2019 in inglese)."""
     anno, mese, numero = testo.split("-")
-    return f"{int(numero)} {MESI[int(mese) - 1]} {anno}"
+    mesi = MESI_EN if lang == "en" else MESI
+    return f"{int(numero)} {mesi[int(mese) - 1]} {anno}"
 
 
-def burrasche(modello):
+def burrasche(modello, modello_en, burrasche_en):
     """Uno strato per ogni giorno di burrasche.csv: quello che hanno in comune e' scritto una volta sola in strati.toml."""
     del modello["modello"]
+    en_base = {f"{k}_en": v for k, v in modello_en.items() if k != "id"}
     for g in prepara_burrasche.giorni():
         quando = giorno(g["giorno"])
-        yield modello | {
+        quando_en = giorno(g["giorno"], "en")
+        b_en = burrasche_en[g["id"]]
+        yield modello | en_base | {
             "id": f"burrasca_{g['id']}",
             "voce": g["voce"],
+            "voce_en": b_en["voce"],
             "titolo": g["titolo"],
+            "titolo_en": b_en["titolo"],
             "breve": g["breve"],
+            "breve_en": b_en["breve"],
             "testo": g["testo"],
+            "testo_en": b_en["testo"],
             "immagine": quando,
+            "immagine_en": quando_en,
             "credito": f"Copernicus Sentinel-2, {quando[-4:]}",
+            "credito_en": f"Copernicus Sentinel-2, {quando_en[-4:]}",
             "fonte": f"Contiene dati Copernicus Sentinel modificati, {quando[-4:]}. Immagine {g['scena']} e la tessera 33STC dello stesso passaggio. "
             "Elaborazione Open Stagnone",
+            "fonte_en": f"Contains modified Copernicus Sentinel data, {quando_en[-4:]}. Scene {g['scena']} and tile 33STC from the same overpass. "
+            "Open Stagnone processing",
             "periodo": f"{quando[0].upper()}{quando[1:]}, verso le 11 del mattino",
+            "periodo_en": f"{quando_en}, around 11:00",
             "file": f"dati/burrasche/{g['id']}.webp",
             "angoli": prepara_burrasche.angoli(),
         }
@@ -159,6 +199,7 @@ def toponimi():
                     "type": "Feature",
                     "properties": {
                         "nome": riga["nome"],
+                        "nome_en": riga.get("nome_en") or riga["nome"],
                         "tipo": riga["tipo"],
                         "da": float(riga["da"]),
                         "a": float(riga["a"]),
@@ -177,20 +218,26 @@ def zone(momento):
         return json.loads(d.tags()["zone"])
 
 
-def valori_giornata():
+def valori_giornata(lang="it"):
     """Tre luoghi della laguna, mattina, pomeriggio e notte: scarto dalla mediana, minimo e massimo dell'intervallo."""
     momenti = [zone(m) for m in ("estate_mattina", "estate_pomeriggio", "estate_notte")]
     luoghi = {"Dietro la Bocca Nord": "bocca_nord", "Atolli": "atolli", "Bocca Sud": "bocca_sud"}
-    return [[nome, *(m[chiave] for m in momenti)] for nome, chiave in luoghi.items()]
+    etichetta_ = (lambda n: LUOGHI_GIORNATA_EN[n]) if lang == "en" else (lambda n: n)
+    return [[etichetta_(nome), *(m[chiave] for m in momenti)] for nome, chiave in luoghi.items()]
 
 
-def valori_ettari(strati):
+def valori_ettari(strati, lang="it"):
     """Superficie di ogni classe della carta degli habitat, dalla piu' grande."""
     habitat = next(s for s in strati if s["id"] == "habitat")
     g = gpd.read_file(DATI / "habitat.geojson").to_crs(32633)
     ettari = (g.area.groupby(g.nome).sum() / 1e4).sort_values(ascending=False)
     colori = {nome: colore for colore, nome in habitat["legenda"]["voci"]}
-    return [[nome, round(float(v)), colori[nome]] for nome, v in ettari.items()]
+    nomi_en = (
+        {it_nome: en_nome for (_, it_nome), (_, en_nome) in zip(habitat["legenda"]["voci"], habitat["legenda"]["voci_en"])}
+        if lang == "en" and "voci_en" in habitat["legenda"]
+        else {}
+    )
+    return [[nomi_en.get(nome, nome), round(float(v)), colori[nome]] for nome, v in ettari.items()]
 
 
 def dubbio(nome):
@@ -229,10 +276,13 @@ def posidonia_in_laguna():
     ]
 
 
-def numeri_schede():
+def numeri_schede(lang="it"):
     """Incertezze e verifiche delle schede: ogni valore viene dai file, nessuno e' scritto a mano."""
-    segno = lambda v, k=1: f"{v:+.{k}f}".replace(".", ",").replace("-", "−")
-    virgola = lambda v, k=1: f"{abs(v):.{k}f}".replace(".", ",")
+    dot = "." if lang == "en" else ","
+    segno = lambda v, k=1: f"{v:+.{k}f}".replace(".", dot).replace("-", "−")
+    virgola = lambda v, k=1: f"{abs(v):.{k}f}".replace(".", dot)
+    migliaia = lambda v: f"{v:,}" if lang == "en" else f"{v:,}".replace(",", ".")
+    giorno_l = lambda t: giorno(t, lang)
     giorno_, sera, notte, inverno = (
         zone(m) for m in ("estate_mattina", "estate_pomeriggio", "estate_notte", "inverno_mattina")
     )
@@ -248,7 +298,6 @@ def numeri_schede():
     fuori, largo, echi = (
         leggi(DATI / "profondita" / f"{nome}.json") for nome in ("mare", "largo", "laser_fuori")
     )
-    migliaia = lambda v: f"{v:,}".replace(",", ".")
     return {
         "largo_giorni": largo["giorni"],
         "largo_dal": largo["primo"][:4],
@@ -274,19 +323,19 @@ def numeri_schede():
         "fuori_tratti": migliaia(fuori["errore"]["tratti"]),
         "fuori_passaggi_cm": fuori["passaggio_escluso"]["medio_cm"],
         "fuori_laser_cm": fuori["laser"]["ripetute_cm"],
-        "fuori_laser_primo": giorno(fuori["laser"]["primo"]),
-        "fuori_laser_ultimo": giorno(fuori["laser"]["ultimo"]),
+        "fuori_laser_primo": giorno_l(fuori["laser"]["primo"]),
+        "fuori_laser_ultimo": giorno_l(fuori["laser"]["ultimo"]),
         "fuori_date": fuori["laser"]["date"],
         "echi_tratti": migliaia(echi["tratti"]),
         "echi_date": echi["date"],
-        "echi_dal": giorno(echi["primo"]),
-        "echi_al": giorno(echi["ultimo"]),
+        "echi_dal": giorno_l(echi["primo"]),
+        "echi_al": giorno_l(echi["ultimo"]),
         "echi_cm": echi["ripetute_cm"],
         "echi_falsi": echi["falsi"],
         "echi_massima": round(echi["massima"]),
         "echi_passaggi": echi["passaggi"],
-        "echi_passaggi_dal": giorno(echi["passaggio_primo"]),
-        "echi_passaggi_al": giorno(echi["passaggio_ultimo"]),
+        "echi_passaggi_dal": giorno_l(echi["passaggio_primo"]),
+        "echi_passaggi_al": giorno_l(echi["passaggio_ultimo"]),
         "estate_pm": virgola(dubbio("estate_mattina")),
         "pomeriggio_pm": virgola(dubbio("estate_pomeriggio")),
         "notte_pm": virgola(dubbio("estate_notte")),
@@ -347,8 +396,11 @@ def numeri_schede():
     }
 
 
-def numeri():
+def numeri(lang="it"):
     """I numeri che i testi citano fra doppie parentesi angolari, contati sui dati: cosi' non invecchiano."""
+    dot = "." if lang == "en" else ","
+    migliaia = lambda v: f"{v:,}" if lang == "en" else f"{v:,}".replace(",", ".")
+    giorno_l = lambda t: giorno(t, lang)
     serie = leggi(DATI / "temperatura" / "serie.json")
     specie = [s["gruppo"] for s in leggi(DATI / "specie.json")]
     celle = [c["properties"] for c in leggi(DATI / "specie_celle.geojson")["features"]]
@@ -368,7 +420,7 @@ def numeri():
     costa = leggi(DATI / "riva" / "costa.json")["riassunto"]
     acqua = leggi(DATI / "acqua" / "acqua.json")
     sale = {p["codice"]: p["sale"] for p in acqua["punti"]}
-    virgola = lambda v: f"{v:.1f}".replace(".", ",").replace("-", "−")
+    virgola = lambda v: f"{v:.1f}".replace(".", dot).replace("-", "−")
     modello = leggi(DATI / "correnti" / "ricambio.json")
     zone_eta = {z["id"]: z for z in modello["zone"]}
     estate = lambda campo, zona="centro": round(sum(zone_eta[zona][campo][6:8]) / 2)  # luglio e agosto
@@ -380,14 +432,14 @@ def numeri():
     caldo = lambda t: virgola(salita(t))
     return {
         **opere,
-        **numeri_schede(),
+        **numeri_schede(lang),
         "storici": len(storica["quando"]),
         "storici_registrati": righe("temperatura/passaggi_storici.csv"),
-        "storici_primo": giorno(storica["quando"][0]),
-        "storici_ultimo": giorno(storica["quando"][-1]),
+        "storici_primo": giorno_l(storica["quando"][0]),
+        "storici_ultimo": giorno_l(storica["quando"][-1]),
         "lunga": len(lunga),
         "caldo_anno": caldo(lunga),
-        **numeri_mare(),
+        **numeri_mare(lang),
         "caldo_estate": caldo(lunga[lunga.quando.dt.month.isin([7, 8])]),
         "ricambio_giorni": estate("giorni"),
         "ricambio_basso": estate("giorni_basso"),
@@ -435,17 +487,17 @@ def numeri():
         "mappa_al": mappa["ultimo"][:4],
         "mappa_cm": mappa["errore"]["medio_cm"],
         "mappa_fonda_cm": mappa["fasce"][-1][2],
-        "mappa_media": f"{laguna['media']:.1f}".replace(".", ","),
-        "mappa_volume": f"{laguna['volume']:.1f}".replace(".", ","),
-        "laser_tratti": f"{laser['tratti']:,}".replace(",", "."),
+        "mappa_media": f"{laguna['media']:.1f}".replace(".", dot),
+        "mappa_volume": f"{laguna['volume']:.1f}".replace(".", dot),
+        "laser_tratti": migliaia(laser["tratti"]),
         "laser_date": laser["date"],
-        "laser_primo": giorno(laser["primo"]),
-        "laser_ultimo": giorno(laser["ultimo"]),
+        "laser_primo": giorno_l(laser["primo"]),
+        "laser_ultimo": giorno_l(laser["ultimo"]),
         "laser_cm": laser["ripetute"]["mediana_cm"],
         "registrati": righe("temperatura/passaggi.csv"),
         "passaggi": len(serie["quando"]),
-        "primo": giorno(serie["quando"][0]),
-        "ultimo": giorno(serie["quando"][-1]),
+        "primo": giorno_l(serie["quando"][0]),
+        "ultimo": giorno_l(serie["quando"][-1]),
         "anno": serie["quando"][-1][:4],
         "anno_estate": ultimo_anno(7, 8),
         "anno_inverno": ultimo_anno(12, 1, 2),
@@ -463,10 +515,10 @@ def numeri():
     }
 
 
-def leggi_testi(nome):
+def leggi_testi(nome, lang="it"):
     """Un file .toml con i numeri al loro posto."""
     testo = (QUI / nome).read_text(encoding="utf-8")
-    for chiave, valore in numeri().items():
+    for chiave, valore in numeri(lang).items():
         testo = testo.replace(f"<<{chiave}>>", str(valore))
     if "<<" in testo:
         raise SystemExit(f"{nome}: numero sconosciuto {testo[testo.index('<<'):][:30]}")
@@ -515,10 +567,11 @@ def valori_fuori():
     return {"nord": mesi.nord_fuori_c.tolist(), "lingua": mesi.lingua_c.tolist()}
 
 
-def numeri_mare():
+def numeri_mare(lang="it"):
     """Quello che i testi dicono delle zone di mare."""
+    dot = "." if lang == "en" else ","
     t, z = dal_1984(), leggi(DATI / "temperatura" / "zone_mare_prove.json")
-    virgola = lambda v, n=1: f"{abs(v):.{n}f}".replace(".", ",")
+    virgola = lambda v, n=1: f"{abs(v):.{n}f}".replace(".", dot)
     estate = t[t.data_utc.dt.month.isin([7, 8])]
     per_anno = (estate.lingua_c - estate.egadi_c).groupby(estate.data_utc.dt.year).median().dropna()
     assert (per_anno < 0).all(), "un'estate senza lingua fredda: il testo del percorso va riscritto"
@@ -590,16 +643,18 @@ def valori_sale():
     }
 
 
-def valori_sale_punti():
+def valori_sale_punti(lang="it"):
     """La salinita' nei sei punti, da nord a sud, a gennaio, luglio e ottobre."""
     punti = leggi(DATI / "acqua" / "acqua.json")["punti"]
-    return [[p["nome"], *(p["sale"][mese - 1] for mese in (1, 7, 10))] for p in punti]
+    nome = (lambda n: PUNTI_ACQUA_EN.get(n, n)) if lang == "en" else (lambda n: n)
+    return [[nome(p["nome"]), *(p["sale"][mese - 1] for mese in (1, 7, 10))] for p in punti]
 
 
-def valori_gruppi():
+def valori_gruppi(lang="it"):
     """Quante specie d'acqua per gruppo, dal piu' numeroso."""
     gruppi = pd.Series([s["gruppo"] for s in leggi(DATI / "specie.json")]).value_counts()
-    return [[nome, int(quante)] for nome, quante in gruppi.items()]
+    nome = (lambda n: GRUPPI_SPECIE_EN.get(n, n)) if lang == "en" else (lambda n: n)
+    return [[nome(n), int(quante)] for n, quante in gruppi.items()]
 
 
 def settori():
@@ -611,19 +666,71 @@ def settori():
     scrivi(DATI / "temperatura" / "settori_mappa.geojson", tutti | {"features": mostra})
 
 
+def fondi_en(strato, s_en):
+    """Unisce i campi tradotti di uno strato o di una tabella dentro la voce del catalogo."""
+    for k, v in s_en.items():
+        if k in ("id", "legenda", "figura"):
+            continue
+        strato[f"{k}_en"] = v
+    if "legenda" in strato:
+        leg = strato["legenda"]
+        leg_en = s_en.get("legenda", {})
+        for lk in ("titolo", "voci", "tacche", "unita"):
+            if lk in leg_en:
+                leg[f"{lk}_en"] = leg_en[lk]
+        if "tacche" in leg and "tacche_en" not in leg:
+            leg["tacche_en"] = [[val, str(lbl).replace(",", ".")] for val, lbl in leg["tacche"]]
+    if "figura" in strato and "figura" in s_en:
+        for fk, fv in s_en["figura"].items():
+            strato["figura"][f"{fk}_en"] = fv
+
+
 def percorsi(strati):
     voci = leggi_testi("percorsi.toml")["percorso"]
+    voci_en = leggi_testi("percorsi_en.toml", lang="en")["percorso"]
+    assert len(voci_en) == len(voci), "percorsi_en.toml: numero diverso di percorsi"
+    assert [p["id"] for p in voci_en] == [p["id"] for p in voci], "percorsi_en.toml: id o ordine diversi"
     noti = {s["id"] for s in strati}
-    for percorso in voci:
-        for tappa in percorso["tappa"]:
+    for percorso, p_en in zip(voci, voci_en):
+        percorso["titolo_en"] = p_en["titolo"]
+        percorso["breve_en"] = p_en["breve"]
+        assert len(p_en["tappa"]) == len(
+            percorso["tappa"]
+        ), f"percorsi_en.toml, {percorso['id']}: numero diverso di tappe"
+        for k, (tappa, t_en) in enumerate(zip(percorso["tappa"], p_en["tappa"]), 1):
             ignoti = set(tappa.get("strati", [])) - noti
             if ignoti:
                 raise SystemExit(f"percorsi.toml, {percorso['id']}: strati inesistenti {sorted(ignoti)}")
+            tappa["titolo_en"] = t_en["titolo"]
+            tappa["testo_en"] = t_en["testo"]
+            if "azione" in tappa or "azione" in t_en:
+                assert (
+                    "azione" in tappa
+                    and "azione" in t_en
+                    and len(t_en["azione"]) == len(tappa["azione"])
+                    and t_en["azione"][0] == tappa["azione"][0]
+                ), f"percorsi_en.toml, {percorso['id']} tappa {k}: azione diversa"
+                tappa["azione_en"] = t_en["azione"]
+            if "fonte" in tappa or "fonte" in t_en:
+                assert (
+                    "fonte" in tappa
+                    and "fonte" in t_en
+                    and len(t_en["fonte"]) == len(tappa["fonte"])
+                ), f"percorsi_en.toml, {percorso['id']} tappa {k}: fonte diversa"
+                tappa["fonte_en"] = t_en["fonte"]
+            if "segno" in tappa or "segno" in t_en:
+                assert (
+                    "segno" in tappa and "segno" in t_en
+                ), f"percorsi_en.toml, {percorso['id']} tappa {k}: segno diverso"
+                tappa["segno_en"] = t_en["segno"]
             figura = tappa.get("figura", {})
+            fig_en = t_en.get("figura", {})
             if figura.get("tipo") == "giornata":
                 figura["valori"] = valori_giornata()
+                figura["valori_en"] = valori_giornata("en")
             if figura.get("tipo") == "ettari":
                 figura["valori"] = valori_ettari(strati)
+                figura["valori_en"] = valori_ettari(strati, "en")
             if figura.get("tipo") == "annata":
                 figura["valori"] = valori_annata()
             if figura.get("tipo") == "fuori":
@@ -641,8 +748,16 @@ def percorsi(strati):
                 figura["valori"] = valori_sale()
             if figura.get("tipo") == "salepunti":
                 figura["valori"] = valori_sale_punti()
+                figura["valori_en"] = valori_sale_punti("en")
             if figura.get("tipo") == "gruppi":
                 figura["valori"] = valori_gruppi()
+                figura["valori_en"] = valori_gruppi("en")
+            if "testo" in fig_en:
+                figura["testo_en"] = fig_en["testo"]
+            if "prima" in figura and "prima" in fig_en:
+                figura["prima"]["testo_en"] = fig_en["prima"]["testo"]
+            if "dopo" in figura and "dopo" in fig_en:
+                figura["dopo"]["testo_en"] = fig_en["dopo"]["testo"]
         percorso["tappe"] = percorso.pop("tappa")
     scrivi(DATI / "percorsi.json", voci)
     return len(voci)
@@ -651,15 +766,51 @@ def percorsi(strati):
 def main():
     settori()
     catalogo = leggi_testi("strati.toml")
+    en = leggi_testi("strati_en.toml", lang="en")
     catalogo["centro"] = list(raster_web.CENTRO)
     catalogo["famiglie"] = catalogo.pop("famiglia", [])
     catalogo["tabelle"] = catalogo.pop("tabella", [])
     catalogo["verifiche"] = catalogo.pop("verifica", [])
+
+    assert len(en["mancano"]) == len(catalogo["mancano"]), "strati_en.toml: mancano diverso"
+    catalogo["mancano_en"] = [[m[0], t, p] for m, (t, p) in zip(catalogo["mancano"], en["mancano"])]
+
+    en_gruppi = {g["id"]: g for g in en["gruppi"]}
+    assert set(en_gruppi) == {g["id"] for g in catalogo["gruppi"]}, "strati_en.toml: gruppi diversi"
+    for g in catalogo["gruppi"]:
+        g["titolo_en"] = en_gruppi[g["id"]]["titolo"]
+        g["testo_en"] = en_gruppi[g["id"]].get("testo", "")
+
+    en_fam = {f["id"]: f for f in en["famiglia"]}
+    assert set(en_fam) == {f["id"] for f in catalogo["famiglie"]}, "strati_en.toml: famiglie diverse"
+    for f in catalogo["famiglie"]:
+        f["breve_en"] = en_fam[f["id"]]["breve"]
+
+    assert len(en["verifica"]) == len(catalogo["verifiche"]), "strati_en.toml: verifiche diverse"
+    for v, v_en in zip(catalogo["verifiche"], en["verifica"]):
+        for k in ("che", "contro", "scarto", "errore", "nota"):
+            if k in v_en:
+                v[f"{k}_en"] = v_en[k]
+
+    en_tabelle = {t["id"]: t for t in en["tabella"]}
+    assert set(en_tabelle) == {t["id"] for t in catalogo["tabelle"]}, "strati_en.toml: tabelle diverse"
     for tabella in catalogo["tabelle"]:
+        fondi_en(tabella, en_tabelle[tabella["id"]])
         descrivi_file(tabella)
-    strati = [
-        x for s in catalogo.pop("strato") for x in (burrasche(s) if s.get("modello") == "burrasche" else [s])
-    ]
+
+    strati_it = catalogo.pop("strato")
+    en_strati = {s["id"]: s for s in en["strato"]}
+    assert set(en_strati) == {s["id"] for s in strati_it}, "strati_en.toml: strati diversi"
+    en_burrasche = en["burrasche"]
+
+    strati = []
+    for s in strati_it:
+        if s.get("modello") == "burrasche":
+            strati.extend(burrasche(s, en_strati[s["id"]], en_burrasche))
+        else:
+            fondi_en(s, en_strati[s["id"]])
+            strati.append(s)
+
     for strato in strati:
         if "mappa" in strato:
             disegna(strato, catalogo["daltonici"])

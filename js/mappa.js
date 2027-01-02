@@ -1,10 +1,30 @@
 /* La mappa: sfondi, comandi, inquadrature e segni. */
 
-import { $, $$, annuncia, avviso, calmo, copia, leggi, num, telefono } from './comuni.js';
-import { SFONDI, VICINO, coloriNomi, creaStile, descrivi, tesseraFondale, tesseraFoto } from './stile-mappa.js';
+import { $, $$, annuncia, ascolta, avviso, calmo, copia, leggi, num, telefono } from './comuni.js';
+import { inInglese } from './lingua.js';
+import {
+  SFONDI,
+  VICINO,
+  coloriNomi,
+  creaStile,
+  descrivi,
+  fontiStile,
+  tesseraFondale,
+  tesseraFoto,
+  testoNomeToponimo,
+  testoSenzaFoto,
+} from './stile-mappa.js';
 
 export let mappa;
 export let sfondo = 'satellite';
+let aggiornaAttrib = () => {};
+
+export function aggiornaFonte(id, testo) {
+  const src = mappa?.getSource(id);
+  if (!src) return;
+  src.attribution = testo;
+  aggiornaAttrib();
+}
 
 /* Spazio della mappa coperto da pannello e legenda: le inquadrature centrano quello che si vede davvero. */
 export function margini() {
@@ -67,9 +87,20 @@ export function segnala(dove) {
   const luoghi = !dove ? [] : Array.isArray(dove[0]) ? dove : [dove],
     nomi = luoghi.map((l) => l[2]).filter(Boolean),
     /* Il nome sul segno sostituisce quello della mappa, se e' lo stesso. */
-    visibile = nomi.length ? ['case', ['in', ['get', 'nome'], ['literal', nomi]], 0, 1] : 1;
+    visibile = nomi.length
+      ? [
+          'case',
+          [
+            'any',
+            ['in', ['get', 'nome'], ['literal', nomi]],
+            ['in', ['coalesce', ['get', 'nome_en'], ['get', 'nome']], ['literal', nomi]],
+          ],
+          0,
+          1,
+        ]
+      : 1;
   for (const { id, type } of mappa.getStyle().layers)
-    if (/^(nomi|punti)-luogo/.test(id))
+    if (/^(nomi-|punti-luogo)/.test(id))
       for (const p of type === 'symbol' ? ['text-opacity'] : ['circle-opacity', 'circle-stroke-opacity'])
         mappa.setPaintProperty(id, p, visibile);
   segni = luoghi.map(([lon, lat, nome]) => {
@@ -125,11 +156,24 @@ function comandi(vista) {
     io: () => trovami(),
   };
   $('#comandi').onclick = (e) => fai[e.target.closest('button')?.dataset.fai]?.();
+  const schermoLabel = () => {
+    const pieno = !!document.fullscreenElement;
+    return inInglese()
+      ? pieno
+        ? 'Exit full screen'
+        : 'Full screen'
+      : pieno
+        ? 'Esci da schermo intero'
+        : 'Schermo intero';
+  };
   document.addEventListener('fullscreenchange', () => {
     const pieno = !!document.fullscreenElement,
-      testo = pieno ? 'Esci da schermo intero' : 'Schermo intero';
+      testo = schermoLabel();
     $('use', schermo).setAttribute('href', `grafica/icone.svg#${pieno ? 'minimize' : 'maximize'}`);
     schermo.ariaLabel = schermo.title = testo;
+  });
+  ascolta('lingua', () => {
+    schermo.ariaLabel = schermo.title = schermoLabel();
   });
   $('#sfondi').onclick = (e) => {
     const b = e.target.closest('button');
@@ -145,13 +189,18 @@ async function condividi() {
     } catch {
       /* chi chiude il pannello di condivisione non ha sbagliato niente */
     }
-  } else copia(location.href, 'Indirizzo copiato: apre la mappa così come la vedi.');
+  } else
+    copia(
+      location.href,
+      inInglese() ? 'Link copied: opens the map just as you see it.' : 'Indirizzo copiato: apre la mappa così come la vedi.',
+    );
 }
 
 let io;
 function trovami() {
-  if (!navigator.geolocation) return avviso('Il browser non può dire dove sei.');
-  avviso('Cerco la tua posizione…');
+  if (!navigator.geolocation)
+    return avviso(inInglese() ? 'Your browser cannot report your location.' : 'Il browser non può dire dove sei.');
+  avviso(inInglese() ? 'Looking up your location…' : 'Cerco la tua posizione…');
   navigator.geolocation.getCurrentPosition(
     ({ coords: c }) => {
       avviso('');
@@ -164,9 +213,19 @@ function trovami() {
       io.setLngLat(qui).addTo(mappa);
       const vicino = Math.abs(qui[0] - 12.46) < 0.35 && Math.abs(qui[1] - 37.86) < 0.3;
       if (vicino) vola([...qui, 15]);
-      else avviso('Sei lontano dallo Stagnone: la mappa resta dov’è.');
+      else
+        avviso(
+          inInglese()
+            ? 'You are far from the Stagnone: the map stays put.'
+            : 'Sei lontano dallo Stagnone: la mappa resta dov’è.',
+        );
     },
-    () => avviso('Posizione non disponibile. Controlla il permesso nel browser.'),
+    () =>
+      avviso(
+        inInglese()
+          ? 'Location unavailable. Check browser permissions.'
+          : 'Posizione non disponibile. Controlla il permesso nel browser.',
+      ),
     { enableHighAccuracy: true, timeout: 10000 },
   );
 }
@@ -185,6 +244,21 @@ function coordinate() {
   mappa.addControl({ onAdd: () => e, onRemove: () => e.remove() }, 'bottom-right');
 }
 
+const localeMappa = () =>
+  inInglese()
+    ? {
+        'Map.Title': 'Map of the Stagnone of Marsala',
+        'AttributionControl.ToggleAttribution': 'Toggle map attributions',
+        'Popup.Close': 'Close',
+        'CooperativeGesturesHandler.WindowsHelpText': '',
+      }
+    : {
+        'Map.Title': 'Mappa dello Stagnone di Marsala',
+        'AttributionControl.ToggleAttribution': 'Mostra le fonti della mappa',
+        'Popup.Close': 'Chiudi',
+        'CooperativeGesturesHandler.WindowsHelpText': '',
+      };
+
 export async function creaMappa(catalogo, vista) {
   const toponimi = await leggi('dati/toponimi.geojson').catch(() => ({ type: 'FeatureCollection', features: [] }));
   maplibregl.addProtocol('foto', tesseraFoto);
@@ -200,19 +274,35 @@ export async function creaMappa(catalogo, vista) {
     dragRotate: false,
     pitchWithRotate: false,
     attributionControl: false,
-    locale: {
-      'Map.Title': 'Mappa dello Stagnone di Marsala',
-      'AttributionControl.ToggleAttribution': 'Mostra le fonti della mappa',
-      'Popup.Close': 'Chiudi',
-      'CooperativeGesturesHandler.WindowsHelpText': '',
-    },
+    locale: localeMappa(),
   });
   mappa.touchZoomRotate.disableRotation();
   mappa.keyboard.disableRotation();
-  mappa.addControl(
-    new maplibregl.AttributionControl({ compact: true, customAttribution: 'Open Stagnone' }),
-    'bottom-right',
-  );
+  const attrib = new maplibregl.AttributionControl({ compact: true, customAttribution: 'Open Stagnone' });
+  mappa.addControl(attrib, 'bottom-right');
+  aggiornaAttrib = () => attrib._updateAttributions?.();
+  ascolta('lingua', () => {
+    const loc = localeMappa();
+    Object.assign(mappa._locale, loc);
+    $('.maplibregl-ctrl-attrib-button')?.setAttribute('aria-label', loc['AttributionControl.ToggleAttribution']);
+    $$('.maplibregl-popup').forEach((p) => {
+      const b = $('.maplibregl-popup-close-button', p);
+      if (b) b.click();
+      else p.remove();
+    });
+    if (mappa.getLayer('senza-foto')) mappa.setLayoutProperty('senza-foto', 'text-field', testoSenzaFoto());
+    const campoNome = testoNomeToponimo();
+    for (const { id } of mappa.getStyle().layers)
+      if (/^nomi-/.test(id)) mappa.setLayoutProperty(id, 'text-field', campoNome);
+    const fonti = fontiStile();
+    for (const [id, testo] of Object.entries(fonti)) {
+      const src = mappa.getSource(id);
+      if (src) src.attribution = testo;
+    }
+    aggiornaAttrib();
+    queueMicrotask(aggiornaAttrib);
+    annuncia('sfondo', sfondo);
+  });
   coordinate();
   mappa.addControl(new maplibregl.ScaleControl({ maxWidth: 110 }), 'bottom-right');
   /* Le fonti aperte spingono su la legenda, che altrimenti ne coprirebbe un pezzo. */

@@ -1,7 +1,8 @@
 /* I percorsi guidati: ogni tappa muove la mappa, accende gli strati giusti e racconta una cosa sola. */
 
-import { $, BOZZA, annuncia, calmo, esc, icona, leggi } from './comuni.js';
+import { $, BOZZA, annuncia, ascolta, calmo, esc, icona, leggi } from './comuni.js';
 import { disegna } from './figure.js';
+import { aggiornaTitolo, campo, inInglese } from './lingua.js';
 import { cambiaSfondo, cosaSiVede, inquadra, mappa, segnala, sfondo, vola, zoomGiusto } from './mappa.js';
 import { apri } from './specie.js';
 import { accesi, catalogo, soltanto, strato } from './strati.js';
@@ -22,19 +23,28 @@ export async function leggiPercorsi() {
 
 const immagine = (p) => p.immagine || `grafica/percorsi/${p.id}.webp`;
 
-export function creaElenco() {
+function aggiornaElenco() {
+  const en = inInglese();
   $('#percorsi').innerHTML = percorsi
     .map(
       (p) => `<li><button data-percorso="${p.id}">
         <img src="${immagine(p)}" width="480" height="540" alt="" />
-        <span><b>${esc(p.titolo)}</b><small>${p.riservato ? 'Solo su questo computer' : `${p.tappe.length} tappe`}</small></span>
+        <span><b>${esc(campo(p, 'titolo'))}</b><small>${p.riservato ? (en ? 'Local only' : 'Solo su questo computer') : `${p.tappe.length} ${en ? 'steps' : 'tappe'}`}</small></span>
       </button></li>`,
     )
     .join('');
+}
+
+export function creaElenco() {
+  aggiornaElenco();
   $('#percorsi').onclick = (e) => {
     const b = e.target.closest('[data-percorso]');
     if (b) parti(b.dataset.percorso);
   };
+  ascolta('lingua', () => {
+    aggiornaElenco();
+    if (attuale) vai(attuale.percorso, attuale.tappa, true);
+  });
 }
 
 export const inCorso = () => attuale && `${attuale.percorso.id}.${attuale.tappa + 1}`;
@@ -63,43 +73,51 @@ export function esci(ripristina = true) {
 
 /* Due fonti diverse, sempre distinte: da dove viene l'immagine sotto e da dove vengono i fatti del testo. */
 function fonti(t) {
-  const { titolo, credito } = cosaSiVede(t.vista.length === 3 ? zoomGiusto(t.vista[2]) : 12),
+  const en = inInglese(),
+    { titolo, credito } = cosaSiVede(t.vista.length === 3 ? zoomGiusto(t.vista[2]) : 12),
     strati = (t.strati || []).map(strato).filter(Boolean),
-    voci = [`${titolo} (${credito})`, ...strati.map((s) => `${esc(s.titolo)} (${esc(s.credito || s.fonte)})`)],
-    testo = (t.fonte || []).map(([nome, url]) => (url ? `<a href="${esc(url)}">${esc(nome)}</a>` : esc(nome)));
-  return `<dl class="fonti"><div><dt>Nella mappa</dt><dd>${voci.join('<br />')}</dd></div>${
-    testo.length ? `<div><dt>Per il testo</dt><dd>${testo.join('<br />')}</dd></div>` : ''
+    voci = [
+      `${titolo} (${credito})`,
+      ...strati.map((s) => `${esc(campo(s, 'titolo'))} (${esc(campo(s, 'credito') || campo(s, 'fonte'))})`),
+    ],
+    testo = (campo(t, 'fonte') || []).map(([nome, url]) =>
+      url ? `<a href="${esc(url)}">${esc(nome)}</a>` : esc(nome),
+    );
+  return `<dl class="fonti"><div><dt>${en ? 'On the map' : 'Nella mappa'}</dt><dd>${voci.join('<br />')}</dd></div>${
+    testo.length ? `<div><dt>${en ? 'For the text' : 'Per il testo'}</dt><dd>${testo.join('<br />')}</dd></div>` : ''
   }</dl>`;
 }
 
-function vai(percorso, tappa) {
+function vai(percorso, tappa, resta = false) {
   attuale = { percorso, tappa };
-  const t = percorso.tappe[tappa],
+  const en = inInglese(),
+    t = percorso.tappe[tappa],
     quante = percorso.tappe.length,
     ultima = tappa === quante - 1,
-    s = $('#s-percorso');
+    s = $('#s-percorso'),
+    azione = campo(t, 'azione');
   if (sfondo !== (t.sfondo || 'satellite')) cambiaSfondo(t.sfondo || 'satellite');
   s.innerHTML = `<header class="copertina">
       <img src="${immagine(percorso)}" alt="" />
-      <button data-esci aria-label="Tutti i percorsi">${icona('arrow-left')}</button>
-      <p>${esc(percorso.titolo)}</p>
+      <button data-esci aria-label="${en ? 'All paths' : 'Tutti i percorsi'}">${icona('arrow-left')}</button>
+      <p>${esc(campo(percorso, 'titolo'))}</p>
     </header>
-    <ol class="passi" aria-label="Tappe">${percorso.tappe
+    <ol class="passi" aria-label="${en ? 'Steps' : 'Tappe'}">${percorso.tappe
       .map(
         (x, i) =>
-          `<li><button data-tappa="${i}" aria-label="Tappa ${i + 1}: ${esc(x.titolo)}"${i === tappa ? ' aria-current="step"' : i < tappa ? ' class="fatta"' : ''}></button></li>`,
+          `<li><button data-tappa="${i}" aria-label="${en ? 'Step' : 'Tappa'} ${i + 1}: ${esc(campo(x, 'titolo'))}"${i === tappa ? ' aria-current="step"' : i < tappa ? ' class="fatta"' : ''}></button></li>`,
       )
       .join('')}</ol>
     <div class="tappa">
-      <h1 tabindex="-1">${esc(t.titolo)}</h1>
-      <p>${esc(t.testo)}</p>
+      <h1 tabindex="-1">${esc(campo(t, 'titolo'))}</h1>
+      <p>${esc(campo(t, 'testo'))}</p>
       <figure class="figura" hidden></figure>
-      ${t.azione ? `<button class="pulsante" data-azione="${esc(t.azione[0])}" data-tema="${esc(t.azione[2])}">${esc(t.azione[1])}${icona('arrow-right')}</button>` : ''}
+      ${azione ? `<button class="pulsante" data-azione="${esc(azione[0])}" data-tema="${esc(azione[2])}">${esc(azione[1])}${icona('arrow-right')}</button>` : ''}
       ${fonti(t)}
     </div>
     <footer class="avanti">
-      <button class="pulsante" data-tappa="${tappa - 1}"${tappa ? '' : ' disabled'}>${icona('arrow-left')}Indietro</button>
-      ${ultima ? '<button class="pulsante pieno" data-esci>Fine</button>' : `<button class="pulsante pieno" data-tappa="${tappa + 1}">Avanti${icona('arrow-right')}</button>`}
+      <button class="pulsante" data-tappa="${tappa - 1}"${tappa ? '' : ' disabled'}>${icona('arrow-left')}${en ? 'Back' : 'Indietro'}</button>
+      ${ultima ? `<button class="pulsante pieno" data-esci>${en ? 'Done' : 'Fine'}</button>` : `<button class="pulsante pieno" data-tappa="${tappa + 1}">${en ? 'Next' : 'Avanti'}${icona('arrow-right')}</button>`}
     </footer>`;
   const figura = $('.figura', s);
   disegna(t.figura).then((disegno) => {
@@ -132,12 +150,15 @@ function vai(percorso, tappa) {
     $('input', c).value = Math.max(0, Math.min(100, ((e.clientX - left) / width) * 100));
     c.style.setProperty('--taglio', `${$('input', c).value}%`);
   };
-  soltanto(t.strati || []);
-  segnala(t.segno);
+  if (!resta) soltanto(t.strati || []);
+  segnala(campo(t, 'segno'));
+  aggiornaTitolo();
   /* Il pannello puo' cambiare altezza: la mappa si muove dopo, cosi' centra lo spazio che resta. */
-  const muovi = () =>
-    t.vista.length === 3 ? vola(t.vista) : inquadra(t.vista === 'laguna' ? catalogo.vista : t.vista);
-  requestAnimationFrame(() => requestAnimationFrame(muovi));
+  if (!resta) {
+    const muovi = () =>
+      t.vista.length === 3 ? vola(t.vista) : inquadra(t.vista === 'laguna' ? catalogo.vista : t.vista);
+    requestAnimationFrame(() => requestAnimationFrame(muovi));
+  }
   annuncia('percorso', inCorso());
 }
 

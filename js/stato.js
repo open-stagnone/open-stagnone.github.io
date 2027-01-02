@@ -3,6 +3,7 @@
 import { $$, ascolta } from './comuni.js';
 import { statoColori } from './contrasto.js';
 import { statoAnalisi } from './analisi.js';
+import { aggiornaTitolo } from './lingua.js';
 import { mappa, sfondo } from './mappa.js';
 import { sezione, vai } from './pannello.js';
 import { esci, inCorso, parti } from './percorsi.js';
@@ -72,11 +73,7 @@ function scrivi() {
       nuovo = dove !== null && qui !== dove;
     dove = qui;
     history[nuovo ? 'pushState' : 'replaceState'](null, '', `#${parti.join('&')}`);
-    const titolo = $$('#contenuto h1').find((h) => h.offsetParent)?.textContent;
-    document.title =
-      titolo && titolo !== 'Open Stagnone'
-        ? `${titolo} · Open Stagnone`
-        : 'Open Stagnone: mappe e dati aperti sullo Stagnone di Marsala';
+    aggiornaTitolo();
   }, 250);
 }
 

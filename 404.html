@@ -25,7 +25,25 @@
     </style>
   </head>
   <body>
-    <h1>Qui non c'è niente</h1>
-    <p>L'indirizzo è sbagliato o la pagina è stata spostata. <a href="/">Torna alla mappa</a></p>
+    <h1 id="t">Qui non c'è niente</h1>
+    <p id="p">L'indirizzo è sbagliato o la pagina è stata spostata. <a id="a" href="/">Torna alla mappa</a></p>
+    <noscript><p lang="en">Page not found. The address may be wrong or the page has moved. <a href="/?lang=en">Back to the map</a></p></noscript>
+    <script>
+      (() => {
+        let lang = new URLSearchParams(location.search).get('lang');
+        if (!lang) {
+          try {
+            lang = localStorage.getItem('open-stagnone-lingua');
+          } catch {}
+        }
+        if (lang === 'en') {
+          document.documentElement.lang = 'en';
+          document.title = 'Page not found, Open Stagnone';
+          document.getElementById('t').textContent = 'Nothing here';
+          document.getElementById('p').innerHTML =
+            'The address is wrong or the page has moved. <a id="a" href="/">Back to the map</a>';
+        }
+      })();
+    </script>
   </body>
 </html>

@@ -3,7 +3,8 @@
 import { posto, utm } from './calcoli.js';
 import { BOZZA, annuncia, ascolta, esc, leggi, leggiCompresso, num } from './comuni.js';
 import { correnti } from './correnti.js';
-import { mappa, nascondiDoppi, sfondo } from './mappa.js';
+import { campo, inInglese, traduciGeojsonProp } from './lingua.js';
+import { aggiornaFonte, mappa, nascondiDoppi, sfondo } from './mappa.js';
 import { coloriNomi } from './stile-mappa.js';
 
 export let catalogo;
@@ -71,6 +72,24 @@ function sopra(s) {
 
 const fonda = ['>=', ['get', 'p'], 5];
 const coloreLinee = (quale) => (quale === 'mappa' ? '#0a2c33' : '#ffffff');
+const nomePunto = (s) =>
+  inInglese() && s.id === 'acqua_misurata'
+    ? [
+        'match',
+        ['get', 'nome'],
+        'Nord-ovest',
+        'North-west',
+        'Nord-est',
+        'North-east',
+        'Atolli',
+        'Atolls',
+        'Riva est',
+        'East shore',
+        'Barriera',
+        'Barrier',
+        ['get', 'nome'],
+      ]
+    : ['get', 'nome'];
 
 function crea(s) {
   if (s.creato || s.tipo === 'correnti') return;
@@ -90,7 +109,11 @@ function crea(s) {
       prima,
     );
     /* Un'immagine non puo' portare la sua fonte: la porta un livello vuoto che si accende e si spegne con lei. */
-    const vuoto = { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: esc(s.credito) };
+    const vuoto = {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+      attribution: esc(campo(s, 'credito')),
+    };
     mappa.addSource(`${s.id}-credito`, vuoto);
     mappa.addLayer({ id: `${s.id}-credito`, type: 'circle', source: `${s.id}-credito` }, prima);
     /* Le isobate stanno sopra la mappa, ognuna con il suo numero. */
@@ -119,7 +142,7 @@ function crea(s) {
     }
     return;
   }
-  mappa.addSource(s.id, { type: 'geojson', data: s.file, attribution: esc(s.credito) });
+  mappa.addSource(s.id, { type: 'geojson', data: s.file, attribution: esc(campo(s, 'credito')) });
   const q = s.stile;
   /* Sotto le misure del laser, le linee di dove e' passato. */
   if (s.linee) {
@@ -173,7 +196,7 @@ function crea(s) {
       {
         minzoom: q.etichette ?? 13,
         layout: {
-          'text-field': ['get', 'nome'],
+          'text-field': nomePunto(s),
           'text-font': ['Stagnone Bold'],
           'text-size': 13,
           'text-variable-anchor': q.lato || ['top', 'bottom'],
@@ -280,18 +303,22 @@ const sfumatura = (colori) => `linear-gradient(90deg, ${colori.join(', ')})`;
    leggono in gradi, ma quello che si sa bene e' la differenza dalla laguna: l'incertezza sta accanto a lei. */
 function righello(s, { valore: v, dubbio }) {
   const scala = s.adattata || s.legenda,
-    { colori, riferimento, unita, titolo } = scala,
+    { colori, riferimento } = scala,
+    unita = campo(scala, 'unita'),
+    titolo = campo(scala, 'titolo'),
     dove = posto(v, scala) * 100,
     cifre = s.griglia.decimali,
     quanto = dubbio === null ? 0 : Math.max(dubbio, 10 ** -cifre);
   let piu = dubbio === null ? '' : ` <span>± ${num(quanto, cifre)}</span>`,
-    nota = [titolo, dubbio !== null && '± è l’intervallo al 95%'].filter(Boolean).join('; ');
+    nota = [titolo, dubbio !== null && (inInglese() ? '± is the 95% interval' : '± è l’intervallo al 95%')].filter(Boolean).join('; ');
   if (riferimento) {
     const d = v - riferimento;
     piu = '';
-    nota = `${d > 0 ? '+' : ''}${num(d, cifre)} ± ${num(quanto, cifre)} °C dalla mediana della laguna${Math.abs(d) <= dubbio ? ': non si distingue' : ''}`;
+    nota = inInglese()
+      ? `${d > 0 ? '+' : ''}${num(d, cifre)} ± ${num(quanto, cifre)} °C from lagoon median${Math.abs(d) <= dubbio ? ': indistinguishable' : ''}`
+      : `${d > 0 ? '+' : ''}${num(d, cifre)} ± ${num(quanto, cifre)} °C dalla mediana della laguna${Math.abs(d) <= dubbio ? ': non si distingue' : ''}`;
   }
-  return `<div class="voce"><p>${esc(s.titolo)}</p><b>${num(v, cifre)}${piu} ${esc(unita)}</b><small>${esc(nota)}</small>${
+  return `<div class="voce"><p>${esc(campo(s, 'titolo'))}</p><b>${num(v, cifre)}${piu} ${esc(unita)}</b><small>${esc(nota)}</small>${
     Number.isFinite(dove)
       ? `<div class="riga-colori" style="background:${sfumatura(colori)}"><i style="left:${dove}%"></i></div>`
       : ''
@@ -337,14 +364,20 @@ async function interroga(e) {
     /* Lontano dalle misure si puo' toccare la linea del passaggio. */
     if (!trovati.length && s.popup_linee) {
       const [passo] = mappa.queryRenderedFeatures(riquadro, { layers: [`${s.id}-linee`] });
-      if (passo) voci.push(`<div class="voce"><p>${s.popup_linee.replace('{data}', esc(passo.properties.data))}</p></div>`);
+      if (passo)
+        voci.push(
+          `<div class="voce"><p>${campo(s, 'popup_linee').replace('{data}', esc(traduciGeojsonProp(s.id, 'data', passo.properties.data)))}</p></div>`,
+        );
     }
     if (!trovati.length || visti.has(s.id)) continue;
     if (punti) trovati.sort((a, b) => lontano(a) - lontano(b));
     visti.add(s.id);
     const p = trovati[0].properties,
-      leggibile = (k) => (typeof p[k] === 'number' && k !== 'anno' ? num(p[k]) : esc(p[k] ?? '')),
-      testo = s.popup.replace(/\{(\w+)\}/g, (_, k) => leggibile(k)).trim();
+      leggibile = (k) =>
+        typeof p[k] === 'number' && k !== 'anno' ? num(p[k]) : esc(traduciGeojsonProp(s.id, k, p[k]) ?? ''),
+      testo = campo(s, 'popup')
+        .replace(/\{(\w+)\}/g, (_, k) => leggibile(k))
+        .trim();
     if (testo) voci.push(`<div class="voce"><p><i style="background:${esc(coloreDi(s, p))}"></i>${testo}</p></div>`);
   }
   for (const s of [...accesi].map(strato).filter((x) => x.tipo === 'raster')) {
@@ -370,5 +403,11 @@ export function avviaStrati() {
     }
     for (const s of catalogo.strati.filter((x) => x.creato && x.popup_linee))
       mappa.setPaintProperty(`${s.id}-linee`, 'line-color', coloreLinee(nuovo));
+  });
+  ascolta('lingua', () => {
+    for (const s of catalogo.strati.filter((x) => x.creato && x.tipo !== 'correnti')) {
+      aggiornaFonte(s.tipo === 'raster' ? `${s.id}-credito` : s.id, esc(campo(s, 'credito')));
+      if (s.stile?.tipo === 'circle') mappa.setLayoutProperty(`${s.id}-t`, 'text-field', nomePunto(s));
+    }
   });
 }

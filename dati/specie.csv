@@ -1,162 +1,152 @@
-nome_italiano,nome_scientifico,gruppo,osservazioni,ultimo_anno,lista_rossa_iucn,chiave_gbif,aphia_id
-Gabbiano reale,Larus michahellis,Uccelli acquatici,131,2025,LC,9413670,232052
-Fenicottero rosa,Phoenicopterus roseus,Uccelli acquatici,105,2026,LC,4352332,212708
-Garzetta,Egretta garzetta,Uccelli acquatici,92,2025,LC,2480876,159115
-Airone bianco maggiore,Ardea alba,Uccelli acquatici,74,2025,LC,9752617,
-Airone cenerino,Ardea cinerea,Uccelli acquatici,74,2025,LC,9797180,
-Chiurlo maggiore,Numenius arquata,Uccelli acquatici,68,2025,NT,2481792,159037
-Volpoca,Tadorna tadorna,Uccelli acquatici,62,2026,LC,2498009,
-Gabbiano roseo,Chroicocephalus genei,Uccelli acquatici,61,2025,,6065810,1488274
-Fraticello,Sternula albifrons,Uccelli acquatici,51,2025,LC,5789279,567480
-Piro piro piccolo,Actitis hypoleucos,Uccelli acquatici,45,2025,LC,2481800,212603
-Cormorano,Phalacrocorax carbo,Uccelli acquatici,45,2025,LC,2481890,137179
-Spatola,Platalea leucorodia,Uccelli acquatici,43,2025,LC,2480801,416678
-Cavaliere d'Italia,Himantopus himantopus,Uccelli acquatici,39,2026,LC,5229126,212609
-Pettegola,Tringa totanus,Uccelli acquatici,38,2025,LC,2481714,158970
-Germano reale,Anas platyrhynchos,Uccelli acquatici,34,2025,LC,9761484,148791
-Pantana,Tringa nebularia,Uccelli acquatici,33,2025,LC,2481726,158968
-Svasso maggiore,Podiceps cristatus,Uccelli acquatici,29,2022,LC,2482054,137182
-Voltapietre,Arenaria interpres,Uccelli acquatici,25,2026,NT,2481776,147431
-Fratino,Charadrius alexandrinus,Uccelli acquatici,25,2026,,2480311,212611
-Piovanello pancianera,Calidris alpina,Uccelli acquatici,23,2025,NT,2481759,159047
-Corriere grosso,Charadrius hiaticula,Uccelli acquatici,21,2025,LC,9566659,212619
-Pivieressa,Pluvialis squatarola,Uccelli acquatici,20,2025,VU,2480327,159137
-Gambecchio,Calidris minuta,Uccelli acquatici,17,2025,LC,2481749,212600
-Occhione,Burhinus oedicnemus,Uccelli acquatici,15,2025,LC,2482100,416696
-Folaga,Fulica atra,Uccelli acquatici,15,2025,LC,2474377,
-Gabbiano comune,Chroicocephalus ridibundus,Uccelli acquatici,13,2025,,6065824,137149
-Beccapesci,Thalasseus sandvicensis,Uccelli acquatici,13,2024,LC,2481240,413044
-Avocetta,Recurvirostra avosetta,Uccelli acquatici,12,2024,LC,2480259,212721
-Sterna comune,Sterna hirundo,Uccelli acquatici,12,2025,LC,9367409,137162
-Combattente,Calidris pugnax,Uccelli acquatici,10,2022,LC,8250742,
-Svasso piccolo,Podiceps nigricollis,Uccelli acquatici,10,2025,LC,2482065,137184
-Pavoncella,Vanellus vanellus,Uccelli acquatici,10,2025,NT,2480242,
-Chiurlo piccolo,Numenius phaeopus,Uccelli acquatici,9,2025,LC,2481784,159040
-Piro piro boschereccio,Tringa glareola,Uccelli acquatici,9,2025,LC,2481713,
-Nono,Aphanius fasciatus,Pesci,8,2025,LC,2348104,126428
-Latterino,Atherina boyeri,Pesci,7,2025,LC,2411944,272027
-Piviere dorato,Pluvialis apricaria,Uccelli acquatici,7,2022,LC,2480332,159135
-Totano moro,Tringa erythropus,Uccelli acquatici,7,2025,LC,2481725,159029
-Alzavola,Anas crecca,Uccelli acquatici,6,2024,LC,8214667,158943
-Piovanello comune,Calidris ferruginea,Uccelli acquatici,6,2022,VU,2481741,159049
-Gallinella d'acqua,Gallinula chloropus,Uccelli acquatici,6,2023,LC,5228199,
-Ostrichiere,Haematopus ostralegus,Uccelli acquatici,6,2025,NT,7788295,147436
-Fischione,Mareca penelope,Uccelli acquatici,6,2023,LC,8000602,
-Codone,Anas acuta,Uccelli acquatici,5,2025,LC,2498112,
-,Columbella rustica,Molluschi,5,1977,,4368880,139196
-Gru,Grus grus,Uccelli acquatici,5,2022,LC,2474950,
-Zafferano,Larus fuscus,Uccelli acquatici,5,2023,LC,2481174,137142
-Pittima minore,Limosa lapponica,Uccelli acquatici,5,2021,NT,2481681,159034
-Smergo minore,Mergus serrator,Uccelli acquatici,5,2022,LC,2498375,159098
-Pesce ago cavallino,Syngnathus typhle,Pesci,5,2025,LC,2332908,127393
-Tuffetto,Tachybaptus ruficollis,Uccelli acquatici,5,2025,LC,2482048,148790
-Pernice di mare,Glareola pratincola,Uccelli acquatici,4,2025,LC,2480757,212723
-Sterna maggiore,Hydroprogne caspia,Uccelli acquatici,4,2021,LC,2481236,567825
-,Parhyale plumicornis,Crostacei,4,,,4314819,102333
-Medusa luminosa,Pelagia noctiluca,Meduse e spugne,4,2014,,2264423,135305
-Mignattaio,Plegadis falcinellus,Uccelli acquatici,4,2023,LC,2480773,158977
-Airone guardabuoi,Bubulcus ibis,Uccelli acquatici,3,2026,,2480830,
-Cicogna bianca,Ciconia ciconia,Uccelli acquatici,3,2024,LC,2481912,
-Gabbiano corallino,Ichthyaetus melanocephalus,Uccelli acquatici,3,2024,,8151548,1584284
-,Parhyale aquilina,Crostacei,3,,,4314823,102331
-,Speziorchestia stephenseni,Crostacei,3,,,10505369,1328409
-Pesce ago di rio,Syngnathus abaster,Pesci,3,2025,LC,8056718,127386
-Pesce ago,Syngnathus acus,Pesci,3,2025,LC,2332927,127387
-,Antalis inaequicostata,Molluschi,2,2010,,2284994,196376
-Airone rosso,Ardea purpurea,Uccelli acquatici,2,2013,LC,2480934,
-Moriglione,Aythya ferina,Uccelli acquatici,2,2020,VU,2498255,
-Anatra muta,Cairina moschata,Uccelli acquatici,2,2022,LC,9751099,
-Piovanello maggiore,Calidris canutus,Uccelli acquatici,2,2022,NT,2481765,147433
-Gambecchio nano,Calidris temminckii,Uccelli acquatici,2,2025,LC,2481740,366591
-Mignattino,Chlidonias niger,Uccelli acquatici,2,2013,LC,2481119,137137
-Sparaglione,Diplodus annularis,Pesci,2,2025,LC,5210983,127049
-Sarago fasciato,Diplodus vulgaris,Pesci,2,2025,LC,5210979,127054
-Beccaccino,Gallinago gallinago,Uccelli acquatici,2,2016,LC,2481819,
-Sterna zampenere,Gelochelidon nilotica,Uccelli acquatici,2,2016,LC,2481263,148798
-Frullino,Lymnocryptes minimus,Uccelli acquatici,2,2019,LC,2481835,
-Canapiglia,Mareca strepera,Uccelli acquatici,2,2022,LC,9362027,
-Bavosa dalmatina,Microlipophrys dalmatinus,Pesci,2,1966,LC,7193130,712841
-,Orchestia montagui,Crostacei,2,,,4314731,103209
-,Pirenella conica,Molluschi,2,1980,LC,4363026,238094
-Ghiozzetto di Tortonese,Pomatoschistus tortonesei,Pesci,2,,VU,2379266,126932
-Orata,Sparus aurata,Pesci,2,,LC,2392508,151523
-Mestolone,Spatula clypeata,Uccelli acquatici,2,2023,LC,8332393,
-Marzaiola,Spatula querquedula,Uccelli acquatici,2,2022,LC,9274012,
-Piro piro culbianco,Tringa ochropus,Uccelli acquatici,2,2024,LC,2481728,
-Bavosa sfinge,Aidablennius sphynx,Pesci,1,1966,LC,2395596,126760
-,Antalis vulgaris,Molluschi,1,1956,,2284973,196380
-Rombo di rena,Bothus podas,Pesci,1,,LC,5213852,127129
-,Brachidontes pharaonis,Molluschi,1,2004,,4374596,140437
-Sogliola gialla,Buglossidium luteum,Pesci,1,,LC,2409909,127153
-Granchio blu,Callinectes sapidus,Crostacei,1,2023,,2225646,107379
-Dragoncello,Callionymus pusillus,Pesci,1,,LC,2386864,126794
-Cubomedusa mediterranea,Carybdea marsupialis,Meduse e spugne,1,2015,,2264711,135279
-,Chaetoceros brevis,Alghe,1,,,4275383,149291
-Capone gallinella,Chelidonichthys lucerna,Pesci,1,,LC,2336774,127262
-Cefalo dorato,Chelon auratus,Pesci,1,,NT,9466310,1044127
-Cefalo bosega,Chelon labrosus,Pesci,1,,NT,2400863,126977
-Cefalo calamita,Chelon ramada,Pesci,1,,NT,9234296,1042830
-Cefalo verzelata,Chelon saliens,Pesci,1,,NT,9420882,1042832
-Mignattino piombato,Chlidonias hybrida,Uccelli acquatici,1,2015,LC,2481121,137135
-Mignattino alibianche,Chlidonias leucopterus,Uccelli acquatici,1,2016,LC,2481120,137136
-,Chrysaora hysoscella,Meduse e spugne,1,2014,,5185425,135304
-,Clibanarius erythropus,Crostacei,1,1985,,4311752,107196
-,Conus ventricosus,Molluschi,1,1977,LC,5795736,428401
-Cassiopea mediterranea,Cotylorhiza tuberculata,Meduse e spugne,1,2016,,2264578,135297
-Spigola,Dicentrarchus labrax,Pesci,1,,NT,2394622,126975
-,Diogenes pugilator,Crostacei,1,1985,,5716791,107199
-Sarago pizzuto,Diplodus puntazzo,Pesci,1,,LC,9777888,127052
-Sarago maggiore,Diplodus sargus,Pesci,1,,LC,5210968,127053
-,Ebria tripartita,Microrganismi,1,,,3208023,118051
-,Ecrobia ventrosa,Molluschi,1,,LC,4361870,238104
-Acciuga,Engraulis encrasicolus,Pesci,1,,LC,2414031,126426
-Cernia bianca,Epinephelus aeneus,Pesci,1,2015,NT,2388415,127032
-,Fabrea salina,Microrganismi,1,,,8016603,417075
-,Fustiaria rubescens,Molluschi,1,1956,,2285047,1863095
-,Geodia cydonium,Meduse e spugne,1,,,9660034,134025
-,Gibbula ardens,Molluschi,1,1980,,5724049,141780
-,Gilvossius candidus,Crostacei,1,1985,,10710485,1398844
-Ghiozzo rasposo,Gobius bucchichi,Pesci,1,2025,LC,2376501,126885
-Ghiozzo nero,Gobius niger,Pesci,1,,LC,2375526,126892
-,Homalogastra setosa,Microrganismi,1,,,8294946,1769006
-Gabbianello,Hydrocoloeus minutus,Uccelli acquatici,1,2008,LC,6065841,567449
-,Jakoba libera,Microrganismi,1,,,3210519,118052
-Tordo verde,Labrus viridis,Pesci,1,,VU,2383648,126968
-,Liocarcinus vernalis,Crostacei,1,1985,,4307266,1750288
-Mormora,Lithognathus mormyrus,Pesci,1,,LC,2392647,127055
-,Melita palmata,Crostacei,1,2016,,2215953,102843
-,Methanohalobium evestigatum,Microrganismi,1,,,5901138,573706
-,Microdeutopus gryllotalpa,Crostacei,1,2016,,2219061,102048
-Bavosa adriatica,Microlipophrys adriaticus,Pesci,1,,LC,7193131,712838
-Cefalo,Mugil cephalus,Pesci,1,,LC,8189568,126983
-Triglia di fango,Mullus barbatus,Pesci,1,,LC,4284897,126985
-Triglia di scoglio,Mullus surmuletus,Pesci,1,,LC,2396862,126986
-Nitticora,Nycticorax nycticorax,Uccelli acquatici,1,2015,LC,2480863,
-,Opeatogenys gracilis,Pesci,1,,LC,2411555,126521
-,Orchestia mediterranea,Crostacei,1,,,10527906,103208
-Pagello fragolino,Pagellus erythrinus,Pesci,1,,LC,2392554,127060
-Gamberetto di porto,Palaemon elegans,Crostacei,1,1985,,2224979,107614
-Bavosa sanguigna,Parablennius sanguinolentus,Pesci,1,,LC,2395803,126776
-,Phorcus articulatus,Molluschi,1,1977,,8315600,689174
-Ghiozzetto marmorato,Pomatoschistus marmoratus,Pesci,1,,LC,2379295,126926
-,Pusia ebenus,Molluschi,1,1980,,9478179,1784453
-,Ruditapes decussatus,Molluschi,1,1980,,4372687,231749
-Erba da chiozzi,Ruppia cirrhosa,Piante sommerse,1,,LC,2863987,416218
-,Salaria basilisca,Pesci,1,,LC,5211365,126780
-Bavosa pavone,Salaria pavo,Pesci,1,,LC,5211367,126781
-Sardina,Sardina pilchardus,Pesci,1,,LC,2413224,126421
-Salpa,Sarpa salpa,Pesci,1,,LC,2392628,127064
-Rombo chiodato,Scophthalmus maximus,Pesci,1,,LC,2409418,127149
-Rombo liscio,Scophthalmus rhombus,Pesci,1,,LC,2409403,127150
-,Socarnes filicornis,Crostacei,1,2016,,4316181,102725
-Sogliola comune,Solea solea,Pesci,1,,DD,5214139,127160
-Papalina,Sprattus sprattus,Pesci,1,,LC,2413452,126425
-,Stephos marsalensis,Crostacei,1,,,4333649,237964
-,Steromphala adriatica,Molluschi,1,1977,,9280149,1039844
-,Symphodus cinereus,Pesci,1,,LC,2384043,273567
-Sogliola turca,Synapturichthys kleinii,Pesci,1,,DD,2410094,236492
-,Talitrus platycheles,Crostacei,1,,,10712871,1396627
-Leccia stella,Trachinotus ovatus,Pesci,1,,LC,5210674,126819
-Tracina drago,Trachinus draco,Pesci,1,,LC,2386475,127082
-Capone lira,Trigla lyra,Pesci,1,,LC,2336771,127266
-,Tritia corniculum,Molluschi,1,2010,,8492140,876831
+nome_italiano,nome_inglese,nome_scientifico,gruppo,osservazioni,ultimo_anno,lista_rossa_iucn,chiave_gbif,aphia_id,fonti
+Gabbiano reale,Yellow-legged Gull,Larus michahellis,Uccelli acquatici,126,2025,LC,9413670,232052,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; iNaturalist – Osservazioni validate nello Stagnone di Marsala (https://doi.org/10.15468/ab3s5x) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Fenicottero rosa,Greater Flamingo,Phoenicopterus roseus,Uccelli acquatici,104,2026,LC,4352332,212708,iNaturalist – Osservazioni validate nello Stagnone di Marsala (https://doi.org/10.15468/ab3s5x) ; eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; NABU|naturgucker (https://doi.org/10.15468/uc1apo) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Garzetta,Little Egret,Egretta garzetta,Uccelli acquatici,92,2025,LC,2480876,159115,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Airone bianco maggiore,Great Egret,Ardea alba,Uccelli acquatici,74,2025,LC,9752617,,Birda - Global Observation Dataset (https://doi.org/10.15468/6kud7x) ; eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; NABU|naturgucker (https://doi.org/10.15468/uc1apo) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Airone cenerino,Grey Heron,Ardea cinerea,Uccelli acquatici,74,2025,LC,9797180,,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; iNaturalist – Osservazioni validate nello Stagnone di Marsala (https://doi.org/10.15468/ab3s5x) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Chiurlo maggiore,Eurasian Curlew,Numenius arquata,Uccelli acquatici,68,2025,NT,2481792,159037,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Volpoca,Common Shelduck,Tadorna tadorna,Uccelli acquatici,62,2026,LC,2498009,,iNaturalist – Osservazioni validate nello Stagnone di Marsala (https://doi.org/10.15468/ab3s5x) ; eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Gabbiano roseo,Slender-billed Gull,Chroicocephalus genei,Uccelli acquatici,60,2025,,6065810,1488274,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; iNaturalist – Osservazioni validate nello Stagnone di Marsala (https://doi.org/10.15468/ab3s5x) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Fraticello,Little Tern,Sternula albifrons,Uccelli acquatici,51,2025,LC,5789279,567480,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; iNaturalist – Osservazioni validate nello Stagnone di Marsala (https://doi.org/10.15468/ab3s5x) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Piro piro piccolo,Common Sandpiper,Actitis hypoleucos,Uccelli acquatici,45,2025,LC,2481800,212603,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; NABU|naturgucker (https://doi.org/10.15468/uc1apo) ; iNaturalist – Osservazioni validate nello Stagnone di Marsala (https://doi.org/10.15468/ab3s5x) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Cormorano,Great Cormorant,Phalacrocorax carbo,Uccelli acquatici,45,2025,LC,2481890,137179,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; iNaturalist – Osservazioni validate nello Stagnone di Marsala (https://doi.org/10.15468/ab3s5x) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Spatola,Eurasian Spoonbill,Platalea leucorodia,Uccelli acquatici,43,2025,LC,2480801,416678,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; iNaturalist – Osservazioni validate nello Stagnone di Marsala (https://doi.org/10.15468/ab3s5x) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Cavaliere d'Italia,Black-winged Stilt,Himantopus himantopus,Uccelli acquatici,39,2026,LC,5229126,212609,iNaturalist – Osservazioni validate nello Stagnone di Marsala (https://doi.org/10.15468/ab3s5x) ; eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Pettegola,Common Redshank,Tringa totanus,Uccelli acquatici,38,2025,LC,2481714,158970,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; iNaturalist – Osservazioni validate nello Stagnone di Marsala (https://doi.org/10.15468/ab3s5x) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Germano reale,Mallard,Anas platyrhynchos,Uccelli acquatici,34,2025,LC,9761484,148791,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Pantana,Common Greenshank,Tringa nebularia,Uccelli acquatici,33,2025,LC,2481726,158968,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Svasso maggiore,Great Crested Grebe,Podiceps cristatus,Uccelli acquatici,29,2022,LC,2482054,137182,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Fratino,Kentish Plover,Charadrius alexandrinus,Uccelli acquatici,25,2026,,2480311,212611,iNaturalist – Osservazioni validate nello Stagnone di Marsala (https://doi.org/10.15468/ab3s5x) ; eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Voltapietre,Ruddy Turnstone,Arenaria interpres,Uccelli acquatici,24,2026,NT,2481776,147431,iNaturalist – Osservazioni validate nello Stagnone di Marsala (https://doi.org/10.15468/ab3s5x) ; eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Piovanello pancianera,Dunlin,Calidris alpina,Uccelli acquatici,23,2025,NT,2481759,159047,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Corriere grosso,Common Ringed Plover,Charadrius hiaticula,Uccelli acquatici,21,2025,LC,9566659,212619,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Pivieressa,Grey Plover,Pluvialis squatarola,Uccelli acquatici,20,2025,VU,2480327,159137,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Gambecchio,Little Stint,Calidris minuta,Uccelli acquatici,17,2025,LC,2481749,212600,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Occhione,Eurasian Stone-curlew,Burhinus oedicnemus,Uccelli acquatici,15,2025,LC,2482100,416696,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Folaga,Eurasian Coot,Fulica atra,Uccelli acquatici,15,2025,LC,2474377,,Birda - Global Observation Dataset (https://doi.org/10.15468/6kud7x) ; eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Beccapesci,Sandwich Tern,Thalasseus sandvicensis,Uccelli acquatici,13,2024,LC,2481240,413044,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; iNaturalist – Osservazioni validate nello Stagnone di Marsala (https://doi.org/10.15468/ab3s5x) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Gabbiano comune,Black-headed Gull,Chroicocephalus ridibundus,Uccelli acquatici,12,2025,,6065824,137149,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Avocetta,Pied Avocet,Recurvirostra avosetta,Uccelli acquatici,12,2024,LC,2480259,212721,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Sterna comune,Common Tern,Sterna hirundo,Uccelli acquatici,11,2025,LC,9367409,137162,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Combattente,Ruff,Calidris pugnax,Uccelli acquatici,10,2022,LC,8250742,,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Svasso piccolo,Black-necked Grebe,Podiceps nigricollis,Uccelli acquatici,10,2025,LC,2482065,137184,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Pavoncella,Northern Lapwing,Vanellus vanellus,Uccelli acquatici,10,2025,NT,2480242,,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Chiurlo piccolo,Whimbrel,Numenius phaeopus,Uccelli acquatici,9,2025,LC,2481784,159040,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Piro piro boschereccio,Wood Sandpiper,Tringa glareola,Uccelli acquatici,9,2025,LC,2481713,,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Nono,Mediterranean toothcarp,Aphanius fasciatus,Pesci,8,2025,LC,2348104,126428,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu) ; ARPA Sicilia – Monitoraggio acque di transizione nello Stagnone di Marsala (https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/)"
+Latterino,Big-scale sand smelt,Atherina boyeri,Pesci,7,2025,LC,2411944,272027,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu) ; ARPA Sicilia – Monitoraggio acque di transizione nello Stagnone di Marsala (https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/)"
+Piviere dorato,European Golden Plover,Pluvialis apricaria,Uccelli acquatici,7,2022,LC,2480332,159135,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Totano moro,Spotted Redshank,Tringa erythropus,Uccelli acquatici,7,2025,LC,2481725,159029,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Alzavola,Eurasian Teal,Anas crecca,Uccelli acquatici,6,2024,LC,8214667,158943,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Piovanello comune,Curlew Sandpiper,Calidris ferruginea,Uccelli acquatici,6,2022,VU,2481741,159049,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Gallinella d'acqua,Common Moorhen,Gallinula chloropus,Uccelli acquatici,6,2023,LC,5228199,,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Ostrichiere,Eurasian Oystercatcher,Haematopus ostralegus,Uccelli acquatici,6,2025,NT,7788295,147436,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Fischione,Eurasian Wigeon,Mareca penelope,Uccelli acquatici,6,2023,LC,8000602,,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; iNaturalist – Osservazioni validate nello Stagnone di Marsala (https://doi.org/10.15468/ab3s5x) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Codone,Northern Pintail,Anas acuta,Uccelli acquatici,5,2025,LC,2498112,,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Gru,Common Crane,Grus grus,Uccelli acquatici,5,2022,LC,2474950,,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Zafferano,Lesser Black-backed Gull,Larus fuscus,Uccelli acquatici,5,2023,LC,2481174,137142,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Pittima minore,Bar-tailed Godwit,Limosa lapponica,Uccelli acquatici,5,2021,NT,2481681,159034,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Smergo minore,Red-breasted Merganser,Mergus serrator,Uccelli acquatici,5,2022,LC,2498375,159098,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Pesce ago cavallino,Broadnosed pipefish,Syngnathus typhle,Pesci,5,2025,LC,2332908,127393,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu) ; ARPA Sicilia – Monitoraggio acque di transizione nello Stagnone di Marsala (https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/)"
+Tuffetto,Little Grebe,Tachybaptus ruficollis,Uccelli acquatici,5,2025,LC,2482048,148790,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Pernice di mare,Collared Pratincole,Glareola pratincola,Uccelli acquatici,4,2025,LC,2480757,212723,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Sterna maggiore,Caspian Tern,Hydroprogne caspia,Uccelli acquatici,4,2021,LC,2481236,567825,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+,,Parhyale plumicornis,Crostacei,4,,,4314819,102333,"iBOL – Codici a barre genetici da campioni dello Stagnone di Marsala (https://doi.org/10.15468/inygc6) ; INSDC – Sequenze molecolari da campioni dello Stagnone di Marsala (https://doi.org/10.15468/sbmztx) ; Amphipod species in European marine waters (https://doi.org/10.15468/bac3bs) ; Lo Brutto & Iaciofano (2018) – Revisione tassonomica, ZooKeys 754: 47–62 (https://doi.org/10.3897/zookeys.754.22884)"
+Mignattaio,Glossy Ibis,Plegadis falcinellus,Uccelli acquatici,4,2023,LC,2480773,158977,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Cicogna bianca,White Stork,Ciconia ciconia,Uccelli acquatici,3,2024,LC,2481912,,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Gabbiano corallino,Mediterranean Gull,Ichthyaetus melanocephalus,Uccelli acquatici,3,2024,,8151548,1584284,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+,,Parhyale aquilina,Crostacei,3,,,4314823,102331,"iBOL – Codici a barre genetici da campioni dello Stagnone di Marsala (https://doi.org/10.15468/inygc6) ; INSDC – Sequenze molecolari da campioni dello Stagnone di Marsala (https://doi.org/10.15468/sbmztx) ; Amphipod species in European marine waters (https://doi.org/10.15468/bac3bs) ; ENA – Sequenza COI KU565877 da Stagnone di Marsala (Iaciofano, 2017) (https://www.ebi.ac.uk/ena/browser/view/KU565877)"
+,,Speziorchestia stephenseni,Crostacei,3,,,10505369,1328409,"INSDC – Sequenze molecolari da campioni dello Stagnone di Marsala (https://doi.org/10.15468/sbmztx) ; Amphipod species in European marine waters (https://doi.org/10.15468/bac3bs) ; ENA – Sequenza COI KR827687 da Stagnone di Marsala (Iaciofano, 2016) (https://www.ebi.ac.uk/ena/browser/view/KR827687)"
+Pesce ago di rio,Black-striped pipefish,Syngnathus abaster,Pesci,3,2025,LC,8056718,127386,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu) ; ARPA Sicilia – Monitoraggio acque di transizione nello Stagnone di Marsala (https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/) ; Rete Natura 2000 – ZSC ITA010026 Fondali dell'Isola dello Stagnone (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010026)"
+Pesce ago,Greater pipefish,Syngnathus acus,Pesci,3,2025,LC,2332927,127387,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu) ; ARPA Sicilia – Monitoraggio acque di transizione nello Stagnone di Marsala (https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/)"
+Airone rosso,Purple Heron,Ardea purpurea,Uccelli acquatici,2,2013,LC,2480934,,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Moriglione,Common Pochard,Aythya ferina,Uccelli acquatici,2,2020,VU,2498255,,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Airone guardabuoi,Western Cattle Egret,Bubulcus ibis,Uccelli acquatici,2,2026,,2480830,,iNaturalist – Osservazioni validate nello Stagnone di Marsala (https://doi.org/10.15468/ab3s5x) ; eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Piovanello maggiore,Red Knot,Calidris canutus,Uccelli acquatici,2,2022,NT,2481765,147433,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Gambecchio nano,Temminck's Stint,Calidris temminckii,Uccelli acquatici,2,2025,LC,2481740,366591,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Mignattino,Black Tern,Chlidonias niger,Uccelli acquatici,2,2013,LC,2481119,137137,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Sparaglione,Annular seabream,Diplodus annularis,Pesci,2,2025,LC,5210983,127049,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu) ; ARPA Sicilia – Monitoraggio acque di transizione nello Stagnone di Marsala (https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/)"
+Sarago fasciato,Common two-banded seabream,Diplodus vulgaris,Pesci,2,2025,LC,5210979,127054,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu) ; ARPA Sicilia – Monitoraggio acque di transizione nello Stagnone di Marsala (https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/)"
+Beccaccino,Common Snipe,Gallinago gallinago,Uccelli acquatici,2,2016,LC,2481819,,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Sterna zampenere,Gull-billed Tern,Gelochelidon nilotica,Uccelli acquatici,2,2016,LC,2481263,148798,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Frullino,Jack Snipe,Lymnocryptes minimus,Uccelli acquatici,2,2019,LC,2481835,,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Canapiglia,Gadwall,Mareca strepera,Uccelli acquatici,2,2022,LC,9362027,,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+,,Orchestia montagui,Crostacei,2,,,4314731,103209,"INSDC – Sequenze molecolari da campioni dello Stagnone di Marsala (https://doi.org/10.15468/sbmztx) ; Amphipod species in European marine waters (https://doi.org/10.15468/bac3bs) ; ENA – Sequenza COI KR827690 da Stagnone di Marsala (Iaciofano, 2016) (https://www.ebi.ac.uk/ena/browser/view/KR827690)"
+,,Pirenella conica,Molluschi,2,1980,LC,4363026,238094,Barsanti et al. (2026) – Censimento malacofauna marina italiana (campioni ENEA Laguna dello Stagnone) (https://doi.org/10.17882/105381)
+Ghiozzetto di Tortonese,Tortonese's goby,Pomatoschistus tortonesei,Pesci,2,,VU,2379266,126932,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu) ; Rete Natura 2000 – ZSC ITA010026 Fondali dell'Isola dello Stagnone (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010026)"
+Orata,Gilthead seabream,Sparus aurata,Pesci,2,,LC,2392508,151523,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Mestolone,Northern Shoveler,Spatula clypeata,Uccelli acquatici,2,2023,LC,8332393,,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Marzaiola,Garganey,Spatula querquedula,Uccelli acquatici,2,2022,LC,9274012,,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Piro piro culbianco,Green Sandpiper,Tringa ochropus,Uccelli acquatici,2,2024,LC,2481728,,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+,,Antalis inaequicostata,Molluschi,1,2010,,2284994,196376,Natural History Museum Rotterdam - Specimens (https://doi.org/10.15468/kwqaay)
+Rombo di rena,Wide-eyed flounder,Bothus podas,Pesci,1,,LC,5213852,127129,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+,Pharaoh mussel,Brachidontes pharaonis,Molluschi,1,2004,,4374596,140437,Distribution of invertebrate cryptogenic and non-native species in the Mediterranean Sea (https://doi.org/10.15468/x82kjz)
+Sogliola gialla,Solenette,Buglossidium luteum,Pesci,1,,LC,2409909,127153,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Granchio blu,Atlantic blue crab,Callinectes sapidus,Crostacei,1,2023,,2225646,107379,iNaturalist – Osservazioni validate nello Stagnone di Marsala (https://doi.org/10.15468/ab3s5x) ; iNaturalist – Osservazione 174833176 nello Stagnone di Marsala (2023) (https://www.inaturalist.org/observations/174833176)
+Dragoncello,Sailfin dragonet,Callionymus pusillus,Pesci,1,,LC,2386864,126794,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+,,Chaetoceros brevis,Alghe,1,,,4275383,149291,Ocean Sampling Day (OSD) 2018 – Sequenziamento 18S rRNA nello Stagnone di Marsala (https://doi.org/10.15468/hrtf4u)
+Capone gallinella,Tub gurnard,Chelidonichthys lucerna,Pesci,1,,LC,2336774,127262,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Cefalo dorato,Golden grey mullet,Chelon auratus,Pesci,1,,NT,9466310,1044127,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Cefalo bosega,Thicklip grey mullet,Chelon labrosus,Pesci,1,,NT,2400863,126977,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Cefalo calamita,Thinlip grey mullet,Chelon ramada,Pesci,1,,NT,9234296,1042830,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Cefalo verzelata,Leaping mullet,Chelon saliens,Pesci,1,,NT,9420882,1042832,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Mignattino piombato,Whiskered Tern,Chlidonias hybrida,Uccelli acquatici,1,2015,LC,2481121,137135,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+Mignattino alibianche,White-winged Tern,Chlidonias leucopterus,Uccelli acquatici,1,2016,LC,2481120,137136,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+,,Clibanarius erythropus,Crostacei,1,1985,,4311752,107196,"NMNH Extant Specimen Records (USNM, US) (https://doi.org/10.15468/hnhrg3)"
+,Rustic dove shell,Columbella rustica,Molluschi,1,1977,,4368880,139196,Barsanti et al. (2026) – Censimento malacofauna marina italiana (campioni ENEA Laguna dello Stagnone) (https://doi.org/10.17882/105381)
+,,Conus ventricosus,Molluschi,1,1977,LC,5795736,428401,Barsanti et al. (2026) – Censimento malacofauna marina italiana (campioni ENEA Laguna dello Stagnone) (https://doi.org/10.17882/105381)
+Spigola,European seabass,Dicentrarchus labrax,Pesci,1,,NT,2394622,126975,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+,Small hermit crab,Diogenes pugilator,Crostacei,1,1985,,5716791,107199,"NMNH Extant Specimen Records (USNM, US) (https://doi.org/10.15468/hnhrg3)"
+Sarago pizzuto,Sharpsnout seabream,Diplodus puntazzo,Pesci,1,,LC,9777888,127052,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Sarago maggiore,White seabream,Diplodus sargus,Pesci,1,,LC,5210968,127053,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+,,Ebria tripartita,Microrganismi,1,,,3208023,118051,Ocean Sampling Day (OSD) 2018 – Sequenziamento 18S rRNA nello Stagnone di Marsala (https://doi.org/10.15468/hrtf4u)
+,Spire snail,Ecrobia ventrosa,Molluschi,1,,LC,4361870,238104,iBOL – Codici a barre genetici da campioni dello Stagnone di Marsala (https://doi.org/10.15468/inygc6) ; BOLD – Voucher UGSB 3038 da Stagnone di Marsala (GBMNC27114-20) (https://portal.boldsystems.org/record/GBMNC27114-20)
+Acciuga,European anchovy,Engraulis encrasicolus,Pesci,1,,LC,2414031,126426,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+,,Fabrea salina,Microrganismi,1,,,8016603,417075,Ocean Sampling Day (OSD) 2018 – Sequenziamento 18S rRNA nello Stagnone di Marsala (https://doi.org/10.15468/hrtf4u)
+,,Geodia cydonium,Meduse e spugne,1,,,9660034,134025,WoRMS – Località tipo nello Stagnone di Marsala (https://doi.org/10.15468/nmcdsv) ; WoRMS – Scheda distribuzione Stagnone di Marsala (https://www.marinespecies.org/aphia.php?p=distribution&id=851785)
+,,Gibbula ardens,Molluschi,1,1980,,5724049,141780,Barsanti et al. (2026) – Censimento malacofauna marina italiana (campioni ENEA Laguna dello Stagnone) (https://doi.org/10.17882/105381)
+,,Gilvossius candidus,Crostacei,1,1985,,10710485,1398844,"NMNH Extant Specimen Records (USNM, US) (https://doi.org/10.15468/hnhrg3)"
+Ghiozzo rasposo,Bucchich's goby,Gobius bucchichi,Pesci,1,2025,LC,2376501,126885,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu) ; ARPA Sicilia – Monitoraggio acque di transizione nello Stagnone di Marsala (https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/)"
+Ghiozzo nero,Black goby,Gobius niger,Pesci,1,,LC,2375526,126892,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+,,Homalogastra setosa,Microrganismi,1,,,8294946,1769006,Ocean Sampling Day (OSD) 2018 – Sequenziamento 18S rRNA nello Stagnone di Marsala (https://doi.org/10.15468/hrtf4u)
+,,Jakoba libera,Microrganismi,1,,,3210519,118052,Ocean Sampling Day (OSD) 2018 – Sequenziamento 18S rRNA nello Stagnone di Marsala (https://doi.org/10.15468/hrtf4u)
+Tordo verde,Green wrasse,Labrus viridis,Pesci,1,,VU,2383648,126968,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+,Grey swimming crab,Liocarcinus vernalis,Crostacei,1,1985,,4307266,1750288,"NMNH Extant Specimen Records (USNM, US) (https://doi.org/10.15468/hnhrg3)"
+Mormora,Sand steenbras,Lithognathus mormyrus,Pesci,1,,LC,2392647,127055,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+,,Melita palmata,Crostacei,1,2016,,2215953,102843,Inventory of marine amphipod species from Italian waters: an update (https://doi.org/10.15468/2u8gud)
+,,Methanohalobium evestigatum,Microrganismi,1,,,5901138,573706,Ocean Sampling Day (OSD) 2018 – Sequenziamento 16S rRNA nello Stagnone di Marsala (https://doi.org/10.15468/wxk3cn)
+,,Microdeutopus gryllotalpa,Crostacei,1,2016,,2219061,102048,Inventory of marine amphipod species from Italian waters: an update (https://doi.org/10.15468/2u8gud)
+Bavosa adriatica,Adriatic blenny,Microlipophrys adriaticus,Pesci,1,,LC,7193131,712838,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Bavosa dalmatina,Dalmatian blenny,Microlipophrys dalmatinus,Pesci,1,,LC,7193130,712841,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Cefalo,Flathead grey mullet,Mugil cephalus,Pesci,1,,LC,8189568,126983,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Triglia di fango,Red mullet,Mullus barbatus,Pesci,1,,LC,4284897,126985,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Triglia di scoglio,Striped red mullet,Mullus surmuletus,Pesci,1,,LC,2396862,126986,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Nitticora,Black-crowned Night Heron,Nycticorax nycticorax,Uccelli acquatici,1,2015,LC,2480863,,eBird – Osservazioni nello Stagnone di Marsala (https://doi.org/10.15468/aomfnb) ; Rete Natura 2000 – ZPS ITA010028 Stagnone di Marsala e Saline di Trapani (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010028)
+,Graceful clingfish,Opeatogenys gracilis,Pesci,1,,LC,2411555,126521,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu) ; Rete Natura 2000 – ZSC ITA010026 Fondali dell'Isola dello Stagnone (https://natura2000.eea.europa.eu/Natura2000/SDF.aspx?site=ITA010026)"
+,,Orchestia mediterranea,Crostacei,1,,,10527906,103208,"INSDC – Sequenze molecolari da campioni dello Stagnone di Marsala (https://doi.org/10.15468/sbmztx) ; ENA – Sequenza COI KR827689 da Stagnone di Marsala (Iaciofano, 2016) (https://www.ebi.ac.uk/ena/browser/view/KR827689)"
+Pagello fragolino,Common pandora,Pagellus erythrinus,Pesci,1,,LC,2392554,127060,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Gamberetto di porto,Rockpool prawn,Palaemon elegans,Crostacei,1,1985,,2224979,107614,"NMNH Extant Specimen Records (USNM, US) (https://doi.org/10.15468/hnhrg3)"
+Bavosa sanguigna,Rusty blenny,Parablennius sanguinolentus,Pesci,1,,LC,2395803,126776,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+,,Phorcus articulatus,Molluschi,1,1977,,8315600,689174,Barsanti et al. (2026) – Censimento malacofauna marina italiana (campioni ENEA Laguna dello Stagnone) (https://doi.org/10.17882/105381)
+Ghiozzetto marmorato,Marbled goby,Pomatoschistus marmoratus,Pesci,1,,LC,2379295,126926,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+,,Pusia ebenus,Molluschi,1,1980,,9478179,1784453,Barsanti et al. (2026) – Censimento malacofauna marina italiana (campioni ENEA Laguna dello Stagnone) (https://doi.org/10.17882/105381)
+,Grooved carpet shell,Ruditapes decussatus,Molluschi,1,1980,,4372687,231749,Barsanti et al. (2026) – Censimento malacofauna marina italiana (campioni ENEA Laguna dello Stagnone) (https://doi.org/10.17882/105381)
+Erba da chiozzi,Spiral tasselweed,Ruppia cirrhosa,Piante sommerse,1,,LC,2863987,416218,"INSDC – Sequenze molecolari da campioni dello Stagnone di Marsala (https://doi.org/10.15468/sbmztx) ; ENA – Sequenza ON527178 da Stagnone di Marsala (Bossaer et al., 2022) (https://www.ebi.ac.uk/ena/browser/view/ON527178)"
+,Basilisk blenny,Salaria basilisca,Pesci,1,,LC,5211365,126780,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Bavosa pavone,Peacock blenny,Salaria pavo,Pesci,1,,LC,5211367,126781,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Sardina,European pilchard,Sardina pilchardus,Pesci,1,,LC,2413224,126421,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Salpa,Salema,Sarpa salpa,Pesci,1,,LC,2392628,127064,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Rombo chiodato,Turbot,Scophthalmus maximus,Pesci,1,,LC,2409418,127149,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Rombo liscio,Brill,Scophthalmus rhombus,Pesci,1,,LC,2409403,127150,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+,,Socarnes filicornis,Crostacei,1,2016,,4316181,102725,Inventory of marine amphipod species from Italian waters: an update (https://doi.org/10.15468/2u8gud)
+Sogliola comune,Common sole,Solea solea,Pesci,1,,DD,5214139,127160,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Papalina,European sprat,Sprattus sprattus,Pesci,1,,LC,2413452,126425,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+,,Stephos marsalensis,Crostacei,1,,,4333649,237964,"NHM Londra – Località tipo Stagnone di Marsala (Costanzo, Campolmi & Zagami, 2000) (https://doi.org/10.5519/qd.0qqpoxhr) ; WoRMS – Località tipo Stagnone di Marsala (Costanzo et al., 2000) (https://www.marinespecies.org/aphia.php?p=taxdetails&id=237964)"
+,,Steromphala adriatica,Molluschi,1,1977,,9280149,1039844,Barsanti et al. (2026) – Censimento malacofauna marina italiana (campioni ENEA Laguna dello Stagnone) (https://doi.org/10.17882/105381)
+,Grey wrasse,Symphodus cinereus,Pesci,1,,LC,2384043,273567,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Sogliola turca,Klein's sole,Synapturichthys kleinii,Pesci,1,,DD,2410094,236492,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+,,Talitrus platycheles,Crostacei,1,,,10712871,1396627,Amphipod species in European marine waters (https://doi.org/10.15468/bac3bs)
+Leccia stella,Pompano,Trachinotus ovatus,Pesci,1,,LC,5210674,126819,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Tracina drago,Greater weever,Trachinus draco,Pesci,1,,LC,2386475,127082,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+Capone lira,Piper gurnard,Trigla lyra,Pesci,1,,LC,2336771,127266,"Battiata et al. (2026) – Inventario ittiofauna Sicilia (Univ. Palermo, Stagnone di Marsala) (https://doi.org/10.15468/jqrkgu)"
+,,Tritia corniculum,Molluschi,1,2010,,8492140,876831,"Naturhistorisches Museum Mainz, Zoological Collection (https://doi.org/10.15468/aaknqu)"

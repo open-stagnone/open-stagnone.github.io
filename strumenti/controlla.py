@@ -13,6 +13,7 @@ import hashlib
 import json
 import re
 import sys
+import tomllib
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -140,12 +141,32 @@ def file_di(strato):
     return [f for f in voci if f]
 
 
-def controlla_scheda(voce):
+def nessun_segnaposto(valore):
+    """Controlla che nessun testo abbia segnaposti <<...>> rimasti da sostituire."""
+    if isinstance(valore, str):
+        return "<<" not in valore
+    if isinstance(valore, list):
+        return all(nessun_segnaposto(v) for v in valore)
+    if isinstance(valore, dict):
+        return all(nessun_segnaposto(v) for v in valore.values())
+    return True
+
+
+def controlla_scheda(voce, locale=False):
     """Le parti facoltative della scheda tecnica: script che esistono, riferimenti con un indirizzo sicuro."""
     nome = voce["id"]
     verifica(not voce.get("codice") or (SCRIPT / voce["codice"]).is_file(), f"{nome}: script assente")
-    for testo, indirizzo in voce.get("riferimenti", []):
+    riferimenti = voce.get("riferimenti", [])
+    for testo, indirizzo in riferimenti:
         verifica(testo and indirizzo.startswith("https://"), f"{nome}: riferimento sbagliato ({indirizzo})")
+    if not locale and riferimenti:
+        rif_en = voce.get("riferimenti_en", [])
+        verifica(len(rif_en) == len(riferimenti), f"{nome}: riferimenti_en incompleti")
+        for (testo, indirizzo), (_, indirizzo_it) in zip(rif_en, riferimenti):
+            verifica(
+                testo and indirizzo.startswith("https://"),
+                f"{nome}: riferimento EN sbagliato ({indirizzo})",
+            )
 
 
 def stati():
@@ -159,9 +180,17 @@ def controlla_scheda_breve(strato):
     nome = strato["id"]
     for campo in ("variabile", "dato"):
         verifica(strato.get(campo), f"{nome}: manca {campo}")
+        verifica(strato.get(f"{campo}_en"), f"{nome}: manca {campo}_en")
     for campo in SCHEDA:
         lungo = len(strato.get(campo, ""))
         verifica(lungo <= LUNGA, f"{nome}: {campo} troppo lungo per la scheda breve ({lungo} lettere)")
+        if strato.get(campo):
+            verifica(strato.get(f"{campo}_en"), f"{nome}: manca {campo}_en")
+            lungo_en = len(strato.get(f"{campo}_en", ""))
+            verifica(
+                lungo_en <= LUNGA,
+                f"{nome}: {campo}_en troppo lungo per la scheda breve ({lungo_en} lettere)",
+            )
     verifica(
         ("incertezza" in strato) or strato["stato"] != "esplorativo" or "verifica" in strato,
         f"{nome}: esplorativo senza un numero che dica quanto",
@@ -170,12 +199,39 @@ def controlla_scheda_breve(strato):
 
 def controlla_strato(strato, locale):
     nome = strato["id"]
-    controlla_scheda(strato)
+    controlla_scheda(strato, locale=locale)
     verifica(strato.get("stato") in stati(), f"{nome}: affidabilita' sconosciuta ({strato.get('stato')})")
     if not locale:
         controlla_scheda_breve(strato)
     for campo in OBBLIGATORI:
         verifica(strato.get(campo), f"{nome}: manca {campo}")
+    if not locale:
+        verifica(nessun_segnaposto(strato), f"{nome}: segnaposto <<...>> non espanso")
+        for campo in set(OBBLIGATORI) - {"titolo", "stato"}:
+            verifica(strato.get(f"{campo}_en"), f"{nome}: manca {campo}_en")
+        if strato.get("voce"):
+            verifica(strato.get("voce_en"), f"{nome}: manca voce_en")
+        if strato.get("metodo"):
+            verifica(strato.get("metodo_en"), f"{nome}: manca metodo_en")
+        if strato.get("popup_linee"):
+            verifica(
+                isinstance(strato.get("popup_linee_en"), str) and strato.get("popup_linee_en"),
+                f"{nome}: manca popup_linee_en",
+            )
+        legenda = strato.get("legenda")
+        if legenda:
+            for k in ("titolo", "unita"):
+                if legenda.get(k):
+                    verifica(legenda.get(f"{k}_en"), f"{nome}: manca legenda.{k}_en")
+            for k in ("voci", "tacche"):
+                if legenda.get(k):
+                    vals_en = legenda.get(f"{k}_en", [])
+                    verifica(
+                        len(vals_en) == len(legenda[k]) and all(str(v) for v in vals_en),
+                        f"{nome}: manca legenda.{k}_en",
+                    )
+        if strato.get("figura", {}).get("testo"):
+            verifica(strato["figura"].get("testo_en"), f"{nome}: manca figura.testo_en")
     for f in file_di(strato):
         verifica((SITO / f).is_file(), f"{nome}: file assente {f}")
         verifica((LOCALI in f) == locale, f"{nome}: {f} sta nella cartella sbagliata")
@@ -194,6 +250,11 @@ def controlla_strato(strato, locale):
         elementi = leggi(SITO / strato["file"])["features"]
         verifica(elementi, f"{nome}: nessun elemento")
         campi = set(re.findall(r"\{(\w+)\}", strato.get("popup", "")))
+        if not locale and strato.get("popup"):
+            verifica(strato.get("popup_en"), f"{nome}: manca popup_en")
+            campi |= set(re.findall(r"\{(\w+)\}", strato.get("popup_en", "")))
+        if not locale and strato.get("popup_linee_en"):
+            campi |= set(re.findall(r"\{(\w+)\}", strato.get("popup_linee_en", "")))
         campi |= {strato["stile"]["campo"]} if strato["stile"].get("campo") else set()
         for campo in campi:
             verifica(all(campo in e["properties"] for e in elementi), f"{nome}: campo {campo} assente")
@@ -669,6 +730,8 @@ def controlla_catalogo(catalogo):
         righe = {r["id"]: r for r in csv.DictReader(f)}
     verifica(list(righe) == list(voci), "catalogo.csv: voci diverse dal sito, lancia costruisci.py")
     for nome, riga in righe.items():
+        if nome not in voci:
+            continue
         verifica(
             riga["indirizzo"].endswith("/" + voci[nome]["scarica"]),
             f"catalogo.csv: {nome}, indirizzo sbagliato",
@@ -678,6 +741,18 @@ def controlla_catalogo(catalogo):
             f"catalogo.csv: {nome}, peso diverso",
         )
     famiglie = {f["id"] for f in catalogo["famiglie"]}
+    for f in catalogo["famiglie"]:
+        verifica(f.get("breve_en"), f"famiglia {f['id']}: manca breve_en")
+    for g in catalogo["gruppi"]:
+        verifica(g.get("titolo_en") and (not g.get("testo") or g.get("testo_en")), f"gruppo {g['id']}: mancano testi EN")
+    mancano_it = catalogo.get("mancano", [])
+    mancano_en = catalogo.get("mancano_en", [])
+    verifica(len(mancano_en) == len(mancano_it), "mancano_en: numero voci diverso da mancano")
+    for (simbolo, _, _), riga_en in zip(mancano_it, mancano_en):
+        verifica(
+            len(riga_en) == 3 and riga_en[0] == simbolo and riga_en[1] and riga_en[2],
+            f"mancano_en: riga incompleta ({simbolo})",
+        )
     for s in catalogo["strati"]:
         verifica(s.get("famiglia") is None or s["famiglia"] in famiglie, f"{s['id']}: famiglia sconosciuta")
         verifica(not s.get("famiglia") or s.get("voce"), f"{s['id']}: manca il nome breve della scelta")
@@ -687,6 +762,18 @@ def controlla_catalogo(catalogo):
             v.get("che") and v.get("contro") and v.get("errore"),
             f"verifiche: riga incompleta ({v.get('che')})",
         )
+        verifica(
+            v.get("che_en") and v.get("contro_en") and v.get("errore_en"),
+            f"verifiche: riga EN incompleta ({v.get('che')})",
+        )
+        if v.get("scarto"):
+            verifica(v.get("scarto_en"), f"verifiche: manca scarto_en ({v.get('che')})")
+        if v.get("nota"):
+            verifica(v.get("nota_en"), f"verifiche: manca nota_en ({v.get('che')})")
+    verifica(
+        nessun_segnaposto([catalogo.get("gruppi"), catalogo.get("famiglie"), catalogo.get("verifiche"), mancano_en]),
+        "catalogo: segnaposto <<...>> non espanso",
+    )
 
 
 def controlla_costa():
@@ -797,10 +884,21 @@ def controlla_burrasche(catalogo):
         verifica(
             g["id"] == "limpida" or forza in s["breve"], f"burrasche: {g['id']}, vento diverso dalla tabella"
         )
+        forza_en = f"{float(g['vento_ms']):.0f} m/s"
+        verifica(
+            g["id"] == "limpida" or forza_en in s.get("breve_en", ""),
+            f"burrasche: {g['id']}, vento EN diverso dalla tabella",
+        )
         verifica(
             g["scena"] in s["fonte"] and g["giorno"][:4] in s["credito"],
             f"burrasche: {g['id']}, fonte sbagliata",
         )
+        verifica(
+            g["scena"] in s.get("fonte_en", "") and g["giorno"][:4] in s.get("credito_en", ""),
+            f"burrasche: {g['id']}, fonte EN sbagliata",
+        )
+        for k in ("titolo_en", "voce_en", "testo_en", "immagine_en", "periodo_en"):
+            verifica(s.get(k), f"burrasche: {g['id']}, manca {k}")
 
 
 def controlla_versione(catalogo):
@@ -841,11 +939,14 @@ def controlla_percorsi(percorsi, strati):
     specie = set(leggi(DATI / "foto" / "crediti.json"))
     for percorso in percorsi:
         nome = f"percorso {percorso['id']}"
+        verifica(percorso.get("titolo_en") and percorso.get("breve_en"), f"{nome}: mancano titolo_en o breve_en")
+        verifica(nessun_segnaposto(percorso), f"{nome}: segnaposto <<...>> non espanso")
         verifica(
             (SITO / "grafica" / "percorsi" / f"{percorso['id']}.webp").is_file(), f"{nome}: manca l'immagine"
         )
         for k, tappa in enumerate(percorso["tappe"], 1):
             verifica(tappa.get("titolo") and tappa.get("testo"), f"{nome}, tappa {k}: manca il testo")
+            verifica(tappa.get("titolo_en") and tappa.get("testo_en"), f"{nome}, tappa {k}: manca il testo EN")
             vista = tappa.get("vista")
             punto = isinstance(vista, list) and len(vista) == 3  # longitudine, latitudine e zoom
             riquadro = isinstance(vista, list) and [len(a) for a in vista if isinstance(a, list)] == [2, 2]
@@ -853,8 +954,112 @@ def controlla_percorsi(percorsi, strati):
             ignoti = set(tappa.get("strati", [])) - strati
             verifica(not ignoti, f"{nome}, tappa {k}: strati non pubblici {sorted(ignoti)}")
             verifica(tappa.get("fonte") or tappa.get("azione"), f"{nome}, tappa {k}: manca la fonte")
-            if tappa.get("figura"):
-                controlla_figura(tappa["figura"], f"{nome}, tappa {k}", specie)
+            if tappa.get("fonte"):
+                fonte_en = tappa.get("fonte_en", [])
+                verifica(
+                    len(fonte_en) == len(tappa["fonte"])
+                    and all(len(a) == 2 and a[0] and a[1] == b[1] for a, b in zip(fonte_en, tappa["fonte"])),
+                    f"{nome}, tappa {k}: fonte_en incompleta",
+                )
+            if tappa.get("azione"):
+                azione_en = tappa.get("azione_en", [])
+                verifica(
+                    len(azione_en) == len(tappa["azione"])
+                    and len(azione_en) >= 2
+                    and azione_en[0] == tappa["azione"][0]
+                    and bool(azione_en[1])
+                    and azione_en[2:] == tappa["azione"][2:],
+                    f"{nome}, tappa {k}: azione_en incompleta",
+                )
+            if tappa.get("segno"):
+                verifica(tappa.get("segno_en"), f"{nome}, tappa {k}: manca segno_en")
+            figura = tappa.get("figura")
+            if figura:
+                controlla_figura(figura, f"{nome}, tappa {k}", specie)
+                if figura.get("testo"):
+                    verifica(figura.get("testo_en"), f"{nome}, tappa {k}: manca figura.testo_en")
+                for lato in ("prima", "dopo"):
+                    if figura.get(lato, {}).get("testo"):
+                        verifica(
+                            figura[lato].get("testo_en"),
+                            f"{nome}, tappa {k}: manca figura.{lato}.testo_en",
+                        )
+                if figura.get("tipo") in ("giornata", "ettari", "salepunti", "gruppi"):
+                    verifica(figura.get("valori_en"), f"{nome}, tappa {k}: manca figura.valori_en")
+
+
+def controlla_toponimi():
+    """Ogni toponimo in mappa ha anche nome_en."""
+    elementi = leggi(DATI / "toponimi.geojson").get("features", [])
+    verifica(elementi, "toponimi.geojson: nessun elemento")
+    for e in elementi:
+        props = e.get("properties", {})
+        verifica(props.get("nome") and props.get("nome_en"), f"toponimi.geojson: manca nome_en ({props.get('nome')})")
+
+
+def controlla_specie():
+    """Parita' tra specie.json, specie.csv, foto/crediti.json e latini del percorso natura."""
+    dati_specie = leggi(DATI / "specie.json")
+    voci = dati_specie if isinstance(dati_specie, list) else dati_specie.get("specie", [])
+    verifica(voci, "specie.json: vuoto")
+    crediti = leggi(DATI / "foto" / "crediti.json")
+    per_latino = {}
+    for s in voci:
+        latino = s.get("latino")
+        verifica(latino, "specie.json: voce senza latino")
+        verifica(
+            isinstance(s.get("nome_en"), str) and (not s.get("nome") or bool(s.get("nome_en"))),
+            f"specie.json: {latino}, manca nome_en",
+        )
+        per_latino[latino] = s
+        fonti = s.get("fonti", [])
+        verifica(isinstance(fonti, list) and fonti, f"specie.json: {latino}, manca fonti")
+        for f in fonti:
+            verifica(
+                isinstance(f, dict)
+                and f.get("titolo")
+                and f.get("titolo_en")
+                and str(f.get("url", "")).startswith("https://"),
+                f"specie.json: {latino}, fonte incompleta ({f})",
+            )
+        if s.get("foto"):
+            verifica(
+                isinstance(s["foto"], list) and len(s["foto"]) == 4,
+                f"specie.json: {latino}, formato foto non valido ({s['foto']})",
+            )
+            verifica(
+                latino in crediti and s["foto"] == crediti[latino],
+                f"specie.json: {latino} foto non allineata a crediti.json",
+            )
+            p_foto = DATI / "foto" / s["foto"][0]
+            verifica(
+                p_foto.is_file() and p_foto.suffix == ".webp",
+                f"specie.json: {latino}, file foto mancante ({s['foto']})",
+            )
+    for latino in crediti:
+        if latino in per_latino:
+            verifica(per_latino[latino].get("foto"), f"specie.json: {latino} sta in crediti.json ma ha foto null")
+
+    csv_path = DATI / "specie.csv"
+    verifica(csv_path.is_file(), "specie.csv: file assente")
+    if csv_path.is_file():
+        with open(csv_path, encoding="utf-8", newline="") as f:
+            righe = list(csv.DictReader(f))
+        csv_counts = {r["nome_scientifico"]: int(r["osservazioni"]) for r in righe}
+        json_counts = {lat: int(s["n"]) for lat, s in per_latino.items()}
+        verifica(
+            len(righe) == len(per_latino) and csv_counts == json_counts,
+            "specie.csv: specie o conteggi diversi da specie.json",
+        )
+
+    percorsi_toml = tomllib.loads((SITO / "strumenti" / "percorsi.toml").read_text("utf-8"))
+    natura = next((p for p in percorsi_toml.get("percorso", []) if p.get("id") == "natura"), None)
+    tappe_natura = (natura or {}).get("tappa", [])
+    latini_natura = tappe_natura[3].get("figura", {}).get("latini", []) if len(tappe_natura) > 3 else []
+    verifica(latini_natura, "percorsi.toml: manca natura.4 figura.latini")
+    for lat in latini_natura:
+        verifica(lat in per_latino, f"percorsi.toml: natura.4 latino assente in specie.json ({lat})")
+        verifica(lat in crediti, f"percorsi.toml: natura.4 latino assente in crediti.json ({lat})")
 
 
 def controlla_foto():
@@ -898,6 +1103,19 @@ def main():
     for tabella in catalogo["tabelle"]:
         for campo in set(OBBLIGATORI) - {"breve", "credito"}:
             verifica(tabella.get(campo), f"{tabella['id']}: manca {campo}")
+        verifica(nessun_segnaposto(tabella), f"{tabella['id']}: segnaposto <<...>> non espanso")
+        for campo in set(OBBLIGATORI) - {"breve", "credito", "stato"}:
+            verifica(tabella.get(f"{campo}_en"), f"{tabella['id']}: manca {campo}_en")
+        for campo in SCHEDA:
+            if tabella.get(campo):
+                verifica(tabella.get(f"{campo}_en"), f"{tabella['id']}: manca {campo}_en")
+                lungo_en = len(tabella.get(f"{campo}_en", ""))
+                verifica(
+                    lungo_en <= LUNGA,
+                    f"{tabella['id']}: {campo}_en troppo lungo per la scheda breve ({lungo_en} lettere)",
+                )
+        if tabella.get("metodo"):
+            verifica(tabella.get("metodo_en"), f"{tabella['id']}: manca metodo_en")
         verifica((SITO / tabella["scarica"]).is_file(), f"{tabella['id']}: file assente")
         controlla_scheda(tabella)
 
@@ -929,6 +1147,8 @@ def main():
     controlla_burrasche(catalogo)
     controlla_versione(catalogo)
     controlla_fondale()
+    controlla_toponimi()
+    controlla_specie()
     controlla_pagina()
 
     dichiarati = CATALOGHI | {f for s in catalogo["strati"] for f in file_di(s)}

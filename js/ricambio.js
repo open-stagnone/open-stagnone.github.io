@@ -2,37 +2,70 @@
    Sono risultati di un modello, non misure: accanto a ogni numero si vede quanto cambia secondo le ipotesi provate. */
 
 import { $, $$, annuncia, ascolta, avviso, esc, leggi, leggiCompresso, num } from './comuni.js';
+import {
+  MESI,
+  MESI_EN,
+  inInglese,
+  traduciAcquaPunto,
+  traduciGiornoCorrenti,
+  traduciOpera,
+  traduciSettore,
+} from './lingua.js';
 import { sostituto } from './colori.js';
 import { correnti } from './correnti.js';
 import { mesiDelModello, portataOraria } from './grafici.js';
 import { NIENTE, VUOTA, angoliDi, cellaDi, immagineDi, segnoDi, sfuma } from './griglia.js';
-import { mappa } from './mappa.js';
+import { aggiornaFonte, mappa } from './mappa.js';
 import { sezione } from './pannello.js';
 import { altraLegenda, legenda } from './schede.js';
 import { catalogo, primoNome } from './strati.js';
 
-const MESI =
-  'gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split(' ');
+const mesiNomi = () => (inInglese() ? MESI_EN : MESI);
 const LIVELLI = ['ricambio-mappa', 'ricambio-bordi', 'ricambio-scelto', 'ricambio-cella', 'ricambio-mirino', 'ricambio-opera', 'ricambio-posto', 'ricambio-nomi'];
 const NIENTE_QUI = 255;
-const COME = { giorni: { nome: 'Giorni' }, sale: { nome: 'Sale' }, correnti: { nome: 'Correnti' }, aperture: { nome: 'Aperture' } };
+const COME = {
+  giorni: { nome: 'Giorni', nome_en: 'Days' },
+  sale: { nome: 'Sale', nome_en: 'Salinity' },
+  correnti: { nome: 'Correnti', nome_en: 'Currents' },
+  aperture: { nome: 'Aperture', nome_en: 'Openings' },
+};
 const GRANDEZZE = {
   giorni: {
     titolo: 'Giorni in laguna',
+    titolo_en: 'Days in lagoon',
     colori: ['#eef6f3', '#a9d6cb', '#57ab9f', '#1f7a74', '#0b3f4b'],
     decimali: 0,
     spiega: 'Giorni passati, in media, da quando quell’acqua è entrata dal mare.',
+    spiega_en: 'Average days since that water entered from the sea.',
     legenda: 'Giorni dall’ultimo contatto con il mare',
-    scrivi: (v) => `${num(v)} ${Math.round(v) === 1 ? 'giorno' : 'giorni'}`,
+    legenda_en: 'Days since last contact with the sea',
+    scrivi: (v) =>
+      inInglese()
+        ? `${num(v)} ${Math.round(v) === 1 ? 'day' : 'days'}`
+        : `${num(v)} ${Math.round(v) === 1 ? 'giorno' : 'giorni'}`,
   },
   sale: {
     titolo: 'Sale calcolato',
+    titolo_en: 'Computed salinity',
     colori: ['#fdf0d5', '#f6cf8e', '#e39a4b', '#b5602a', '#6b2d13'],
     decimali: 1,
     spiega: 'Salinità in psu: circa grammi di sale per chilo d’acqua.',
+    spiega_en: 'Salinity in psu: roughly grams of salt per kilo of water.',
     legenda: 'Salinità, psu: circa grammi di sale per chilo d’acqua',
+    legenda_en: 'Salinity, psu: roughly grams of salt per kilo of water',
     scrivi: (v) => `${num(v, 1)} psu`,
   },
+};
+const grandezza = (id = stato.mostra) => {
+  const g = GRANDEZZE[id];
+  return g
+    ? {
+        ...g,
+        titolo: inInglese() ? g.titolo_en : g.titolo,
+        spiega: inInglese() ? g.spiega_en : g.spiega,
+        legenda: inInglese() ? g.legenda_en : g.legenda,
+      }
+    : null;
 };
 /* Marrone e viola si distinguono anche per chi non vede il rosso o il verde. */
 const CAMBIO = ['#8a4a0b', '#dba45c', '#f1efe9', '#a99acb', '#4b2f83'];
@@ -65,6 +98,18 @@ function letto(che, mese, cella) {
 
 /* ---------- la mappa ---------- */
 
+let zoneBase = [];
+const nomiZone = () => ({
+  type: 'FeatureCollection',
+  features: zoneBase.map(({ properties: p }) => ({
+    type: 'Feature',
+    properties: { nome: traduciSettore(p.id, p.nome).nome },
+    geometry: { type: 'Point', coordinates: [p.lon, p.lat] },
+  })),
+});
+
+const creditoRicambio = () => (inInglese() ? 'Open Stagnone model' : 'Modello Open Stagnone');
+
 async function creaLivelli() {
   if (mappa.getSource('ricambio-zone')) return;
   const zone = await leggi('dati/temperatura/settori.geojson'),
@@ -72,16 +117,16 @@ async function creaLivelli() {
   if (mappa.getSource('ricambio-zone')) return;
   /* Solo i settori della laguna: il modello si ferma alle bocche. */
   zone.features = zone.features.filter((f) => f.properties.id !== 'laguna' && dati.zone.some((z) => z.id === f.properties.id));
-  const nomi = zone.features.map(({ properties: p }) => ({
-    type: 'Feature',
-    properties: { nome: p.nome },
-    geometry: { type: 'Point', coordinates: [p.lon, p.lat] },
-  }));
+  zoneBase = zone.features;
   mappa.addSource('ricambio-mappa', { type: 'image', url: NIENTE, coordinates: angoliDi(dati.griglia) });
-  mappa.addSource('ricambio-zone', { type: 'geojson', data: zone, attribution: 'Modello Open Stagnone' });
+  mappa.addSource('ricambio-zone', {
+    type: 'geojson',
+    data: zone,
+    attribution: creditoRicambio(),
+  });
   mappa.addSource('ricambio-cella', { type: 'geojson', data: VUOTA });
   mappa.addSource('ricambio-opera', { type: 'geojson', data: VUOTA });
-  mappa.addSource('ricambio-nomi', { type: 'geojson', data: { type: 'FeatureCollection', features: nomi } });
+  mappa.addSource('ricambio-nomi', { type: 'geojson', data: nomiZone() });
   const aggiungi = (id, type, source, paint, altro = {}) =>
     mappa.addLayer({ id: `ricambio-${id}`, type, source: `ricambio-${source}`, paint, ...altro }, sotto);
   aggiungi('mappa', 'raster', 'mappa', { 'raster-opacity': 0.88, 'raster-fade-duration': 0 });
@@ -149,13 +194,21 @@ async function sullaMappa() {
     });
     mappa.getSource('ricambio-opera').setData({ type: 'Feature', properties: {}, geometry: opera().dove });
     vedi(['ricambio-mappa', 'ricambio-bordi', 'ricambio-opera', 'ricambio-posto', 'ricambio-nomi']);
-    return chiaveMappa('Se si apre un passaggio', 'Quanto cambiano i giorni in laguna, luglio e agosto', CAMBIO, [-massimo, massimo], [
-      [-massimo, `+${massimo}`],
-      [0, 'uguale'],
-      [massimo, `−${massimo} giorni`],
-    ]);
+    return chiaveMappa(
+      inInglese() ? 'If a passage is opened' : 'Se si apre un passaggio',
+      inInglese()
+        ? 'Change in days in lagoon, July and August'
+        : 'Quanto cambiano i giorni in laguna, luglio e agosto',
+      CAMBIO,
+      [-massimo, massimo],
+      [
+        [-massimo, `+${massimo}`],
+        [0, inInglese() ? 'same' : 'uguale'],
+        [massimo, `−${massimo} ${inInglese() ? 'days' : 'giorni'}`],
+      ],
+    );
   }
-  const g = GRANDEZZE[mostra],
+  const g = grandezza(mostra),
     [basso, alto] = dati.mappe.campi[mostra].intervallo;
   mappa.getSource('ricambio-mappa').updateImage({
     url: immagineDi(dati.griglia, (k) => {
@@ -168,10 +221,10 @@ async function sullaMappa() {
   mappa.getSource('ricambio-cella').setData(settore ? VUOTA : segnoDi(dati.griglia, stato.dove));
   vedi(['ricambio-mappa', 'ricambio-bordi', 'ricambio-scelto', 'ricambio-cella', 'ricambio-mirino', 'ricambio-nomi']);
   const mezzo = Math.round((basso + alto) / 2);
-  chiaveMappa(`${g.titolo}, ${MESI[stato.mese - 1]} ${dati.anno}`, g.legenda, g.colori, [basso, alto], [
+  chiaveMappa(`${g.titolo}, ${mesiNomi()[stato.mese - 1]} ${dati.anno}`, g.legenda, g.colori, [basso, alto], [
     [basso, String(basso)],
     [mezzo, String(mezzo)],
-    [alto, mostra === 'giorni' ? `${alto} giorni` : `${alto} psu`],
+    [alto, mostra === 'giorni' ? `${alto} ${inInglese() ? 'days' : 'giorni'}` : `${alto} psu`],
   ]);
 }
 
@@ -181,28 +234,39 @@ const voce = (che, valore, nota) =>
   `<div><dt>${che}</dt><dd>${valore}${nota ? `<small>${nota}</small>` : ''}</dd></div>`;
 const chiave = (voci) =>
   ($('#w-chiave').innerHTML = voci.map(([segno, testo]) => `<li><i class="${segno}"></i>${esc(testo)}</li>`).join(''));
-const daA = (basso, alto, g) =>
-  num(basso, g.decimali) === num(alto, g.decimali)
+const daA = (basso, alto, g) => {
+  if (inInglese()) {
+    return num(basso, g.decimali) === num(alto, g.decimali)
+      ? `${g.scrivi(alto)} across all hypotheses`
+      : `from ${num(basso, g.decimali)} to ${g.scrivi(alto)} across hypotheses`;
+  }
+  return num(basso, g.decimali) === num(alto, g.decimali)
     ? `${g.scrivi(alto)} in tutte le ipotesi`
     : `da ${num(basso, g.decimali)} a ${g.scrivi(alto)} secondo le ipotesi`;
+};
 
 function disegnaMesi() {
-  const g = GRANDEZZE[stato.mostra],
+  const en = inInglese(),
+    mNomi = mesiNomi(),
+    g = grandezza(stato.mostra),
     z = zona(),
-    valori = z ? z[stato.mostra] : MESI.map((_, i) => letto(stato.mostra, i + 1, stato.dove.r * dati.griglia.nx + stato.dove.c)),
+    zLoc = z ? traduciSettore(z.id, z.nome, z.dove) : null,
+    valori = z ? z[stato.mostra] : mNomi.map((_, i) => letto(stato.mostra, i + 1, stato.dove.r * dati.griglia.nx + stato.dove.c)),
     basso = z?.[`${stato.mostra}_basso`],
     alto = z?.[`${stato.mostra}_alto`],
     misure = stato.mostra === 'sale' && z ? dati.misure[z.id] || [] : [],
     m = stato.mese - 1,
     [cima, fondo] = [Math.max(...valori), Math.min(...valori)],
-    nome = z ? z.nome : 'Cella scelta';
-  $('#w-luogo').textContent = z
-    ? `${z.nome}. ${z.dove}.`
-    : `Una cella di ${dati.griglia.passo} metri: ${num(stato.dove.lat, 4)} N, ${num(stato.dove.lng, 4)} E.`;
-  $('#w-valore').innerHTML = `<p><b>${g.scrivi(valori[m])}</b><span>${esc(nome)}, ${MESI[m]} ${dati.anno}</span></p><p>${
-    z ? maiuscola(daA(basso[m], alto[m], g)) : 'Calcolato con le ipotesi di riferimento'
+    nome = zLoc ? zLoc.nome : en ? 'Selected cell' : 'Cella scelta';
+  $('#w-luogo').textContent = zLoc
+    ? `${zLoc.nome}. ${zLoc.dove}.`
+    : en
+      ? `A ${dati.griglia.passo}-metre cell: ${num(stato.dove.lat, 4)} N, ${num(stato.dove.lng, 4)} E.`
+      : `Una cella di ${dati.griglia.passo} metri: ${num(stato.dove.lat, 4)} N, ${num(stato.dove.lng, 4)} E.`;
+  $('#w-valore').innerHTML = `<p><b>${g.scrivi(valori[m])}</b><span>${esc(nome)}, ${mNomi[m]} ${dati.anno}</span></p><p>${
+    z ? maiuscola(daA(basso[m], alto[m], g)) : en ? 'Computed with reference assumptions' : 'Calcolato con le ipotesi di riferimento'
   }</p>`;
-  $('#w-titolo').textContent = 'Mese per mese';
+  $('#w-titolo').textContent = en ? 'Month by month' : 'Mese per mese';
   $('#w-spiega').textContent = g.spiega;
   mesiDelModello(
     $('#w-grafico'),
@@ -213,92 +277,166 @@ function disegnaMesi() {
       misure: misure.flatMap((p) => p.sale.map((v, i) => [i + 1, v])),
       riferimento: stato.mostra === 'sale' ? dati.mare : null,
       mese: stato.mese,
-      testo: (v, i) => `${maiuscola(MESI[i - 1])}: ${g.scrivi(v)}`,
-      etichetta: esc(`${g.titolo}, ${nome}, mese per mese nel ${dati.anno}: ${valori.map((v, i) => `${MESI[i]} ${num(v, g.decimali)}`).join(', ')}`),
+      testo: (v, i) => `${maiuscola(mNomi[i - 1])}: ${g.scrivi(v)}`,
+      etichetta: esc(
+        en
+          ? `${g.titolo}, ${nome}, month by month in ${dati.anno}: ${valori.map((v, i) => `${mNomi[i]} ${num(v, g.decimali)}`).join(', ')}`
+          : `${g.titolo}, ${nome}, mese per mese nel ${dati.anno}: ${valori.map((v, i) => `${mNomi[i]} ${num(v, g.decimali)}`).join(', ')}`,
+      ),
     },
     (mese) => cambia({ mese }),
   );
   chiave([
-    ['passaggio', `${nome}, calcolato`],
-    ...(z ? [['banda', 'Quanto cambia secondo le ipotesi']] : []),
-    ...(misure.length ? [['foto', `Misurato da ARPA: ${misure.map((p) => p.nome).join(' e ')}`]] : []),
-    ...(stato.mostra === 'sale' ? [['riferimento', `Mare aperto, ${num(dati.mare, 1)}`]] : []),
+    ['passaggio', `${nome}, ${en ? 'computed' : 'calcolato'}`],
+    ...(z ? [['banda', en ? 'Range across hypotheses' : 'Quanto cambia secondo le ipotesi']] : []),
+    ...(misure.length
+      ? [
+          [
+            'foto',
+            `${en ? 'Measured by ARPA:' : 'Misurato da ARPA:'} ${misure
+              .map((p) => traduciAcquaPunto(p).nome)
+              .join(en ? ' and ' : ' e ')}`,
+          ],
+        ]
+      : []),
+    ...(stato.mostra === 'sale'
+      ? [['riferimento', `${en ? 'Open sea' : 'Mare aperto'}, ${num(dati.mare, 1)}`]]
+      : []),
   ]);
   $('#w-numeri').innerHTML =
-    voce('Il mese più alto', g.scrivi(cima), maiuscola(MESI[valori.indexOf(cima)])) +
-    voce('Il mese più basso', g.scrivi(fondo), maiuscola(MESI[valori.indexOf(fondo)]));
+    voce(en ? 'Highest month' : 'Il mese più alto', g.scrivi(cima), maiuscola(mNomi[valori.indexOf(cima)])) +
+    voce(en ? 'Lowest month' : 'Il mese più basso', g.scrivi(fondo), maiuscola(mNomi[valori.indexOf(fondo)]));
 }
 
 function disegnaCorrenti() {
-  const g = catalogo.correnti.giorni.find((x) => x.id === stato.giorno),
+  const en = inInglese(),
+    g = traduciGiornoCorrenti(catalogo.correnti.giorni.find((x) => x.id === stato.giorno)),
     netto = g.nord.reduce((a, b) => a + b, 0) / 24,
     entra = netto >= 0;
   $('#w-luogo').textContent = g.testo;
-  $('#w-valore').innerHTML = `<p><b>${num(g.velocita, 1)} cm/s</b><span>velocità media, ${esc(g.quando)}</span></p><p>${esc(g.breve)}</p>`;
-  $('#w-titolo').textContent = 'Alla Bocca Nord, ora per ora';
-  $('#w-spiega').textContent = 'Metri cubi d’acqua al secondo: sopra lo zero entrano, sotto escono. Tocca un’ora per vederla sulla mappa.';
+  $('#w-valore').innerHTML = `<p><b>${num(g.velocita, 1)} cm/s</b><span>${en ? 'mean speed' : 'velocità media'}, ${esc(g.quando)}</span></p><p>${esc(g.breve)}</p>`;
+  $('#w-titolo').textContent = en ? 'At Bocca Nord, hour by hour' : 'Alla Bocca Nord, ora per ora';
+  $('#w-spiega').textContent = en
+    ? 'Cubic metres of water per second: above zero enters, below zero exits. Tap an hour to see it on the map.'
+    : 'Metri cubi d’acqua al secondo: sopra lo zero entrano, sotto escono. Tocca un’ora per vederla sulla mappa.';
   portataOraria(
     $('#w-grafico'),
-    { valori: g.nord, etichetta: esc(`Portata alla Bocca Nord ora per ora, ${g.quando}: ${g.nord.map((v, i) => `ore ${i}, ${num(v)}`).join('; ')}`) },
+    {
+      valori: g.nord,
+      etichetta: esc(
+        en
+          ? `Flow at Bocca Nord hour by hour, ${g.quando}: ${g.nord.map((v, i) => `hour ${i}, ${num(v)}`).join('; ')}`
+          : `Portata alla Bocca Nord ora per ora, ${g.quando}: ${g.nord.map((v, i) => `ore ${i}, ${num(v)}`).join('; ')}`,
+      ),
+    },
     (ora) => correnti.allOra(ora),
   );
   chiave([
-    ['entra', 'Entra dal mare'],
-    ['esce', 'Esce verso il mare'],
+    ['entra', en ? 'Entering from the sea' : 'Entra dal mare'],
+    ['esce', en ? 'Exiting to the sea' : 'Esce verso il mare'],
   ]);
   $('#w-numeri').innerHTML =
     voce(
-      'In tutto il giorno',
-      `${num(Math.abs(netto))} m³/s ${entra ? 'in entrata' : 'in uscita'}`,
-      `Alla Bocca Nord, tolto l’andirivieni della marea. ${entra ? 'Circa altrettanta esce da sud.' : 'Circa altrettanta entra da sud.'}`,
-    ) + voce('Vento', `${num(g.vento.reduce((a, [v]) => a + v, 0) / 24, 1)} m/s`, `In media, soprattutto da ${esc(g.da)}.`);
+      en ? 'Over the whole day' : 'In tutto il giorno',
+      `${num(Math.abs(netto))} m³/s ${en ? (entra ? 'inflow' : 'outflow') : entra ? 'in entrata' : 'in uscita'}`,
+      en
+        ? `At Bocca Nord, net of tidal back-and-forth. ${entra ? 'Roughly as much exits from the south.' : 'Roughly as much enters from the south.'}`
+        : `Alla Bocca Nord, tolto l’andirivieni della marea. ${entra ? 'Circa altrettanta esce da sud.' : 'Circa altrettanta entra da sud.'}`,
+    ) +
+    voce(
+      en ? 'Wind' : 'Vento',
+      `${num(g.vento.reduce((a, [v]) => a + v, 0) / 24, 1)} m/s`,
+      en ? `On average, mainly from ${esc(g.da)}.` : `In media, soprattutto da ${esc(g.da)}.`,
+    );
 }
 
 function disegnaOpere() {
-  const o = opera(),
+  const en = inInglese(),
+    oRaw = opera(),
+    o = traduciOpera(oRaw),
     peggio = Math.max(...dati.opere.map((x) => Math.abs(x.basso)));
   $('#w-luogo').textContent = o.testo;
-  $('#w-valore').innerHTML = `<p><b>${num(o.giorni)} giorni</b><span>nel Centro, luglio e agosto ${dati.anno}</span></p><p>${
-    num(o.basso) === num(o.alto) ? 'Lo stesso in tutte le ipotesi' : `Da ${num(o.alto)} a ${num(o.basso)} secondo le ipotesi`
-  }. Oggi l’acqua lì ha ${num(dati.oggi.giorni)} giorni</p>`;
-  $('#w-titolo').textContent = 'Le prove a confronto';
-  $('#w-spiega').textContent = `Quanti giorni in meno resterebbe l’acqua nel Centro, dove ristagna di più. La riga sottile va dal risultato più basso al più alto fra ${dati.ipotesi} ipotesi.`;
+  $('#w-valore').innerHTML = `<p><b>${num(o.giorni)} ${en ? 'days' : 'giorni'}</b><span>${en ? `in the Centre, July and August ${dati.anno}` : `nel Centro, luglio e agosto ${dati.anno}`}</span></p><p>${
+    num(o.basso) === num(o.alto)
+      ? en
+        ? 'Same across all hypotheses'
+        : 'Lo stesso in tutte le ipotesi'
+      : en
+        ? `From ${num(o.alto)} to ${num(o.basso)} across hypotheses`
+        : `Da ${num(o.alto)} a ${num(o.basso)} secondo le ipotesi`
+  }. ${
+    en
+      ? `Today water there stays ${num(dati.oggi.giorni)} days`
+      : `Oggi l’acqua lì ha ${num(dati.oggi.giorni)} giorni`
+  }</p>`;
+  $('#w-titolo').textContent = en ? 'Tests compared' : 'Le prove a confronto';
+  $('#w-spiega').textContent = en
+    ? `How many fewer days water would stay in the Centre, where it stagnates most. The thin line spans from lowest to highest across ${dati.ipotesi} hypotheses.`
+    : `Quanti giorni in meno resterebbe l’acqua nel Centro, dove ristagna di più. La riga sottile va dal risultato più basso al più alto fra ${dati.ipotesi} ipotesi.`;
   $('#w-grafico').innerHTML = `<div class="opere">${dati.opere
-    .map(
-      (x) => `<button data-opera="${x.id}" aria-pressed="${x === o}"><span>${esc(x.nome)}<small>${esc(x.breve)}</small></span><b>${num(x.giorni)}</b>
-      <i class="barra"><i style="width:${((Math.abs(x.giorni) / peggio) * 100).toFixed(1)}%"></i><i class="fascia" style="left:${((Math.abs(x.alto) / peggio) * 100).toFixed(1)}%;right:${(100 - (Math.abs(x.basso) / peggio) * 100).toFixed(1)}%"></i></i></button>`,
-    )
+    .map((xRaw) => {
+      const x = traduciOpera(xRaw);
+      return `<button data-opera="${x.id}" aria-pressed="${xRaw === oRaw}"><span>${esc(x.nome)}<small>${esc(x.breve)}</small></span><b>${num(x.giorni)}</b>
+      <i class="barra"><i style="width:${((Math.abs(x.giorni) / peggio) * 100).toFixed(1)}%"></i><i class="fascia" style="left:${((Math.abs(x.alto) / peggio) * 100).toFixed(1)}%;right:${(100 - (Math.abs(x.basso) / peggio) * 100).toFixed(1)}%"></i></i></button>`;
+    })
     .join('')}</div>`;
   chiave([]);
   $('#w-numeri').innerHTML =
-    voce('Sale', `${num(o.sale, 1)} psu`, `Nel Centro, luglio e agosto. Oggi ne hanno ${num(dati.oggi.sale, 1)}, il mare ${num(dati.mare, 1)}.`) +
-    voce('Temperatura', o.temperatura === 0 ? 'Non cambia' : `${num(o.temperatura, 1)} °C`, 'L’acqua bassa prende la temperatura dell’aria in circa un giorno, prima di arrivare al centro.') +
-    (o.scavo ? voce('Da togliere', `${num(o.scavo)} m³`, 'Di fondale, solo per aprire il canale.') : '');
+    voce(
+      en ? 'Salinity' : 'Sale',
+      `${num(o.sale, 1)} psu`,
+      en
+        ? `In the Centre, July and August. Today it is ${num(dati.oggi.sale, 1)}, open sea ${num(dati.mare, 1)}.`
+        : `Nel Centro, luglio e agosto. Oggi ne hanno ${num(dati.oggi.sale, 1)}, il mare ${num(dati.mare, 1)}.`,
+    ) +
+    voce(
+      en ? 'Temperature' : 'Temperatura',
+      o.temperatura === 0 ? (en ? 'No change' : 'Non cambia') : `${num(o.temperatura, 1)} °C`,
+      en
+        ? 'Shallow water takes the air temperature within about a day, before reaching the centre.'
+        : 'L’acqua bassa prende la temperatura dell’aria in circa un giorno, prima di arrivare al centro.',
+    ) +
+    (o.scavo
+      ? voce(
+          en ? 'To be dredged' : 'Da togliere',
+          `${num(o.scavo)} m³`,
+          en ? 'Of seabed, just to open the channel.' : 'Di fondale, solo per aprire il canale.',
+        )
+      : '');
 }
 
 /* Le prove contro la realta', sempre in vista: chi legge un numero calcolato deve sapere quanto puo' sbagliare. */
 function verifiche() {
-  const { livelli, sale, temperatura, galleggianti: g } = dati.verifica;
+  const en = inInglese(),
+    { livelli, sale, temperatura, galleggianti: g } = dati.verifica;
   $('#w-verifica').innerHTML =
     voce(
-      'Livello dell’acqua',
-      `${num(livelli.verifica, 1)} cm di errore`,
-      `Dentro la laguna, in quattro giorni mai usati per tarare. Partendo dal solo mareografo di Marettimo sono ${num(livelli.intero, 1)}.`,
+      en ? 'Water level' : 'Livello dell’acqua',
+      `${num(livelli.verifica, 1)} ${en ? 'cm error' : 'cm di errore'}`,
+      en
+        ? `Inside the lagoon, across four days never used for calibration. Driven only by the Marettimo tide gauge, error is ${num(livelli.intero, 1)} cm.`
+        : `Dentro la laguna, in quattro giorni mai usati per tarare. Partendo dal solo mareografo di Marettimo sono ${num(livelli.intero, 1)}.`,
     ) +
     voce(
-      'Sale',
-      `${num(sale.errore, 1)} psu di errore`,
-      `Contro le ${sale.misure} misure di ARPA del ${dati.anno}, che però sono servite anche a scegliere le ipotesi. Scegliendo su metà dei mesi e provando sugli altri sono ${num(sale.mai_visti, 1)}. Di ARPA si conosce il mese e non il giorno: parte dell’errore è solo tempo diverso.`,
+      en ? 'Salinity' : 'Sale',
+      `${num(sale.errore, 1)} ${en ? 'psu error' : 'psu di errore'}`,
+      en
+        ? `Against ARPA’s ${sale.misure} measurements in ${dati.anno}, which were also used to choose hypotheses. Fitting on half the months and testing on the rest gives ${num(sale.mai_visti, 1)}. Only the month, not the day, is known for ARPA: part of the error is simply timing.`
+        : `Contro le ${sale.misure} misure di ARPA del ${dati.anno}, che però sono servite anche a scegliere le ipotesi. Scegliendo su metà dei mesi e provando sugli altri sono ${num(sale.mai_visti, 1)}. Di ARPA si conosce il mese e non il giorno: parte dell’errore è solo tempo diverso.`,
     ) +
     voce(
-      'Temperatura',
-      `${num(temperatura.errore, 1)} °C di errore`,
-      `Contro le stesse misure. In media ${temperatura.scarto ? `${temperatura.scarto > 0 ? '+' : ''}${num(temperatura.scarto, 1)}` : 'lo scarto è zero'}.`,
+      en ? 'Temperature' : 'Temperatura',
+      `${num(temperatura.errore, 1)} ${en ? '°C error' : '°C di errore'}`,
+      en
+        ? `Against the same measurements. On average ${temperatura.scarto ? `${temperatura.scarto > 0 ? '+' : ''}${num(temperatura.scarto, 1)}` : 'bias is zero'}.`
+        : `Contro le stesse misure. In media ${temperatura.scarto ? `${temperatura.scarto > 0 ? '+' : ''}${num(temperatura.scarto, 1)}` : 'lo scarto è zero'}.`,
     ) +
     voce(
-      'Correnti',
-      `Metà dei galleggianti entro ${num(g.mediana)} metri`,
-      `Sono ${g.quanti}, seguiti con il GPS per qualche ora l’8 e 9 luglio 2025. Li spinge soprattutto il vento: provano poco sulle correnti, che restano la parte meno sicura.`,
+      en ? 'Currents' : 'Correnti',
+      en ? `Half of drifters within ${num(g.mediana)} m` : `Metà dei galleggianti entro ${num(g.mediana)} metri`,
+      en
+        ? `${g.quanti} drifters, tracked with GPS for a few hours on 8–9 July 2025. Wind drives them most: they say little about currents, which remain the least certain part.`
+        : `Sono ${g.quanti}, seguiti con il GPS per qualche ora l’8 e 9 luglio 2025. Li spinge soprattutto il vento: provano poco sulle correnti, che restano la parte meno sicura.`,
     );
 }
 
@@ -306,15 +444,24 @@ function verifiche() {
 
 function disegna() {
   if (!pronta || !attiva) return;
-  const { mostra } = stato,
+  const en = inInglese(),
+    { mostra } = stato,
     mensile = mostra in GRANDEZZE;
   $$('#w-che button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mostra === mostra));
   $('#w-dove').hidden = mostra === 'aperture';
   $('#w-dove').innerHTML =
     mostra === 'correnti'
-      ? catalogo.correnti.giorni.map((g) => `<button data-giorno="${g.id}" aria-pressed="${g.id === stato.giorno}">${esc(g.nome)}</button>`).join('')
-      : `${typeof stato.dove === 'string' ? '' : '<button aria-pressed="true">Cella scelta</button>'}${dati.zone
-          .map((z) => `<button data-dove="${z.id}" aria-pressed="${z.id === stato.dove}">${esc(z.nome)}</button>`)
+      ? catalogo.correnti.giorni
+          .map((gRaw) => {
+            const g = traduciGiornoCorrenti(gRaw);
+            return `<button data-giorno="${g.id}" aria-pressed="${g.id === stato.giorno}">${esc(g.nome)}</button>`;
+          })
+          .join('')
+      : `${typeof stato.dove === 'string' ? '' : `<button aria-pressed="true">${en ? 'Selected cell' : 'Cella scelta'}</button>`}${dati.zone
+          .map(
+            (z) =>
+              `<button data-dove="${z.id}" aria-pressed="${z.id === stato.dove}">${esc(traduciSettore(z.id, z.nome).nome)}</button>`,
+          )
           .join('')}`;
   $('#w-quale').hidden = !mensile;
   $('#w-mese').value = stato.mese;
@@ -329,7 +476,7 @@ function cambia(nuovo) {
   disegna();
   sullaMappa().catch((errore) => {
     console.error(errore);
-    avviso('Questa mappa non è disponibile.');
+    avviso(inInglese() ? 'This map is not available.' : 'Questa mappa non è disponibile.');
   });
 }
 
@@ -338,7 +485,11 @@ export function toccoRicambio(dove) {
   if (!pronta || !(stato.mostra in GRANDEZZE)) return;
   const q = cellaDi(dati.griglia, dove);
   if (!q || letto(stato.mostra, stato.mese, q.r * dati.griglia.nx + q.c) === null)
-    return avviso('Qui il modello non calcola: tocca un punto dentro la laguna.');
+    return avviso(
+      inInglese()
+        ? 'The model does not compute here: tap a point inside the lagoon.'
+        : 'Qui il modello non calcola: tocca un punto dentro la laguna.',
+    );
   cambia({ dove: { ...q, lng: dove.lng, lat: dove.lat } });
   $('#w-dove').scrollLeft = 0;
 }
@@ -350,7 +501,11 @@ export async function entraRicambio() {
     mesi ||= new Uint8Array(await leggiCompresso(dati.mappe.file));
   } catch (errore) {
     console.error(errore);
-    return avviso('I risultati del modello non sono disponibili.');
+    return avviso(
+      inInglese()
+        ? 'Model results are not available.'
+        : 'I risultati del modello non sono disponibili.',
+    );
   }
   if (!attiva || sezione !== 'analisi') return;
   if (!COME[stato.mostra]) stato.mostra = 'giorni';
@@ -383,6 +538,18 @@ export function esciRicambio() {
   altraLegenda('analisi', '');
 }
 
+function popolaControlliRicambio() {
+  const en = inInglese();
+  $('#w-che').innerHTML = Object.entries(COME)
+    .filter(([id]) => id !== 'aperture' || !dati || dati.opere.length)
+    .map(([id, c]) => `<button data-mostra="${id}" aria-pressed="${id === stato.mostra}">${en ? c.nome_en : c.nome}</button>`)
+    .join('');
+  $('#w-mese').innerHTML = mesiNomi()
+    .map((m, i) => `<option value="${i + 1}">${maiuscola(m)}</option>`)
+    .join('');
+  $('#w-mese').value = stato.mese;
+}
+
 export function avviaRicambio({ mostra, dove, mese, giorno, opera } = {}) {
   const coordinate = dove?.split(',').map(Number);
   Object.assign(stato, {
@@ -392,10 +559,7 @@ export function avviaRicambio({ mostra, dove, mese, giorno, opera } = {}) {
     ...(giorno && { giorno }),
     ...(opera && { opera }),
   });
-  $('#w-che').innerHTML = Object.entries(COME)
-    .map(([id, c]) => `<button data-mostra="${id}" aria-pressed="false">${c.nome}</button>`)
-    .join('');
-  $('#w-mese').innerHTML = MESI.map((m, i) => `<option value="${i + 1}">${maiuscola(m)}</option>`).join('');
+  popolaControlliRicambio();
   $('#w-che').onclick = (e) => {
     const b = e.target.closest('button');
     if (b && pronta) cambia({ mostra: b.dataset.mostra });
@@ -415,6 +579,18 @@ export function avviaRicambio({ mostra, dove, mese, giorno, opera } = {}) {
     if (!attiva || stato.mostra !== 'correnti' || c.giorno === stato.giorno) return;
     stato.giorno = c.giorno;
     disegna();
+  });
+  ascolta('lingua', () => {
+    popolaControlliRicambio();
+    aggiornaFonte('ricambio-zone', creditoRicambio());
+    if (mappa.getSource('ricambio-nomi') && zoneBase.length) {
+      mappa.getSource('ricambio-nomi').setData(nomiZone());
+    }
+    if (attiva && pronta) {
+      verifiche();
+      disegna();
+      sullaMappa();
+    }
   });
   let larga = 0;
   new ResizeObserver(([{ contentRect }]) => {

@@ -1,7 +1,8 @@
 /* Le correnti animate: particelle che seguono il campo di velocita' ora per ora, in uno di tre giorni veri: brezza,
    maestrale, scirocco. Le usano lo strato delle correnti e la linguetta Ricambio dell'analisi. */
 
-import { $, annuncia, avviso, calmo, esc, leggiCompresso, num } from './comuni.js';
+import { $, annuncia, ascolta, avviso, calmo, esc, leggiCompresso, num } from './comuni.js';
+import { inInglese, traduciGiornoCorrenti, traduciVento } from './lingua.js';
 import { mappa, sfondo } from './mappa.js';
 import { accesi, catalogo, strato } from './strati.js';
 
@@ -93,16 +94,18 @@ function schermo(p) {
 }
 
 function scrivi() {
+  if (!giorno) return;
   const a = ora | 0,
     b = (a + 1) % 24,
     f = ora - a,
     [forza, da] = giorno.vento[a],
     livello = Math.round((giorno.livello[a] * (1 - f) + giorno.livello[b] * f) * 100),
-    minuti = Math.floor(f * 60);
+    minuti = Math.floor(f * 60),
+    en = inInglese();
   $('#ora').value = ora;
   $('#oratesto').innerHTML =
     `<b>${String(a).padStart(2, '0')}:${String(minuti - (minuti % 5)).padStart(2, '0')}</b>` +
-    `<span>Vento ${num(forza)} m/s da ${da}</span><span>Mare ${livello > 0 ? '+' : ''}${num(livello || 0)} cm</span>`;
+    `<span>${en ? 'Wind' : 'Vento'} ${num(forza)} m/s ${en ? 'from' : 'da'} ${traduciVento(da)}</span><span>${en ? 'Sea' : 'Mare'} ${livello > 0 ? '+' : ''}${num(livello || 0)} cm</span>`;
 }
 
 const suScuro = () => sfondo === 'satellite' || [...accesi].some((id) => strato(id).tipo === 'raster');
@@ -171,7 +174,7 @@ function passo(adesso) {
 
 function pulsante() {
   const g = $('#gioca');
-  g.ariaLabel = scorre ? 'Pausa' : 'Avvia';
+  g.ariaLabel = inInglese() ? (scorre ? 'Pause' : 'Play') : scorre ? 'Pausa' : 'Avvia';
   $('use', g).setAttribute('href', `grafica/icone.svg#${scorre ? 'pause' : 'play'}`);
 }
 
@@ -181,11 +184,18 @@ async function passaAlGiorno(id) {
     await carica(id);
   } catch (errore) {
     console.error(errore);
-    return avviso('Le correnti non sono disponibili.');
+    return avviso(inInglese() ? 'Currents are unavailable.' : 'Le correnti non sono disponibili.');
   }
   scrivi();
   ferma();
   annuncia('correnti', { giorno: giorno.id, ora });
+}
+
+function popolaGiorni() {
+  $('#quando').innerHTML = (catalogo.correnti?.giorni || [])
+    .map((g) => `<option value="${g.id}">${esc(traduciGiornoCorrenti(g).nome)}</option>`)
+    .join('');
+  if (giorno) $('#quando').value = giorno.id;
 }
 
 export const correnti = {
@@ -200,9 +210,7 @@ export const correnti = {
     ferma();
   },
   avvia() {
-    $('#quando').innerHTML = (catalogo.correnti?.giorni || [])
-      .map((g) => `<option value="${g.id}">${esc(g.nome)}</option>`)
-      .join('');
+    popolaGiorni();
     $('#quando').onchange = (e) => passaAlGiorno(e.target.value);
     $('#gioca').onclick = () => {
       scorre = !scorre;
@@ -213,6 +221,11 @@ export const correnti = {
       }
     };
     $('#ora').oninput = (e) => correnti.allOra(+e.target.value);
+    ascolta('lingua', () => {
+      popolaGiorni();
+      pulsante();
+      if (acceso) scrivi();
+    });
   },
   async mostra(si, id) {
     const prima = acceso;
@@ -223,7 +236,7 @@ export const correnti = {
       } catch (errore) {
         console.error(errore);
         acceso = false;
-        avviso('Le correnti non sono disponibili.');
+        avviso(inInglese() ? 'Currents are unavailable.' : 'Le correnti non sono disponibili.');
       }
     $('#orario').hidden = !acceso;
     document.body.classList.toggle('con-orario', acceso);

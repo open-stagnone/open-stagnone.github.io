@@ -3,6 +3,7 @@
    in riva.js e costa.js. */
 
 import { $, $$, annuncia, ascolta, avviso, esc, leggi, leggiCompresso, num } from './comuni.js';
+import { inInglese, traduciSettore } from './lingua.js';
 import { sostituto } from './colori.js';
 import { avviaAcqua, entraAcqua, esciAcqua, statoAcqua, toccoAcqua } from './acqua.js';
 import { ciclo, fascia, mappaDeiMesi, mediana, ordina, quantile, tendenza } from './calcoli.js';
@@ -25,12 +26,13 @@ import { accesi, catalogo, deviaClic, primoNome, soltanto } from './strati.js';
 
 const VUOTO = -32768;
 const PERIODI = {
-  estate: ['Luglio e agosto', [7, 8]],
-  autunno: ['Settembre–novembre', [9, 10, 11]],
-  inverno: ['Dicembre–febbraio', [12, 1, 2]],
-  primavera: ['Marzo–maggio', [3, 4, 5]],
-  anno: ['Tutto l’anno', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]],
+  estate: ['Luglio e agosto', [7, 8], 'July and August'],
+  autunno: ['Settembre–novembre', [9, 10, 11], 'September–November'],
+  inverno: ['Dicembre–febbraio', [12, 1, 2], 'December–February'],
+  primavera: ['Marzo–maggio', [3, 4, 5], 'March–May'],
+  anno: ['Tutto l’anno', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 'All year'],
 };
+const nomePeriodo = (id) => (inInglese() ? PERIODI[id][2] : PERIODI[id][0]);
 const MISURE = {
   valore: [
     'Temperatura',
@@ -51,6 +53,27 @@ const MISURE = {
     ' rispetto a tutta la laguna',
   ],
 };
+const MISURE_EN = {
+  valore: [
+    'Temperature',
+    'Surface temperature',
+    ['Within normal range', 'Warmer than usual', 'Cooler than usual'],
+    '',
+  ],
+  mare: [
+    'ΔT vs sea',
+    'Difference from the Egadi Sea',
+    ['Within normal range', 'Above usual', 'Below usual'],
+    ' relative to the Egadi Sea',
+  ],
+  laguna: [
+    'ΔT vs lagoon',
+    'Difference from the lagoon',
+    ['Within normal range', 'Above usual', 'Below usual'],
+    ' relative to the whole lagoon',
+  ],
+};
+const misura = (id) => (inInglese() ? MISURE_EN[id] : MISURE[id]);
 const RIFERIMENTO = { mare: 'egadi', laguna: 'laguna' }; // da quale zona si misura la differenza
 const COLORI = ['#1c5a9c', '#7fb0d8', '#ecebe6', '#e39a6b', '#a93a17'];
 const ESTREMO = 2; // gradi: oltre, il colore non cambia piu'
@@ -192,7 +215,11 @@ async function celleConAvviso() {
   let detto = false;
   const tra = setTimeout(() => {
     detto = true;
-    avviso('Sto scaricando i dati delle celle, un momento.');
+    avviso(
+      inInglese()
+        ? 'Downloading cell data, one moment.'
+        : 'Sto scaricando i dati delle celle, un momento.',
+    );
   }, 700);
   try {
     await caricaCelle();
@@ -235,9 +262,16 @@ function scelta() {
 
 /* ---------- testi ---------- */
 
-const DATA = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const GIORNO = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', timeZone: 'UTC' });
-const data = (i) => DATA.format(Date.parse(serie.quando[i]));
+const DATA = {
+  it: new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
+  en: new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
+};
+const GIORNO = {
+  it: new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
+  en: new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
+};
+const formattaData = (d, anno = true) => (anno ? DATA : GIORNO)[inInglese() ? 'en' : 'it'].format(Date.parse(d));
+const data = (i) => formattaData(serie.quando[i]);
 const FERMO = 21; // giorni: il controllo e' settimanale, dopo tre volte saltate va detto
 const gradi = (v, segno = stato.misura !== 'valore') => {
   const x = Math.round(v * 10) / 10 || 0; // niente meno zero
@@ -247,40 +281,61 @@ const gradi = (v, segno = stato.misura !== 'valore') => {
 const intervallo = (basso, alto) => {
   const fini = basso * alto > 0 && Math.min(Math.abs(basso), Math.abs(alto)) < 0.05,
     scrivi = (v) => (fini ? `${v > 0 ? '+' : ''}${num(v, 2)} °C` : gradi(v, true));
-  return `da ${scrivi(basso).replace(' °C', '')} a ${scrivi(alto)}`;
+  return inInglese()
+    ? `from ${scrivi(basso).replace(' °C', '')} to ${scrivi(alto)}`
+    : `da ${scrivi(basso).replace(' °C', '')} a ${scrivi(alto)}`;
 };
 const punto = ({ lng, lat }) => `${num(lat, 4)} N, ${num(lng, 4)} E`;
-const nome = (dove) => (eSettore(dove) ? settore(dove).nome : `Cella ${punto(dove)}`);
+const nome = (dove) => {
+  if (eSettore(dove)) return traduciSettore(dove, settore(dove).nome).nome;
+  return `${inInglese() ? 'Cell' : 'Cella'} ${punto(dove)}`;
+};
 
 function ultimo({ righe, atteso }) {
-  const u = righe.at(-1),
+  const en = inInglese(),
+    u = righe.at(-1),
     norma = fascia(
       righe.slice(0, -1).map((r) => r.giorno),
       righe.slice(0, -1).map((r) => r.scarto),
       atteso,
     ).reduce((a, b) => (Math.abs(b.giorno - u.giorno) < Math.abs(a.giorno - u.giorno) ? b : a)),
-    [, , [solito, sopra, sotto], rispetto] = MISURE[stato.misura],
+    [, , [solito, sopra, sotto], rispetto] = misura(stato.misura),
     giudizio = u.v > norma.alto ? sopra : u.v < norma.basso ? sotto : solito;
   $('#a-ultimo').innerHTML =
-    `<p><b>${gradi(u.v)}</b><span>${rispetto ? `${rispetto},` : ''} ${data(u.i)}, ultimo passaggio</span></p>
-    <p class="${giudizio === solito ? '' : 'fuori'}">${giudizio}: in questi giorni di solito fra ${gradi(norma.basso).replace(' °C', '')} e ${gradi(norma.alto)}</p>`;
+    `<p><b>${gradi(u.v)}</b><span>${rispetto ? `${rispetto},` : ''} ${data(u.i)}, ${en ? 'latest pass' : 'ultimo passaggio'}</span></p>
+    <p class="${giudizio === solito ? '' : 'fuori'}">${giudizio}: ${
+      en
+        ? `usually between ${gradi(norma.basso).replace(' °C', '')} and ${gradi(norma.alto)} around these dates`
+        : `in questi giorni di solito fra ${gradi(norma.basso).replace(' °C', '')} e ${gradi(norma.alto)}`
+    }</p>`;
 }
 
 /* Quanti passaggi ci sono e quando e' stata guardata l'ultima volta la fonte: chi legge deve sapere se il dato manca
    perche' c'erano nubi o perche' il controllo automatico si e' fermato. */
 function controllo() {
-  const { controllato, coperti } = serie,
+  const en = inInglese(),
+    { controllato, coperti } = serie,
     fermo = Date.now() - Date.parse(controllato) > FERMO * 864e5,
     p = $('#a-controllo');
-  $('#a-serie').textContent = `dal ${stato.dal}, da ${num(serie.quando.length)} passaggi di ${INIZI[stato.dal]}.`;
+  $('#a-serie').textContent = en
+    ? `since ${stato.dal}, from ${num(serie.quando.length)} passes of ${INIZI[stato.dal].replace(' e ', ' and ')}.`
+    : `dal ${stato.dal}, da ${num(serie.quando.length)} passaggi di ${INIZI[stato.dal]}.`;
   p.classList.toggle('fuori', fermo);
-  p.textContent = fermo
-    ? `L'ultimo controllo dell'archivio Landsat è del ${DATA.format(Date.parse(controllato))}: possono mancare passaggi più recenti.`
-    : `Archivio controllato il ${DATA.format(Date.parse(controllato))}.${
-        coperti
-          ? ` Dopo il ${GIORNO.format(Date.parse(serie.ultimo))} ${coperti === 1 ? 'un altro passaggio, coperto' : `altri ${coperti} passaggi, coperti`} da nubi.`
-          : ''
-      }`;
+  p.textContent = en
+    ? fermo
+      ? `The Landsat archive was last checked on ${formattaData(controllato)}: more recent passes may be missing.`
+      : `Archive checked on ${formattaData(controllato)}.${
+          coperti
+            ? ` After ${formattaData(serie.ultimo, false)}, ${coperti === 1 ? 'one more pass, cloud-covered' : `${coperti} more passes, cloud-covered`}.`
+            : ''
+        }`
+    : fermo
+      ? `L'ultimo controllo dell'archivio Landsat è del ${formattaData(controllato)}: possono mancare passaggi più recenti.`
+      : `Archivio controllato il ${formattaData(controllato)}.${
+          coperti
+            ? ` Dopo il ${formattaData(serie.ultimo, false)} ${coperti === 1 ? 'un altro passaggio, coperto' : `altri ${coperti} passaggi, coperti`} da nubi.`
+            : ''
+        }`;
 }
 
 /* Di quanto puo' sbagliare la correzione di un passaggio vecchio, in ognuna delle prove di taratura. Le differenze fra due
@@ -306,23 +361,37 @@ const quantoSale = (righe) =>
   );
 
 function numeri(righe, t) {
-  const s = ordina(righe.map((r) => r.v)),
+  const en = inInglese(),
+    s = ordina(righe.map((r) => r.v)),
     voce = (che, valore) => `<div><dt>${che}</dt><dd>${valore}</dd></div>`;
   $('#a-numeri').innerHTML =
-    voce('Passaggi', righe.length) +
-    voce('Mediana', gradi(quantile(s, 0.5))) +
-    voce('10°–90° percentile', `da ${gradi(quantile(s, 0.1)).replace(' °C', '')} a ${gradi(quantile(s, 0.9))}`) +
+    voce(en ? 'Passes' : 'Passaggi', righe.length) +
+    voce(en ? 'Median' : 'Mediana', gradi(quantile(s, 0.5))) +
     voce(
-      'Tendenza',
+      en ? '10th–90th percentile' : '10°–90° percentile',
+      `${en ? 'from' : 'da'} ${gradi(quantile(s, 0.1)).replace(' °C', '')} ${en ? 'to' : 'a'} ${gradi(quantile(s, 0.9))}`,
+    ) +
+    voce(
+      en ? 'Trend' : 'Tendenza',
       t
-        ? `${gradi(t.stima, true)} per decennio<small>Intervallo al 95%: ${intervallo(t.basso, t.alto)}. ${certa(t) ? `Si distingue da zero${stato.dal === '2013' ? ', ma la serie è ancora corta' : ''}.` : 'Non si distingue da zero.'}</small>`
-        : 'Troppo pochi passaggi per calcolarla',
+        ? `${gradi(t.stima, true)} ${en ? 'per decade' : 'per decennio'}<small>${en ? '95% interval:' : 'Intervallo al 95%:'} ${intervallo(t.basso, t.alto)}. ${
+            certa(t)
+              ? en
+                ? `Distinguishable from zero${stato.dal === '2013' ? ', though the series is still short' : ''}.`
+                : `Si distingue da zero${stato.dal === '2013' ? ', ma la serie è ancora corta' : ''}.`
+              : en
+                ? 'Indistinguishable from zero.'
+                : 'Non si distingue da zero.'
+          }</small>`
+        : en
+          ? 'Too few passes to compute'
+          : 'Troppo pochi passaggi per calcolarla',
     );
 }
 
 function tabella(righe) {
   $('#a-tabella').innerHTML =
-    `<thead><tr><th scope="col">Data</th><th scope="col">Landsat</th><th scope="col">°C</th></tr></thead><tbody>${[
+    `<thead><tr><th scope="col">${inInglese() ? 'Date' : 'Data'}</th><th scope="col">Landsat</th><th scope="col">°C</th></tr></thead><tbody>${[
       ...righe,
     ]
       .reverse()
@@ -344,11 +413,13 @@ function disegna() {
     !(eSettore(stato.dove) || (serie.pronta && 'k' in stato.dove))
   )
     return;
-  const q = scelta(),
-    [titolo, mesi] = PERIODI[stato.mesi],
+  const en = inInglese(),
+    q = scelta(),
+    titolo = nomePeriodo(stato.mesi),
+    mesi = PERIODI[stato.mesi][1],
     nelPeriodo = q.righe.filter((r) => mesi.includes(r.mese)),
     altri = q.righe.filter((r) => r.anno !== stato.anno),
-    che = MISURE[stato.misura][1],
+    che = misura(stato.misura)[1],
     t = quantoSale(nelPeriodo);
   $$('#a-dal button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.dal === stato.dal));
   $$('#a-dove [data-dove]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.dove === stato.dove));
@@ -360,9 +431,15 @@ function disegna() {
   $('#a-anno').value = stato.anno;
   $('#a-mesi').value = stato.mesi;
   $('#a-colora').setAttribute('aria-checked', stato.colora);
-  $('#a-luogo').textContent = eSettore(stato.dove)
-    ? `${settore(stato.dove).nome}. ${settore(stato.dove).dove}.`
-    : `${nome(stato.dove)}, larga ${grigliaDi(stato.dove).lato} metri`;
+  if (eSettore(stato.dove)) {
+    const s = settore(stato.dove),
+      loc = traduciSettore(stato.dove, s.nome, s.dove);
+    $('#a-luogo').textContent = `${loc.nome}. ${loc.dove}.`;
+  } else {
+    $('#a-luogo').textContent = en
+      ? `${nome(stato.dove)}, ${grigliaDi(stato.dove).lato} metres wide`
+      : `${nome(stato.dove)}, larga ${grigliaDi(stato.dove).lato} metri`;
+  }
   ultimo(q);
   cicloDellAnno($('#a-ciclo'), {
     punti: q.righe.map((r) => ({ ...r, testo: `${data(r.i)}: ${gradi(r.v)}` })),
@@ -374,7 +451,11 @@ function disegna() {
     mesi,
     anno: stato.anno,
     segno: stato.misura !== 'valore',
-    etichetta: esc(`${che}, ${nome(stato.dove)}: i passaggi del ${stato.anno} e la fascia degli altri anni`),
+    etichetta: esc(
+      en
+        ? `${che}, ${nome(stato.dove)}: ${stato.anno} passes and the band of other years`
+        : `${che}, ${nome(stato.dove)}: i passaggi del ${stato.anno} e la fascia degli altri anni`,
+    ),
   });
   $('#a-chiave-anno').textContent = stato.anno;
   annoPerAnno(
@@ -388,12 +469,20 @@ function disegna() {
           anno,
           v: m,
           testo:
-            m === null ? '' : `${anno}: ${gradi(m, true)}, ${v.length} ${v.length === 1 ? 'passaggio' : 'passaggi'}`,
+            m === null
+              ? ''
+              : `${anno}: ${gradi(m, true)}, ${v.length} ${
+                  v.length === 1 ? (en ? 'pass' : 'passaggio') : en ? 'passes' : 'passaggi'
+                }`,
         };
       }),
       anno: stato.anno,
       retta: certa(t) && ((anno) => t.zero + (t.stima * (anno + 0.5 - 2020)) / 10),
-      etichetta: esc(`Scarto dal valore tipico, ${titolo.toLowerCase()}, anno per anno`),
+      etichetta: esc(
+        en
+          ? `Difference from typical value, ${titolo.toLowerCase()}, year by year`
+          : `Scarto dal valore tipico, ${titolo.toLowerCase()}, anno per anno`,
+      ),
     },
     (anno) => cambia({ anno }),
   );
@@ -421,7 +510,11 @@ async function daQuando(dal) {
   } catch (errore) {
     console.error(errore);
     stato.dal = era;
-    return avviso('La serie dal 1984 non è disponibile.');
+    return avviso(
+      inInglese()
+        ? 'The time series from 1984 is not available.'
+        : 'La serie dal 1984 non è disponibile.',
+    );
   }
   if (stato.dal !== dal) return;
   presenta();
@@ -436,7 +529,11 @@ async function cambia(nuovo) {
       await celleConAvviso();
     } catch (errore) {
       console.error(errore);
-      avviso('I dati delle celle non sono arrivati. Intanto resta tutta la laguna.');
+      avviso(
+        inInglese()
+          ? 'Cell data could not be loaded. Staying on the whole lagoon for now.'
+          : 'I dati delle celle non sono arrivati. Intanto resta tutta la laguna.',
+      );
       Object.assign(stato, { dove: 'laguna', misura: 'valore' });
     }
   }
@@ -527,6 +624,16 @@ function mostraScelto() {
   riga.scrollLeft += s.left - r.left - (r.width - s.width) / 2;
 }
 
+let settoriBase = [];
+const nomiSettori = () => ({
+  type: 'FeatureCollection',
+  features: settoriBase.map(({ properties: p }) => ({
+    type: 'Feature',
+    properties: { nome: traduciSettore(p.id, p.nome).nome },
+    geometry: { type: 'Point', coordinates: [p.lon, p.lat] },
+  })),
+});
+
 async function creaLivelli() {
   if (mappa.getSource('analisi-settori')) return;
   const settori = await leggi('dati/temperatura/settori.geojson'),
@@ -541,11 +648,7 @@ async function creaLivelli() {
     ];
   }
   settori.features = settori.features.filter((f) => f.properties.id !== 'laguna');
-  const nomi = settori.features.map(({ properties: p }) => ({
-    type: 'Feature',
-    properties: { nome: p.nome },
-    geometry: { type: 'Point', coordinates: [p.lon, p.lat] },
-  }));
+  settoriBase = settori.features;
   mappa.addSource('analisi-mappa', {
     type: 'image',
     url: NIENTE,
@@ -553,7 +656,7 @@ async function creaLivelli() {
   });
   mappa.addSource('analisi-settori', { type: 'geojson', data: settori, attribution: 'Landsat, USGS' });
   mappa.addSource('analisi-cella', { type: 'geojson', data: VUOTA });
-  mappa.addSource('analisi-nomi', { type: 'geojson', data: { type: 'FeatureCollection', features: nomi } });
+  mappa.addSource('analisi-nomi', { type: 'geojson', data: nomiSettori() });
   mappa.addLayer(
     {
       id: 'analisi-mappa',
@@ -637,17 +740,25 @@ async function sullaMappa() {
   mappa.getSource('analisi-cella').setData(eSettore(stato.dove) ? VUOTA : segnoDi(grigliaDi(stato.dove), stato.dove));
   mappa.setLayoutProperty('analisi-mappa', 'visibility', stato.colora ? 'visible' : 'none');
   if (!stato.colora) return altraLegenda('analisi', '');
-  const titolo = `<h2>Temperatura, ${esc(PERIODI[stato.mesi][0].toLowerCase())}</h2>`,
+  const en = inInglese(),
+    titolo = `<h2>${en ? 'Temperature' : 'Temperatura'}, ${esc(nomePeriodo(stato.mesi).toLowerCase())}</h2>`,
     spiega = (testo) => altraLegenda('analisi', `<section>${titolo}${testo}</section>`),
     superata = () => mio !== giro || sezione !== 'analisi' || tema !== 'temperatura';
-  if (!serie.pronta) spiega('<p>Sto scaricando la mappa…</p>');
+  if (!serie.pronta)
+    spiega(`<p>${en ? 'Downloading the map…' : 'Sto scaricando la mappa…'}</p>`);
   try {
     await caricaCelle();
   } catch (errore) {
     console.error(errore);
     if (superata()) return;
     mappa.setLayoutProperty('analisi-mappa', 'visibility', 'none');
-    return spiega('<p>La mappa non è arrivata. Controlla la connessione e riprova.</p>');
+    return spiega(
+      `<p>${
+        en
+          ? 'The map could not be loaded. Check your connection and try again.'
+          : 'La mappa non è arrivata. Controlla la connessione e riprova.'
+      }</p>`,
+    );
   }
   if (superata()) return;
   const { url, quanti } = immagine();
@@ -657,7 +768,9 @@ async function sullaMappa() {
       legenda: {
         colori: COLORI,
         intervallo: [-ESTREMO, ESTREMO],
-        titolo: `Scarto ${inMare() ? 'dal Mare delle Egadi' : 'dal valore mediano della laguna'}, ${quanti} passaggi`,
+        titolo: en
+          ? `Difference from ${inMare() ? 'the Egadi Sea' : 'lagoon median'}, ${quanti} passes`
+          : `Scarto ${inMare() ? 'dal Mare delle Egadi' : 'dal valore mediano della laguna'}, ${quanti} passaggi`,
         tacche: [
           [-2, '−2'],
           [-1, '−1'],
@@ -672,9 +785,28 @@ async function sullaMappa() {
 
 async function tocco(dove) {
   const cella = cellaIn(dove);
-  if (!cella) return avviso('Qui non ci sono dati: vicino a riva il sensore mescola acqua e terra.');
+  if (!cella)
+    return avviso(
+      inInglese()
+        ? 'No data here: close to shore the sensor mixes water and land.'
+        : 'Qui non ci sono dati: vicino a riva il sensore mescola acqua e terra.',
+    );
   await cambia({ dove: cella });
   $('#a-dove').scrollLeft = 0;
+}
+
+function popolaDove() {
+  if (!serie) return;
+  $('#a-dove').innerHTML = `<button id="a-punto" aria-pressed="true" hidden>${
+    inInglese() ? 'Selected cell' : 'Cella scelta'
+  }</button>${serie.settori
+    .map(
+      (s) =>
+        `<button data-dove="${s.id}" aria-pressed="${s.id === stato.dove}">${esc(
+          traduciSettore(s.id, s.nome).nome,
+        )}</button>`,
+    )
+    .join('')}`;
 }
 
 /* ---------- entrare e uscire ---------- */
@@ -706,14 +838,16 @@ async function entra() {
     await carica();
   } catch (errore) {
     console.error(errore);
-    return avviso('La serie di temperatura non è disponibile.');
+    return avviso(
+      inInglese()
+        ? 'The temperature series is not available.'
+        : 'La serie di temperatura non è disponibile.',
+    );
   }
   if (sezione !== 'analisi' || tema !== 'temperatura') return;
   deviaClic(tocco);
   presenta();
-  $('#a-dove').innerHTML = `<button id="a-punto" aria-pressed="true" hidden>Cella scelta</button>${serie.settori
-    .map((s) => `<button data-dove="${s.id}" aria-pressed="false">${esc(s.nome)}</button>`)
-    .join('')}`;
+  popolaDove();
   if (Array.isArray(stato.dove)) {
     const [lat, lng] = [stato.dove[1], stato.dove[0]];
     stato.dove = cellaIn({ lng, lat }) || 'laguna';
@@ -780,20 +914,33 @@ function ricorda(q = {}) {
   if (q.anno) stato.anno = +q.anno;
 }
 
-export function avviaAnalisi(q, vistaDecisa) {
+function popolaControlliAnalisi() {
+  const en = inInglese();
   $('#a-dal').innerHTML = [2013, 1984]
-    .map((dal) => `<button data-dal="${dal}" aria-pressed="false">Dal ${dal}</button>`)
+    .map(
+      (dal) =>
+        `<button data-dal="${dal}" aria-pressed="${String(dal) === stato.dal}">${en ? `Since ${dal}` : `Dal ${dal}`}</button>`,
+    )
     .join('');
+  $('#a-misura').innerHTML = Object.keys(MISURE)
+    .map(
+      (id) =>
+        `<button data-misura="${id}" aria-pressed="${id === stato.misura}">${misura(id)[0]}</button>`,
+    )
+    .join('');
+  $('#a-mesi').innerHTML = Object.keys(PERIODI)
+    .map((id) => `<option value="${id}">${nomePeriodo(id)}</option>`)
+    .join('');
+  $('#a-mesi').value = stato.mesi;
+}
+
+export function avviaAnalisi(q, vistaDecisa) {
+  ricorda(q);
+  popolaControlliAnalisi();
   $('#a-dal').onclick = (e) => {
     const b = e.target.closest('button');
     if (b && b.dataset.dal !== stato.dal) daQuando(b.dataset.dal);
   };
-  $('#a-misura').innerHTML = Object.entries(MISURE)
-    .map(([id, [testo]]) => `<button data-misura="${id}" aria-pressed="false">${testo}</button>`)
-    .join('');
-  $('#a-mesi').innerHTML = Object.entries(PERIODI)
-    .map(([id, [testo]]) => `<option value="${id}">${testo}</option>`)
-    .join('');
   $('#a-dove').onclick = (e) => {
     const b = e.target.closest('[data-dove]');
     if (!b) return;
@@ -812,13 +959,24 @@ export function avviaAnalisi(q, vistaDecisa) {
     const b = e.target.closest('[data-che]');
     if (b) passaA(b.dataset.che);
   };
-  ricorda(q);
   avviaAcqua(q);
   avviaRicambio(q);
   avviaProfili(q?.profilo);
   avviaRiva(q);
   /* Chi manda qui puo' dire quale linguetta aprire e che cosa mostrare: "ricambio:aperture", "riva:costa", "temperatura:1984:lingua". */
   ascolta('tavolozza', ridisegna);
+  ascolta('lingua', () => {
+    popolaControlliAnalisi();
+    if (mappa.getSource('analisi-nomi') && settoriBase.length) {
+      mappa.getSource('analisi-nomi').setData(nomiSettori());
+    }
+    if (serie && sezione === 'analisi' && tema === 'temperatura') {
+      popolaDove();
+      presenta();
+      disegna();
+      sullaMappa();
+    }
+  });
   ascolta('tema', (t) => {
     const [quale, vista, dove] = t.split(':');
     if (!TEMI.includes(quale)) return;

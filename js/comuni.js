@@ -1,5 +1,7 @@
 /* Open Stagnone. Nessun server e nessuna chiave: legge i file della cartella dati/. Licenza MIT. */
 
+import { inInglese } from './lingua.js';
+
 export const $ = (selettore, dentro = document) => dentro.querySelector(selettore);
 export const $$ = (selettore, dentro = document) => [...dentro.querySelectorAll(selettore)];
 export const esc = (testo) => String(testo ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -7,7 +9,7 @@ export const icona = (nome) => `<svg class="icona" aria-hidden="true"><use href=
 
 export const num = (valore, decimali = 0) =>
   Number(valore)
-    .toLocaleString('it-IT', {
+    .toLocaleString(inInglese() ? 'en-US' : 'it-IT', {
       minimumFractionDigits: decimali,
       maximumFractionDigits: decimali,
       useGrouping: 'always',
@@ -18,7 +20,13 @@ export const num = (valore, decimali = 0) =>
 export const rgb = (colore) => [1, 3, 5].map((k) => parseInt(colore.slice(k, k + 2), 16));
 
 export const peso = (byte) =>
-  byte > 1e6 ? `${num(byte / 1e6, 1)} MB` : byte > 1e3 ? `${num(byte / 1e3)} kB` : 'meno di 1 kB';
+  byte > 1e6
+    ? `${num(byte / 1e6, 1)} MB`
+    : byte > 1e3
+      ? `${num(byte / 1e3)} kB`
+      : inInglese()
+        ? 'less than 1 kB'
+        : 'meno di 1 kB';
 
 /* In locale si vedono anche gli strati in preparazione. Con ?pubblico si vede il sito come appare in rete. */
 export const BOZZA =
@@ -70,7 +78,7 @@ export async function copia(testo, conferma) {
     await navigator.clipboard.writeText(testo);
     avviso(conferma);
   } catch {
-    prompt('Copia da qui:', testo);
+    prompt(inInglese() ? 'Copy from here:' : 'Copia da qui:', testo);
   }
 }
 

@@ -1,0 +1,183 @@
+# Guided tours of Open Stagnone (English): 1-to-1 translation of the revised percorsi.toml.
+
+[[percorso]]
+id = "atolli"
+titolo = "Posidonia Meadows and Atolls"
+breve = "Barrier, atolls, and survival limits"
+
+[[percorso.tappa]]
+titolo = "A nearly enclosed lagoon"
+testo = "The Stagnone covers roughly twenty square kilometres. The northern basin, around Mothia, averages one metre deep; the southern basin, towards Marsala, about two. Isola Lunga separates it from the open sea."
+fonte = [["Bellissimo and Orestano, 2014", "https://iris.unipa.it/retrieve/e3ad8916-f25c-da0e-e053-3705fe0a2b96/245-264%20Bellissimo%20etc..pdf"]]
+
+[[percorso.tappa]]
+titolo = "The meadow acting as a barrier"
+testo = "Between Punta dello Stagnone and Punta Palermo, Posidonia has grown almost up to the water surface. It forms a barrier roughly eight hundred metres long dividing the lagoon into two basins: the largest described in the Mediterranean. A satellite laser sees it as a step: within a few hundred metres the seabed rises from more than two metres to about eighty centimetres."
+segno = [12.4555, 37.8425, "Posidonia Barrier"]
+fonte = [["Spinelli, PhD thesis, University of Palermo, 2018", "https://iris.unipa.it/retrieve/e3ad891c-020e-da0e-e053-3705fe0a2b96/PhD%20Thesis%20Marco_Spinelli.pdf"], ["ICESat-2 ATL24, NASA. Open Stagnone processing", "https://doi.org/10.5067/ATLAS/ATL24.003"]]
+
+[[percorso.tappa]]
+titolo = "The atolls"
+testo = "In the innermost part of the lagoon, the meadow closes into rings mostly ten to thirty metres wide. Structures like these are rare across the Mediterranean. The small atolls fit inside a single Sentinel-2 pixel: tracking them individually requires much more detailed imagery, such as this regional aerial photo from 21 October 2013."
+fonte = [["Tomasello et al., 2009", "https://doi.org/10.1111/j.1439-0485.2009.00285.x"]]
+
+[[percorso.tappa]]
+titolo = "A mosaic on the map"
+testo = "The national map depicts the Stagnone's Posidonia as a mosaic of living tufts and dead matte. It brings together surveys from many years ago: knowing how much remains today requires an updated map."
+fonte = [["ISPRA, via EMODnet Seabed Habitats", "https://emodnet.ec.europa.eu/en/seabed-habitats"]]
+
+[[percorso.tappa]]
+titolo = "Living at the limit"
+testo = "Out at sea, salinity stays close to 38. Among the atolls, in <<sonde_anno>>, ARPA probes measured <<sale_gennaio>> in January and <<sale_luglio>> in July, values almost identical to twenty years earlier. In that month, leaves inside the atolls are three times shorter than those growing outside: the plant survives, but at its limit."
+fonte = [["ARPA Sicilia, transitional waters, 2024 data", "https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/"], ["Regione Siciliana, 2005–2006 measurements", "https://www.regione.sicilia.it/system/files/2021-07/allegato%20ii_transizioni.pdf"], ["The plant: Mancuso et al., 2023", "https://doi.org/10.1016/j.envexpbot.2023.105320"], ["Spinelli, 2018", "https://iris.unipa.it/retrieve/e3ad891c-020e-da0e-e053-3705fe0a2b96/PhD%20Thesis%20Marco_Spinelli.pdf"]]
+
+
+[[percorso]]
+id = "calore"
+titolo = "Water Temperature"
+breve = "From day to night, from 1984 to today"
+
+[[percorso.tappa]]
+titolo = "In the morning"
+testo = "This map summarises <<estate>> Landsat 8 and 9 passes in July and August from 2013 to <<anno_estate>>. White marks the lagoon median, <<calore_mattina_rif>>: warm tones show places usually above it, blue tones places that stay below. The sea is cooler: by about <<mare_mattina>> °C off Isola Lunga and by <<egadi_mattina>> °C at the Egadi Islands."
+fonte = [["Landsat 8 and 9, USGS. Open Stagnone processing", ""]]
+
+[[percorso.tappa]]
+titolo = "In the afternoon"
+testo = "Behind Bocca Nord, water only a few decimetres deep typically climbs up to two degrees above the median value. Inside Bocca Sud, where the opening to the sea is wide, it stays more than half a degree below."
+segno = [12.4650, 37.9010, "Warmest"]
+fonte = [["ECOSTRESS, NASA. Open Stagnone processing", ""]]
+
+[[percorso.tappa]]
+titolo = "At night"
+testo = "After sunset, internal differences nearly vanish. The northern shallows tend to cool more, yet across <<notte>> passes the only area of the lagoon that stands out with certainty is the Southern Sill, cooler due to inflowing seawater. The open sea stands out clearly, roughly two degrees cooler: the lagoon stays warm at night too, leaving the plants little respite."
+fonte = [["ECOSTRESS, NASA. Open Stagnone processing", ""]]
+
+[[percorso.tappa]]
+titolo = "Through the year"
+testo = "Being shallow, the lagoon amplifies the seasons. In June it exceeds the Egadi Sea by about four degrees; in December it is nearly three degrees colder. The map shows winter: near the inlets the water stays slightly warmer than in the centre."
+fonte = [["Landsat 8 and 9, <<passaggi>> passes from 2013 to <<anno>>. Open Stagnone processing", ""]]
+azione = ["analisi", "Open time series"]
+
+[[percorso.tappa]]
+titolo = "Year by year"
+testo = "Combining four satellites takes the record back to 1984. Since then the lagoon has warmed by about <<caldo_anno>> °C per decade, and by <<caldo_estate>> °C in July and August. In the other seasons taken individually, no clear increase emerges. Older satellites underestimated temperature and were corrected before being merged with the rest. An independent estimate without satellites, based solely on air temperature, sunlight, and wind, gives a similar result."
+fonte = [["Landsat 5, 7, 8, and 9, USGS, <<lunga>> passes. Open Stagnone processing", ""], ["Reference sea series: Embury et al., 2024", "https://doi.org/10.1038/s41597-024-03147-w"], ["Landsat 5 bias: Hook et al., 2004", "https://doi.org/10.1109/TGRS.2004.839092"]]
+azione = ["analisi", "Open series since 1984", "temperatura:1984"]
+
+[[percorso.tappa]]
+titolo = "The cold tongue"
+testo = "In summer, the sea off Isola Lunga differs from the Egadi Sea. A tongue of cold water rises northwards from Capo Lilibeo: in July and August it typically stays <<lingua_estate>> °C below the Egadi and appears in all <<lingua_estati>> summers measured since 1984. It cools further after mistral winds, likely due to upwelling of deeper water. When this upwelling is stronger, the Southern Sill also tends to be cooler than the rest of the lagoon: a sign that this water enters through Bocca Sud. Towards Trapani the difference drops to about half. Since 1984 the sea has also warmed, by about <<caldo_mare>> °C per decade. Whether less than the lagoon cannot be told: the difference shifts depending on how the satellites are cross-calibrated."
+fonte = [["Landsat 5, 7, 8, and 9, USGS, <<lunga>> passes. Open Stagnone processing", ""], ["Wind measured at Birgi Airport: NOAA", "https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database"]]
+azione = ["analisi", "Open cold tongue", "temperatura:1984:lingua"]
+
+[[percorso.tappa]]
+titolo = "What the satellite misses"
+testo = "From space, only the water's skin layer is measured, in mid-morning or when ECOSTRESS passes overhead. In <<sonde_anno>>, ARPA Sicilia lowered probes at six sites once a month: on average the satellite reads half a degree lower. Fixed bottom loggers recording day and night are still missing: that is where the plants live."
+fonte = [["ARPA Sicilia, transitional waters, 2024 data", "https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/"], ["Comparison with Landsat: Open Stagnone processing", ""]]
+azione = ["analisi", "Open in-situ data", "acqua"]
+
+
+[[percorso]]
+id = "ricambio"
+titolo = "Water Exchange"
+breve = "Two inlets, tide, wind"
+
+[[percorso.tappa]]
+titolo = "Two very different inlets"
+testo = "Bocca Nord is 400 metres wide and averages 30 centimetres deep. Bocca Sud is roughly 2.9 kilometres wide and 1 to 1.5 metres deep. In cross-section, the southern passage is about thirty times larger."
+segno = [[12.4577, 37.9050, "Bocca Nord"], [12.4530, 37.8318, "Bocca Sud"]]
+fonte = [["Ingrassia, Nasello, and Ciraolo, 2024", "https://doi.org/10.3390/w16182602"]]
+
+[[percorso.tappa]]
+titolo = "Tide and wind"
+testo = "The tide here is small, yet together with wind it is what drives water movement. The streamlines show modelled currents for a summer day: around two centimetres per second almost everywhere. On the time bar you can select mistral, pushing water from north to south, or sirocco, pushing it back."
+fonte = [["Open Stagnone model, built on University of Palermo, NOAA, and ECMWF data", "https://doi.org/10.5281/zenodo.25524111"], ["Tide and wind: Ingrassia, Nasello, and Ciraolo, 2024", "https://doi.org/10.3390/w16182602"]]
+
+[[percorso.tappa]]
+titolo = "When it blows hard"
+testo = "The seabed is shallow and, after hours of strong wind, waves stir it up. On 22 December 2019, with westerly winds at 11 metres per second, only a strip sheltered by Isola Lunga stayed clear, while further east the water was laden with sediment. Even when wind blows from other directions, the band along the upwind shore usually stays clear."
+figura = { prima = { testo = "26 March 2023" }, dopo = { testo = "22 December 2019" } }
+azione = ["strati", "See other winds"]
+fonte = [["Contains modified Copernicus Sentinel data, 2019 and 2023", ""], ["Wind measured at Birgi Airport: NOAA", "https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database"]]
+
+[[percorso.tappa]]
+titolo = "A closing inlet"
+testo = "Sediment and dead seagrass leaves accumulate at Bocca Nord. Water exchange slows down, water lingers longer, and in summer it becomes warmer and saltier. Seen from satellite, the inlet is as wide as in 1984: if it is closing, it is doing so from the bottom up."
+segno = [12.4577, 37.9050, "Bocca Nord"]
+fonte = [["Ingrassia, Nasello, and Ciraolo, 2024", "https://doi.org/10.3390/w16182602"], ["Width: Landsat, summers since 1984. Open Stagnone processing", ""]]
+
+[[percorso.tappa]]
+titolo = "A shifting spit"
+testo = "In the south, the lagoon boundary shifts. Punta d'Alga, the sandspit closing the lagoon, advances towards the open sea: <<punta_metri>> metres between <<punta_dal>> and <<punta_al>>. Between <<punta_rotta_dal>> and <<punta_rotta_al>>, its northern half disappeared underwater. Each line shows the shoreline of a single summer."
+azione = ["analisi", "Scroll through summers", "riva"]
+fonte = [["Landsat and Sentinel-2, summers since 1984. Open Stagnone processing", ""], ["Aerial photo check: ISPRA, Coastal Dynamics", "https://sinacloud.isprambiente.it/arcgisadv/rest/services/coste"]]
+
+[[percorso.tappa]]
+titolo = "The beach shifts too"
+testo = "On the seaward side of Isola Lunga, to the north-west, a sandbar once enclosed a small marsh. It grew for <<cordone_anni>> years, disappeared in <<cordone_sparito>>, and since <<cordone_tornato>> the shore has returned to where it stood in 1984. Further south the beach continues advancing: it now reaches within about <<costa_fino>> metres of the headland marking Bocca Sud."
+azione = ["analisi", "Scroll through summers", "riva:costa"]
+fonte = [["Landsat, summers since 1984. Open Stagnone processing", ""], ["Aerial photo check: ISPRA, Coastal Dynamics", "https://sinacloud.isprambiente.it/arcgisadv/rest/services/coste"]]
+
+[[percorso.tappa]]
+titolo = "Traces in temperature"
+testo = "Inside Bocca Sud, the water is cooler than the rest of the lagoon in summer and slightly warmer in winter, like the sea. Behind Bocca Nord, on summer afternoons, it exceeds the median by two degrees."
+fonte = [["Landsat and ECOSTRESS. Open Stagnone processing", ""]]
+azione = ["analisi", "Compare sectors"]
+
+[[percorso.tappa]]
+titolo = "Traces in salinity"
+testo = "In summer, water evaporates faster than the sea can replace it, concentrating salt. In January <<sonde_anno>>, all six sites measured by ARPA were around <<sale_gennaio>> grams per kilogram, like the sea. By July, the three closest to the inlets had risen to <<sale_bocca>>; the one among the atolls, far from both openings, reached <<sale_luglio>>."
+fonte = [["ARPA Sicilia, transitional waters, 2024 data", "https://www.arpa.sicilia.it/disponibile-il-report-di-monitoraggio-della-acque-di-transizione-dati-2024/"]]
+azione = ["analisi", "Month by month", "acqua"]
+
+[[percorso.tappa]]
+titolo = "How many days it stays"
+testo = "No instrument directly measures how long water stays in the lagoon: it is estimated with a model. In the Centre, around Mothia, average residence time in summer 2024 was <<ricambio_giorni>> days, ranging from <<ricambio_basso>> to <<ricambio_alto>> depending on model assumptions. The same calculation reproduces ARPA's measured salinity within <<sale_errore>> grams per kilogram."
+fonte = [["Open Stagnone model", ""], ["Bathymetry and water levels: University of Palermo, 2026", "https://doi.org/10.5281/zenodo.25524111"]]
+azione = ["analisi", "Month by month", "ricambio:giorni"]
+
+[[percorso.tappa]]
+titolo = "If a passage is opened"
+testo = "The model lets us test different scenarios. In the Centre, where water stagnates longest, a 30-metre-wide channel across the middle of Isola Lunga would cut residence time by <<meno_centro_30>> days; reopening the old Altavilla channel, now blocked by sand, by <<meno_altavilla_30>> days; dredging a 150-metre-wide cut at Bocca Nord by <<meno_nord_150>> days. Salinity would drop, while temperature would barely change because shallow water warms within a single day. These are exploratory runs with round dimensions, not engineering designs."
+fonte = [["Open Stagnone model", ""]]
+azione = ["analisi", "Compare tests", "ricambio:aperture"]
+
+[[percorso.tappa]]
+titolo = "What is needed to measure it"
+testo = "Simultaneous measurements of currents and water levels at both inlets, continuous salinity and temperature logs, and depth surveys to verify the satellite bathymetry are all needed. ARPA samples once a month, and the field campaigns used so far to calibrate models lasted just one week: even a few weeks of continuous records would make a big difference."
+fonte = [["2006 and 2007 campaigns: Ingrassia, Nasello, and Ciraolo, 2024", "https://doi.org/10.3390/w16182602"]]
+azione = ["partecipa", "What is missing"]
+
+
+[[percorso]]
+id = "natura"
+titolo = "Aquatic Habitats and Species"
+breve = "What is known and where records are missing"
+
+[[percorso.tappa]]
+titolo = "Habitats on the map"
+testo = "The Natura 2000 management plan map assigns nearly 1,200 hectares to coastal lagoon and about 800 hectares to Posidonia meadows, mostly inside the lagoon. Both are priority habitats for the European Union. Tap an area to read its code."
+fonte = [["Regione Siciliana, Natura 2000 management plan", "https://map.sitr.regione.sicilia.it/orbs/rest/services/natura2000/habitat_pianidigestione_natura2000/MapServer"]]
+
+[[percorso.tappa]]
+titolo = "What is recorded in the water"
+testo = "Open databases list <<specie>> aquatic species: <<sommerse>> submerged species and <<uccelli>> waterbirds. Yet observations are heavily skewed: nine out of ten records are birds."
+fonte = [["Open occurrences on GBIF, <<raccolte>> datasets", "https://www.gbif.org"], ["Environments from WoRMS", "https://www.marinespecies.org"]]
+azione = ["specie", "Browse species"]
+
+[[percorso.tappa]]
+titolo = "Where observations are missing"
+testo = "In <<vuoti>> out of <<quadrati>> grid squares, no submerged species has ever been recorded. An empty square does not mean lifeless water: it is a place waiting to be sampled."
+fonte = [["Open occurrences on GBIF, <<raccolte>> datasets", "https://www.gbif.org"]]
+azione = ["partecipa", "How to contribute"]
+
+[[percorso.tappa]]
+titolo = "Waterbirds"
+testo = "The greater flamingo has been recorded in eleven months out of twelve, alongside curlews, black-winged stilts, and Kentish plovers. These species depend on shallow water: tracking how their presence changes also tells us about the state of the lagoon."
+fonte = [["Open occurrences on GBIF, <<raccolte>> datasets", "https://www.gbif.org"]]
+
+[[percorso.tappa]]
+titolo = "Protected on multiple fronts"
+testo = "The regional nature reserve was established in 1984 and covers 2,860 hectares: a stricter Zone A and a surrounding Zone B. Four sites of the European Natura 2000 network overlap these boundaries."
+fonte = [["Regione Siciliana, nature reserves", "https://map.sitr.regione.sicilia.it/orbs/rest/services/aree_protette/riserve_naturali/MapServer"]]

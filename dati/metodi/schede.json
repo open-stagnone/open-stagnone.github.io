@@ -51,8 +51,8 @@
   "metodi/vento.json": "52f69cb9f851ced789ddffb434a27a98"
  },
  "specie": {
-  "fonti_specie.csv": "1e2b921a5f3b56e72a92c870716644ff",
-  "metodi/specie.json": "7656ffa260647a3000059a2401ca3b6e",
-  "specie_celle.geojson": "938cf4b6d49657905059a4abee03c008"
+  "fonti_specie.csv": "6718e3d3bfc4496ec14bc5a4532f5e7e",
+  "metodi/specie.json": "57b95a0c08ca2d82175178f8485ddc4e",
+  "specie_celle.geojson": "15e81974a63a30f83dc4fa5c0da91612"
  }
 }

@@ -317,12 +317,6 @@
 "CC BY-SA 3.0",
 "https://commons.wikimedia.org/wiki/File:Sterna-caspia-010.jpg"
 ],
-"Pelagia noctiluca": [
-"pelagia-noctiluca.webp",
-"© Hans Hillewaert",
-"CC BY-SA 4.0",
-"https://commons.wikimedia.org/wiki/File:Pelagia_noctiluca_(Sardinia).jpg"
-],
 "Plegadis falcinellus": [
 "plegadis-falcinellus.webp",
 "Gabriele Iuvara",
@@ -376,12 +370,6 @@
 "Hunter Desportes",
 "CC BY 2.0",
 "https://commons.wikimedia.org/wiki/File:Aythya_ferina_Gentofte_1.jpg"
-],
-"Cairina moschata": [
-"cairina-moschata.webp",
-"Charles J. Sharp",
-"CC BY-SA 4.0",
-"https://commons.wikimedia.org/wiki/File:Muskovy_duck_(Cairina_moschata).JPG"
 ],
 "Calidris canutus": [
 "calidris-canutus.webp",
@@ -479,18 +467,6 @@
 "CC BY-SA 2.0",
 "https://commons.wikimedia.org/wiki/File:Green_Sandpiper_(_Tringa_ochropus_)_..._Tophill_Low_,_Yorkshire_(53182606905).jpg"
 ],
-"Aidablennius sphynx": [
-"aidablennius-sphynx.webp",
-"Etrusko25",
-"Pubblico dominio",
-"https://commons.wikimedia.org/wiki/File:Aidablennius_sphynx_head.jpg"
-],
-"Antalis vulgaris": [
-"antalis-vulgaris.webp",
-"Fotios Christodoulou",
-"CC BY 4.0",
-"https://www.inaturalist.org/photos/693336078"
-],
 "Bothus podas": [
 "bothus-podas.webp",
 "Bart",
@@ -520,12 +496,6 @@
 "Roberto Pillon",
 "CC BY 3.0",
 "https://commons.wikimedia.org/wiki/File:Callionymus_pusillus_Limnos.png"
-],
-"Carybdea marsupialis": [
-"carybdea-marsupialis.webp",
-"Massimiliano DE MARTINO",
-"CC BY-SA 3.0",
-"https://commons.wikimedia.org/wiki/File:Carybdea_marsupialis.jpg"
 ],
 "Chelidonichthys lucerna": [
 "chelidonichthys-lucerna.webp",
@@ -569,12 +539,6 @@
 "CC BY-SA 2.0",
 "https://commons.wikimedia.org/wiki/File:Chlidonias_leucopterus_Mai_Po.jpg"
 ],
-"Chrysaora hysoscella": [
-"chrysaora-hysoscella.webp",
-"Matthieu Sontag",
-"CC BY-SA 3.0",
-"https://commons.wikimedia.org/wiki/File:Chrysaora_hysoscella.JPG"
-],
 "Clibanarius erythropus": [
 "clibanarius-erythropus.webp",
 "Stemonitis",
@@ -586,12 +550,6 @@
 "Almed2",
 "CC BY-SA 3.0",
 "https://commons.wikimedia.org/wiki/File:Conus_ventricosus_1.jpg"
-],
-"Cotylorhiza tuberculata": [
-"cotylorhiza-tuberculata.webp",
-"Antonio Sontuoso",
-"CC BY-SA 2.0",
-"https://commons.wikimedia.org/wiki/File:Cassiopea_Jellyfish_(Cotylorhiza_tuberculata)_-_Mar_Jonio,_Italy.jpg"
 ],
 "Dicentrarchus labrax": [
 "dicentrarchus-labrax.webp",
@@ -635,12 +593,6 @@
 "Pubblico dominio",
 "https://www.inaturalist.org/photos/71402879"
 ],
-"Epinephelus aeneus": [
-"epinephelus-aeneus.webp",
-"Roberto Pillon",
-"CC BY 4.0",
-"https://www.inaturalist.org/photos/87946437"
-],
 "Geodia cydonium": [
 "geodia-cydonium.webp",
 "Luis Sánchez Tocino",
@@ -670,12 +622,6 @@
 "Etrusko25",
 "Pubblico dominio",
 "https://commons.wikimedia.org/wiki/File:Gobius_niger_(Stefano_Guerrieri)_1.jpg"
-],
-"Hydrocoloeus minutus": [
-"hydrocoloeus-minutus.webp",
-"kallerna",
-"CC BY-SA 3.0",
-"https://commons.wikimedia.org/wiki/File:Bird_Yyterin_lietteet_4.jpg"
 ],
 "Labrus viridis": [
 "labrus-viridis.webp",
@@ -769,9 +715,9 @@
 ],
 "Phorcus articulatus": [
 "phorcus-articulatus.webp",
-"Manuel CABALLER",
-"CC BY 4.0",
-"https://commons.wikimedia.org/wiki/File:Phorcus_atratus_(MNHN-IM-2000-31028).jpeg"
+"Llydia",
+"CC0",
+"https://www.inaturalist.org/photos/747372218"
 ],
 "Pomatoschistus marmoratus": [
 "pomatoschistus-marmoratus.webp",
@@ -892,5 +838,29 @@
 "H. Zell",
 "CC BY-SA 3.0",
 "https://commons.wikimedia.org/wiki/File:Tritia_corniculum_01.jpg"
+],
+"Parhyale plumicornis": [
+"parhyale-plumicornis.webp",
+"Lo Brutto S, Iaciofano D",
+"CC BY 4.0",
+"https://commons.wikimedia.org/wiki/File:Ptilohyale_plumicornis_(10.3897-zookeys.754.22884)_Figure_6_(cropped).jpg"
+],
+"Socarnes filicornis": [
+"socarnes-filicornis.webp",
+"NatMIP Arthropod Crustacean Collection",
+"CC BY 4.0",
+"https://www.gbif.org/occurrence/5993973345"
+],
+"Jakoba libera": [
+"jakoba-libera.webp",
+"Djpmapleferryman",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:Jakoba_libera_atcc_50422_200.jpg"
+],
+"Fabrea salina": [
+"fabrea-salina.webp",
+"Alfred Kahl",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:Fabrea_salina_Henneguy,_1890_in_Kahl_1932.png"
 ]
 }

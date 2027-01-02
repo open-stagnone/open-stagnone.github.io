@@ -1,6 +1,7 @@
 /* Navigazione fra le sezioni e pannello: colonna sul computer, foglio trascinabile sul telefono. */
 
 import { $, $$, annuncia, ascolta, aspetto, calmo, telefono } from './comuni.js';
+import { inInglese } from './lingua.js';
 import { esci } from './percorsi.js';
 
 const SEZIONI = ['esplora', 'percorso', 'strati', 'analisi', 'specie', 'dati', 'partecipa'];
@@ -71,7 +72,13 @@ function trascina() {
 export function piega(chiuso) {
   document.body.classList.toggle('chiuso', chiuso);
   const b = $('#piega');
-  b.ariaLabel = chiuso ? 'Apri il pannello' : 'Chiudi il pannello';
+  b.ariaLabel = inInglese()
+    ? chiuso
+      ? 'Open panel'
+      : 'Close panel'
+    : chiuso
+      ? 'Apri il pannello'
+      : 'Chiudi il pannello';
   b.setAttribute('aria-expanded', !chiuso);
   $('#pannello').inert = chiuso && !telefono.matches;
   annuncia('foglio', chiuso ? 'basso' : 'alto');
@@ -101,12 +108,30 @@ export function vai(nuova, fuoco = false) {
 function luce(nuovo) {
   const ora = aspetto(nuovo),
     b = $('#aspetto');
-  b.ariaLabel = b.title = ora === 'scuro' ? "Passa all'aspetto chiaro" : "Passa all'aspetto scuro";
+  b.ariaLabel = b.title = inInglese()
+    ? ora === 'scuro'
+      ? 'Switch to light theme'
+      : 'Switch to dark theme'
+    : ora === 'scuro'
+      ? "Passa all'aspetto chiaro"
+      : "Passa all'aspetto scuro";
   $('use', b).setAttribute('href', `grafica/icone.svg#${ora === 'scuro' ? 'sun' : 'moon'}`);
 }
 
 export function avviaPannello() {
   luce();
+  ascolta('lingua', () => {
+    luce();
+    const b = $('#piega');
+    const chiuso = document.body.classList.contains('chiuso');
+    b.ariaLabel = inInglese()
+      ? chiuso
+        ? 'Open panel'
+        : 'Close panel'
+      : chiuso
+        ? 'Apri il pannello'
+        : 'Chiudi il pannello';
+  });
   $('#guida').onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
